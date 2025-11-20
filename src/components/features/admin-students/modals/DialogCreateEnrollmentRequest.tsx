@@ -58,7 +58,6 @@ const CreateEnrollmentDialog: React.FC<CreateEnrollmentDialogProps> = ({
       place_of_birth: "",
       date_of_birth: "",
       curriculum_code: "",
-      email: "",
       phone_number: "",
       student_number: "",
       gender: undefined,
@@ -103,8 +102,8 @@ const CreateEnrollmentDialog: React.FC<CreateEnrollmentDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
         <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
-          <DialogTitle className="text-2xl font-bold text-slate-900">Nouvelle demande d&apos;inscription</DialogTitle>
-          <DialogDescription className="text-sm text-slate-500 mt-1">
+          <DialogTitle className="text-left text-2xl font-bold text-slate-900">Nouvelle demande d&apos;inscription</DialogTitle>
+          <DialogDescription className="text-left text-sm text-slate-500 mt-1">
             Créer une nouvelle demande d&apos;inscription étudiant
           </DialogDescription>
         </DialogHeader>
@@ -191,16 +190,6 @@ const CreateEnrollmentDialog: React.FC<CreateEnrollmentDialogProps> = ({
                 />
                 {errors.student_number && <p className="text-red-500 text-sm">{errors.student_number.message}</p>}
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="email@exemple.com"
-                  {...register("email")}
-                />
-                {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
-              </div>
             </div>
 
             {/* Téléphone + Genre */}
@@ -262,8 +251,8 @@ const CreateEnrollmentDialog: React.FC<CreateEnrollmentDialogProps> = ({
           </form>
         </div>
 
-        <DialogFooter className="p-6 border-t border-slate-200 bg-slate-50">
-          <div className="flex items-center space-x-3">
+        <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+          <div className="flex items-center space-x-3 justify-between">
             <Button
               type="button"
               variant="outline"
