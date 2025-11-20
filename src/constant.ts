@@ -428,7 +428,28 @@ export const colorVariants: Record<Variant, ColorConfig> = {
   },
 };
 
-
+export const RESSOURCE_TYPES_LIST = [
+  {
+    type_code: "AMPHITHEATER",
+    title: "Amphithéâtre / Lecture Hall",
+  },
+  {
+    type_code: "OFFICE",
+    title: "Bureau / Office",
+  },
+  {
+    type_code: "LABORATORY",
+    title: "Laboratoire / Laboratory",
+  },
+  {
+    type_code: "MEETING_ROOM",
+    title: "Salle de Réunion / Meeting Room",
+  },
+  {
+    type_code: "TD_ROOM",
+    title: "Salle de TD / Tutorial Room",
+  },
+];
 
 
 export const SESSION_STATUS_TERMINATED = "TERMINATED"

@@ -1,12 +1,13 @@
-export interface ICreateResource{
-    name: string;
-    capacity: number;
-    location: string;
-    type?: "AMPHI" | "TD" | "LAB";
-    description?: string;
-}
+// export interface ICreateResource{
+//     name: string;
+//     capacity: number;
+//     location: string;
+//     type?: "AMPHI" | "TD" | "LAB";
+//     description?: string;
+// }
 
 export interface ICreateClassroom {
+  type_code: string;
   resource_name: string;
   capacity: number;
   location: string;

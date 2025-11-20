@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ICreateClassroom } from "@/types/classroomType";
 import { Save } from "lucide-react";
+import { RESSOURCE_TYPES_LIST } from "@/constant";
 
 interface DialogUpdateClassroomProps {
   open: boolean;
@@ -50,6 +51,7 @@ export default function DialogUpdateClassroom({
     if (!formData.resource_name) newErrors.resource_name = "Nom de la salle requis";
     if (formData.capacity === undefined || formData.capacity <= 0) newErrors.capacity = "Capacité requise";
     if (!formData.location) newErrors.location = "Localisation requise";
+    if(!formData.type_code) newErrors.type_code = "Type de ressource requis"
     if (formData.is_available === undefined) newErrors.is_available = "Disponibilité requise";
 
     setErrors(newErrors);
@@ -157,7 +159,26 @@ export default function DialogUpdateClassroom({
               {errors.is_available && <p className="text-xs text-red-500">{errors.is_available}</p>}
             </div>
 
-
+            <div className="space-y-1 col-span-2">
+              <Label>Type de ressource <span className="text-red-600">*</span></Label>
+              <Select
+                value={formData.type_code || ""}
+                onValueChange={(val) => handleFieldChange("type_code", val)}
+                disabled={isSubmitting}
+              >
+                <SelectTrigger className={`w-full ${errors.type_code ? "border-red-500" : ""}`}>
+                  <SelectValue placeholder="Sélectionner le type" />
+                </SelectTrigger>
+                <SelectContent className="w-full">
+                  {RESSOURCE_TYPES_LIST.map((resource) => (
+                    <SelectItem key={resource.type_code} value={resource.type_code}>
+                      {resource.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.type_code && <p className="text-red-600 text-sm">{errors.type_code}</p>}
+            </div>
           </div>
         </div>
 
