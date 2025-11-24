@@ -60,6 +60,24 @@ const navItems: NavItem[] = [
     ],
   },
   {
+    icon: <FileText className="w-5 h-5" />,
+    name: "Recrutement (RH)",
+    path: "/dashboard/admin/recrutement",
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+  },
+  {
+    icon: <FileText className="w-5 h-5" />,
+    name: "Vancance (RH)",
+    path: "/dashboard/admin/vancancy",
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+  },
+  {
+    icon: <FileText className="w-5 h-5" />,
+    name: "Dashboard (COM RH)",
+    path: "/dashboard/admin/evaluation",
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+  },
+  {
     icon: <Users className="w-5 h-5" />,
     name: "Utilisateurs",
     path: "/dashboard/admin/users",
@@ -127,6 +145,12 @@ const navItems: NavItem[] = [
     icon: <ClipboardCheck className="w-5 h-5" />,
     name: "Gestion des notes",
     path: "/dashboard/teacher/grade-management",
+    authorizedRoles: ["TEACHER"],
+  },
+  {
+    icon: <ClipboardCheck className="w-5 h-5" />,
+    name: "Mes heures",
+    path: "/dashboard/teacher/hours",
     authorizedRoles: ["TEACHER"],
   },
   {
