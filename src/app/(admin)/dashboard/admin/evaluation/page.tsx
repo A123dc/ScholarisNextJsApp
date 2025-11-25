@@ -245,7 +245,7 @@ const QuickEvaluationCard: React.FC<{
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${priorityInfo.dot}`} />
-            <span className="text-muted-foreground">Score AI: <span className="font-bold text-blue-600">{evaluation.matchScore}%</span></span>
+            <span className="text-muted-foreground">Score : <span className="font-bold text-blue-600">{evaluation.matchScore}%</span></span>
           </div>
           <span className={`font-semibold ${isUrgent ? 'text-red-600' : 'text-slate-600'}`}>
             {daysRemaining}j restants

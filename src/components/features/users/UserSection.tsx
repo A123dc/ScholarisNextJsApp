@@ -302,13 +302,13 @@ const ApplicationDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {application.evaluations.map((eval, index) => (
+                {application.evaluations.map((item, index) => (
                   <div key={index} className="p-3 bg-gray-50 rounded-lg border">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-semibold">{eval.evaluator}</span>
-                      <Badge variant="secondary">{eval.score}%</Badge>
+                      <span className="font-semibold">{item.evaluator}</span>
+                      <Badge variant="secondary">{item.score}%</Badge>
                     </div>
-                    <p className="text-sm text-gray-600">{eval.comment}</p>
+                    <p className="text-sm text-gray-600">{item.comment}</p>
                   </div>
                 ))}
               </CardContent>

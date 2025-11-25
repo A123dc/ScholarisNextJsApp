@@ -151,7 +151,6 @@ const EvaluationDialog: React.FC<{
               <p className="text-sm text-muted-foreground truncate">{evaluation.position}</p>
             </div>
             <div className="text-center px-4">
-              <p className="text-xs text-muted-foreground mb-1">AI Match</p>
               <p className="text-2xl font-bold text-blue-600">{evaluation.matchScore}%</p>
             </div>
           </div>
@@ -334,7 +333,6 @@ export default function EvaluationDetailPage() {
 
               <div className="lg:text-right space-y-4">
                 <div className="p-4 bg-white rounded-2xl shadow-lg text-center">
-                  <p className="text-sm text-muted-foreground mb-1">AI Match Score</p>
                   <p className="text-5xl font-bold text-blue-600 mb-2">{evaluation.matchScore}</p>
                   <div className="flex justify-center gap-0.5">
                     {[...Array(5)].map((_, i) => (
