@@ -7,7 +7,7 @@ import ResourcesTab from "@/components/features/classroom/ResourcesTab";
 import PlanningTab from "@/components/features/classroom/PlanningTab";
 import { DialogCreateClassroom } from "@/components/features/classroom/modal/DialogCreateClassroom";
 import { ICreateClassroom } from "@/types/classroomType";
-import { createClassroom } from "@/actions/classroomAction";
+import { createRessource } from "@/actions/classroomAction";
 import { showToast } from "@/components/ui/showToast";
 import { useClassroomData } from "@/hooks/feature/classroom/useClassroomData";
 import PageHeader from "@/layout/PageHeader";
@@ -17,11 +17,13 @@ export default function ClassroomPage() {
   const [isCreateClassroom, setIsCreateClassroomDialogOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("ALL");
-    const { refresh } =  useClassroomData();
+  // const { refresh } =  useClassroomData();
+  const classroomState = useClassroomData();
+  const { refresh } = classroomState;
 
   const handleCreateClassroom = async (classroom: ICreateClassroom) => {
     console.log('classroom', classroom)
-    const result = await createClassroom (classroom);
+    const result = await createRessource(classroom);
     console.log("Create classroom result:", result);
 
     if (result.code === 'success') {
@@ -40,7 +42,7 @@ export default function ClassroomPage() {
       showToast({
         variant: "error-solid",
         message: "Impossible de créer la salle de classe",
-        description:result.error ?? "Une erreur est survenue, essayez encore ou veuillez contacter l'administrateur",
+        description: result.error ?? "Une erreur est survenue, essayez encore ou veuillez contacter l'administrateur",
         position: 'top-center',
       });
     }
@@ -82,11 +84,15 @@ export default function ClassroomPage() {
           <TabsContent value="resources">
             <div>
               <ResourcesTab
+                data={classroomState.data}
+                refresh={classroomState.refresh}
+                isLoading={classroomState.loading}
                 search={search}
                 filterType={filterType}
                 setSearch={setSearch}
                 setFilterType={setFilterType}
               />
+
             </div>
           </TabsContent>
 
