@@ -38,10 +38,10 @@ interface DialogCreateSubmitJustificationProps {
 
 const justificationTypes = [
   { value: "MEDICAL_CERTIFICATE", label: "Certificat médical", icon: Stethoscope },
-  // { value: "FAMILY_REASON", label: "Raison familiale", icon: Users },
-  // { value: "TRANSPORT_ISSUE", label: "Problème de transport", icon: Bus },
-  // { value: "INTERNSHIP_DOCUMENT", label: "Convention de stage", icon: Briefcase },
-  // { value: "OTHER", label: "Autre", icon: FileText },
+  { value: "FAMILY_REASON", label: "Raison familiale", icon: Users },
+  { value: "TRANSPORT_ISSUE", label: "Problème de transport", icon: Bus },
+  { value: "INTERNSHIP_DOCUMENT", label: "Convention de stage", icon: Briefcase },
+  { value: "OTHER", label: "Autre", icon: FileText },
 ]
 
 export default function DialogCreateSubmitJustification({

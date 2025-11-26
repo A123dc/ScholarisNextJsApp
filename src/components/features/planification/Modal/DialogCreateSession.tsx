@@ -202,6 +202,14 @@ export function DialogCreateSession({
         setUEList(result.data.body)
     }
 
+    // Helper function (can be defined outside the component or at the top)
+const formatLocalDate = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
     return (
         <Dialog open={open} onOpenChange={handleCancel}>
             <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
@@ -380,11 +388,11 @@ export function DialogCreateSession({
                                             time={time}
                                             onDateChange={(d) => {
                                                 if (!d) return;
-                                                field.onChange(`${d.toISOString().split("T")[0]}T${time || "00:00:00"}`);
+                                                field.onChange(`${formatLocalDate(d)}T${time || "00:00:00"}`);
                                             }}
                                             onTimeChange={(t) => {
                                                 if (!date) return;
-                                                field.onChange(`${date.toISOString().split("T")[0]}T${t}`);
+                                                field.onChange(`${formatLocalDate(date)}T${t}`);
                                             }}
                                         />
                                     );
@@ -409,11 +417,11 @@ export function DialogCreateSession({
                                             time={time}
                                             onDateChange={(d) => {
                                                 if (!d) return;
-                                                field.onChange(`${d.toISOString().split("T")[0]}T${time || "00:00:00"}`);
+                                                field.onChange(`${formatLocalDate(d)}T${time || "00:00:00"}`);
                                             }}
                                             onTimeChange={(t) => {
                                                 if (!date) return;
-                                                field.onChange(`${date.toISOString().split("T")[0]}T${t}`);
+                                                field.onChange(`${formatLocalDate(date)}T${t}`);
                                             }}
                                         />
                                     );
