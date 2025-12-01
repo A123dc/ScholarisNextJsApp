@@ -21,6 +21,7 @@ import {
   Eye, Edit, Search, ChevronRight, CalendarDays, User
 } from 'lucide-react';
 import { ResponsiveTable, TableColumn } from '@/components/tables/ResponsiveTable';
+import StatCard from '@/components/cards/StatCard';
 
 // Types
 type LeaveStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
@@ -184,7 +185,7 @@ const BalanceCard: React.FC<{
   color: string;
 }> = ({ title, icon: Icon, total, used, remaining, color }) => {
   const percentage = (used / total) * 100;
-
+    
   return (
     <Card className="border-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
       <div className={`absolute inset-0 ${color} opacity-5`} />
@@ -597,7 +598,7 @@ export default function LeaveManagementPage() {
     {
       key: 'type',
       label: 'Type',
-      priority: 'high',
+      priority: 'medium',
       render: (val) => {
         const config = leaveTypeConfig[val as LeaveType];
         const Icon = config.icon;
@@ -612,7 +613,7 @@ export default function LeaveManagementPage() {
     {
       key: 'startDate',
       label: 'Date de début',
-      priority: 'high',
+      priority: 'medium',
       render: (val) => (
         <div>
           <p className="font-medium text-sm">
@@ -642,7 +643,7 @@ export default function LeaveManagementPage() {
     {
       key: 'days',
       label: 'Durée',
-      priority: 'high',
+      priority: 'medium',
       render: (val) => (
         <div className="text-center">
           <p className="text-2xl font-bold text-blue-600">{val}</p>
@@ -653,7 +654,7 @@ export default function LeaveManagementPage() {
     {
       key: 'status',
       label: 'Statut',
-      priority: 'high',
+      priority: 'low',
       render: (val) => {
         const config = statusConfig[val as LeaveStatus];
         const Icon = config.icon;
@@ -668,7 +669,7 @@ export default function LeaveManagementPage() {
     {
       key: 'submittedAt',
       label: 'Soumis le',
-      priority: 'low',
+      priority: 'medium',
       render: (val) => (
         <span className="text-sm">
           {new Date(val).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}
@@ -723,88 +724,63 @@ export default function LeaveManagementPage() {
       </PageHeader>
 
       <div className="p-2 sm:p-4 lg:p-6 space-y-6">
-        {/* Balance Cards */}
+         {/* Balance Cards (Using StatCard with main=true and relevant data props) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <BalanceCard
+          <StatCard
             title="Congés annuels"
             icon={Plane}
-            total={balance.annual.total}
-            used={balance.annual.used}
-            remaining={balance.annual.remaining}
-            color="bg-blue-600"
+            value={balance.annual.remaining}
+            variant="info"
+            compact
           />
-          <BalanceCard
+          <StatCard
             title="Congés maladie"
             icon={Heart}
-            total={balance.sick.total}
-            used={balance.sick.used}
-            remaining={balance.sick.remaining}
-            color="bg-red-600"
+            value={balance.sick.remaining}
+            variant="danger"
+            compact
           />
-          <BalanceCard
+          <StatCard
             title="Formation"
             icon={GraduationCap}
-            total={balance.training.total}
-            used={balance.training.used}
-            remaining={balance.training.remaining}
-            color="bg-purple-600"
+            value={balance.training.remaining}
+            variant="purple"
+            compact
           />
         </div>
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <Card className="border-2 hover:shadow-lg transition-all">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">En attente</p>
-                  <p className="text-3xl font-bold text-amber-600">{stats.pending}</p>
-                </div>
-                <div className="p-3 bg-amber-100 rounded-xl">
-                  <Clock className="w-6 h-6 text-amber-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-2 hover:shadow-lg transition-all">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">Approuvées</p>
-                  <p className="text-3xl font-bold text-green-600">{stats.approved}</p>
-                </div>
-                <div className="p-3 bg-green-100 rounded-xl">
-                  <CheckCircle2 className="w-6 h-6 text-green-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-2 hover:shadow-lg transition-all">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">Rejetées</p>
-                  <p className="text-3xl font-bold text-red-600">{stats.rejected}</p>
-                </div>
-                <div className="p-3 bg-red-100 rounded-xl">
-                  <XCircle className="w-6 h-6 text-red-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-2 hover:shadow-lg transition-all">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">Total</p>
-                  <p className="text-3xl font-bold text-blue-600">{stats.total}</p>
-                </div>
-                <div className="p-3 bg-blue-100 rounded-xl">
-                  <CalendarDays className="w-6 h-6 text-blue-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+         <StatCard
+          title="En attente"
+          icon={Clock}
+          value={stats.pending}
+          variant="warning"
+          compact
+         />
+          <StatCard 
+            title="Approuvées" 
+            value={stats.approved} 
+            icon={CheckCircle2} 
+            variant="success" 
+            compact
+          />
+          <StatCard 
+            title="Rejetées" 
+            value={stats.rejected} 
+            icon={XCircle} 
+            variant="danger" 
+            compact
+          />
+          <StatCard 
+            title="Total" 
+            value={stats.total} 
+            icon={CalendarDays} 
+            variant="info" 
+            compact
+          />
+         
+          
         </div>
 
         {/* Main Table */}

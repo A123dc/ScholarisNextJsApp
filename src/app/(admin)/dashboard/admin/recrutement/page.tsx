@@ -1898,25 +1898,20 @@ export default function RecruitmentManagement() {
         </div>
 
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'offers' | 'applications')} className="space-y-6">
-          <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 inline-flex space-x-1 shadow-sm h-auto w-full mb-2">
-            <TabsTrigger 
-              value="offers" 
-              className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
-            >
-              <Briefcase className="w-5 h-5" />
-              <span>Offres d'emploi</span>
-              <Badge variant="secondary" className="ml-2 bg-gray-100 data-[state=active]:bg-white">{mockJobOffers.length}</Badge>
-            </TabsTrigger>
-            <TabsTrigger 
-              value="applications" 
-              className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
-            >
-              <Users className="w-5 h-5" />
-              <span>Candidatures</span>
-              <Badge variant="secondary" className="ml-2 bg-gray-100 data-[state=active]:bg-white">{mockApplications.length}</Badge>
-            </TabsTrigger>
+          <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-nowrap space-x-1 shadow-sm h-auto w-full mt-2 mb-2 overflow-x-auto">
+              <TabsTrigger value="offers" 
+                className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              >
+              <Briefcase className="w-5 h-5" />Offres d'emploi
+              </TabsTrigger>
+              <TabsTrigger value="applications" 
+                className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              >
+                <Users className="w-5 h-5" />Candidatures
+                 <Badge variant="secondary" className="ml-2 bg-gray-100 data-[state=active]:bg-white">{mockApplications.length}</Badge>
+              </TabsTrigger>
           </TabsList>
-
+          
           <TabsContent value="offers">
             <ContentLayout 
               title="Offres d'emploi"
