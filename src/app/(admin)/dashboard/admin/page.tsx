@@ -77,7 +77,43 @@ import {
   Eye,
   Lock,
   Unlock,
+  LucideIcon,
+  Zap, 
 } from "lucide-react";
+import StatCard from "@/components/cards/StatCard";
+import PageHeader from "@/layout/PageHeader";
+import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
+
+// Mappe le titre à une icône pertinente
+const getStatIcon = (title: string): LucideIcon => {
+    switch (title) {
+        case "Utilisation serveur":
+            return Server;
+        case "Base de données":
+            return Database;
+        case "Utilisateurs connectés":
+            return Users;
+        case "Temps de réponse":
+            return Zap; // Éclair pour la vitesse
+        default:
+            return Activity;
+    }
+};
+
+// Mappe le statut à une variante de StatCard
+type StatCardVariant = 'success' | 'danger' | 'warning' | 'info' | 'neutral' | 'purple';
+
+const mapStatusToVariant = (status: string): StatCardVariant => {
+    switch (status) {
+        case "excellent":
+            return 'success';
+        case "normal":
+            return 'info';
+        // Vous pourriez ajouter 'warning' pour une utilisation élevée (ex: > 80%) ou 'danger' pour une erreur.
+        default:
+            return 'neutral';
+    }
+};
 
 const systemStats = [
   {
@@ -254,12 +290,38 @@ const permissions = [
   },
 ];
 
-export default function AdminPage() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isConfigDialogOpen, setIsConfigDialogOpen] = useState(false);
-  const [selectedConfig, setSelectedConfig] = useState(null);
+// Fonction d'affichage des icônes pour le tableau (définie dans la réponse précédente)
+interface PermissionRow {
+    id: number;
+    module: string;
+    administrateur: boolean;
+    rh: boolean;
+    scolarite: boolean;
+    enseignant: boolean;
+    etudiant: boolean;
+}
 
-  const getStatusColor = (statut: string) => {
+interface BackupRow {
+    id: number;
+    date: string; // Format "YYYY-MM-DD HH:mm"
+    type: string;
+    taille: string;
+    statut: string; // Ex: "Succès", "Erreur"
+    duree: string;
+    erreur?: string; // Optionnel
+}
+
+interface AuditLogRow {
+    id: number;
+    date: string; // Format "YYYY-MM-DD HH:mm"
+    utilisateur: string;
+    action: string;
+    ressource: string;
+    ip: string;
+    statut: string; // Ex: "Succès", "Échec"
+}
+
+const getStatusColor = (statut: string) => {
     switch (statut) {
       case "Succès":
       case "normal":
@@ -274,6 +336,266 @@ export default function AdminPage() {
         return "bg-gray-100 text-gray-800";
     }
   };
+
+const auditLogColumns: TableColumn<AuditLogRow>[] = [
+    {
+        key: 'date',
+        label: 'Date & Heure',
+        priority: 'medium',
+        render: (value: string) => (
+            // Affiche la date sur une ligne et l'heure sur la suivante pour une meilleure lisibilité mobile
+            <div className="font-mono text-sm">
+                <div className="font-medium">{new Date(value).toLocaleDateString("fr-FR")}</div>
+                <div className="text-muted-foreground">{new Date(value).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div>
+            </div>
+        ),
+    },
+    {
+        key: 'utilisateur',
+        label: 'Utilisateur',
+        priority: 'medium',
+        render: (value: string) => <div className="font-medium">{value}</div>
+    },
+    {
+        key: 'action',
+        label: 'Action',
+        priority: 'high',
+        render: (value: string) => <span>{value}</span>
+    },
+    {
+        key: 'ressource',
+        label: 'Ressource',
+        priority: 'medium',
+        render: (value: string) => <span className="text-muted-foreground">{value}</span>
+    },
+    {
+        key: 'ip',
+        label: 'Adresse IP',
+        priority: 'medium',
+        render: (value: string) => <span className="font-mono text-xs">{value}</span>
+    },
+    {
+        key: 'statut',
+        label: 'Statut',
+        priority: 'low',
+        render: (value: string) => (
+            <Badge
+                variant="secondary"
+                className={getStatusColor(value)}
+            >
+                {value}
+            </Badge>
+        ),
+    },
+    // On ajoute une colonne pour d'éventuelles actions/détails
+    {
+        key: 'details',
+        label: 'Détails',
+        priority: 'medium',
+        render: (_, row: AuditLogRow) => (
+            <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => console.log('Voir détails du log:', row.id)}
+            >
+                <Eye className="h-4 w-4" />
+            </Button>
+        )
+    }
+];
+
+const renderAccessIcon = (hasAccess: boolean) => {
+    return hasAccess ? (
+        <div className="flex justify-center">
+            <CheckCircle className="h-4 w-4 text-green-600" />
+        </div>
+    ) : (
+        <div className="h-4 w-4 mx-auto text-gray-300 border border-transparent" />
+    );
+};
+
+// Définition des colonnes pour ResponsiveTable (définie dans la réponse précédente)
+const permissionsColumns: TableColumn<PermissionRow>[] = [
+    {
+        key: 'module',
+        label: 'Module / Fonctionnalité',
+        priority: 'medium',
+        // Rendu pour le module (comme titre principal)
+        render: (value: string) => (
+            <div className="font-medium text-gray-900 dark:text-gray-100 min-w-[150px]">
+                {value}
+            </div>
+        ),
+    },
+    {
+        key: 'administrateur',
+        label: 'Admin',
+        priority: 'medium',
+        render: (value: boolean) => renderAccessIcon(value),
+    },
+    {
+        key: 'rh',
+        label: 'RH',
+        priority: 'medium',
+        render: (value: boolean) => renderAccessIcon(value),
+    },
+    {
+        key: 'scolarite',
+        label: 'Scolarité',
+        priority: 'medium',
+        render: (value: boolean) => renderAccessIcon(value),
+    },
+    {
+        key: 'enseignant',
+        label: 'Enseignant',
+        priority: 'medium',
+        render: (value: boolean) => renderAccessIcon(value),
+    },
+    {
+        key: 'etudiant',
+        label: 'Étudiant',
+        priority: 'medium',
+        render: (value: boolean) => renderAccessIcon(value),
+    },
+    {
+        key: 'actions',
+        label: 'Actions',
+        priority: 'high',
+        // Rendu avec DropdownMenu pour les actions
+        render: (row: PermissionRow ) => (
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                        <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Actions pour {row.module}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    
+                    {/* Action par défaut: Éditer les permissions */}
+                    <DropdownMenuItem 
+                        onClick={() => {
+                            // Ici, vous ouvrez le dialogue d'édition pour la ligne de permission
+                            // Pour l'exemple, nous allons juste logger
+                            console.log("Édition des permissions pour:", row.module);
+                            // Vous pouvez ajouter setSelectedPermission(row) et ouvrir un Dialog dédié ici.
+                        }}
+                    >
+                        <Edit className="mr-2 h-4 w-4" /> Modifier l'accès
+                    </DropdownMenuItem>
+
+                    {/* Exemple d'action contextuelle */}
+                    {row.id === 1 && ( // Par exemple, seulement pour la gestion des utilisateurs
+                        <DropdownMenuItem onClick={() => console.log("Voir les logs d'accès pour:", row.module)}>
+                            <Eye className="mr-2 h-4 w-4" /> Voir Logs d'accès
+                        </DropdownMenuItem>
+                    )}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        ),
+    },
+];
+
+// Assurez-vous que getStatusColor est définie dans AdminPage ou est accessible ici.
+// Pour l'exemple, je la suppose accessible.
+
+const backupColumns: TableColumn<BackupRow>[] = [
+    {
+        key: 'date',
+        label: 'Date',
+        priority: 'medium',
+        render: (value: string) => (
+             // Afficher l'heure sous la date
+            <div>
+                <div className="font-medium">
+                    {new Date(value).toLocaleDateString("fr-FR")}
+                </div>
+                <div className="text-sm text-muted-foreground">
+                    {new Date(value).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                </div>
+            </div>
+        ),
+    },
+    {
+        key: 'type',
+        label: 'Type',
+        priority: 'medium',
+        render: (value: string) => <span className="text-sm">{value}</span>
+    },
+    {
+        key: 'taille',
+        label: 'Taille',
+        priority: 'medium',
+        render: (value: string) => <span className="font-mono text-sm">{value}</span>
+    },
+    {
+        key: 'duree',
+        label: 'Durée',
+        priority: 'medium',
+        render: (value: string) => <span className="text-sm text-muted-foreground">{value}</span>
+    },
+    {
+        key: 'statut',
+        label: 'Statut',
+        priority: 'low',
+        render: (value: string, row: BackupRow) => (
+            <div className="space-y-1 min-w-[100px]">
+                <Badge
+                    variant="secondary"
+                    className={getStatusColor(value)} // Utilise la fonction getStatusColor
+                >
+                    {value}
+                </Badge>
+                {row.erreur && (
+                    <div className="text-xs text-red-600 font-medium">
+                        <AlertTriangle className="h-3 w-3 inline mr-1" />
+                        {row.erreur}
+                    </div>
+                )}
+            </div>
+        ),
+    },
+    {
+        key: 'actions',
+        label: 'Actions',
+        priority: 'high',
+        render: (_, row: BackupRow) => (
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                        <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                    <DropdownMenuItem onClick={() => console.log('Télécharger:', row.id)}>
+                        <Download className="mr-2 h-4 w-4" />
+                        Télécharger
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => console.log('Restaurer:', row.id)}>
+                        <RefreshCw className="mr-2 h-4 w-4" />
+                        Restaurer
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem 
+                        onClick={() => console.log('Supprimer:', row.id)}
+                        className="text-red-600"
+                    >
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Supprimer
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        ),
+    },
+];
+
+export default function AdminPage() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isConfigDialogOpen, setIsConfigDialogOpen] = useState(false);
+  const [selectedConfig, setSelectedConfig] = useState(null);
+
 
   const getStatusIcon = (statut: string) => {
     switch (statut) {
@@ -290,63 +612,80 @@ export default function AdminPage() {
   };
 
   return (
-      <div className="space-y-6 p-6">
+    <>
         {/* Header */}
-        <div className="flex justify-between items-center">
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight">
-              Administration
-            </h2>
-            <p className="text-muted-foreground">
-              Configuration système et paramètres administratifs
-            </p>
-          </div>
+        <PageHeader 
+          title='Administration' 
+          description='Configuration système et paramètres administratifs'
+        >
+          <div className="flex space-x-2 overflow-x-auto scroll-smooth">
+              <Button variant="outline">
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Actualiser
+              </Button>
+              <Button variant="outline">
+                <Download className="h-4 w-4 mr-2" />
+                Exporter logs
+              </Button>
+              <Button 
+               className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all" 
+               size="sm">
+                <Settings className="h-4 w-4 mr-2" />
+                Configuration
+              </Button>
+            </div>
+        </PageHeader>
 
-          <div className="flex space-x-2">
-            <Button variant="outline">
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Actualiser
-            </Button>
-            <Button variant="outline">
-              <Download className="h-4 w-4 mr-2" />
-              Exporter logs
-            </Button>
-            <Button>
-              <Settings className="h-4 w-4 mr-2" />
-              Configuration
-            </Button>
-          </div>
-        </div>
-
+      <div className='p-2 md:p-4 xl:p-6'>
         {/* System Stats */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {systemStats.map((stat, index) => (
-            <Card key={index}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">
-                  {stat.title}
-                </CardTitle>
-                {getStatusIcon(stat.status)}
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{stat.value}</div>
-                <p className="text-xs text-muted-foreground">
-                  {stat.description}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
+            {systemStats.map((stat, index) => (
+            <StatCard
+            key={index}
+            title={stat.title}
+            value={stat.value}
+            icon={getStatIcon(stat.title)}
+            variant={mapStatusToVariant(stat.status)}
+            compact
+            className="shadow-md hover:shadow-lg transition-shadow"
+            >
+            <p className="text-xs text-muted-foreground">
+            {stat.description}
+            </p>
+            </StatCard>
+            ))}
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="dashboard" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger value="dashboard">Tableau de bord</TabsTrigger>
-            <TabsTrigger value="config">Configuration</TabsTrigger>
-            <TabsTrigger value="permissions">Permissions</TabsTrigger>
-            <TabsTrigger value="backup">Sauvegardes</TabsTrigger>
-            <TabsTrigger value="logs">Logs d'audit</TabsTrigger>
-            <TabsTrigger value="security">Sécurité</TabsTrigger>
+        <Tabs defaultValue="dashboard" className="space-y-4">
+          <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-nowrap space-x-1 shadow-sm h-auto w-full mt-2 mb-2 overflow-x-auto">
+              <TabsTrigger value="dashboard" 
+                className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              >
+              Tableau de bord
+              </TabsTrigger>
+              <TabsTrigger value="config" 
+                className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              >
+                Configuration
+              </TabsTrigger>
+              <TabsTrigger value="permissions" 
+                className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              >
+                Permissions
+              </TabsTrigger><TabsTrigger value="backup" 
+                className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              >
+                Sauvegardes
+              </TabsTrigger><TabsTrigger value="logs" 
+                className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              >
+                Logs d'audit
+              </TabsTrigger><TabsTrigger value="security" 
+                className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              >
+                Sécurité
+              </TabsTrigger>
           </TabsList>
 
           {/* Dashboard Tab */}
@@ -481,68 +820,14 @@ export default function AdminPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Module</TableHead>
-                      <TableHead>Administrateur</TableHead>
-                      <TableHead>RH</TableHead>
-                      <TableHead>Scolarité</TableHead>
-                      <TableHead>Enseignant</TableHead>
-                      <TableHead>Étudiant</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {permissions.map((perm) => (
-                      <TableRow key={perm.id}>
-                        <TableCell className="font-medium">
-                          {perm.module}
-                        </TableCell>
-                        <TableCell>
-                          {perm.administrateur ? (
-                            <CheckCircle className="h-4 w-4 text-green-600" />
-                          ) : (
-                            <div className="h-4 w-4" />
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {perm.rh ? (
-                            <CheckCircle className="h-4 w-4 text-green-600" />
-                          ) : (
-                            <div className="h-4 w-4" />
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {perm.scolarite ? (
-                            <CheckCircle className="h-4 w-4 text-green-600" />
-                          ) : (
-                            <div className="h-4 w-4" />
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {perm.enseignant ? (
-                            <CheckCircle className="h-4 w-4 text-green-600" />
-                          ) : (
-                            <div className="h-4 w-4" />
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {perm.etudiant ? (
-                            <CheckCircle className="h-4 w-4 text-green-600" />
-                          ) : (
-                            <div className="h-4 w-4" />
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <Button variant="outline" size="sm">
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                  <ResponsiveTable
+                    columns={permissionsColumns}
+                    data={permissions as PermissionRow[]}
+                    searchKey="module"
+                    paginate={10}
+                    locale="fr"
+                    keyField="id"
+                  />
               </CardContent>
             </Card>
           </TabsContent>
@@ -567,67 +852,14 @@ export default function AdminPage() {
                 <CardTitle>Historique des sauvegardes</CardTitle>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Taille</TableHead>
-                      <TableHead>Durée</TableHead>
-                      <TableHead>Statut</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {backupHistory.map((backup) => (
-                      <TableRow key={backup.id}>
-                        <TableCell>{backup.date}</TableCell>
-                        <TableCell>{backup.type}</TableCell>
-                        <TableCell>{backup.taille}</TableCell>
-                        <TableCell>{backup.duree}</TableCell>
-                        <TableCell>
-                          <div className="space-y-1">
-                            <Badge
-                              variant="secondary"
-                              className={getStatusColor(backup.statut)}
-                            >
-                              {backup.statut}
-                            </Badge>
-                            {backup.erreur && (
-                              <div className="text-xs text-red-600">
-                                {backup.erreur}
-                              </div>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" className="h-8 w-8 p-0">
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem>
-                                <Download className="mr-2 h-4 w-4" />
-                                Télécharger
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <RefreshCw className="mr-2 h-4 w-4" />
-                                Restaurer
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem className="text-red-600">
-                                <Trash2 className="mr-2 h-4 w-4" />
-                                Supprimer
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                  <ResponsiveTable
+                    columns={backupColumns}
+                    data={backupHistory as BackupRow[]} // Utilise vos données
+                    searchKey="type" 
+                    paginate={10} 
+                    locale="fr"
+                    keyField="id"
+                />
               </CardContent>
             </Card>
           </TabsContent>
@@ -637,59 +869,21 @@ export default function AdminPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
-                  <span>Logs d'audit</span>
-                  <div className="flex space-x-2">
-                    <div className="relative">
-                      <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        placeholder="Rechercher dans les logs..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-8 w-64"
-                      />
-                    </div>
-                  </div>
+                  <span>Logs d'audit</span> 
                 </CardTitle>
                 <CardDescription>
                   Traçabilité des actions administratives
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Date/Heure</TableHead>
-                      <TableHead>Utilisateur</TableHead>
-                      <TableHead>Action</TableHead>
-                      <TableHead>Ressource</TableHead>
-                      <TableHead>IP</TableHead>
-                      <TableHead>Statut</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {auditLogs.map((log) => (
-                      <TableRow key={log.id}>
-                        <TableCell className="font-mono text-sm">
-                          {log.date}
-                        </TableCell>
-                        <TableCell>{log.utilisateur}</TableCell>
-                        <TableCell>{log.action}</TableCell>
-                        <TableCell>{log.ressource}</TableCell>
-                        <TableCell className="font-mono text-sm">
-                          {log.ip}
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant="secondary"
-                            className={getStatusColor(log.statut)}
-                          >
-                            {log.statut}
-                          </Badge>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <ResponsiveTable
+                columns={auditLogColumns}
+                data={auditLogs as AuditLogRow[]}
+                searchKey="action" // Recherche par action ou utilisateur
+                paginate={20} 
+                locale="fr"
+                keyField="id"
+            />
               </CardContent>
             </Card>
           </TabsContent>
@@ -779,5 +973,6 @@ export default function AdminPage() {
           </TabsContent>
         </Tabs>
       </div>
+    </>
   );
 }

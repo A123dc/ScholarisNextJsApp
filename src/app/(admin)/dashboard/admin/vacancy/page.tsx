@@ -26,6 +26,7 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import frLocale from '@fullcalendar/core/locales/fr';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import StatCard from '@/components/cards/StatCard';
 
 // Mock Data
 const mockLeaves = [
@@ -522,7 +523,10 @@ export default function LeaveManagementPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      <PageHeader title="Gestion des Congés" description="Pilotez les demandes et planifications">
+      <PageHeader 
+        title="Gestion des Congés" 
+        description="Pilotez les demandes et planifications"
+      >
         <div className="flex gap-2">
           <Button variant="outline" size="sm" className="gap-2">
             <Download className="w-4 h-4" />Export
@@ -535,7 +539,7 @@ export default function LeaveManagementPage() {
 
       <div className="p-2 sm:p-4 lg:p-6 space-y-6">
         {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <Card className="border-2 border-amber-200 bg-gradient-to-br from-white to-amber-50 hover:shadow-lg transition-all">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
@@ -591,17 +595,54 @@ export default function LeaveManagementPage() {
               </div>
             </CardContent>
           </Card>
-        </div>
+        </div> */}
 
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard
+            title="En attente"
+            value={stats.pending}
+            icon={Clock}
+            variant="warning" 
+            compact
+          />
+
+          <StatCard
+            title="Approuvés"
+            value={stats.approved}
+            icon={CheckCircle2}
+            variant="success" 
+            compact
+          />
+
+          <StatCard
+            title="Refusés"
+            value={stats.rejected}
+            icon={XCircle}
+            variant="danger" 
+            compact
+          />
+          <StatCard
+            title="Total"
+            value={stats.total}
+            icon={TrendingUp}
+            variant="info" 
+            compact
+          />
+        </div>
         <Tabs defaultValue="calendar" className="space-y-4">
-          <TabsList className="bg-white rounded-xl border-2 p-1.5 shadow-md w-full sm:w-auto">
-            <TabsTrigger value="calendar" className="flex-1 sm:flex-none px-6 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white">
-              <Calendar className="w-4 h-4 mr-2" />Calendrier
-            </TabsTrigger>
-            <TabsTrigger value="pending" className="flex-1 sm:flex-none px-6 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white">
-              <Zap className="w-4 h-4 mr-2" />À traiter
-              {stats.pending > 0 && <Badge className="ml-2 bg-amber-600">{stats.pending}</Badge>}
-            </TabsTrigger>
+
+            <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-nowrap space-x-1 shadow-sm h-auto w-full mt-2 mb-2 overflow-x-auto">
+              <TabsTrigger value="calendar"
+                className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              >
+                <Calendar className="w-4 h-4 mr-2" />Calendrier
+              </TabsTrigger>
+              <TabsTrigger value="pending"
+                className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              >
+                <Zap className="w-4 h-4 mr-2" />À traiter
+                {stats.pending > 0 && <Badge className="ml-2 bg-amber-600">{stats.pending}</Badge>}
+              </TabsTrigger>
           </TabsList>
 
           <TabsContent value="calendar" className="space-y-4">

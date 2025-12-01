@@ -529,7 +529,7 @@ export default function CommissionDashboard() {
 
       <div className="p-2 sm:p-4 lg:p-6 space-y-6">
         {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <QuickStatCard
             title="À évaluer"
             value={stats.pending}
@@ -558,12 +558,12 @@ export default function CommissionDashboard() {
             color="bg-purple-600"
             subtitle="Vos évaluations"
           />
-        </div>
+        </div> */}
 
         {/* Quick Actions - Pending */}
         {pendingEvaluations.length > 0 && (
           <Card className="border-2 shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50 border-b">
+            <CardHeader className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50 border-b pt-2 -mt-4 rounded-xl">
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
                   <Flame className="w-5 h-5 text-amber-600" />
