@@ -388,12 +388,12 @@ const ErrorReportDialog: React.FC<{
         <div className="space-y-4 py-2">
           <div className="p-3 bg-amber-50 border-2 border-amber-200 rounded-lg">
             <p className="text-sm text-amber-900">
-              Décrivez l'erreur constatée dans votre relevé. Votre signalement sera transmis au département.
+              Décrivez l&apos;erreur constatée dans votre relevé. Votre signalement sera transmis au département.
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="error">Description de l'erreur *</Label>
+            <Label htmlFor="error">Description de l&apos;erreur *</Label>
             <Textarea
               id="error"
               rows={4}

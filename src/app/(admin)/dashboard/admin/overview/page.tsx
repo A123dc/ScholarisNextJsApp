@@ -25,8 +25,17 @@ import {
 import { Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell, Line, ComposedChart} from 'recharts';
 
 const DashboardPerformance = () => {
-  const [selectedUE, setSelectedUE] = useState(null);
+  // const [selectedUE, setSelectedUE] = useState(null);
   const [showAtRiskStudents, setShowAtRiskStudents] = useState(false);
+  const [selectedUE, setSelectedUE] = useState<{
+  rang: number;
+  code: string;
+  intitule: string;
+  enseignant: string;
+  tauxEchec: number;
+  etudiants: number;
+} | null>(null);
+
 
   // Données mockées
   const kpiData = {
@@ -169,7 +178,7 @@ const DashboardPerformance = () => {
           {/* Card 3: Taux d'Abandon */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-gray-500">Taux d'Abandon</CardTitle>
+              <CardTitle className="text-sm font-medium text-gray-500">Taux d&apos;Abandon</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
@@ -200,7 +209,7 @@ const DashboardPerformance = () => {
                   <div className="text-3xl font-bold text-red-600">{kpiData.ueDifficulte.count}</div>
                   <AlertTriangle className="h-8 w-8 text-red-600" />
                 </div>
-                <p className="text-xs text-gray-500">Taux d'échec {'>'} 40%</p>
+                <p className="text-xs text-gray-500">Taux d&apos;échec {'>'} 40%</p>
                 <Button variant="link" className="p-0 h-auto text-blue-600">
                   Voir détails <ChevronRight className="h-4 w-4 ml-1" />
                 </Button>
@@ -276,12 +285,12 @@ const DashboardPerformance = () => {
                           <DialogContent>
                             <DialogHeader>
                               <DialogTitle>{ue.code} - {ue.intitule}</DialogTitle>
-                              <DialogDescription>Actions d'intervention</DialogDescription>
+                              <DialogDescription>Actions d&apos;intervention</DialogDescription>
                             </DialogHeader>
                             <div className="space-y-4 py-4">
                               <div className="space-y-2">
                                 <p><strong>Enseignant:</strong> {ue.enseignant}</p>
-                                <p><strong>Taux d'échec:</strong> <span className="text-red-600 font-bold">{ue.tauxEchec}%</span></p>
+                                <p><strong>Taux d&apos;échec:</strong> <span className="text-red-600 font-bold">{ue.tauxEchec}%</span></p>
                                 <p><strong>Étudiants concernés:</strong> {ue.etudiants}</p>
                               </div>
                               <div className="space-y-2">
@@ -316,7 +325,7 @@ const DashboardPerformance = () => {
           <div className="lg:col-span-2 space-y-4">
             <Card>
               <CardHeader>
-                <CardTitle>Taux d'Absentéisme Global</CardTitle>
+                <CardTitle>Taux d&apos;Absentéisme Global</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -348,7 +357,7 @@ const DashboardPerformance = () => {
                     <div className="text-4xl font-bold text-red-600">114</div>
                     <Users className="h-8 w-8 text-red-600" />
                   </div>
-                  <p className="text-sm text-gray-500">Ont dépassé le seuil d'absences autorisées</p>
+                  <p className="text-sm text-gray-500">Ont dépassé le seuil d&apos;absences autorisées</p>
                   <Dialog open={showAtRiskStudents} onOpenChange={setShowAtRiskStudents}>
                     <DialogTrigger asChild>
                       <Button className="w-full" variant="destructive">
