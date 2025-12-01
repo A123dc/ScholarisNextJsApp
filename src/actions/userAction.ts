@@ -404,7 +404,7 @@ export async function deactivateUser (userCode: string) {
         
         const token = session.accessToken;
         
-        const response = await axios.patch(`${process.env.AIM_WORKER_ENDPOINT}/api/users/${userCode}/deactivate`, {}, {
+        const response = await axios.patch(`${process.env.AIM_WORKER_ENDPOINT}/api/users/${userCode}/activate`, {}, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -536,6 +536,7 @@ export async function removeUserRoles (user_code: string, roleList: string[]) {
   const _payload = roleList.map(role => ({role_code: role}));
   console.log('-->removeUserRoles', user_code, roleList)
   console.log('-->_payload', _payload)
+  console.log('-->_roleList', roleList)
   try {
     const session = await verifySession();
     
@@ -553,8 +554,9 @@ export async function removeUserRoles (user_code: string, roleList: string[]) {
         data: response.data
     }
   } catch (error: unknown) {
-      const errResult = actionErrorHandler(error);
-      return errResult;
+    console.log('-->removeUserRoles.error', error)
+    const errResult = actionErrorHandler(error);
+    return errResult;
   }
 }
 

@@ -131,7 +131,7 @@ export function DialogCreateCurriculum({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Code curriculum */}
               <div className="space-y-1">
-                <Label htmlFor="curriculum_code" className="text-sm font-semibold text-slate-700">
+                <Label htmlFor="curriculum_code" >
                   Code curriculum <span className="text-red-500">*</span>
                 </Label>
                 <Input
@@ -147,7 +147,7 @@ export function DialogCreateCurriculum({
               </div>
 
               {/* Niveau d'étude */}
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label>Niveau d&apos;étude</Label>
                 <Controller
                   name="study_level"
@@ -172,7 +172,7 @@ export function DialogCreateCurriculum({
 
               {/* Nom curriculum */}
               <div className="space-y-1">
-                <Label htmlFor="curriculum_name" className="text-sm font-semibold text-slate-700">
+                <Label htmlFor="curriculum_name" >
                   Nom du curriculum <span className="text-red-500">*</span>
                 </Label>
                 <Input
@@ -187,18 +187,26 @@ export function DialogCreateCurriculum({
                 )}
               </div>
               {/* Statut */}
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label>Statut <span className="text-red-500">*</span></Label>
-                <Select onValueChange={(value) => setValue("status_code", value as any)}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Sélectionner un statut" />
-                  </SelectTrigger>
-                  <SelectContent className="w-full">
-                    <SelectItem value="ACTIVE">Actif</SelectItem>
-                    <SelectItem value="INACTIVE">Inactif</SelectItem>
-                    <SelectItem value="ARCHIVED">Archivé</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Controller
+                  control={control}
+                  name="status_code"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Sélectionner un statut" />
+                      </SelectTrigger>
+                      <SelectContent className="w-full">
+                        <SelectItem value="ACTIVE">Actif</SelectItem>
+                        <SelectItem value="INACTIVE">Inactif</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
                 {errors.status_code && (
                   <p className="text-xs text-red-500">Statut requis</p>
                 )}

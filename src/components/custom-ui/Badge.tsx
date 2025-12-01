@@ -181,7 +181,7 @@ const Badge: React.FC<BadgeProps> = ({
                 <Icon className={style.iconColor} size={sizing.iconSize} />
             )}
             {label !== null && (
-                <span className={`${style.valueColor} font-semibold ${sizing.valueSize}`}>
+                <span className={`${style.valueColor} font-semibold ${sizing.valueSize} whitespace-nowrap`}>
                     {label}
                 </span>
             )}

@@ -340,7 +340,7 @@ const UserDetailPage = () => {
         onConfirm={() => {handleDeactivate(userDetail.user_code)}}
         title={userDetail.status_code === 'ACTIVE' ? "Désactiver l'utilisateur" : "Activer l'utilisateur"}
         description={`"Êtes-vous sûr de vouloir ${userDetail.status_code === 'ACTIVE' ? 'désactiver' : 'activer'}  cet utilisateur ? Cette action peut être annulée ultérieurement."`}
-        confirmLabel="Désactiver"
+        confirmLabel={userDetail.status_code === 'ACTIVE' ? "Désactiver" : "Activer"}
         cancelLabel="Annuler"
         variant={userDetail.status_code === 'ACTIVE' ? 'danger' : 'success'}
         loading={processing}
