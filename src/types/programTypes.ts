@@ -1,3 +1,36 @@
+export interface PrepareSequentialExamReportParams {
+  academic_year_code: string;
+  curriculum_code: string;
+  schedule_code: string;
+  type: "SEQUENTIAL_MODULE" | "DOMAIN" | "PREPARE_SEQUENTIAL_MODULE";
+}
+
+export interface PrepareFinalExamReportParams{
+  curriculum_code: string;
+  academic_year_code: string;
+  type: "DOMAIN";
+
+}
+
+export type VerdictCode ='ADMITTED_NOT_ENROLLED' | 'ENROLLED' | 'PROMOTED' | 'REPEATING' | 'DEFERRED' | 'GRADUATED' | 'EXPELLED' | 'WITHDRAWN' | 'REPORTED';
+export interface Verdict {
+    enrollment_code: string;
+    verdict_code: VerdictCode;
+    mention?: string;
+    jury_notes?: string;
+}
+export interface PublishFinalResultsPayload {
+    academic_year_code: string;
+    curriculum_code: string;
+    verdicts: Verdict[];
+    [property: string]: any; 
+}
+
+
+
+
+
+
 export interface ICreateProgram {
   program_code: string;
   program_name: string;
@@ -432,3 +465,6 @@ export interface IUpdateSessionForm {
   end_time: string;
   academic_year_code: string;
 }
+
+
+
