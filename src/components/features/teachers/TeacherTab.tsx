@@ -194,14 +194,17 @@ const TeacherTab = ({
             <ContentLayout
                 title={`Personnel enseignant`}
                 description="Gestion du corps professoral"
+                contentClassName="px-0 md:px-0"
             >
-                <ResponsiveTable
-                    data={filteredTeachers}
-                    columns={teacherColumns}
-                    paginate={20}
-                    searchKey={["first_name", "last_name", "email"]}
-                    isLoading={isDataLoading}
-                />
+                
+
+                    <ResponsiveTable
+                        data={filteredTeachers}
+                        columns={teacherColumns}
+                        paginate={20}
+                        searchKey={["first_name", "last_name", "email"]}
+                        isLoading={isDataLoading}
+                    />
             </ContentLayout>
             {/* Create Teacher Dialog */}
             <DialogCreateTeacher
