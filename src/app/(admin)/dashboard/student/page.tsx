@@ -330,11 +330,30 @@ const StudentProfileDashboard: React.FC = () => {
       <div className="p-4 md:p-6">
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          <StatCard title='Crédits Validés' value={`${studentProfile.academics.completedCredits}/${studentProfile.academics.totalCredits}`} icon={BookOpen} variant='success' main />
+          <StatCard 
+            title='Crédits Validés' 
+            value={`${studentProfile.academics.completedCredits}/${studentProfile.academics.totalCredits}`} 
+            icon={BookOpen} 
+            variant='success' 
+            main 
+            compact
+           />
 
-          <StatCard title='Solde Scolarité' value={`${formatCurrency(studentProfile.financial.remainingBalance)}`} icon={Wallet} variant='purple' />
+          <StatCard 
+            title='Solde Scolarité' 
+            value={`${formatCurrency(studentProfile.financial.remainingBalance)}`} 
+            icon={Wallet} 
+            variant='purple' 
+            compact
+          />
 
-          <StatCard title='Statut Paiement' value={paymentStatus.message} icon={PaymentIcon} variant='danger' />
+          <StatCard 
+            title='Statut Paiement' 
+            value={paymentStatus.message} 
+            icon={PaymentIcon} 
+            variant='danger' 
+            compact
+          />
         </div>
 
         {/* Main Content */}
@@ -370,7 +389,7 @@ const StudentProfileDashboard: React.FC = () => {
                         <div key={index} className="p-3 bg-gray-50 rounded-lg">
                           <div className="font-medium text-sm">{semester.name}</div>
                           <div className="text-lg font-bold text-blue-600">{semester.gpa}/20</div>
-                          <Badge size='sm' value={semester.status} label={semester.status} icon={CheckCircle} />
+                          <Badge size='sm' className="[&>span]:!text-xs" value={semester.status} label={semester.status} icon={CheckCircle} />
                         </div>
                       ))}
                     </div>
@@ -411,59 +430,64 @@ const StudentProfileDashboard: React.FC = () => {
                 <CardTitle>Prochaines Échéances</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                    <div className="flex items-center space-x-3 justify-between">
-                      <Calendar className="w-5 h-5 text-yellow-600" />
-                      <div>
-                        <div className="font-medium">Paiement Scolarité</div>
-                        <div className="text-sm text-gray-600">Échéance: {new Date(studentProfile.financial.nextPaymentDue).toLocaleDateString('fr-FR')}</div>
-                      </div>
+               <div className="space-y-4">
+                  <StatCard
+                    title="Paiement Scolarité"
+                    value={formatCurrency(studentProfile.financial.remainingBalance)}
+                    icon={Calendar}
+                    variant="warning"
+                    compact
+                    className="w-full"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mt-1">
+                      {/* Due date */}
+                      <span className="text-xs text-gray-500">
+                        Échéance: {new Date(studentProfile.financial.nextPaymentDue).toLocaleDateString('fr-FR')}
+                      </span>
+
+                      {/* Pay button */}
+                      <Button
+                        size="sm"
+                        variant="info"
+                        className="mt-2 sm:mt-0"
+                      >
+                        Payer maintenant
+                      </Button>
                     </div>
-                    <div className="text-right">
-                      <div className="font-bold text-yellow-600">{formatCurrency(studentProfile.financial.remainingBalance)}</div>
-                      <Button size="sm" className="mt-2">Payer maintenant</Button>
-                    </div>
-                  </div>
+                  </StatCard>
                 </div>
+
+              
               </CardContent>
             </Card>
 
             {/* Prochaine session rapide */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Clock className="w-5 h-5 mr-2" />
-                  Prochaine Session
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {studentProfile.nextSessions.length > 0 && (
-                  <div className="flex items-center justify-between p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                    <div className="flex items-center space-x-4">
-                      <div className="p-3 bg-blue-100 rounded-lg">
-                        <BookOpen className="w-6 h-6 text-blue-600" />
-                      </div>
-                      <div>
-                        <div className="font-semibold text-lg">{studentProfile.nextSessions[0].title}</div>
-                        <div className="text-sm text-gray-600 mt-1">
-                          {formatSessionDate(studentProfile.nextSessions[0].date)}
-                        </div>
-                        <div className="text-sm text-gray-600 mt-1">
-                          {studentProfile.nextSessions[0].startTime} - {studentProfile.nextSessions[0].endTime} • {studentProfile.nextSessions[0].room}
-                        </div>
-                        <div className="text-sm text-gray-600 mt-1">
-                          Enseignant: {studentProfile.nextSessions[0].teacher}
-                        </div>
-                      </div>
+            <StatCard
+              title="Prochaine Session"
+              value={studentProfile.nextSessions.length > 0 ? studentProfile.nextSessions[0].title : "Aucune"}
+              icon={Clock}
+              variant="info"
+              compact
+              className="w-full"
+            >
+              {studentProfile.nextSessions.length > 0 && (
+                <div className="mt-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div className="text-xs text-gray-500 space-y-1">
+                    <div>{formatSessionDate(studentProfile.nextSessions[0].date)}</div>
+                    <div>
+                      {studentProfile.nextSessions[0].startTime} - {studentProfile.nextSessions[0].endTime} • {studentProfile.nextSessions[0].room}
                     </div>
-                    <Button size="sm" variant="outline">
-                      Voir détails
-                    </Button>
+                    <div>Enseignant: {studentProfile.nextSessions[0].teacher}</div>
                   </div>
-                )}
-              </CardContent>
-            </Card>
+
+                  <Button size="sm" variant="outline" className="mt-2 sm:mt-0">
+                    Voir détails
+                  </Button>
+                </div>
+              )}
+            </StatCard>
+
+
           </TabsContent>
 
           {/* Emploi du Temps avec FullCalendar */}
@@ -617,7 +641,7 @@ const StudentProfileDashboard: React.FC = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="text-center p-4 bg-blue-50 rounded-lg">
+                    {/* <div className="text-center p-4 bg-blue-50 rounded-lg">
                       <div className="text-2xl font-bold text-blue-600">{formatCurrency(studentProfile.financial.totalFees)}</div>
                       <div className="text-sm text-gray-600">Frais totaux</div>
                     </div>
@@ -628,7 +652,28 @@ const StudentProfileDashboard: React.FC = () => {
                     <div className="text-center p-4 bg-red-50 rounded-lg">
                       <div className="text-2xl font-bold text-red-600">{formatCurrency(studentProfile.financial.remainingBalance)}</div>
                       <div className="text-sm text-gray-600">Solde restant</div>
-                    </div>
+                    </div> */}
+                    <StatCard
+                      title=""
+                      value={formatCurrency(studentProfile.financial.totalFees)}
+                      variant="info"
+                      children="Frais totaux"
+                      compact
+                    />
+                    <StatCard
+                      title=""
+                      value={formatCurrency(studentProfile.financial.paidAmount)}
+                      variant="success"
+                      children="Montant payé"
+                      compact
+                    />
+                    <StatCard
+                      title=""
+                      value={formatCurrency(studentProfile.financial.remainingBalance)}
+                      variant="danger"
+                      children="Solde restant"
+                      compact
+                    />
                   </div>
                   <div className="mt-6">
                     <Progress value={(studentProfile.financial.paidAmount / studentProfile.financial.totalFees) * 100} className="h-2" />
@@ -642,7 +687,7 @@ const StudentProfileDashboard: React.FC = () => {
               </Card>
 
               {/* Historique des transactions */}
-              <Card>
+              {/* <Card>
                 <CardHeader>
                   <CardTitle>Historique des Transactions</CardTitle>
                 </CardHeader>
@@ -673,7 +718,41 @@ const StudentProfileDashboard: React.FC = () => {
                     ))}
                   </div>
                 </CardContent>
+              </Card> */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Historique des Transactions</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {studentProfile.financial.transactions.map((transaction) => (
+                      <StatCard
+                        key={transaction.id}
+                        title={transaction.description}
+                        value={formatCurrency(Math.abs(transaction.amount))}
+                        icon={transaction.type === 'PAYMENT' ? CreditCard : DollarSign}
+                        variant={transaction.type === 'PAYMENT' ? 'danger' : 'success'}
+                        compact
+                        className="w-full"
+                      >
+                        <div className="flex items-center justify-between mt-1">
+                          <span className="text-xs text-gray-500">
+                            {new Date(transaction.date).toLocaleDateString('fr-FR')}
+                          </span>
+                          <Badge
+                            size="sm"
+                            value={transaction.status}
+                            label={transaction.status}
+                            icon={CheckCircle}
+                            className="[&>span]:!text-xs"
+                          />
+                        </div>
+                      </StatCard>
+                    ))}
+                  </div>
+                </CardContent>
               </Card>
+
             </div>
           </TabsContent>
         </Tabs>

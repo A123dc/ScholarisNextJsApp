@@ -24,6 +24,8 @@ import { Avatar } from '@/components/custom-ui/Avatar';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
+import { DatePicker } from '@/components/DatePicker';
+import { ConfirmActionDialog } from '@/components/ConfirmActionDialog';
 
 // Types étendus
 interface JobOffer {
@@ -405,12 +407,12 @@ const JobDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) =
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
           <div className="flex items-start justify-between">
             <div className="flex-1">
-              <DialogTitle className="text-2xl font-bold">{job.title}</DialogTitle>
-              <DialogDescription className="text-base mt-2 flex items-center gap-4 flex-wrap">
+              <DialogTitle className="text-left text-2xl font-bold text-slate-900">{job.title}</DialogTitle>
+              <DialogDescription className="text-left text-sm text-slate-500 mt-1">
                 <span className="flex items-center gap-1.5">
                   <Building className="w-4 h-4" />
                   {job.department}
@@ -419,10 +421,10 @@ const JobDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) =
                   <MapPin className="w-4 h-4" />
                   {job.location}
                 </span>
-                <span className="flex items-center gap-1.5">
+                {/* <span className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4" />
                   {job.contractType}
-                </span>
+                </span> */}
               </DialogDescription>
             </div>
             <Badge className={`${statusConfig[job.status].color} px-3 py-1.5 flex items-center gap-1.5`}>
@@ -432,7 +434,8 @@ const JobDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) =
           </div>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
+        <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+          <form className="space-y-4">
           {/* Stats rapides */}
           <div className="grid grid-cols-3 gap-4">
             <Card className="border-2 hover:border-blue-200 transition-colors">
@@ -596,26 +599,28 @@ const JobDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) =
               </CardContent>
             </Card>
           )}
+          </form>
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Fermer</Button>
-          <Button variant="outline" className="gap-2">
-            <Download className="w-4 h-4" />
-            Exporter PDF
-          </Button>
-          {job.status === 'published' && (
-            <Button className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700">
-              <ExternalLink className="w-4 h-4" />
-              Voir l'offre publique
-            </Button>
-          )}
+        <DialogFooter className="p-6 md:p-6 border-t border-slate-200 bg-slate-50">
+            <div className="flex items-center space-x-3 justify-end">
+              <Button variant="outline" onClick={() => onOpenChange(false)}>Fermer</Button>
+              <Button variant="outline" className="gap-2">
+                <Download className="w-4 h-4" />
+                Exporter PDF
+              </Button>
+              {job.status === 'published' && (
+                <Button className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700">
+                  <ExternalLink className="w-4 h-4" />
+                  Voir l'offre publique
+                </Button>
+              )}
+            </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 };
-
 // Dialog de formulaire amélioré
 const JobFormDialog: React.FC<{ 
   open: boolean; 
@@ -657,215 +662,231 @@ const JobFormDialog: React.FC<{
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
-          {/* Section 1: Informations de base */}
-          <div>
+<div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+    {/* Section 1: Informations de base */}
+    <form className="space-y-4">
+        <div>
+            {/* Titre du poste - Always full width */}
             <div className="space-y-2">
-              <Label htmlFor="title" className="text-sm font-semibold">
-                Titre du poste *
-              </Label>
-              <Input 
-                id="title" 
-                value={formData.title} 
-                onChange={(e) => updateField('title', e.target.value)}
-                placeholder="ex: Enseignant Senior en Sciences Infirmières"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="department" className="text-sm font-semibold">
-                  Département *
+                <Label htmlFor="title" className="text-sm font-semibold">
+                    Titre du poste *
                 </Label>
-                <Select value={formData.department} onValueChange={(value) => updateField('department', value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Département Infirmier">Département Infirmier</SelectItem>
-                    <SelectItem value="Département Médical">Département Médical</SelectItem>
-                    <SelectItem value="Département Pharmacie">Département Pharmacie</SelectItem>
-                    <SelectItem value="Département Dentaire">Département Dentaire</SelectItem>
-                    <SelectItem value="Département Sciences de Laboratoire">Sciences de Laboratoire</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+                <Input 
+                    id="title" 
+                    value={formData.title} 
+                    onChange={(e) => updateField('title', e.target.value)}
+                    placeholder="ex: Enseignant Senior en Sciences Infirmières"
+                />
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="jobType" className="text-sm font-semibold">
-                  Type de poste *
+            {/* Département & Type de poste: Changed to grid-cols-1 */}
+            <div className="grid grid-cols-1 gap-4"> 
+                {/* Département */}
+                <div className="space-y-2">
+                    <Label htmlFor="department" className="text-sm font-semibold">
+                        Département *
+                    </Label>
+                    <Select value={formData.department} onValueChange={(value) => updateField('department', value)}>
+                        <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Sélectionner" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="Département Infirmier">Département Infirmier</SelectItem>
+                            <SelectItem value="Département Médical">Département Médical</SelectItem>
+                            <SelectItem value="Département Pharmacie">Département Pharmacie</SelectItem>
+                            <SelectItem value="Département Dentaire">Département Dentaire</SelectItem>
+                            <SelectItem value="Département Sciences de Laboratoire">Sciences de Laboratoire</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                {/* Type de poste */}
+                <div className="space-y-2">
+                    <Label htmlFor="jobType" className="text-sm font-semibold">
+                        Type de poste *
+                    </Label>
+                    <Select value={formData.jobType} onValueChange={(value) => updateField('jobType', value)}>
+                        <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Sélectionner" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="permanent">Permanent</SelectItem>
+                            <SelectItem value="vacataire">Vacataire</SelectItem>
+                            <SelectItem value="contractuel">Contractuel</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+
+            {/* Localisation - Always full width */}
+            <div className="space-y-2">
+                <Label htmlFor="location" className="text-sm font-semibold">
+                    Localisation *
                 </Label>
-                <Select value={formData.jobType} onValueChange={(value) => updateField('jobType', value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="permanent">Permanent</SelectItem>
-                    <SelectItem value="vacataire">Vacataire</SelectItem>
-                    <SelectItem value="contractuel">Contractuel</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+                <Input 
+                    id="location" 
+                    value={formData.location} 
+                    onChange={(e) => updateField('location', e.target.value)}
+                    placeholder="ex: Yaoundé, Cameroun"
+                />
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="location" className="text-sm font-semibold">
-                Localisation *
-              </Label>
-              <Input 
-                id="location" 
-                value={formData.location} 
-                onChange={(e) => updateField('location', e.target.value)}
-                placeholder="ex: Yaoundé, Cameroun"
-              />
-            </div>
-          </div>
-
-          {/* Section 2: Détails du poste */}
-          <div>
-            <div className="space-y-2">
-              <Label htmlFor="description" className="text-sm font-semibold">
-                Description du poste *
-              </Label>
-              <Textarea 
-                id="description" 
-                value={formData.description} 
-                onChange={(e) => updateField('description', e.target.value)}
-                rows={5}
-                placeholder="Décrivez le poste, le contexte, les missions principales..."
-                className="resize-none"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="contractType" className="text-sm font-semibold">
-                  Type de contrat *
-                </Label>
-                <Select value={formData.contractType} onValueChange={(value) => updateField('contractType', value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="CDI">CDI</SelectItem>
-                    <SelectItem value="CDD">CDD</SelectItem>
-                    <SelectItem value="Vacation">Vacation</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="experience" className="text-sm font-semibold">
-                  Expérience requise *
-                </Label>
-                <Select value={formData.experience} onValueChange={(value) => updateField('experience', value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="0-2 ans">0-2 ans</SelectItem>
-                    <SelectItem value="3-5 ans">3-5 ans</SelectItem>
-                    <SelectItem value="5+ ans">5+ ans</SelectItem>
-                    <SelectItem value="7+ ans">7+ ans</SelectItem>
-                    <SelectItem value="10+ ans">10+ ans</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="urgency" className="text-sm font-semibold">
-                  Niveau d'urgence *
-                </Label>
-                <Select value={formData.urgency} onValueChange={(value) => updateField('urgency', value)}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="low">Faible</SelectItem>
-                    <SelectItem value="medium">Moyenne</SelectItem>
-                    <SelectItem value="high">Haute</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="deadline" className="text-sm font-semibold">
-                Date limite de candidature *
-              </Label>
-              <Input 
-                id="deadline" 
-                type="date" 
-                value={formData.deadline} 
-                onChange={(e) => updateField('deadline', e.target.value)}
-              />
-            </div>
-          </div>
-
-          {/* Section 3: Exigences et Responsabilités */}
-          <div>
-            <div className="space-y-2">
-              <Label htmlFor="requirements" className="text-sm font-semibold">
-                Exigences et qualifications *
-              </Label>
-              <Textarea 
-                id="requirements"
-                value={formData.requirements}
-                onChange={(e) => updateField('requirements', e.target.value)}
-                rows={6}
-                placeholder="Listez les exigences (une par ligne)&#10;ex:&#10;- Doctorat en Sciences Infirmières&#10;- 5+ ans d'expérience en enseignement&#10;- Publications scientifiques&#10;- Maîtrise du français et de l'anglais"
-                className="font-mono text-sm resize-none"
-              />
-              <p className="text-xs text-muted-foreground">Utilisez des tirets (-) pour créer une liste</p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="responsibilities" className="text-sm font-semibold">
-                Responsabilités principales *
-              </Label>
-              <Textarea 
-                id="responsibilities"
-                value={formData.responsibilities}
-                onChange={(e) => updateField('responsibilities', e.target.value)}
-                rows={6}
-                placeholder="Listez les responsabilités (une par ligne)&#10;ex:&#10;- Dispenser des cours théoriques et pratiques&#10;- Superviser les stages cliniques&#10;- Encadrer les mémoires de fin d'études&#10;- Participer aux activités de recherche"
-                className="font-mono text-sm resize-none"
-              />
-            </div>
-          </div>
         </div>
 
-        <Separator />
+        {/* Section 2: Détails du poste */}
+        <div>
+            {/* Description du poste - Always full width */}
+            <div className="space-y-2">
+                <Label htmlFor="description" className="text-sm font-semibold">
+                    Description du poste *
+                </Label>
+                <Textarea 
+                    id="description" 
+                    value={formData.description} 
+                    onChange={(e) => updateField('description', e.target.value)}
+                    rows={5}
+                    placeholder="Décrivez le poste, le contexte, les missions principales..."
+                    className="resize-none"
+                />
+            </div>
 
-        <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
-          <Button 
-            variant="outline" 
-            onClick={() => onOpenChange(false)}
-            className="w-full sm:w-auto"
-          >
-            Annuler
-          </Button>
-          {!job && (
+            {/* Contract Type, Experience, Urgency: Changed to grid-cols-1 */}
+            <div className="grid grid-cols-1 gap-4"> 
+                {/* Type de contrat */}
+                <div className="space-y-2">
+                    <Label htmlFor="contractType" className="text-sm font-semibold">
+                        Type de contrat *
+                    </Label>
+                    <Select value={formData.contractType} onValueChange={(value) => updateField('contractType', value)}>
+                        <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Sélectionner" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="CDI">CDI</SelectItem>
+                            <SelectItem value="CDD">CDD</SelectItem>
+                            <SelectItem value="Vacation">Vacation</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                {/* Expérience requise */}
+                <div className="space-y-2">
+                    <Label htmlFor="experience" className="text-sm font-semibold">
+                        Expérience requise *
+                    </Label>
+                    <Select value={formData.experience} onValueChange={(value) => updateField('experience', value)}>
+                        <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Sélectionner" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="0-2 ans">0-2 ans</SelectItem>
+                            <SelectItem value="3-5 ans">3-5 ans</SelectItem>
+                            <SelectItem value="5+ ans">5+ ans</SelectItem>
+                            <SelectItem value="7+ ans">7+ ans</SelectItem>
+                            <SelectItem value="10+ ans">10+ ans</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                {/* Niveau d'urgence */}
+                <div className="space-y-2">
+                    <Label htmlFor="urgency" className="text-sm font-semibold">
+                        Niveau d'urgence *
+                    </Label>
+                    <Select value={formData.urgency} onValueChange={(value) => updateField('urgency', value)}>
+                        <SelectTrigger className="w-full">
+                            <SelectValue />
+                        </SelectTrigger >
+                        <SelectContent>
+                            <SelectItem value="low">Faible</SelectItem>
+                            <SelectItem value="medium">Moyenne</SelectItem>
+                            <SelectItem value="high">Haute</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+
+            {/* Date limite - Always full width */}
+            <div className="space-y-2">
+                <Label htmlFor="deadline" className="text-sm font-semibold">
+                    Date limite de candidature *
+                </Label>
+                <Input 
+                    id="deadline" 
+                    type="date" 
+                    value={formData.deadline} 
+                    onChange={(e) => updateField('deadline', e.target.value)}
+                />
+            </div>
+        </div>
+
+        {/* Section 3: Exigences et Responsabilités - Always full width */}
+        <div>
+            <div className="space-y-2">
+                <Label htmlFor="requirements" className="text-sm font-semibold">
+                    Exigences et qualifications *
+                </Label>
+                <Textarea 
+                    id="requirements"
+                    value={formData.requirements}
+                    onChange={(e) => updateField('requirements', e.target.value)}
+                    rows={6}
+                    placeholder="Listez les exigences (une par ligne)&#10;ex:&#10;- Doctorat en Sciences Infirmières&#10;- 5+ ans d'expérience en enseignement&#10;- Publications scientifiques&#10;- Maîtrise du français et de l'anglais"
+                    className="font-mono text-sm resize-none"
+                />
+                {/* <p className="text-xs text-muted-foreground">Utilisez des tirets (-) pour créer une liste</p> */}
+            </div>
+
+            <div className="space-y-2">
+                <Label htmlFor="responsibilities" className="text-sm font-semibold">
+                    Responsabilités principales *
+                </Label>
+                <Textarea 
+                    id="responsibilities"
+                    value={formData.responsibilities}
+                    onChange={(e) => updateField('responsibilities', e.target.value)}
+                    rows={6}
+                    placeholder="Listez les responsabilités (une par ligne)&#10;ex:&#10;- Dispenser des cours théoriques et pratiques&#10;- Superviser les stages cliniques&#10;- Encadrer les mémoires de fin d'études&#10;- Participer aux activités de recherche"
+                    className="font-mono text-sm resize-none"
+                />
+            </div>
+        </div>
+    </form>
+</div>
+         <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+          <div className="flex items-center space-x-3 justify-end">
             <Button 
               variant="outline" 
-              className="gap-2 w-full sm:w-auto"
+              onClick={() => onOpenChange(false)}
+              className="w-full sm:w-auto"
             >
-              <FileText className="w-4 h-4" />
-              Sauvegarder comme brouillon
+              Annuler
             </Button>
-          )}
-          <Button 
-            onClick={handleSubmit}
-            className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 w-full sm:w-auto"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            {job ? 'Mettre à jour' : 'Publier l\'offre'}
-          </Button>
+            {!job && (
+              <Button 
+                variant="outline" 
+                className="gap-2 w-full sm:w-auto"
+              >
+                <FileText className="w-4 h-4" />
+                Sauvegarder comme brouillon
+              </Button>
+            )}
+            <Button 
+              onClick={handleSubmit}
+              className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 w-full sm:w-auto"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              {job ? 'Mettre à jour' : 'Publier l\'offre'}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 };
+
+
+
+
 
 // Dialog de détail de candidature - Premium
 const ApplicationDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void; application: Application | null }> = ({ open, onOpenChange, application }) => {
@@ -891,12 +912,12 @@ const ApplicationDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
           <div className="flex items-start justify-between">
             <div className="flex-1">
-              <DialogTitle className="text-2xl font-bold">{application.candidateName}</DialogTitle>
-              <DialogDescription className="text-base mt-2">
+              <DialogTitle className="text-left text-2xl font-bold text-slate-900">{application.candidateName}</DialogTitle>
+              <DialogDescription className="text-left text-sm text-slate-500 mt-1">
                 Candidature pour: <span className="font-semibold text-foreground">{application.jobTitle}</span>
               </DialogDescription>
             </div>
@@ -906,7 +927,8 @@ const ApplicationDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
           </div>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
+        <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+          <form className="space-y-4">
           {/* En-tête du candidat */}
           <Card className="border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50">
             <CardContent className="pt-6">
@@ -973,46 +995,55 @@ const ApplicationDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
             </CardContent>
           </Card>
 
-          {/* Stats rapides */}
-          <div className="grid grid-cols-4 gap-4">
-            <Card className="border-2 hover:border-blue-300 transition-all hover:shadow-lg">
-              <CardContent className="pt-6 text-center">
-                <Clock className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-                <p className="text-sm text-muted-foreground">Soumise le</p>
-                <p className="font-semibold mt-1">{new Date(application.submittedAt).toLocaleDateString('fr-FR')}</p>
-              </CardContent>
-            </Card>
-
-            {application.evaluations && (
-              <Card className="border-2 hover:border-purple-300 transition-all hover:shadow-lg">
-                <CardContent className="pt-6 text-center">
-                  <Award className="w-8 h-8 text-purple-600 mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">Évaluations</p>
-                  <p className="font-semibold mt-1 text-2xl">{application.evaluations.length}</p>
-                </CardContent>
-              </Card>
-            )}
-
-            {application.interviews && (
-              <Card className="border-2 hover:border-green-300 transition-all hover:shadow-lg">
-                <CardContent className="pt-6 text-center">
-                  <Video className="w-8 h-8 text-green-600 mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">Entretiens</p>
-                  <p className="font-semibold mt-1 text-2xl">{application.interviews.length}</p>
-                </CardContent>
-              </Card>
-            )}
-
-            {application.availabilityDate && (
-              <Card className="border-2 hover:border-orange-300 transition-all hover:shadow-lg">
-                <CardContent className="pt-6 text-center">
-                  <Calendar className="w-8 h-8 text-orange-600 mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">Disponible</p>
-                  <p className="font-semibold mt-1">{new Date(application.availabilityDate).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' })}</p>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+            {/* Stats rapides */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4"> {/* Ajustement du layout pour la réactivité */}
+                
+                {/* Soumise le */}
+                <StatCard
+                    title="Soumise le"
+                    value={new Date(application.submittedAt).toLocaleDateString('fr-FR')}
+                    icon={Clock}
+                    variant="info"
+                    compact={true}
+                    className="hover:shadow-md transition-shadow"
+                />
+                
+                {/* Évaluations */}
+                {application.evaluations && (
+                    <StatCard
+                        title="Évaluations"
+                        value={application.evaluations.length}
+                        icon={Award}
+                        variant="purple"
+                        compact={true}
+                        className="hover:shadow-md transition-shadow"
+                    />
+                )}
+                
+                {/* Entretiens */}
+                {application.interviews && (
+                    <StatCard
+                        title="Entretiens"
+                        value={application.interviews.length}
+                        icon={Video}
+                        variant="success"
+                        compact={true}
+                        className="hover:shadow-md transition-shadow"
+                    />
+                )}
+                
+                {/* Disponible */}
+                {application.availabilityDate && (
+                    <StatCard
+                        title="Disponible"
+                        value={new Date(application.availabilityDate).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' })}
+                        icon={Calendar}
+                        variant="warning"
+                        compact={true}
+                        className="hover:shadow-md transition-shadow"
+                    />
+                )}
+            </div>
 
           <div className="grid grid-cols-3 gap-6">
             {/* Colonne gauche - Informations */}
@@ -1224,17 +1255,22 @@ const ApplicationDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
 
             {/* Colonne droite - Actions */}
             <div className="space-y-6">
-              {/* Gestion du statut */}
-              <Card className="border-2 border-purple-200">
-                <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5 text-purple-600" />
-                    Gestion de candidature
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="pt-6 space-y-4">
+              {/* --- StatCard remplacant l'ancienne Card --- */}
+              <StatCard
+                title="Gestion de candidature"
+                value=""
+                icon={BarChart3}
+                variant="purple"
+                main={false} 
+              >
+                <div className="space-y-4 mt-4">
+
+                  {/* Statut */}
                   <div className="space-y-2">
-                    <Label className="text-xs font-semibold uppercase tracking-wide">Statut actuel</Label>
+                    <Label className="text-xs font-semibold uppercase tracking-wide">
+                      Statut actuel
+                    </Label>
+
                     <Select value={selectedStatus} onValueChange={setSelectedStatus}>
                       <SelectTrigger className="h-11">
                         <SelectValue />
@@ -1255,134 +1291,140 @@ const ApplicationDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
                     </Select>
                   </div>
 
-                  <Button 
+                  {/* Bouton */}
+                  <Button
                     className="w-full gap-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
-                    size="lg"
+                    size="sm"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
                     Mettre à jour le statut
                   </Button>
-                </CardContent>
-              </Card>
+                </div>
+              </StatCard>
 
               {/* Actions rapides */}
-              <Card className="border-2 border-blue-200">
-                <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Zap className="w-5 h-5 text-blue-600" />
-                    Actions rapides
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="pt-6 space-y-3">
+              <StatCard
+              title="Actions rapides"
+              value=""
+              variant="info"
+              main={false}
+              icon={Zap}
+              // compact
+            >
+              {/* All your previous content goes here */}
+              <div className="pt-4 space-y-3">
+
+                <Button 
+                  className="w-fit justify-start gap-3 h-12 hover:bg-blue-50 transition-colors " 
+                  variant="outline"
+                  onClick={() => setShowInterviewForm(true)}
+                >
+                  <div className=" bg-blue-100 rounded-lg ">
+                    <Calendar className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <span className="font-medium">Planifier entretien</span>
+                </Button>
+
+                <Button 
+                  className="w-fit  justify-start gap-3 h-12 hover:bg-purple-50 transition-colors" 
+                  variant="outline"
+                  onClick={() => setShowEvaluationForm(true)}
+                >
+                  <div className=" bg-purple-100 rounded-lg">
+                    <Award className="w-4 h-4 text-purple-600" />
+                  </div>
+                  <span className="font-medium">Ajouter évaluation</span>
+                </Button>
+
+                <Button 
+                  className="w-fit  justify-start gap-3 h-12 hover:bg-green-50 transition-colors" 
+                  variant="outline"
+                >
+                  <div className=" bg-green-100 rounded-lg">
+                    <Mail className="w-4 h-4 text-green-600" />
+                  </div>
+                  <span className="font-medium">Envoyer email</span>
+                </Button>
+
+                <Button 
+                  className="w-fit justify-start gap-3 h-12 hover:bg-orange-50 transition-colors" 
+                  variant="outline"
+                >
+                  <div className=" bg-orange-100 rounded-lg">
+                    <Download className="w-4 h-4 text-orange-600" />
+                  </div>
+                  <span className="font-medium">Télécharger CV</span>
+                </Button>
+
+                <Separator className="my-4" />
+
+                {/* {application.status === 'accepted' && (
                   <Button 
-                    className="w-full justify-start gap-3 h-12 hover:bg-blue-50 transition-colors" 
-                    variant="outline"
-                    onClick={() => setShowInterviewForm(true)}
+                    className="w-full gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
+                    size="lg"
                   >
-                    <div className="p-1.5 bg-blue-100 rounded-lg">
-                      <Calendar className="w-4 h-4 text-blue-600" />
-                    </div>
-                    <span className="font-medium">Planifier entretien</span>
+                    <UserPlus className="w-4 h-4" />
+                    Intégrer au personnel
                   </Button>
+                )} */}
 
-                  <Button 
-                    className="w-full justify-start gap-3 h-12 hover:bg-purple-50 transition-colors" 
-                    variant="outline"
-                    onClick={() => setShowEvaluationForm(true)}
-                  >
-                    <div className="p-1.5 bg-purple-100 rounded-lg">
-                      <Award className="w-4 h-4 text-purple-600" />
-                    </div>
-                    <span className="font-medium">Ajouter évaluation</span>
-                  </Button>
-
-                  <Button 
-                    className="w-full justify-start gap-3 h-12 hover:bg-green-50 transition-colors" 
-                    variant="outline"
-                  >
-                    <div className="p-1.5 bg-green-100 rounded-lg">
-                      <Mail className="w-4 h-4 text-green-600" />
-                    </div>
-                    <span className="font-medium">Envoyer email</span>
-                  </Button>
-
-                  <Button 
-                    className="w-full justify-start gap-3 h-12 hover:bg-orange-50 transition-colors" 
-                    variant="outline"
-                  >
-                    <div className="p-1.5 bg-orange-100 rounded-lg">
-                      <Download className="w-4 h-4 text-orange-600" />
-                    </div>
-                    <span className="font-medium">Télécharger CV</span>
-                  </Button>
-
-                  <Separator className="my-4" />
-
-                  {application.status === 'accepted' && (
+                {application.status !== 'rejected' && application.status !== 'accepted' && (
+                  <>
                     <Button 
                       className="w-full gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
-                      size="lg"
+                      size="sm"
                     >
-                      <UserPlus className="w-4 h-4" />
-                      Intégrer au personnel
+                      Accepter la candidature
                     </Button>
-                  )}
 
-                  {application.status !== 'rejected' && application.status !== 'accepted' && (
-                    <>
-                      <Button 
-                        className="w-full gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
-                        size="lg"
-                      >
-                        <CheckCircle2 className="w-4 h-4" />
-                        Accepter la candidature
-                      </Button>
+                    <Button 
+                      variant="destructive" 
+                      className="w-full gap-2"
+                      size="sm"
+                    >
+                      Refuser la candidature
+                    </Button>
+                  </>
+                )}
 
-                      <Button 
-                        variant="destructive" 
-                        className="w-full gap-2"
-                        size="lg"
-                      >
-                        <XCircle className="w-4 h-4" />
-                        Refuser la candidature
-                      </Button>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
+              </div>
+              </StatCard>
+
 
               {/* Notes internes */}
-              <Card className="border-2 border-yellow-200">
-                <CardHeader className="bg-gradient-to-r from-yellow-50 to-amber-50">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <MessageSquare className="w-5 h-5 text-yellow-600" />
-                    Notes internes
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="pt-6 space-y-3">
-                  <Textarea 
-                    placeholder="Ajoutez des notes sur cette candidature..."
-                    rows={4}
-                    defaultValue={application.notes}
-                  />
-                  <Button size="sm" className="w-full gap-2">
-                    <CheckCircle2 className="w-4 h-4" />
-                    Sauvegarder les notes
-                  </Button>
-                </CardContent>
-              </Card>
+             <StatCard
+                title="Notes internes"
+                value=""
+                icon={MessageSquare}
+                variant="warning"
+                main={false}
+                className="border border-yellow-200"
+              >
+              <div className="space-y-3 mt-3">
+                <Textarea
+                  placeholder="Ajoutez des notes sur cette candidature..."
+                  rows={4}
+                  defaultValue={application.notes}
+                />
+
+                <Button size="sm" className="w-full gap-2">
+                  Sauvegarder les notes
+                </Button>
+              </div>
+            </StatCard>
+
             </div>
           </div>
+          </form>
         </div>
 
-        <Separator />
-
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Fermer</Button>
-          <Button variant="outline" className="gap-2">
-            <Download className="w-4 h-4" />
-            Exporter le dossier
-          </Button>
+       <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+        <div className="flex items-center space-x-3 justify-end">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>Fermer</Button>
+            <Button variant="outline" className="gap-2">
+              <Download className="w-4 h-4" />
+              Exporter le dossier
+            </Button>
+        </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1393,19 +1435,19 @@ const ApplicationDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
 const EvaluationFormDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void }> = ({ open, onOpenChange }) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold flex items-center gap-2">
-            <Award className="w-6 h-6 text-orange-600" />
+      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+          <DialogTitle className="text-left text-2xl font-bold text-slate-900">
             Nouvelle évaluation
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-left text-sm text-slate-500 mt-1">
             Évaluez le candidat selon plusieurs critères
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
-          <div className="grid grid-cols-2 gap-4">
+        <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+          <form className="space-y-4">
+          <div className="grid grid-cols-1 gap-4">
             <div className="space-y-2">
               <Label>Évaluateur *</Label>
               <Input placeholder="Votre nom complet" />
@@ -1447,14 +1489,17 @@ const EvaluationFormDialog: React.FC<{ open: boolean; onOpenChange: (open: boole
               💡 Cette évaluation sera visible par tous les membres du comité de recrutement
             </p>
           </div>
+          </form>
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
-          <Button className="gap-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700">
-            <CheckCircle2 className="w-4 h-4" />
-            Enregistrer l'évaluation
-          </Button>
+        <DialogFooter className="p-4 md:p-3.5 border-t border-slate-200 bg-slate-50">
+          <div className="flex items-center space-x-3 justify-end">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
+            <Button className="gap-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700">
+              <CheckCircle2 className="w-4 h-4" />
+              Enregistrer l'évaluation
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1465,96 +1510,113 @@ const EvaluationFormDialog: React.FC<{ open: boolean; onOpenChange: (open: boole
 const InterviewFormDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void }> = ({ open, onOpenChange }) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold flex items-center gap-2">
-            <Video className="w-6 h-6 text-blue-600" />
+      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+          <DialogTitle className="text-left text-2xl font-bold text-slate-900">
+            {/* <Video className="w-6 h-6 text-blue-600" /> */}
             Planifier un entretien
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-left text-sm text-slate-500 mt-1">
             Organisez un entretien avec le candidat
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Type d'entretien *</Label>
-              <Select>
-                <SelectTrigger>
-                  <SelectValue placeholder="Sélectionner" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="phone">
-                    <div className="flex items-center gap-2">
-                      <Phone className="w-4 h-4" />
-                      Téléphonique
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="video">
-                    <div className="flex items-center gap-2">
-                      <Video className="w-4 h-4" />
-                      Visioconférence
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="onsite">
-                    <div className="flex items-center gap-2">
-                      <Building className="w-4 h-4" />
-                      Sur site
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+        <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+         
+         <form className="space-y-4">
+            {/* Type + Interviewer (Full width) */}
+            <div className="grid grid-cols-1 gap-4">
+              <div className="space-y-2 w-full">
+                <Label>Type d'entretien *</Label>
+                <Select>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Sélectionner" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="phone">
+                      <div className="flex items-center gap-2">
+                        <Phone className="w-4 h-4" />
+                        Téléphonique
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="video">
+                      <div className="flex items-center gap-2">
+                        <Video className="w-4 h-4" />
+                        Visioconférence
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="onsite">
+                      <div className="flex items-center gap-2">
+                        <Building className="w-4 h-4" />
+                        Sur site
+                      </div>
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-            <div className="space-y-2">
-              <Label>Intervieweur(s) *</Label>
-              <Input placeholder="Nom de l'intervieweur" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Date *</Label>
-              <Input type="date" />
-            </div>
-            <div className="space-y-2">
-              <Label>Heure *</Label>
-              <Input type="time" />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label>Lieu / Lien de réunion</Label>
-            <Input placeholder="ex: https://meet.google.com/xxx ou Salle A, Bâtiment principal" />
-          </div>
-
-          <div className="space-y-2">
-            <Label>Notes / Agenda</Label>
-            <Textarea 
-              rows={4}
-              placeholder="Points à aborder lors de l'entretien..."
-            />
-          </div>
-
-          <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
-            <div className="flex items-center gap-3">
-              <Mail className="w-5 h-5 text-green-600" />
-              <div>
-                <p className="font-medium text-sm text-green-900">Envoyer une invitation</p>
-                <p className="text-xs text-green-700">Email automatique au candidat</p>
+              <div className="space-y-2 w-full">
+                <Label>Intervieweur(s) *</Label>
+                <Input className="w-full" placeholder="Nom de l'intervieweur" />
               </div>
             </div>
-            <Switch defaultChecked />
-          </div>
-        </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
-          <Button className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700">
-            <Calendar className="w-4 h-4" />
-            Planifier l'entretien
-          </Button>
+            {/* Date + Time — force full width */}
+            {/* DATE PICKER */}
+            <div className="space-y-2 w-full">
+              <DatePicker 
+                label="Date *"
+                onChange={(d) => console.log("Selected date:", d)}
+              />
+            </div>
+
+            {/* TIME INPUT */}
+            <div className="space-y-2 w-full">
+              <Label>Heure *</Label>
+              <Input type="time" className="w-full" />
+            </div>
+
+            {/* Location */}
+            <div className="space-y-2 w-full">
+              <Label>Lieu / Lien de réunion</Label>
+              <Input
+                className="w-full"
+                placeholder="ex: https://meet.google.com/xxx ou Salle A, Bâtiment principal"
+              />
+            </div>
+
+            {/* Notes */}
+            <div className="space-y-2 w-full">
+              <Label>Notes / Agenda</Label>
+              <Textarea
+                className="w-full"
+                rows={4}
+                placeholder="Points à aborder lors de l'entretien..."
+              />
+            </div>
+
+            {/* Switch */}
+            <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
+              <div className="flex items-center gap-3">
+                <Mail className="w-5 h-5 text-green-600" />
+                <div>
+                  <p className="font-medium text-sm text-green-900">Envoyer une invitation</p>
+                  <p className="text-xs text-green-700">Email automatique au candidat</p>
+                </div>
+              </div>
+              <Switch defaultChecked />
+            </div>
+         </form>
+
+        </div>
+        <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+          <div className="flex items-center space-x-3 justify-end">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
+            <Button className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700">
+              <Calendar className="w-4 h-4" />
+              Planifier l'entretien
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1590,12 +1652,16 @@ export default function RecruitmentManagement() {
     };
   }, []);
 
+   const handleDeleteConfirm = () => {
+          setShowDeleteDialog(false);
+        }
+
   // Colonnes pour la table des offres
   const jobColumns: TableColumn<JobOffer>[] = [
     { 
       key: 'title', 
       label: 'Poste', 
-      priority: 'high',
+      priority: 'medium',
       render: (val, row) => (
         <div>
           <div className="font-semibold text-base">{val}</div>
@@ -1609,7 +1675,7 @@ export default function RecruitmentManagement() {
     { 
       key: 'status', 
       label: 'Statut', 
-      priority: 'high', 
+      priority: 'low', 
       render: (val) => {
         const config = statusConfig[val as keyof typeof statusConfig];
         const Icon = config.icon;
@@ -1640,7 +1706,7 @@ export default function RecruitmentManagement() {
     { 
       key: 'applicationsCount', 
       label: 'Candidatures', 
-      priority: 'high', 
+      priority: 'medium', 
       render: (val, row) => (
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5">
@@ -1707,10 +1773,15 @@ export default function RecruitmentManagement() {
     { 
       key: 'candidateName', 
       label: 'Candidat', 
-      priority: 'high', 
+      priority: 'medium', 
       render: (val, row) => (
         <div className="flex items-center gap-3">
-          <Avatar fallback={row.candidateName} size='md' variant='info' className="shadow-sm"/>
+          <Avatar 
+            fallback={row.candidateName} 
+            size='md' 
+            variant='info'
+            className="hidden md:flex"
+           />
           <div>
             <div className="font-semibold text-base">{val}</div>
             <div className="text-xs text-muted-foreground">{row.candidateEmail}</div>
@@ -1724,7 +1795,7 @@ export default function RecruitmentManagement() {
     { 
       key: 'jobTitle', 
       label: 'Poste', 
-      priority: 'high',
+      priority: 'medium',
       render: (val, row) => (
         <div>
           <div className="font-medium">{val}</div>
@@ -1738,7 +1809,7 @@ export default function RecruitmentManagement() {
     { 
       key: 'status', 
       label: 'Statut', 
-      priority: 'high', 
+      priority: 'low', 
       render: (val) => {
         const config = applicationStatusConfig[val as keyof typeof applicationStatusConfig];
         const Icon = config.icon;
@@ -1753,7 +1824,7 @@ export default function RecruitmentManagement() {
     { 
       key: 'score', 
       label: 'Score', 
-      priority: 'high', 
+      priority: 'medium', 
       render: (val) => {
         const getScoreColor = (score: number) => {
           if (score >= 85) return { bg: 'bg-green-500', text: 'text-green-600', ring: 'ring-green-200' };
@@ -1985,43 +2056,25 @@ export default function RecruitmentManagement() {
         <EvaluationFormDialog open={showEvaluationForm} onOpenChange={setShowEvaluationForm} />
         <InterviewFormDialog open={showInterviewForm} onOpenChange={setShowInterviewForm} />
 
-        {/* Delete Confirmation */}
-        <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-          <AlertDialogContent className="max-w-md">
-            <AlertDialogHeader>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-3 bg-red-100 rounded-full">
-                  <AlertTriangle className="w-6 h-6 text-red-600" />
-                </div>
-                <div className="flex-1">
-                  <AlertDialogTitle className="text-xl">Confirmer la suppression</AlertDialogTitle>
-                  <AlertDialogDescription className="mt-1">
-                    Cette action est irréversible
-                  </AlertDialogDescription>
-                </div>
-              </div>
-            </AlertDialogHeader>
-            <div className="p-4 bg-red-50 rounded-lg border border-red-200 mb-4">
-              <p className="text-sm text-red-800">
-                Êtes-vous sûr de vouloir supprimer <span className="font-semibold">&quot;{itemToDelete?.title}&quot;</span> ? 
-                {itemToDelete?.type === 'job' && ' Toutes les candidatures associées seront également supprimées.'}
-              </p>
-            </div>
-            <AlertDialogFooter>
-              <AlertDialogCancel className="hover:bg-gray-100">Annuler</AlertDialogCancel>
-              <AlertDialogAction 
-                onClick={() => {
-                  console.log('Delete:', itemToDelete?.id);
-                  setShowDeleteDialog(false);
-                }} 
-                className="bg-red-600 hover:bg-red-700 text-white gap-2"
-              >
-                <Trash2 className="w-4 h-4" />
-                Supprimer définitivement
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+              {/* Delete Confirmation */}
+              <ConfirmActionDialog
+                open={showDeleteDialog}
+                onOpenChange={setShowDeleteDialog}
+                onConfirm={handleDeleteConfirm}
+                title="Confirmer la suppression"
+                // description="Cette action est irréversible"
+               description={
+                  `Êtes-vous sûr de vouloir supprimer "${itemToDelete?.title}" ?\n` +
+                  `Cette action est irréversible.\n` + 
+                  (itemToDelete?.type === 'job' 
+                    ? 'Toutes les candidatures associées seront également supprimées.' 
+                    : ''
+                  )
+                }
+                confirmLabel="  Supprimer définitivement"
+                cancelLabel=" Annuler"
+              />
+                
       </div>
     </>
   );

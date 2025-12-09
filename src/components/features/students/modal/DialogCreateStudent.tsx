@@ -82,8 +82,8 @@ export function DialogCreateStudent({
       <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
         <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
           {/* --- Titre fixe pour la création --- */}
-          <DialogTitle className="text-left text-2xl font-bold text-slate-900 text-left">Créer un nouvel étudiant</DialogTitle>
-          <DialogDescription className="text-left text-sm text-slate-500 mt-1 text-left">
+          <DialogTitle className="text-left text-2xl font-bold text-slate-900">Créer un nouvel étudiant</DialogTitle>
+          <DialogDescription className="text-left text-sm text-slate-500 mt-1">
             Remplissez les informations ci-dessous pour créer un nouveau profil étudiant.
           </DialogDescription>
         </DialogHeader>
