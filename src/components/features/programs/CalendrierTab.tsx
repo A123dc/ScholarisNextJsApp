@@ -45,12 +45,14 @@ const CalendrierTab = ({academicYears, fetchAcademicYear, isLoading} : MyProps) 
             // refreshData(session.curriculum_code)
             return true
         } else {
-            showToast({
-            variant: "error-solid",
-            message: "Impossible de créer la salle de classe",
-            description:result.error ?? "Une erreur est survenue, essayez encore ou veuillez contacter l'administrateur",
-            position: 'top-center',
-            });
+            if(result.code === '409'){
+                showToast({
+                    variant: "error-solid",
+                    message: "Impossible de créer l'année académique",
+                    description:result.error ?? "La nouvelle année universitaire chevauche une ou plusieurs années existantes.",
+                    position: 'top-center',
+                });
+            }
         }
         return false
     }
@@ -105,16 +107,7 @@ const CalendrierTab = ({academicYears, fetchAcademicYear, isLoading} : MyProps) 
                     <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Actions</DropdownMenuLabel>
                     <DropdownMenuItem>
-                        <Eye className="mr-2 h-4 w-4" /> Voir détails
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
                         <Edit className="mr-2 h-4 w-4" /> Modifier
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                        <FileText className="mr-2 h-4 w-4" /> Générer rapport
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                        <Calendar className="mr-2 h-4 w-4" /> Calendrier
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     {year.status_code === "IN_PROGRESS" ? (

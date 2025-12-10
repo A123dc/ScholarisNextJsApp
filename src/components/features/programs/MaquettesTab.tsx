@@ -46,12 +46,14 @@ const MaquettesTab = ({curriculumList, refresh, isLoading}: MyComponentProps) =>
       refresh()
       return true;
     } else {
-      showToast({
+      if(result.code === '500'){
+        showToast({
           variant: "error-solid",
-          message: "Impossible de créer le curriculum",
-          description: result.code,
+          message: "Il existe deja un curriculum avec ce code",
+          description: "Veuillez vérifier le code du curriculum et réessayer.",
           position: 'top-center',
-      })
+        })
+      }
       return false;
     }
   }

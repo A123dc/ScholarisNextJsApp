@@ -608,7 +608,29 @@ export async function getListAcademicYearsSchedulesForCurriculum(curriculum_code
     }
 }
 
-
+export async function terminateSession (session_code: string, status: "CANCELLED" | "IN_PROGRESS" | "COMPLETED" | "TERMINATED") {
+    
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+        const response = await axios.patch(`${process.env.TIMETABLE_WORKER_ENDPOINT}/api/sessions/${session_code}/status`,
+          {status_code: status},
+          {headers: {Authorization: `Bearer ${token}`}}
+        );
+        
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
 
 
 export async function createSemester(semesterInfo: ICreateSemester){

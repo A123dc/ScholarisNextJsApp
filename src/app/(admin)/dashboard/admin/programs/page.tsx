@@ -8,7 +8,6 @@ import { useAcademicYears } from "@/hooks/feature/planifincation/useAcademicYear
 import {
   Download,
   Upload,
-  Plus,
   BookOpen,
 } from "lucide-react";
 import { useProgramData } from "@/hooks/feature/programs/useProgramData";
@@ -45,7 +44,6 @@ import CalendrierTab from "@/components/features/programs/CalendrierTab";
 export default function ProgramsPage() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [isCreateProgramOpen, setIsCreateProgramOpen] = useState(false);
 
   const { curriculumList, programs, loading, refresh, } =  useProgramData();
   const { academicYearList, loadingAccademicyears, fetchAcademicYear } = useAcademicYears();
@@ -68,14 +66,6 @@ export default function ProgramsPage() {
           <Button variant="outline" className="text-sm w-full">
             <Upload className="h-4 w-4 mr-2" />
             Importer maquette
-          </Button>
-          <Button
-            onClick={() => setIsCreateProgramOpen(true)}
-            className="text-sm w-full"
-            variant="info"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Nouvelle filière
           </Button>
         </div>
 
@@ -132,8 +122,6 @@ export default function ProgramsPage() {
                 <TabsContent value="program" className="space-y-4">
                   <FilieresTab
                     programList={programs}
-                    setIsCreateProgramOpen={setIsCreateProgramOpen}
-                    isCreateProgramOpen={isCreateProgramOpen}
                     isExportModalOpen={isExportModalOpen}
                     setIExportModalOpen={setIsExportModalOpen}
                     isImportModalOpen={isImportModalOpen}
