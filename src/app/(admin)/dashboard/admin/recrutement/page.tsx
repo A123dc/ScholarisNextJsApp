@@ -1866,6 +1866,9 @@ export default function RecruitmentManagement() {
     },
   ];
 
+  const init = async () => {
+    
+  }
   return (
     <>
       <PageHeader 

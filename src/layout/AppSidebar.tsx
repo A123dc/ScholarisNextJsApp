@@ -45,8 +45,78 @@ const navItems: NavItem[] = [
   },
   {
     icon: <LayoutDashboard className="w-5 h-5" />,
+    name: "Requetes (AGENT ADMINISTRATIF)",
+    path: "/dashboard/admin/requests",
+    authorizedRoles: [
+      "ADMIN_SUPER",
+      "ADMIN_ACADEMIC",
+    ],
+  },
+  {
+    icon: <LayoutDashboard className="w-5 h-5" />,
+    name: "Requetes dashboard (SUPERVISEUR)",
+    path: "/dashboard/admin/requests-dashboard",
+    authorizedRoles: [
+      "ADMIN_SUPER",
+      "ADMIN_ACADEMIC",
+    ],
+  },
+  {
+    icon: <LayoutDashboard className="w-5 h-5" />,
+    name: "Terrains (Cordinator stage)",
+    path: "/dashboard/admin/areas",
+    authorizedRoles: [
+      "ADMIN_SUPER",
+      "ADMIN_ACADEMIC",
+    ],
+  },
+  {
+    icon: <LayoutDashboard className="w-5 h-5" />,
+    name: "Plannification (Cordinator stage)",
+    path: "/dashboard/admin/internship-planification",
+    authorizedRoles: [
+      "ADMIN_SUPER",
+      "ADMIN_ACADEMIC",
+    ],
+  },
+  {
+    icon: <LayoutDashboard className="w-5 h-5" />,
+    name: "Evaluation de stage (Cordinator stage)",
+    path: "/dashboard/admin/internship-evaluation",
+    authorizedRoles: [
+      "ADMIN_SUPER",
+      "ADMIN_ACADEMIC",
+    ],
+  },
+  {
+    icon: <LayoutDashboard className="w-5 h-5" />,
+    name: "Configuration de stage (Cordinator stage)",
+    path: "/dashboard/admin/internship-configuration",
+    authorizedRoles: [
+      "ADMIN_SUPER",
+      "ADMIN_ACADEMIC",
+    ],
+  },
+  {
+    icon: <LayoutDashboard className="w-5 h-5" />,
     name: "Dashboard",
     path: "/dashboard/student",
+    authorizedRoles: [
+      "STUDENT",
+    ],
+  },
+  {
+    icon: <LayoutDashboard className="w-5 h-5" />,
+    name: "Stages",
+    path: "/dashboard/student/internship",
+    authorizedRoles: [
+      "STUDENT",
+    ],
+  },
+  {
+    icon: <LayoutDashboard className="w-5 h-5" />,
+    name: "Requetes",
+    path: "/dashboard/requests",
     authorizedRoles: [
       "STUDENT",
     ],
@@ -63,6 +133,12 @@ const navItems: NavItem[] = [
     icon: <FileText className="w-5 h-5" />,
     name: "Recrutement (RH)",
     path: "/dashboard/admin/recrutement",
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+  },
+  {
+    icon: <FileText className="w-5 h-5" />,
+    name: "Dashboard (Chef RH)",
+    path: "/dashboard/admin/teacher-hours",
     authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
   },
   {
