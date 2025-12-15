@@ -2,10 +2,154 @@
 
 import { verifySession } from "@/lib/session";
 import { ICreateStudent } from "@/types/staffType";
-import { ICreateEnrollment } from "@/types/programTypes"
+import { ICreateEnrollment, PrepareSequentialExamReportParams, PrepareFinalExamReportParams, PublishFinalResultsPayload } from "@/types/programTypes"
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
 import { ICreateCurriculum, ICreateDomain, ICreateModule, ICreateProgram, ICreateSemester, ICreateUE } from "@/types/programTypes";
+
+
+export async function PrepareSequentialExamReport (params: PrepareSequentialExamReportParams) {
+    console.log('-->PrepareSequentialExamReport', params); 
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const queryParams = new URLSearchParams({
+            academic_year_code: params.academic_year_code,
+            curriculum_code: params.curriculum_code,
+            schedule_code: params.schedule_code,
+            type: params.type, 
+        }).toString();
+        
+        const response = await axios.post(`${process.env.GRADE_WORKER_ENDPOINT}/api/calculations/run?${queryParams}`, undefined, { // Pass 'undefined' for the body
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->PrepareSequentialExamReport.error');
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+export async function  PrepareFinalExamReport (params: PrepareFinalExamReportParams) {
+    console.log('-->PrepareFinalExamReport', params); 
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const queryParams = new URLSearchParams({
+            academic_year_code: params.academic_year_code,
+            curriculum_code: params.curriculum_code,
+            type: params.type, 
+        }).toString();
+        
+        const response = await axios.post(`${process.env.GRADE_WORKER_ENDPOINT}/api/calculations/run?${queryParams}`, undefined, { // Pass 'undefined' for the body
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->PrepareFinalExamReport.error');
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+export async function PublishFinalResults(params: PublishFinalResultsPayload){
+  console.log('-->PublishFinalResults.params', params);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.post(
+            `${process.env.GRADE_WORKER_ENDPOINT}/api/deliberations/publish`,
+            params, // Send the full payload object as the request body
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+            }
+        );
+
+        console.log('-->PublishFinalResults.success.response', response.data);
+
+        return {
+            code: 'success',
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.error('-->PublishFinalResults.error', error);
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}
+
+
+// export async function PrepareSequentialExamReport (params: PrepareSequentialExamReportParams) {
+//     console.log('-->PrepareSequentialExamReport', params)
+//     try {
+//         const session = await verifySession();
+//         const token = session.accessToken;
+        
+//         const body = {
+//             academic_year_code: params.academic_year_code,
+//             curriculum_code: params.curriculum_code,
+//             schedule_code: params.schedule_code,
+//             type: params.type,
+//             };
+
+//         const response = await axios.post(`${process.env.GRADE_WORKER_ENDPOINT}/api/calculations/run`, body, {
+
+//         headers: {
+//             Authorization: `Bearer ${token}`,
+//             'Content-Type': 'application/json',
+//         },
+//         });
+        
+//         return {
+//         code: 'success',
+//         error: null,
+//         data: response.data
+//         }
+//     } catch (error: unknown) {
+//         console.log('-->PrepareSequentialExamReport.error')
+//         const errResult = actionErrorHandler(error);
+//         return errResult;
+//     }
+// }
+// In your server action file:
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 export async function checkReenrollmentPrerequisites(studentCode: string) {

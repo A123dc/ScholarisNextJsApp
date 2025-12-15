@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -20,9 +20,31 @@ import {
   ChevronRight,
   Target,
   Clock,
-  CheckCircle2
+  CheckCircle2,
+  BarChart3,
+  Save
 } from 'lucide-react';
 import { Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell, Line, ComposedChart} from 'recharts';
+import PageHeader from '@/layout/PageHeader';
+import StatCard from '@/components/cards/StatCard';
+import { ResponsiveTable, TableColumn } from '@/components/tables/ResponsiveTable';
+import ContentLayout from '@/layout/ContentLayout';
+// Définir le type d'objet pour les colonnes de ResponsiveTable
+interface UEDifficile{
+    rang: number;
+    code: string;
+    intitule: string;
+    enseignant: string;
+    tauxEchec: number;
+    etudiants: number;
+};
+interface AtRiskStudent {
+    id: number; 
+    etudiant: string; 
+    niveau: string; 
+    absences: number; 
+    taux: number; 
+}
 
 const DashboardPerformance = () => {
   // const [selectedUE, setSelectedUE] = useState(null);
@@ -35,6 +57,7 @@ const DashboardPerformance = () => {
   tauxEchec: number;
   etudiants: number;
 } | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false); // État pour contrôler l'ouverture de la Dialog
 
 
   // Données mockées
@@ -109,492 +132,681 @@ const DashboardPerformance = () => {
     return value >= seuil * 1.1 ? 'bg-green-100 text-green-800' : value >= seuil * 0.9 ? 'bg-orange-100 text-orange-800' : 'bg-red-100 text-red-800';
   };
 
-  return (
-    <div className="w-full min-h-screen bg-gray-50 p-6">
-      <div className="max-w-[1600px] mx-auto space-y-6">
+  const mockRiskStudents: AtRiskStudent[] = [...Array(10)].map((_, i) => ({
+    id: i + 1,
+    etudiant: `Étudiant ${i + 1}`,
+    niveau: `L${Math.floor(Math.random() * 3) + 1}`,
+    absences: Math.floor(Math.random() * 20) + 15,
+    taux: Math.random() * 15 + 15,
+}));
+
+const riskColumns: TableColumn<AtRiskStudent>[] = [
+    {
+        key: "etudiant",
+        label: "Étudiant",
+        priority: 'medium',
+        render: (value) => <span className="font-medium">{value}</span>,
+    },
+    {
+        key: "niveau",
+        label: "Niveau",
+        priority: 'medium',
+        render: (value) => <span className="text-sm text-muted-foreground">{value}</span>,
+    },
+    {
+        key: "absences",
+        label: "Absences",
+        priority: 'medium',
+        render: (value) => <span className="text-sm">{value}</span>,
+    },
+    {
+        key: "taux",
+        label: "Taux",
+        priority: 'medium',
         
-        {/* Header */}
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Tableau de Bord Académique</h1>
-            <p className="text-gray-500 mt-1">Performance et Assiduité - Année 2024-2025</p>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" className="gap-2">
-              <FileDown className="h-4 w-4" />
-              Rapport Performance
-            </Button>
-            <Button variant="outline" className="gap-2">
-              <FileDown className="h-4 w-4" />
-              Liste À Risque
-            </Button>
-          </div>
-        </div>
 
-        {/* Section 1: Performance Académique */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Card 1: Taux de Réussite */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-gray-500">Taux de Réussite Global</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <div className="flex items-baseline justify-between">
-                  <div className="text-3xl font-bold">{kpiData.tauxReussite.value}%</div>
-                  <Badge className={getStatusBadge(kpiData.tauxReussite.value, 75)}>
-                    {kpiData.tauxReussite.trend > 0 ? <TrendingUp className="h-3 w-3 mr-1" /> : <TrendingDown className="h-3 w-3 mr-1" />}
-                    {Math.abs(kpiData.tauxReussite.trend)}%
-                  </Badge>
-                </div>
-                <p className="text-xs text-gray-500">vs {kpiData.tauxReussite.previous}% année précédente</p>
-              </div>
-            </CardContent>
-          </Card>
+        render: (value: any) => {
+            const tauxValue = typeof value === 'number' ? value : parseFloat(value as string);
+            if (isNaN(tauxValue)) {
+                return <Badge variant="secondary">N/A</Badge>;
+            }
 
-          {/* Card 2: Moyenne Générale */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-gray-500">Moyenne Générale</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="text-3xl font-bold">{kpiData.moyenneGenerale.value}/20</div>
-                <div className="flex gap-1 h-12 items-end">
-                  {kpiData.moyenneGenerale.distribution.map((val, idx) => (
-                    <div 
-                      key={idx} 
-                      className="flex-1 bg-blue-500 rounded-t"
-                      style={{ height: `${(val / 35) * 100}%` }}
-                      title={`${val}% étudiants`}
-                    />
-                  ))}
-                </div>
-                <p className="text-xs text-gray-500">Distribution par tranche de notes</p>
-              </div>
-            </CardContent>
-          </Card>
+            return (
+                <Badge variant="destructive">
+                    {tauxValue.toFixed(1)}% 
+                </Badge>
+            );
+        },
+    },
+    {
+        key: "actions",
+        label: "Actions",
+        priority: 'high', 
+        render: (_, row) => (
+            <div className="flex gap-1">
+                <Button size="sm" variant="outline">Convoquer</Button>
+                <Button size="sm" variant="ghost">Justifier</Button>
+            </div>
+        ),
+    },
+];
+  //  DÉFINITION DES COLONNES POUR RESPONSIVETABLE
+ const ueColumns: TableColumn<UEDifficile>[] = [
+    {
+        key: "rang",
+        label: "#",
+        priority: 'medium',
+        render: (value) => <span className="font-medium">{value}</span>,
+    },
+    {
+        key: "code",
+        label: "UE",
+        priority: 'medium',
+        render: (_, row) => (
+            <div>
+                <div className="font-medium">{row.code}</div>
+                <div className="text-xs text-gray-500">{row.intitule}</div>
+            </div>
+        )
+    },
+    {
+        key: "enseignant",
+        label: "Enseignant",
+        priority: 'medium',
+        render: (value) => <span className="text-sm">{value}</span>,
+    },
+    {
+        key: "tauxEchec",
+        label: "Taux Échec",
+        priority: 'low',
+        render: (value) => (
+            <div className="text-right">
+                <Badge variant={value > 40 ? 'destructive' : 'secondary'}>
+                    {value}%
+                </Badge>
+            </div>
+        )
+    },
+    {
+        key: "etudiants",
+        label: "Étudiants",
+        priority: 'medium',
+        render: (value) => <span className="text-sm">{value}</span>,
+    },
+    {
+        key: "action",
+        label: "Action",
+        priority: 'high',
+        render: (_, ue) => (
+             // La Dialog est incluse dans le render de l'action
+             <Dialog open={selectedUE?.code === ue.code && isDialogOpen} onOpenChange={(open) => {
+                if(open) {
+                    setSelectedUE(ue);
+                    setIsDialogOpen(true);
+                } else {
+                    setSelectedUE(null);
+                    setIsDialogOpen(false);
+                }
+             }}>
+                <DialogTrigger asChild>
+                    <Button variant="ghost" size="sm" onClick={() => { setSelectedUE(ue); setIsDialogOpen(true); }}>
+                        <ChevronRight className="h-4 w-4" />
+                    </Button>
+                </DialogTrigger>
 
-          {/* Card 3: Taux d'Abandon */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-gray-500">Taux d&apos;Abandon</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <div className="flex items-baseline justify-between">
-                  <div className="text-3xl font-bold">{kpiData.tauxAbandon.value}%</div>
-                  <Badge className={getStatusBadge(kpiData.tauxAbandon.value, kpiData.tauxAbandon.seuil, true)}>
-                    {kpiData.tauxAbandon.value > kpiData.tauxAbandon.seuil ? <AlertTriangle className="h-3 w-3 mr-1" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
-                    Seuil {kpiData.tauxAbandon.seuil}%
-                  </Badge>
-                </div>
-                <div className="text-xs space-y-1">
-                  <div className="flex justify-between"><span>L1: {kpiData.tauxAbandon.parNiveau.L1}%</span></div>
-                  <div className="flex justify-between"><span>L2: {kpiData.tauxAbandon.parNiveau.L2}%</span></div>
-                  <div className="flex justify-between"><span>L3: {kpiData.tauxAbandon.parNiveau.L3}%</span></div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                <DialogContent  className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
 
-          {/* Card 4: UE en Difficulté */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-gray-500">UE en Difficulté</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <div className="flex items-center gap-3">
-                  <div className="text-3xl font-bold text-red-600">{kpiData.ueDifficulte.count}</div>
-                  <AlertTriangle className="h-8 w-8 text-red-600" />
-                </div>
-                <p className="text-xs text-gray-500">Taux d&apos;échec {'>'} 40%</p>
-                <Button variant="link" className="p-0 h-auto text-blue-600">
-                  Voir détails <ChevronRight className="h-4 w-4 ml-1" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                    <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+                        <DialogTitle className="text-left text-2xl font-bold text-slate-900">{ue.code} - {ue.intitule}</DialogTitle>
+                        <DialogDescription className="text-left text-sm text-slate-500 mt-1">Actions d&apos;intervention</DialogDescription>
+                    </DialogHeader>
 
-        {/* Section 2: Analyse par Filière */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Graphique Filières */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Taux de Réussite par Filière</CardTitle>
-              <CardDescription>Objectif institutionnel: 80%</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <ComposedChart data={filiereData} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis type="number" domain={[0, 100]} />
-                  <YAxis dataKey="name" type="category" width={100} />
-                  <Tooltip />
-                  <Bar dataKey="taux" radius={[0, 8, 8, 0]}>
-                    {filiereData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.taux >= entry.objectif ? '#22c55e' : entry.taux >= entry.objectif * 0.9 ? '#f97316' : '#ef4444'} />
-                    ))}
-                  </Bar>
-                  <Line type="monotone" dataKey="objectif" stroke="#3b82f6" strokeWidth={2} strokeDasharray="5 5" dot={false} />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          {/* Tableau Top 5 UE */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Top 5 UE avec Faible Taux de Réussite</CardTitle>
-              <CardDescription>Unités nécessitant une intervention</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-12">#</TableHead>
-                    <TableHead>UE</TableHead>
-                    <TableHead>Enseignant</TableHead>
-                    <TableHead className="text-right">Échec</TableHead>
-                    <TableHead className="w-20">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {topUEDifficiles.map((ue) => (
-                    <TableRow key={ue.rang}>
-                      <TableCell className="font-medium">{ue.rang}</TableCell>
-                      <TableCell>
-                        <div className="font-medium">{ue.code}</div>
-                        <div className="text-xs text-gray-500">{ue.intitule}</div>
-                      </TableCell>
-                      <TableCell className="text-sm">{ue.enseignant}</TableCell>
-                      <TableCell className="text-right">
-                        <Badge variant={ue.tauxEchec > 40 ? 'destructive' : 'secondary'}>
-                          {ue.tauxEchec}%
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button variant="ghost" size="sm" onClick={() => setSelectedUE(ue)}>
-                              <ChevronRight className="h-4 w-4" />
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent>
-                            <DialogHeader>
-                              <DialogTitle>{ue.code} - {ue.intitule}</DialogTitle>
-                              <DialogDescription>Actions d&apos;intervention</DialogDescription>
-                            </DialogHeader>
-                            <div className="space-y-4 py-4">
-                              <div className="space-y-2">
+                      <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+                        <form className="space-y-4">
+                            <div className="space-y-2">
                                 <p><strong>Enseignant:</strong> {ue.enseignant}</p>
                                 <p><strong>Taux d&apos;échec:</strong> <span className="text-red-600 font-bold">{ue.tauxEchec}%</span></p>
                                 <p><strong>Étudiants concernés:</strong> {ue.etudiants}</p>
-                              </div>
-                              <div className="space-y-2">
-                                <Button className="w-full justify-start" variant="outline">
-                                  <BookOpen className="h-4 w-4 mr-2" />
-                                  Organiser séance de soutien
-                                </Button>
-                                <Button className="w-full justify-start" variant="outline">
-                                  <Mail className="h-4 w-4 mr-2" />
-                                  Contacter enseignant pour analyse
-                                </Button>
-                                <Button className="w-full justify-start" variant="outline">
-                                  <Target className="h-4 w-4 mr-2" />
-                                  Consulter évaluations passées
-                                </Button>
-                              </div>
                             </div>
-                          </DialogContent>
-                        </Dialog>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </div>
+                            <div className="space-y-2">
+                                <Button className="w-full justify-start" variant="outline">
+                                    <BookOpen className="h-4 w-4 mr-2" />
+                                    Organiser séance de soutien
+                                </Button>
+                                <Button className="w-full justify-start" variant="outline">
+                                    <Mail className="h-4 w-4 mr-2" />
+                                    Contacter enseignant pour analyse
+                                </Button>
+                                <Button className="w-full justify-start" variant="outline">
+                                    <Target className="h-4 w-4 mr-2" />
+                                    Consulter évaluations passées
+                                </Button>
+                            </div>
+                            <DialogFooter className="p-4 border-t border-slate-200 bg-slate-50 mx-[-24px] md:mx-[-1.5rem] mt-4">
+                              <div className="flex items-center space-x-3 justify-end">
+                              <Button
+                                variant="outline"
+                                type="button"
+                              >
+                                Annuler
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="info"
+                                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
+                              >
+                                <Save className="w-4 h-4 mr-2" />
+                                Création
+                              </Button>
+                            </div>
+                            </DialogFooter>
+                        </form>
+                      </div>
+                </DialogContent>
+            </Dialog>
+        )
+    },
+];
 
-        {/* Section 3: Assiduité */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-          {/* KPIs Assiduité */}
-          <div className="lg:col-span-2 space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Taux d&apos;Absentéisme Global</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="text-4xl font-bold text-red-600">12.3%</div>
-                    <Badge variant="destructive" className="text-lg px-3 py-1">
-                      <AlertTriangle className="h-4 w-4 mr-1" />
-                      Au-dessus seuil
+const notesSaisies = 142;
+const evaluationsTotales = 212;
+const tauxSaisie = Math.round((notesSaisies / evaluationsTotales) * 100); // 67
+const enseignantsEnRetard = enseignantsRetard.length; // 3
+
+const requetesEnAttente = requetesEtudiantes.length; 
+const requetesVariant = requetesEnAttente > 0 ? "danger" : "success";
+
+// Calculer les tâches en attente et urgentes
+const pendingTasks = tachesPedagogiques.filter(t => !t.done).length;
+const urgentTasks = tachesPedagogiques.filter(t => t.urgent && !t.done).length;
+const totalTasks = tachesPedagogiques.length;
+const taskVariant = urgentTasks > 0 ? "danger" : pendingTasks > 0 ? "warning" : "success";
+const taskValue = `${urgentTasks}/${pendingTasks}`;
+  return (
+    <>
+      <PageHeader 
+        title='Tableau de Bord Académique' 
+        description='Performance et Assiduité - Année 2024-2025'
+      >
+        <div className="flex items-center gap-2 md:gap-3 w-full sm:w-auto">
+          <Button variant="outline" className="gap-2 hover:bg-white" size="sm">
+            <FileDown className="h-4 w-4" />
+            <span className="hidden sm:inline">Rapport Performance</span>
+          </Button>
+          <Button 
+            className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all" 
+            size="sm"
+          >
+            <FileDown className="h-4 w-4" />
+            Liste À Risque
+          </Button>
+        </div>
+      </PageHeader>
+
+        <div className='p-2 md:p-4 xl:p-6 max-w-[1600px] mx-auto space-y-6 '>
+          
+          {/* Section 1: Performance Académique */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
+            {/* Card 1: Taux de Réussite Global */}
+            <StatCard
+                title="Taux de Réussite Global"
+                value={`${kpiData.tauxReussite.value}%`}
+                variant={kpiData.tauxReussite.value >= 75 ? 'success' : 'warning'} 
+                icon={kpiData.tauxReussite.trend > 0 ? TrendingUp : TrendingDown}
+                compact
+            >
+                <div className="flex items-center justify-between pt-1">
+                    <p className="text-xs text-current opacity-75">vs {kpiData.tauxReussite.previous}% année précédente</p>
+                    <Badge className={getStatusBadge(kpiData.tauxReussite.value, 75, false)}>
+                        {kpiData.tauxReussite.trend > 0 ? <TrendingUp className="h-3 w-3 mr-1" /> : <TrendingDown className="h-3 w-3 mr-1" />}
+                        {Math.abs(kpiData.tauxReussite.trend)}%
                     </Badge>
+                </div>
+            </StatCard>
+
+            {/* Card 2: Moyenne Générale */}
+            <StatCard
+                title="Moyenne Générale"
+                value={`${kpiData.moyenneGenerale.value}/20`}
+                variant="info" 
+                icon={BarChart3}
+                compact
+            >
+                <div className="space-y-3">
+                    <div className="flex gap-1 h-12 items-end mt-2">
+                        {kpiData.moyenneGenerale.distribution.map((val, idx) => (
+                            <div 
+                                key={idx} 
+                                className="flex-1 bg-blue-500 rounded-t" 
+                                style={{ height: `${(val / 35) * 100}%` }}
+                                title={`${val}% étudiants`}
+                            />
+                        ))}
+                    </div>
+                    <p className="text-xs opacity-75">Distribution par tranche de notes</p>
+                </div>
+            </StatCard>
+
+            {/* Card 3: Taux d'Abandon */}
+            <StatCard
+                title="Taux d'Abandon"
+                value={`${kpiData.tauxAbandon.value}%`}
+                variant={kpiData.tauxAbandon.value > kpiData.tauxAbandon.seuil ? 'danger' : 'success'} 
+                icon={kpiData.tauxAbandon.value > kpiData.tauxAbandon.seuil ? AlertTriangle : CheckCircle2}
+                compact
+            >
+                {/* Détail par niveau dans les 'children' */}
+                <div className="space-y-1">
+                    <div className="flex justify-between mb-1">
+                        <span className="text-xs opacity-75">Seuil de tolérance:</span>
+                        <Badge className={getStatusBadge(kpiData.tauxAbandon.value, kpiData.tauxAbandon.seuil, true)}>
+                            {kpiData.tauxAbandon.value > kpiData.tauxAbandon.seuil ? <AlertTriangle className="h-3 w-3 mr-1" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
+                            {kpiData.tauxAbandon.seuil}%
+                        </Badge>
+                    </div>
+                    <div className="text-xs space-y-1 text-current">
+                        <div className="flex justify-between"><span>Taux L1: {kpiData.tauxAbandon.parNiveau.L1}%</span></div>
+                        <div className="flex justify-between"><span>Taux L2: {kpiData.tauxAbandon.parNiveau.L2}%</span></div>
+                        <div className="flex justify-between"><span>Taux L3: {kpiData.tauxAbandon.parNiveau.L3}%</span></div>
+                    </div>
+                </div>
+            </StatCard>
+
+            {/* Card 4: UE en Difficulté */}
+            <StatCard
+                title="UE en Difficulté"
+                value={kpiData.ueDifficulte.count}
+                variant="danger"
+                icon={AlertTriangle}
+                compact
+            >
+                <p className="text-xs text-current opacity-75">Taux d&apos;échec {'>'} 40%</p>
+                <Button variant="link" className="p-0 h-auto text-current">
+                    Voir détails <ChevronRight className="h-4 w-4 ml-1" />
+                </Button>
+            </StatCard>
+          </div>
+
+
+          {/* Section 2: Analyse par Filière */}
+          <div className="grid grid-cols-1">
+              {/* Graphique Filières */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Taux de Réussite par Filière</CardTitle>
+                  <CardDescription>Objectif institutionnel: 80%</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <ComposedChart data={filiereData} layout="vertical">
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis type="number" domain={[0, 100]} />
+                      <YAxis dataKey="name" type="category" width={100} />
+                      <Tooltip />
+                      <Bar dataKey="taux" radius={[0, 8, 8, 0]}>
+                        {filiereData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.taux >= entry.objectif ? '#22c55e' : entry.taux >= entry.objectif * 0.9 ? '#f97316' : '#ef4444'} />
+                        ))}
+                      </Bar>
+                      <Line type="monotone" dataKey="objectif" stroke="#3b82f6" strokeWidth={2} strokeDasharray="5 5" dot={false} />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+          </div>
+            {/* Tableau Top 5 UE */}
+            <div className="mt-6">
+              <ContentLayout
+                title={`Top 5 UE avec Faible Taux de Réussite`}
+                description="Unités nécessitant une intervention">
+        
+                <ResponsiveTable<UEDifficile>
+                  columns={ueColumns}
+                  data={topUEDifficiles}
+                  searchKey={["code", "intitule", "enseignant"]} 
+                  paginate={5} 
+                  keyField="code"
+                  />
+              </ContentLayout>
+            </div>
+
+          {/* Section 3: Assiduité */}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+            {/* KPIs Assiduité */}
+            <div className="lg:col-span-2 space-y-4">
+              <StatCard
+                  title="Taux d'Absentéisme Global"
+                  value="12.3%"
+                  variant="danger" 
+                  icon={AlertTriangle} 
+                  compact
+              >
+                <div className="space-y-4 pt-1"> 
+                  <div className="flex items-center justify-between mt-2"> 
+                      <div></div> 
+                      <Badge variant="destructive" className="text-sm px-3 py-1">
+                          <AlertTriangle className="h-4 w-4 mr-1" />
+                          Au-dessus seuil
+                      </Badge>
                   </div>
                   <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span>Objectif: 10%</span>
-                      <span className="font-medium">Écart: +2.3%</span>
-                    </div>
-                    <Progress value={123} max={100} className="h-3" />
+                      <div className="flex justify-between text-sm">
+                          <span>Objectif: 10%</span>
+                          <span className="font-medium">Écart: +2.3%</span>
+                      </div>
+                      <Progress 
+                          value={123} 
+                          max={100} 
+                          className="h-3"
+                      /> 
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+              </StatCard>
 
-            <Card>
+                          
+              <StatCard
+                  title="Étudiants à Risque"
+                  value="114" 
+                  variant="danger" 
+                  icon={Users}
+                  main={false} 
+                  compact
+              >
+                  <div className="space-y-4">
+                      <p className="text-sm text-gray-500">
+                          Ont dépassé le seuil d'absences autorisées
+                      </p>
+                      <Card></Card>
+                   <Dialog open={showAtRiskStudents} onOpenChange={setShowAtRiskStudents}>
+                      <DialogTrigger asChild>
+                          <Button className="w-full" variant="destructive">
+                              <AlertTriangle className="h-4 w-4 mr-2" />
+                              Voir la liste complète
+                          </Button>
+                      </DialogTrigger>
+                      
+                      <DialogContent className="max-w-full">
+                          <DialogHeader>
+                              <DialogTitle>Étudiants à Risque - Absentéisme Critique</DialogTitle>
+                              <DialogDescription>114 étudiants nécessitant une intervention</DialogDescription>
+                          </DialogHeader>
+
+                          
+                              <div className="max-h-96  overflow-y-auto overflow-x-auto">
+                                  {/* Table de la liste des étudiants à risque */}
+                                  <div className="min-w-max">
+                                  <ResponsiveTable<AtRiskStudent> 
+                                      columns={riskColumns}
+                                      data={mockRiskStudents}
+                                      searchKey={["etudiant", "niveau"]}
+                                      paginate={10} 
+                                      keyField="id"
+                                  />
+                                  </div>
+                              </div>
+                         
+                          
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+              </StatCard>
+            </div>
+
+            {/* Graphique Absentéisme */}
+            <Card className="lg:col-span-3">
               <CardHeader>
-                <CardTitle>Étudiants à Risque</CardTitle>
+                <CardTitle>Absentéisme par Niveau/Promotion</CardTitle>
+                <CardDescription>Ligne rouge: seuil acceptable (10%)</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="text-4xl font-bold text-red-600">114</div>
-                    <Users className="h-8 w-8 text-red-600" />
-                  </div>
-                  <p className="text-sm text-gray-500">Ont dépassé le seuil d&apos;absences autorisées</p>
-                  <Dialog open={showAtRiskStudents} onOpenChange={setShowAtRiskStudents}>
-                    <DialogTrigger asChild>
-                      <Button className="w-full" variant="destructive">
-                        <AlertTriangle className="h-4 w-4 mr-2" />
-                        Voir la liste complète
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-3xl">
-                      <DialogHeader>
-                        <DialogTitle>Étudiants à Risque - Absentéisme Critique</DialogTitle>
-                        <DialogDescription>114 étudiants nécessitant une intervention</DialogDescription>
-                      </DialogHeader>
-                      <div className="max-h-96 overflow-y-auto">
-                        <Table>
-                          <TableHeader>
-                            <TableRow>
-                              <TableHead>Étudiant</TableHead>
-                              <TableHead>Niveau</TableHead>
-                              <TableHead>Absences</TableHead>
-                              <TableHead>Taux</TableHead>
-                              <TableHead>Actions</TableHead>
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {[...Array(10)].map((_, i) => (
-                              <TableRow key={i}>
-                                <TableCell className="font-medium">Étudiant {i + 1}</TableCell>
-                                <TableCell>L{Math.floor(Math.random() * 3) + 1}</TableCell>
-                                <TableCell>{Math.floor(Math.random() * 20) + 15}</TableCell>
-                                <TableCell>
-                                  <Badge variant="destructive">{(Math.random() * 15 + 15).toFixed(1)}%</Badge>
-                                </TableCell>
-                                <TableCell>
-                                  <div className="flex gap-1">
-                                    <Button size="sm" variant="outline">Convoquer</Button>
-                                    <Button size="sm" variant="ghost">Justifier</Button>
-                                  </div>
-                                </TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
+                <ResponsiveContainer width="100%" height={320}>
+                  <ComposedChart data={assiduiteParNiveau}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="niveau" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="taux" fill="#ef4444" name="Taux d'absentéisme (%)" radius={[8, 8, 0, 0]}>
+                      {assiduiteParNiveau.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.taux > entry.seuil ? '#ef4444' : '#22c55e'} />
+                      ))}
+                    </Bar>
+                    <Line type="monotone" dataKey="seuil" stroke="#dc2626" strokeWidth={2} strokeDasharray="5 5" name="Seuil acceptable" />
+                  </ComposedChart>
+                </ResponsiveContainer>
+                <div className="mt-4 grid grid-cols-5 gap-2 text-center text-sm">
+                  {assiduiteParNiveau.map((niveau) => (
+                    <div key={niveau.niveau} className="p-2 bg-gray-50 rounded">
+                      <div className="font-bold">{niveau.etudiants}</div>
+                      <div className="text-xs text-gray-500">étudiants</div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
           </div>
 
-          {/* Graphique Absentéisme */}
-          <Card className="lg:col-span-3">
-            <CardHeader>
-              <CardTitle>Absentéisme par Niveau/Promotion</CardTitle>
-              <CardDescription>Ligne rouge: seuil acceptable (10%)</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={320}>
-                <ComposedChart data={assiduiteParNiveau}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="niveau" />
-                  <YAxis />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="taux" fill="#ef4444" name="Taux d'absentéisme (%)" radius={[8, 8, 0, 0]}>
-                    {assiduiteParNiveau.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.taux > entry.seuil ? '#ef4444' : '#22c55e'} />
-                    ))}
-                  </Bar>
-                  <Line type="monotone" dataKey="seuil" stroke="#dc2626" strokeWidth={2} strokeDasharray="5 5" name="Seuil acceptable" />
-                </ComposedChart>
-              </ResponsiveContainer>
-              <div className="mt-4 grid grid-cols-5 gap-2 text-center text-sm">
-                {assiduiteParNiveau.map((niveau) => (
-                  <div key={niveau.niveau} className="p-2 bg-gray-50 rounded">
-                    <div className="font-bold">{niveau.etudiants}</div>
-                    <div className="text-xs text-gray-500">étudiants</div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+          {/* Section 4: Suivi Administratif */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        {/* Section 4: Suivi Administratif */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Saisie des Notes */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <BookOpen className="h-5 w-5" />
-                Saisie des Notes
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <div className="flex justify-between mb-2">
-                  <span className="text-2xl font-bold">67%</span>
-                  <span className="text-sm text-gray-500">142/212 évaluations</span>
-                </div>
-                <Progress value={67} className="h-2" />
-              </div>
-              
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Enseignants en retard</span>
-                  <Badge variant="destructive">{enseignantsRetard.length}</Badge>
-                </div>
-                <div className="space-y-2 max-h-40 overflow-y-auto">
-                  {enseignantsRetard.map((ens, idx) => (
-                    <div key={idx} className="text-xs p-2 bg-red-50 rounded border border-red-200">
-                      <div className="font-medium">{ens.nom}</div>
-                      <div className="text-gray-600">{ens.ue} - Retard: {ens.joursRetard}j</div>
-                      <Button size="sm" variant="link" className="h-auto p-0 text-xs">
-                        <Mail className="h-3 w-3 mr-1" />
-                        Envoyer rappel
-                      </Button>
+            {/* Saisie des Notes */}
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <BookOpen className="h-5 w-5" />
+                        Saisie des Notes
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    
+                    <StatCard
+                        title="Taux de Saisie des Notes"
+                        value={`${tauxSaisie}%`}
+                        icon={BookOpen}
+                        variant={tauxSaisie >= 75 ? "success" : "warning"} 
+                        compact={true}
+                        className="w-full"
+                    >
+                        <div className="flex flex-col gap-1">
+                            <Progress value={tauxSaisie} className="h-2" />
+                            <span className="text-xs font-medium text-slate-500">
+                                {notesSaisies}/{evaluationsTotales} évaluations saisies
+                            </span>
+                        </div>
+                    </StatCard>
+
+                    <StatCard
+                        title="Enseignants en Retard"
+                        value={enseignantsEnRetard}
+                        icon={AlertTriangle}
+                        // Utiliser 'danger' si des enseignants sont en retard
+                        variant={enseignantsEnRetard > 0 ? "danger" : "success"}
+                        compact={true}
+                    >
+                        <span className="text-xs">Cliquez ci-dessous pour les rappels.</span>
+                    </StatCard>
+                  
+                    <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                            {/* L'ancien badge est remplacé par le StatCard ci-dessus, on garde le titre */}
+                            <span className="text-sm font-medium">Liste des retards</span>
+                        </div>
+                        <div className="space-y-2 max-h-40 overflow-y-auto">
+                            {enseignantsRetard.map((ens, idx) => (
+                                <div key={idx} className="text-xs p-2 bg-red-50 rounded border border-red-200">
+                                    <div className="font-medium">{ens.nom}</div>
+                                    <div className="text-gray-600">{ens.ue} - Retard: {ens.joursRetard}j</div>
+                                    <Button size="sm" variant="link" className="h-auto p-0 text-xs">
+                                        <Mail className="h-3 w-3 mr-1" />
+                                        Envoyer rappel
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                </CardContent>
+            </Card>
+          
 
-          {/* Requêtes Étudiantes */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Clock className="h-5 w-5" />
-                Requêtes Étudiantes
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center gap-3">
-                <Badge variant="destructive" className="text-lg px-3 py-1">
-                  {requetesEtudiantes.length}
-                </Badge>
-                <span className="text-sm">Non traitées {'>'}48h</span>
-              </div>
-              
-              <div className="space-y-2 max-h-52 overflow-y-auto">
-                {requetesEtudiantes.map((req) => (
-                  <div key={req.id} className="p-3 bg-orange-50 rounded border border-orange-200">
-                    <div className="font-medium text-sm">{req.etudiant}</div>
-                    <div className="text-xs text-gray-600">{req.type}</div>
-                    <div className="flex justify-between items-center mt-2">
-                      <Badge variant="outline" className="text-xs">{req.heures}h</Badge>
-                      <Button size="sm" variant="link" className="h-auto p-0 text-xs">
-                        Traiter <ChevronRight className="h-3 w-3" />
-                      </Button>
+            {/* Requêtes Étudiantes */}
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Clock className="h-5 w-5" />
+                        Requêtes Étudiantes
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    
+                    {/* StatCard Compact pour le KPI */}
+                    <StatCard
+                        title="Requêtes en Attente"
+                        value={requetesEnAttente}
+                        icon={Clock}
+                        variant={requetesVariant}
+                        compact={true}
+                        className="w-full"
+                    >
+                        <span className="text-xs">
+                            {requetesEnAttente > 0 
+                                ? `Dossiers non traités (${requetesEnAttente} en cours)` 
+                                : `Toutes les requêtes sont traitées.`
+                            }
+                        </span>
+                    </StatCard>
+                    <div className="space-y-2 max-h-52 overflow-y-auto">
+                        {requetesEtudiantes.map((req) => (
+                            <div 
+                                key={req.id} 
+                                className="text-xs p-2 bg-red-50 rounded border border-red-200"
+                            >
+                                <div className="font-medium text-sm">{req.etudiant}</div>
+                                <div className="text-xs text-gray-600">{req.type}</div>
+                                <div className="flex justify-between items-center mt-2">
+                                    {/* Utilisation de 'secondary' pour le badge Heures pour un look neutre */}
+                                    <Badge variant="secondary" className="text-xs">{req.heures}h</Badge>
+                                    <Button size="sm" variant="link" className="h-auto p-0 text-xs">
+                                        Traiter <ChevronRight className="h-3 w-3 ml-1" />
+                                    </Button>
+                                </div>
+                            </div>
+                        ))}
+                        
+                        {requetesEtudiantes.length === 0 && (
+                            <p className="text-sm text-gray-500 p-3 border rounded">
+                                Aucune requête étudiante en attente.
+                            </p>
+                        )}
                     </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                </CardContent>
+            </Card>
 
-          {/* Tâches Pédagogiques */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5" />
-                Tâches Pédagogiques
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {tachesPedagogiques.map((tache) => (
-                  <div 
-                    key={tache.id}
-                    className={`flex items-start gap-3 p-3 rounded border cursor-pointer transition-colors ${
-                      tache.done 
-                        ? 'bg-green-50 border-green-200' 
-                        : tache.urgent 
-                        ? 'bg-red-50 border-red-200' 
-                        : 'bg-gray-50 border-gray-200'
-                    }`}
+
+            {/* Tâches Pédagogiques */}
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <CheckCircle2 className="h-5 w-5" />
+                        Tâches Pédagogiques
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+          
+                {/* StatCard Compact pour le KPI */}
+                  <StatCard
+                      title="Tâches Urgentes / En Cours"
+                      value={taskValue} // Ex: 3/5 (3 urgentes sur 5 en cours)
+                      icon={Target}
+                      variant={taskVariant}
+                      compact={true}
+                      className="w-full mb-4"
                   >
-                    <input 
-                      type="checkbox" 
-                      checked={tache.done}
-                      className="mt-1"
-                      readOnly
-                    />
-                    <div className="flex-1">
-                      <div className={`text-sm ${tache.done ? 'line-through text-gray-500' : 'font-medium'}`}>
-                        {tache.label}
-                      </div>
-                      {tache.urgent && !tache.done && (
-                        <Badge variant="destructive" className="mt-1 text-xs">Urgent</Badge>
-                      )}
-                    </div>
-                    {!tache.done && (
-                      <ChevronRight className="h-4 w-4 text-gray-400" />
-                    )}
+                      <span className="text-xs">
+                          {pendingTasks} tâche(s) totale(s) en attente.
+                      </span>
+                  </StatCard>
+                  
+                  {/* Liste détaillée des tâches (avec styles simplifiés) */}
+                  <div className="space-y-3 max-h-52 overflow-y-auto pr-1">
+                      {tachesPedagogiques.map((tache) => {
+                          
+                          // Déterminer les classes de style pour les listes
+                          const itemClasses = tache.done 
+                              ? 'bg-gray-100 border-gray-200 hover:bg-gray-200' 
+                              : tache.urgent 
+                              ? 'bg-red-50 border-red-200 hover:bg-red-100' 
+                              : 'bg-white border-gray-200 hover:bg-gray-50';
+
+                          return (
+                              <div 
+                                  key={tache.id}
+                                  className={`flex items-start gap-3 p-3 rounded border cursor-pointer transition-colors ${itemClasses}`}
+                              >
+                                  <input 
+                                      type="checkbox" 
+                                      checked={tache.done}
+                                      className="mt-1"
+                                      readOnly
+                                  />
+                                  <div className="flex-1">
+                                      <div className={`text-sm ${tache.done ? 'line-through text-gray-500' : 'font-medium text-gray-900'}`}>
+                                          {tache.label}
+                                      </div>
+                                      {tache.urgent && !tache.done && (
+                                          <Badge variant="destructive" className="mt-1 text-xs">Urgent</Badge>
+                                      )}
+                                  </div>
+                                  {!tache.done && (
+                                      <ChevronRight className="h-4 w-4 text-gray-400" />
+                                  )}
+                              </div>
+                          );
+                      })}
                   </div>
+                  </CardContent>
+            </Card>
+            
+          </div>
+
+          {/* Section 5: Calendrier */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="h-5 w-5" />
+                Planning & Calendrier Académique
+              </CardTitle>
+              <CardDescription>Événements à venir</CardDescription>
+            </CardHeader>
+                      
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {evenementsCalendrier.map((evt, idx) => (
+                  <StatCard
+                    key={idx}
+                    title={evt.titre}
+                    value={evt.date}
+                    compact
+                    variant={
+                      evt.type === "examen"
+                        ? "info"
+                        : evt.type === "soutenance"
+                        ? "purple"
+                        : "success"
+                    }
+                  >
+                    <Badge variant="outline">
+                      {evt.type.charAt(0).toUpperCase() + evt.type.slice(1)}
+                    </Badge>
+                  </StatCard>
                 ))}
               </div>
             </CardContent>
           </Card>
-        </div>
 
-        {/* Section 5: Calendrier */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5" />
-              Planning & Calendrier Académique
-            </CardTitle>
-            <CardDescription>Événements à venir</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {evenementsCalendrier.map((evt, idx) => (
-                <div 
-                  key={idx}
-                  className={`p-4 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md ${
-                    evt.type === 'examen' 
-                      ? 'border-blue-300 bg-blue-50' 
-                      : evt.type === 'soutenance'
-                      ? 'border-purple-300 bg-purple-50'
-                      : 'border-green-300 bg-green-50'
-                  }`}
-                >
-                  <div className="text-2xl font-bold mb-1">{evt.date}</div>
-                  <Badge variant="outline" className="mb-2">
-                    {evt.type.charAt(0).toUpperCase() + evt.type.slice(1)}
-                  </Badge>
-                  <div className="text-sm font-medium">{evt.titre}</div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+          
 
       </div>
-    </div>
+    </>
   );
 };
 

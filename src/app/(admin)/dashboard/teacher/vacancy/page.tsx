@@ -253,17 +253,20 @@ const LeaveRequestDialog: React.FC<{
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Plus className="w-5 h-5 text-blue-600" />
+      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+          <div className="flex items-center gap-3">
+                <Plus className="w-5 h-5 text-blue-600" />
+                <div className="flex flex-col">
+                  <DialogTitle className="text-left text-2xl font-bold text-slate-900">
+                   Nouvelle demande de congé
+                  </DialogTitle>
+                </div>
             </div>
-            Nouvelle demande de congé
-          </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
+       <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+        <form  className="space-y-4">
           {/* Type Selection */}
           <div className="space-y-3">
             <Label>Type de congé *</Label>
@@ -289,7 +292,7 @@ const LeaveRequestDialog: React.FC<{
           <Separator />
 
           {/* Date Range */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4">
             <div className="space-y-2">
               <Label htmlFor="startDate">Date de début *</Label>
               <Input
@@ -344,19 +347,24 @@ const LeaveRequestDialog: React.FC<{
               <p className="text-xs text-muted-foreground mt-1">PDF, JPG, PNG (Max 5MB)</p>
             </div>
           </div>
+        </form>
         </div>
 
-        <Separator />
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
-          <Button 
-            disabled={!formData.startDate || !formData.endDate || !formData.reason}
-            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 gap-2"
-            onClick={handleSubmit}
-          >
-            <Plus className="w-4 h-4" />
-            Soumettre la demande
-          </Button>
+        <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+          <div className="flex items-center space-x-3 justify-end">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
+            {/* --- Bouton fixe pour la création --- */}
+            <Button
+              type="button"
+              onClick={handleSubmit}
+              disabled={!formData.startDate || !formData.endDate || !formData.reason}
+              variant="info"
+              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
+            >
+             <Plus className="w-4 h-4" />
+              Soumettre la demande
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -380,17 +388,20 @@ const LeaveDetailDialog: React.FC<{
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Eye className="w-5 h-5 text-blue-600" />
+      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+          <div className="flex items-center gap-3">
+                <Eye className="w-5 h-5 text-blue-600" />
+                <div className="flex flex-col">
+                  <DialogTitle className="text-left text-2xl font-bold text-slate-900">
+                    Détails de la demande
+                  </DialogTitle>
+                </div>
             </div>
-            Détails de la demande
-          </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
+       <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+        <form className="space-y-6">
           {/* Status Header */}
           <div className="flex items-center justify-between p-4 bg-gradient-to-r from-slate-50 to-blue-50 rounded-2xl border-2 border-blue-200">
             <div className="flex items-center gap-3">
@@ -541,24 +552,28 @@ const LeaveDetailDialog: React.FC<{
               )}
             </div>
           </div>
+       </form>
         </div>
 
+
         <Separator />
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Fermer</Button>
-          {leave.status === 'pending' && (
-            <Button 
-              variant="destructive" 
-              className="gap-2"
-              onClick={() => {
-                onCancel(leave.id);
-                onOpenChange(false);
-              }}
-            >
-              <Trash2 className="w-4 h-4" />
-              Annuler la demande
-            </Button>
-          )}
+         <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+          <div className="flex items-center space-x-3 justify-end">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>Fermer</Button>
+            {leave.status === 'pending' && (
+              <Button 
+                variant="destructive" 
+                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
+                onClick={() => {
+                  onCancel(leave.id);
+                  onOpenChange(false);
+                }}
+              >
+                <Trash2 className="w-4 h-4" />
+                Annuler la demande
+              </Button>
+            )}
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

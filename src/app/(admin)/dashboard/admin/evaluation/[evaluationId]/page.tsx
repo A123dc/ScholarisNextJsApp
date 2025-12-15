@@ -19,8 +19,10 @@ import {
   Eye, Building, GraduationCap, FileText, Send, Target, 
   Zap, Mail, Phone, MapPin, Download, ExternalLink,
   Linkedin, Calendar, Briefcase, TrendingUp, MessageSquare,
-  CheckCheck, XCircle, Edit, History, User, Flag
+  CheckCheck, XCircle, Edit, History, User, Flag,
+  DollarSign
 } from 'lucide-react';
+import StatCard from '@/components/cards/StatCard';
 
 // Types
 type EvaluationStatus = 'pending' | 'in_progress' | 'completed';
@@ -132,17 +134,20 @@ const EvaluationDialog: React.FC<{
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl">
-            <div className="p-2 bg-blue-100 rounded-lg">
+      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+            <div className="flex items-center gap-3">
               <Star className="w-5 h-5 text-blue-600" />
+              <div className="flex flex-col">
+                <DialogTitle className="text-left text-2xl font-bold text-slate-900">
+                  Soumettre votre évaluation
+                </DialogTitle>
+              </div>
             </div>
-            Soumettre votre évaluation
-          </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6 py-2">
+       <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+         <form className="space-y-4">
           {/* Candidate Summary */}
           <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-slate-50 to-blue-50 rounded-2xl border-2 border-blue-200">
             <Avatar fallback={evaluation.candidateName} size="lg" variant="info" className="ring-4 ring-white" />
@@ -226,18 +231,21 @@ const EvaluationDialog: React.FC<{
               <span className="font-semibold text-xs">Non recommandé</span>
             </Button>
           </div>
+        </form>
         </div>
 
-        <Separator />
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
-          <Button 
-            disabled={!recommendation || currentScore === 0}
-            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 gap-2"
-          >
-            <Send className="w-4 h-4" />
-            Soumettre l'évaluation
-          </Button>
+        <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+          <div className="flex items-center space-x-3 justify-end">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
+            <Button 
+              disabled={!recommendation || currentScore === 0}
+              variant="info"
+              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
+            >
+              <Send className="w-4 h-4" />
+              Soumettre l'évaluation
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -278,121 +286,146 @@ export default function EvaluationDetailPage() {
 
       <div className="p-2 sm:p-4 lg:p-6 max-w-7xl mx-auto space-y-6">
         {/* Header Card */}
-        <Card className="border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 shadow-xl">
-          <CardContent className="pt-6">
-            <div className="flex flex-col lg:flex-row items-start gap-6">
-              <div className="relative">
-                <Avatar fallback={evaluation.candidateName} size="xl" variant="info" className="ring-4 ring-white shadow-2xl" />
-                <div className="absolute -bottom-2 -right-2 p-3 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl shadow-lg">
-                  <Zap className="w-5 h-5 text-white" />
-                </div>
-              </div>
-              
-              <div className="flex-1 w-full">
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
-                  <div>
-                    <h2 className="text-3xl font-bold mb-2">{evaluation.candidateName}</h2>
-                    <p className="text-lg text-muted-foreground mb-3">{evaluation.position}</p>
-                    <div className="flex flex-wrap gap-2">
-                      <Badge className={`${statusInfo.color} border px-3 py-1 text-sm`}>
-                        <StatusIcon className="w-3.5 h-3.5 mr-1.5" />
-                        {statusInfo.label}
-                      </Badge>
-                      <Badge className={`${priorityInfo.color} border px-3 py-1 text-sm`}>
-                        <Flag className="w-3.5 h-3.5 mr-1.5" />
-                        Priorité {priorityInfo.label}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
+<Card className="border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 shadow-xl">
+  <CardContent className="pt-2">
+    <div className="flex flex-col lg:flex-row items-start gap-6">
+      
+      {/* Avatar */}
+      <div className="relative">
+        <Avatar
+          fallback={evaluation.candidateName}
+          size="xl"
+          variant="info"
+          className="ring-4 ring-white shadow-2xl"
+        />
+        <div className="absolute -bottom-2 -right-2 p-3 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl shadow-lg">
+          <Zap className="w-5 h-5 text-white" />
+        </div>
+      </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="flex items-center gap-3 bg-white p-3 rounded-xl shadow-sm">
-                    <Mail className="w-5 h-5 text-blue-600" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-muted-foreground">Email</p>
-                      <p className="font-medium truncate text-sm">{evaluation.candidateEmail}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 bg-white p-3 rounded-xl shadow-sm">
-                    <Phone className="w-5 h-5 text-green-600" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-muted-foreground">Téléphone</p>
-                      <p className="font-medium text-sm">{evaluation.candidatePhone}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 bg-white p-3 rounded-xl shadow-sm">
-                    <Building className="w-5 h-5 text-purple-600" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-muted-foreground">Département</p>
-                      <p className="font-medium truncate text-sm">{evaluation.department}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+      {/* Candidate info */}
+      <div className="flex-1 w-full space-y-4">
+        <h2 className="text-3xl font-bold">{evaluation.candidateName}</h2>
+        <p className="text-lg text-muted-foreground">{evaluation.position}</p>
 
-              <div className="lg:text-right space-y-4">
-                <div className="p-4 bg-white rounded-2xl shadow-lg text-center">
-                  <p className="text-5xl font-bold text-blue-600 mb-2">{evaluation.matchScore}</p>
-                  <div className="flex justify-center gap-0.5">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-4 h-4 ${i < Math.round(evaluation.matchScore / 20) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`}
-                      />
-                    ))}
-                  </div>
-                </div>
+        {/* Status & Priority as StatCards */}
+        <div className="flex flex-wrap gap-4">
+          <StatCard
+            title="Statut"
+            value={statusInfo.label}
+            icon={StatusIcon}
+            variant={statusInfo.color.includes('red') ? 'danger' :
+                     statusInfo.color.includes('yellow') ? 'warning' :
+                     statusInfo.color.includes('green') ? 'success' : 'info'}
+            compact
+          />
+          <StatCard
+            title="Priorité"
+            value={priorityInfo.label}
+            icon={Flag}
+            variant={priorityInfo.color.includes('red') ? 'danger' :
+                     priorityInfo.color.includes('yellow') ? 'warning' :
+                     priorityInfo.color.includes('green') ? 'success' : 'info'}
+            compact
+          />
+        </div>
 
-                <div className={`p-3 rounded-xl border-2 ${isUrgent ? 'bg-red-50 border-red-300' : 'bg-white border-slate-200'}`}>
-                  <div className="flex items-center justify-center gap-2 mb-1">
-                    <Clock className={`w-4 h-4 ${isUrgent ? 'text-red-600' : 'text-slate-600'}`} />
-                    <span className="text-xs font-semibold text-muted-foreground">Date limite</span>
-                  </div>
-                  <p className={`font-bold text-center ${isUrgent ? 'text-red-600' : 'text-slate-900'}`}>
-                    {new Date(evaluation.dueDate).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}
-                  </p>
-                  <p className={`text-xs text-center mt-1 ${isUrgent ? 'text-red-700 font-semibold' : 'text-muted-foreground'}`}>
-                    {daysRemaining}j restants
-                  </p>
-                </div>
-              </div>
+        {/* Contact & Department as StatCards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <StatCard
+            title="Email"
+            value={evaluation.candidateEmail}
+            icon={Mail}
+            variant="info"
+            compact
+          />
+          <StatCard
+            title="Téléphone"
+            value={evaluation.candidatePhone}
+            icon={Phone}
+            variant="success"
+            compact
+          />
+          <StatCard
+            title="Département"
+            value={evaluation.department}
+            icon={Building}
+            variant="purple"
+            compact
+          />
+        </div>
+      </div>
+
+      {/* Match score & Deadline */}
+      <div className="lg:text-right space-y-4">
+        <StatCard
+          title="Match Score"
+          value={evaluation.matchScore}
+          icon={Star}
+          variant="warning"
+          compact
+          children={
+            <div className="flex justify-center gap-0.5 mt-1">
+              {[...Array(5)].map((_, i) => (
+                <Star
+                  key={i}
+                  className={`w-4 h-4 ${i < Math.round(evaluation.matchScore / 20) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`}
+                />
+              ))}
             </div>
-          </CardContent>
-        </Card>
+          }
+        />
+        <StatCard
+          title="Date limite"
+          value={new Date(evaluation.dueDate).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}
+          icon={Clock}
+          variant={isUrgent ? 'danger' : 'neutral'}
+          compact
+          children={<p className="text-xs text-center">{daysRemaining}j restants</p>}
+        />
+      </div>
+
+    </div>
+  </CardContent>
+</Card>
 
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - 2/3 */}
           <div className="lg:col-span-2 space-y-6">
-            <Tabs defaultValue="profile" className="w-full">
-              <TabsList className="grid w-full grid-cols-4 bg-white border-2 rounded-xl p-1">
-                <TabsTrigger value="profile" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+            <Tabs defaultValue="profile"  className="space-y-6">
+              <TabsList  className="bg-white rounded-xl border border-slate-200 p-1.5 inline-flex space-x-1 shadow-sm h-auto w-full mt-6 mb-2">
+                <TabsTrigger value="profile" className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">
                   <User className="w-4 h-4 mr-2" />
                   Profil
                 </TabsTrigger>
-                <TabsTrigger value="documents" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+                <TabsTrigger value="documents" className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">
                   <FileText className="w-4 h-4 mr-2" />
                   Documents
                 </TabsTrigger>
-                <TabsTrigger value="evaluation" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+                <TabsTrigger value="evaluation" className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">
                   <Star className="w-4 h-4 mr-2" />
                   Évaluation
                 </TabsTrigger>
-                <TabsTrigger value="history" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+                <TabsTrigger value="history" className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">
                   <History className="w-4 h-4 mr-2" />
                   Historique
                 </TabsTrigger>
               </TabsList>
-
+ 
               <TabsContent value="profile" className="space-y-4 mt-4">
                 {/* Academic Profile */}
                 <Card className="border-2 shadow-lg">
-                  <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 border-b">
-                    <CardTitle className="flex items-center gap-2">
+                  <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 border-b pt-4 -mt-4">
+                    <div className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center gap-3">
                       <GraduationCap className="w-5 h-5 text-purple-600" />
-                      Profil académique
-                    </CardTitle>
+                      <div className="flex flex-col">
+                        <CardTitle className="flex items-center gap-2">
+                          Profil académique
+                        </CardTitle>
+                      </div>
+                    </div>
+                    
                   </CardHeader>
                   <CardContent className="pt-6 space-y-4">
                     <div>
@@ -419,47 +452,50 @@ export default function EvaluationDetailPage() {
                 </Card>
 
                 {/* Skills */}
-                <Card className="border-2 shadow-lg">
-                  <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b">
-                    <CardTitle className="flex items-center gap-2">
-                      <Target className="w-5 h-5 text-blue-600" />
-                      Compétences clés
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-6">
-                    <div className="flex flex-wrap gap-2">
-                      {evaluation.skills.map((skill, idx) => (
-                        <Badge key={idx} variant="secondary" className="px-3 py-1.5 text-sm bg-blue-100 text-blue-800 border border-blue-200">
-                          {skill}
-                        </Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+                <StatCard
+                  title="Compétences clés"
+                  icon={Target}
+                  value={evaluation.skills.length} 
+                  variant="info"
+                  compact
+                >
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {evaluation.skills.map((skill, idx) => (
+                    <Badge
+                      key={idx}
+                      variant="secondary"
+                      className="px-3 py-1.5 text-sm bg-blue-100 text-blue-800 border border-blue-200"
+                    >
+                      {skill}
+                    </Badge>
+                  ))}
+                </div>
+              </StatCard>
+
 
                 {/* Cover Letter */}
-                <Card className="border-2 shadow-lg">
-                  <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b">
-                    <CardTitle className="flex items-center gap-2">
-                      <MessageSquare className="w-5 h-5 text-green-600" />
-                      Lettre de motivation
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-6">
-                    <p className="text-base leading-relaxed whitespace-pre-line text-gray-700">
-                      {evaluation.coverLetter}
-                    </p>
-                  </CardContent>
-                </Card>
+                <StatCard
+                title=" Lettre de motivation"
+                icon={MessageSquare }
+                value={evaluation.coverLetter}
+                variant="success"
+                compact
+                />
+                
               </TabsContent>
 
               <TabsContent value="documents" className="space-y-4 mt-4">
                 <Card className="border-2 shadow-lg">
-                  <CardHeader className="bg-gradient-to-r from-orange-50 to-amber-50 border-b">
-                    <CardTitle className="flex items-center gap-2">
+                  <CardHeader className="bg-gradient-to-r from-orange-50 to-amber-50 border-b pt-2 -mt-4">
+                     <div className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center gap-3">
                       <FileText className="w-5 h-5 text-orange-600" />
-                      Documents joints
-                    </CardTitle>
+                      <div className="flex flex-col">
+                          <CardTitle className="flex items-center gap-2">
+                            Documents joints
+                          </CardTitle>
+                        </div>
+                     </div>
+                    
                     <CardDescription>
                       {evaluation.documents.length} document(s) disponible(s)
                     </CardDescription>
@@ -496,19 +532,26 @@ export default function EvaluationDetailPage() {
 
               <TabsContent value="evaluation" className="space-y-4 mt-4">
                 {evaluation.status === 'pending' ? (
-                  <Card className="border-2 shadow-lg border-amber-200 bg-amber-50/50">
-                    <CardContent className="pt-12 pb-12 text-center">
-                      <div className="inline-flex p-4 bg-amber-100 rounded-full mb-4">
-                        <Clock className="w-12 h-12 text-amber-600" />
-                      </div>
-                      <h3 className="text-xl font-bold mb-2">Évaluation en attente</h3>
-                      <p className="text-muted-foreground mb-6">Cette candidature n'a pas encore été évaluée</p>
-                      <Button onClick={() => setShowEvalDialog(true)} size="lg" className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600">
-                        <Star className="w-5 h-5" />
-                        Commencer l'évaluation
-                      </Button>
-                    </CardContent>
-                  </Card>
+                  <StatCard
+                    title="Évaluation"
+                    value="En attente"
+                    icon={Clock}           
+                    variant="warning"
+                    compact
+                  >
+                  <p className="text-xs text-muted-foreground mb-2">
+                    Cette candidature n'a pas encore été évaluée
+                  </p>
+                  <Button
+                    onClick={() => setShowEvalDialog(true)}
+                    size="sm"
+                    variant="info"
+                    className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
+                  >
+                    <Star className="w-4 h-4" />
+                    Commencer l'évaluation
+                  </Button>
+                </StatCard>
                 ) : (
                   <Card className="border-2 shadow-lg">
                     <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b">
@@ -538,32 +581,40 @@ export default function EvaluationDetailPage() {
 
               <TabsContent value="history" className="space-y-4 mt-4">
                 <Card className="border-2 shadow-lg">
-                  <CardHeader className="bg-gradient-to-r from-slate-50 to-gray-50 border-b">
-                    <CardTitle className="flex items-center gap-2">
+                  <CardHeader className="bg-gradient-to-r from-slate-50 to-gray-50 border-b pt-4 -mt-4">
+                    <div className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center gap-3">
                       <History className="w-5 h-5 text-slate-600" />
-                      Historique des actions
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-6">
-                    <div className="space-y-4">
-                      {evaluation.evaluationHistory.map((item, idx) => (
-                        <div key={idx} className="flex items-start gap-4">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${idx === 0 ? 'bg-blue-100' : 'bg-slate-100'}`}>
-                            <Clock className={`w-5 h-5 ${idx === 0 ? 'text-blue-600' : 'text-slate-600'}`} />
-                          </div>
-                          <div className="flex-1">
-                            <p className="font-semibold text-sm">{item.action}</p>
-                            <p className="text-xs text-muted-foreground mt-1">
-                              {item.evaluator} • {new Date(item.date).toLocaleString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                            </p>
-                            {item.comment && (
-                              <p className="text-sm mt-2 text-gray-700">{item.comment}</p>
-                            )}
-                          </div>
+                      <div className="flex flex-col">
+                          <CardTitle className="flex items-center gap-2">
+                             Historique des actions
+                          </CardTitle>
                         </div>
-                      ))}
-                    </div>
-                  </CardContent>
+                     </div>
+                  </CardHeader>
+                <CardContent className="pt-6">
+                  <div className="space-y-4">
+                    {evaluation.evaluationHistory.map((item, idx) => (
+                      <StatCard
+                        key={idx}
+                        title="Évaluation"
+                        value={item.action}
+                        icon={Clock}
+                        variant={idx === 0 ? 'info' : 'neutral'}
+                        compact
+                      >
+                        <p className="text-xs text-muted-foreground">
+                          {item.evaluator} • {new Date(item.date).toLocaleString('fr-FR', {
+                            day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                          })}
+                        </p>
+                        {item.comment && (
+                          <p className="text-sm text-gray-700 mt-1">{item.comment}</p>
+                        )}
+                      </StatCard>
+                    ))}
+                  </div>
+                </CardContent>
+
                 </Card>
               </TabsContent>
             </Tabs>
@@ -573,7 +624,7 @@ export default function EvaluationDetailPage() {
           <div className="space-y-6">
             {/* Quick Actions */}
             <Card className="border-2 shadow-lg">
-              <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b">
+              <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b pt-3 -mt-4">
                 <CardTitle className="text-base">Actions rapides</CardTitle>
               </CardHeader>
               <CardContent className="pt-4 space-y-2">
@@ -608,40 +659,65 @@ export default function EvaluationDetailPage() {
 
             {/* Key Info */}
             <Card className="border-2 shadow-lg">
-              <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 border-b">
+              <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 border-b pt-3 -mt-4">
                 <CardTitle className="text-base">Informations clés</CardTitle>
               </CardHeader>
-              <CardContent className="pt-4 space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Statut</span>
-                  <Badge className={`${statusInfo.color} border`}>
-                    <StatusIcon className="w-3 h-3 mr-1" />
-                    {statusInfo.label}
-                  </Badge>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Priorité</span>
-                  <Badge className={`${priorityInfo.color} border`}>
-                    {priorityInfo.label}
-                  </Badge>
-                </div>
-                <Separator />
-                <div>
-                  <span className="text-sm text-muted-foreground block mb-2">Candidature soumise</span>
-                  <p className="text-sm font-semibold">{new Date(evaluation.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                </div>
-                <Separator />
-                <div>
-                  <span className="text-sm text-muted-foreground block mb-2">Assignée le</span>
-                  <p className="text-sm font-semibold">{new Date(evaluation.assignedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                </div>
-                <Separator />
-                <div>
-                  <span className="text-sm text-muted-foreground block mb-2">Prétention salariale</span>
-                  <p className="text-lg font-bold text-blue-600">{evaluation.salaryExpectation.toLocaleString()} XAF</p>
-                </div>
+              <CardContent className="pt-3 space-y-4">
+                {/* Statut */}
+                <StatCard
+                  title="Statut"
+                  value={statusInfo.label}
+                  icon={StatusIcon}
+                  variant={statusInfo.color.includes('red') ? 'danger' :
+                          statusInfo.color.includes('yellow') ? 'warning' :
+                          statusInfo.color.includes('green') ? 'success' : 'info'}
+                  compact
+                />
+
+                {/* Priorité */}
+                <StatCard
+                  title="Priorité"
+                  value={priorityInfo.label}
+                  icon={Zap} 
+                  variant={priorityInfo.color.includes('red') ? 'danger' :
+                          priorityInfo.color.includes('yellow') ? 'warning' :
+                          priorityInfo.color.includes('green') ? 'success' : 'info'}
+                  compact
+                />
+
+                {/* Candidature soumise */}
+                <StatCard
+                  title="Candidature soumise"
+                  value={new Date(evaluation.submittedAt).toLocaleDateString('fr-FR', {
+                    day: 'numeric', month: 'long', year: 'numeric'
+                  })}
+                  icon={Calendar}
+                  variant="neutral"
+                  compact
+                />
+
+                {/* Assignée le */}
+                <StatCard
+                  title="Assignée le"
+                  value={new Date(evaluation.assignedAt).toLocaleDateString('fr-FR', {
+                    day: 'numeric', month: 'long', year: 'numeric'
+                  })}
+                  icon={Clock}
+                  variant="info"
+                  compact
+                />
+
+                {/* Prétention salariale */}
+                <StatCard
+                  title="Prétention salariale"
+                  value={`${evaluation.salaryExpectation.toLocaleString()} XAF`}
+                  icon={DollarSign}
+                  variant="purple"
+                  compact
+                />
+
               </CardContent>
+
             </Card>
           </div>
         </div>

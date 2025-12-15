@@ -272,108 +272,116 @@ const EvaluationDialog: React.FC<{
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Star className="w-5 h-5 text-blue-600" />
+        <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+         <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+        
+            <div className="flex items-center gap-3">
+                <Star className="w-5 h-5 text-blue-600" />
+                <div className="flex flex-col">
+                  <DialogTitle className="text-left text-2xl font-bold text-slate-900">
+                    Évaluation rapide
+                  </DialogTitle>
+                </div>
             </div>
-            Évaluation rapide
-          </DialogTitle>
+            
         </DialogHeader>
 
-        <div className="space-y-6 py-2">
-          {/* Candidate Header */}
-          <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-slate-50 to-blue-50 rounded-2xl border-2 border-blue-200">
-            <Avatar fallback={evaluation.candidateName} size="lg" variant="info" className="ring-4 ring-white" />
-            <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-lg truncate">{evaluation.candidateName}</h3>
-              <p className="text-sm text-muted-foreground truncate">{evaluation.position}</p>
+        <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+          <form className="space-y-4">
+            {/* Candidate Header */}
+            <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-slate-50 to-blue-50 rounded-2xl border-2 border-blue-200">
+              <Avatar fallback={evaluation.candidateName} size="lg" variant="info" className="ring-4 ring-white" />
+              <div className="flex-1 min-w-0">
+                <h3 className="font-bold text-lg truncate">{evaluation.candidateName}</h3>
+                <p className="text-sm text-muted-foreground truncate">{evaluation.position}</p>
+              </div>
             </div>
-          </div>
 
-          {/* Score Slider */}
-          <Card className="border-2">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-4">
-                <Label className="text-base font-semibold">Score global</Label>
-                <div className={`text-5xl font-bold ${scoreColor}`}>
-                  {currentScore}
+            {/* Score Slider */}
+            <Card className="border-2">
+              <CardContent className="pt-6">
+                <div className="flex items-center justify-between mb-4">
+                  <Label className="text-base font-semibold">Score global</Label>
+                  <div className={`text-5xl font-bold ${scoreColor}`}>
+                    {currentScore}
+                  </div>
                 </div>
-              </div>
-              
-              <div className="relative">
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={currentScore}
-                  onChange={(e) => setCurrentScore(parseInt(e.target.value))}
-                  className="w-full h-3 bg-gradient-to-r from-red-200 via-blue-200 to-green-200 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-lg [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-blue-600 [&::-webkit-slider-thumb]:cursor-pointer"
-                />
-                <div className="flex justify-between mt-2 text-xs font-medium text-muted-foreground">
-                  <span>0 - Faible</span>
-                  <span>50 - Moyen</span>
-                  <span>100 - Excellent</span>
+                
+                <div className="relative">
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={currentScore}
+                    onChange={(e) => setCurrentScore(parseInt(e.target.value))}
+                    className="w-full h-3 bg-gradient-to-r from-red-200 via-blue-200 to-green-200 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-lg [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-blue-600 [&::-webkit-slider-thumb]:cursor-pointer"
+                  />
+                  <div className="flex justify-between mt-2 text-xs font-medium text-muted-foreground">
+                    <span>0 - Faible</span>
+                    <span>50 - Moyen</span>
+                    <span>100 - Excellent</span>
+                  </div>
                 </div>
-              </div>
 
-              <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                <p className="text-sm text-blue-900">
-                  {currentScore >= 80 && "Profil excellent - Fortement recommandé"}
-                  {currentScore >= 60 && currentScore < 80 && "Profil solide - Bon candidat"}
-                  {currentScore >= 40 && currentScore < 60 && "Profil moyen - À discuter"}
-                  {currentScore < 40 && "Profil faible - Non recommandé"}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+                <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                  <p className="text-sm text-blue-900">
+                    {currentScore >= 80 && "Profil excellent - Fortement recommandé"}
+                    {currentScore >= 60 && currentScore < 80 && "Profil solide - Bon candidat"}
+                    {currentScore >= 40 && currentScore < 60 && "Profil moyen - À discuter"}
+                    {currentScore < 40 && "Profil faible - Non recommandé"}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
 
-          {/* Comment */}
-          <div className="space-y-2">
-            <Label>Commentaire (optionnel)</Label>
-            <Textarea rows={3} placeholder="Ajoutez vos observations..." className="resize-none" />
-          </div>
+            {/* Comment */}
+            <div className="space-y-2">
+              <Label>Commentaire (optionnel)</Label>
+              <Textarea rows={3} placeholder="Ajoutez vos observations..." className="resize-none" />
+            </div>
 
-          {/* Recommendation */}
-          <div className="grid grid-cols-3 gap-3">
-            <Button
-              variant={recommendation === 'approved' ? 'default' : 'outline'}
-              onClick={() => setRecommendation('approved')}
-              className={`h-auto py-4 flex-col gap-2 ${recommendation === 'approved' ? 'bg-green-600 hover:bg-green-700' : 'hover:border-green-500 hover:bg-green-50'}`}
-            >
-              <CheckCheck className="w-6 h-6" />
-              <span className="font-semibold text-xs">Recommandé</span>
-            </Button>
-            <Button
-              variant={recommendation === 'reserved' ? 'default' : 'outline'}
-              onClick={() => setRecommendation('reserved')}
-              className={`h-auto py-4 flex-col gap-2 ${recommendation === 'reserved' ? 'bg-amber-600 hover:bg-amber-700' : 'hover:border-amber-500 hover:bg-amber-50'}`}
-            >
-              <AlertCircle className="w-6 h-6" />
-              <span className="font-semibold text-xs">Réservé</span>
-            </Button>
-            <Button
-              variant={recommendation === 'rejected' ? 'default' : 'outline'}
-              onClick={() => setRecommendation('rejected')}
-              className={`h-auto py-4 flex-col gap-2 ${recommendation === 'rejected' ? 'bg-red-600 hover:bg-red-700' : 'hover:border-red-500 hover:bg-red-50'}`}
-            >
-              <XCircle className="w-6 h-6" />
-              <span className="font-semibold text-xs">Non recommandé</span>
-            </Button>
-          </div>
+            {/* Recommendation */}
+            <div className="grid grid-cols-3 gap-3">
+              <Button
+                variant={recommendation === 'approved' ? 'default' : 'outline'}
+                onClick={() => setRecommendation('approved')}
+                className={`h-auto py-4 flex-col gap-2 ${recommendation === 'approved' ? 'bg-green-600 hover:bg-green-700' : 'hover:border-green-500 hover:bg-green-50'}`}
+              >
+                <CheckCheck className="w-6 h-6" />
+                <span className="font-semibold text-xs">Recommandé</span>
+              </Button>
+              <Button
+                variant={recommendation === 'reserved' ? 'default' : 'outline'}
+                onClick={() => setRecommendation('reserved')}
+                className={`h-auto py-4 flex-col gap-2 ${recommendation === 'reserved' ? 'bg-amber-600 hover:bg-amber-700' : 'hover:border-amber-500 hover:bg-amber-50'}`}
+              >
+                <AlertCircle className="w-6 h-6" />
+                <span className="font-semibold text-xs">Réservé</span>
+              </Button>
+              <Button
+                variant={recommendation === 'rejected' ? 'default' : 'outline'}
+                onClick={() => setRecommendation('rejected')}
+                className={`h-auto py-4 flex-col gap-2 ${recommendation === 'rejected' ? 'bg-red-600 hover:bg-red-700' : 'hover:border-red-500 hover:bg-red-50'}`}
+              >
+                <XCircle className="w-6 h-6" />
+                <span className="font-semibold text-xs">Non recommandé</span>
+              </Button>
+            </div>
+          </form>
         </div>
 
-        <Separator />
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
-          <Button 
-            disabled={!recommendation || currentScore === 0}
-            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 gap-2"
-          >
-            <Send className="w-4 h-4" />
-            Soumettre l'évaluation
-          </Button>
+        <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+          <div className="flex items-center space-x-3 justify-end">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
+            <Button 
+              disabled={!recommendation || currentScore === 0}
+              variant="info"
+              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
+            >
+              <Send className="w-4 h-4" />
+              Soumettre l'évaluation
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -407,10 +415,15 @@ export default function CommissionDashboard() {
     {
       key: 'candidateName',
       label: 'Candidat',
-      priority: 'high',
+      priority: 'medium',
       render: (val, row) => (
         <div className="flex items-center gap-3">
-          <Avatar fallback={val} size="sm" variant="info" />
+          <Avatar 
+          fallback={val} 
+          size="sm" 
+          variant="info"
+          className="hidden md:flex" 
+          />
           <div>
             <p className="font-medium">{val}</p>
             <p className="text-xs text-muted-foreground">{row.position}</p>
@@ -428,7 +441,7 @@ export default function CommissionDashboard() {
     {
       key: 'score',
       label: 'Score',
-      priority: 'high',
+      priority: 'medium',
       render: (val) => val ? (
         <div className="flex items-center gap-2">
           <div className="relative w-12 h-12">
@@ -474,7 +487,7 @@ export default function CommissionDashboard() {
     {
       key: 'status',
       label: 'Statut',
-      priority: 'high',
+      priority: 'low',
       render: (val: EvaluationStatus) => {
         const config = statusConfig[val];
         const Icon = config.icon;
@@ -563,12 +576,14 @@ export default function CommissionDashboard() {
         {/* Quick Actions - Pending */}
         {pendingEvaluations.length > 0 && (
           <Card className="border-2 shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50 border-b pt-2 -mt-4 rounded-xl">
-              <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2">
-                  <Flame className="w-5 h-5 text-amber-600" />
-                  Évaluations prioritaires
-                </CardTitle>
+            <CardHeader className="bg-gradient-to-r from-amber-50 via-orange-50 to-red-50 border-b pt-2 -mt-4">
+              <div className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center gap-3">
+                <Flame className="w-5 h-5 text-amber-600" />
+                <div className="flex flex-col">
+                  <CardTitle>Évaluations prioritaires</CardTitle>
+                </div>
+              </div>
+              <div className="flex justify-end w-full">
                 <Badge className="bg-gradient-to-r from-amber-600 to-orange-600 text-white px-3 py-1">
                   {stats.pending} en attente
                 </Badge>

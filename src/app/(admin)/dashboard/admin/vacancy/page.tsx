@@ -27,6 +27,8 @@ import interactionPlugin from '@fullcalendar/interaction';
 import frLocale from '@fullcalendar/core/locales/fr';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import StatCard from '@/components/cards/StatCard';
+import { DatePicker } from '@/components/DatePicker';
+import { ConfirmActionDialog } from '@/components/ConfirmActionDialog';
 
 // Mock Data
 const mockLeaves = [
@@ -232,119 +234,147 @@ const LeaveDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <FileText className="w-5 h-5 text-blue-600" />
-            Demande de congé
-          </DialogTitle>
+      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader  className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+          <div className="flex items-center gap-3">
+            <FileText className="w-6 h-6 text-blue-600" />
+
+            <div className="flex flex-col">
+              <DialogTitle className="text-left text-2xl font-bold text-slate-900">
+                Demande de congé
+              </DialogTitle>
+            </div>
+          </div>
+
         </DialogHeader>
 
-        <div className="space-y-4">
-          {/* Teacher Info */}
-          <div className="flex items-start gap-4 p-4 bg-gradient-to-br from-slate-50 to-blue-50 border border-blue-200 rounded-xl">
-            <Avatar fallback={leave.teacherName} size="lg" variant="info" />
-            <div className="flex-1">
-              <h3 className="font-bold text-lg">{leave.teacherName}</h3>
-              <p className="text-sm text-muted-foreground mb-2">{leave.department}</p>
-              <div className="flex items-center gap-3 text-xs">
-                <span className="flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5" />
-                  {leave.email}
-                </span>
-              </div>
-            </div>
-            <Badge className={`${statusConfig[leave.status as keyof typeof statusConfig].badge} border`}>
-              {statusConfig[leave.status as keyof typeof statusConfig].label}
-            </Badge>
+      <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto space-y-6">
+  {/* Teacher Info */}
+  <div className="flex items-start gap-4 p-4 bg-gradient-to-br from-slate-50 to-blue-50 border border-blue-200 rounded-xl">
+    <Avatar fallback={leave.teacherName} size="lg" variant="info" />
+    <div className="flex-1">
+      <h3 className="font-bold text-lg">{leave.teacherName}</h3>
+      <p className="text-sm text-muted-foreground mb-2">{leave.department}</p>
+      <div className="flex items-center gap-3 text-xs">
+        <span className="flex items-center gap-1.5">
+          <Mail className="w-3.5 h-3.5" />
+          {leave.email}
+        </span>
+      </div>
+    </div>
+
+    <Badge
+      className={`${statusConfig[leave.status as keyof typeof statusConfig].badge} border`}
+    >
+      {statusConfig[leave.status as keyof typeof statusConfig].label}
+    </Badge>
+  </div>
+
+      {/* Details Grid */}
+      <div className="grid grid-cols-2 gap-4">
+        <StatCard
+          title="Type de congé"
+          value={leave.type}
+          variant={
+            leave.type === "Maladie" ? "danger" :
+            leave.type === "Congé payé" ? "info" :
+            "neutral"
+          }
+          compact
+        />
+
+        <StatCard
+          title="Durée"
+          value={`${leave.days} jours`}
+          variant="info"
+          compact
+        />
+
+        <StatCard
+          title="Période"
+          value=""
+          variant="neutral"
+          className="col-span-2"
+          compact
+        >
+          <p className="font-semibold">
+            {new Date(leave.startDate).toLocaleDateString('fr-FR', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long'
+            })}
+            {' → '}
+            {new Date(leave.endDate).toLocaleDateString('fr-FR', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric'
+            })}
+          </p>
+        </StatCard>
+      </div>
+
+      {/* Reason */}
+      <StatCard
+        title="Motif de la demande"
+        value=""
+        variant="neutral"
+        compact
+      >
+        <p className="text-sm leading-relaxed text-slate-700">{leave.reason}</p>
+      </StatCard>
+
+      {/* Status Approved */}
+      {leave.status === 'approved' && (
+        <StatCard
+          title={`Approuvé par ${leave.approvedBy}`}
+          value={new Date(leave.approvedDate).toLocaleDateString('fr-FR')}
+          variant="success"
+          compact
+        >
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 text-green-600 mt-0.5" />
+            <p className="text-green-700">Demande approuvée</p>
           </div>
+        </StatCard>
+      )}
 
-          {/* Details Grid */}
-          <div className="grid grid-cols-2 gap-3">
-            <Card className={`${typeStyle.bgClass} border-2 ${typeStyle.borderClass}`}>
-              <CardContent className="pt-4">
-                <p className="text-xs font-medium text-muted-foreground mb-1">Type de congé</p>
-                <p className={`font-bold ${typeStyle.textClass}`}>{leave.type}</p>
-              </CardContent>
-            </Card>
-            
-            <Card className="border-2">
-              <CardContent className="pt-4">
-                <p className="text-xs font-medium text-muted-foreground mb-1">Durée</p>
-                <p className="text-2xl font-bold text-blue-600">{leave.days}<span className="text-sm ml-1">jours</span></p>
-              </CardContent>
-            </Card>
-
-            <Card className="border-2 col-span-2">
-              <CardContent className="pt-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Calendar className="w-4 h-4 text-blue-600" />
-                  <p className="text-xs font-medium text-muted-foreground">Période</p>
-                </div>
-                <p className="font-semibold">
-                  {new Date(leave.startDate).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
-                  {' → '}
-                  {new Date(leave.endDate).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-                </p>
-              </CardContent>
-            </Card>
+      {/* Status Rejected */}
+      {leave.status === 'rejected' && leave.rejectionReason && (
+        <StatCard
+          title={`Refusé par ${leave.rejectedBy}`}
+          value=""
+          variant="danger"
+          compact
+        >
+          <div className="flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
+            <p className="text-red-700">{leave.rejectionReason}</p>
           </div>
+        </StatCard>
+      )}
 
-          {/* Reason */}
-          <Card className="border-2">
-            <CardContent className="pt-4">
-              <p className="text-xs font-semibold text-muted-foreground mb-2">MOTIF DE LA DEMANDE</p>
-              <p className="text-sm leading-relaxed text-slate-700">{leave.reason}</p>
-            </CardContent>
-          </Card>
+  {/* Metadata */}
+  <div className="flex items-center justify-between text-xs text-muted-foreground pt-4 border-t">
+    <span>Demandé le {new Date(leave.requestDate).toLocaleDateString('fr-FR')}</span>
+    <span>Solde restant: {leave.remainingDays} jours</span>
+  </div>
+</div>
 
-          {/* Status Info */}
-          {leave.status === 'approved' && (
-            <Card className="border-2 border-green-200 bg-green-50">
-              <CardContent className="pt-4">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-green-600 mt-0.5" />
-                  <div>
-                    <p className="font-semibold text-green-900">Approuvé par {leave.approvedBy}</p>
-                    <p className="text-sm text-green-700">Le {new Date(leave.approvedDate).toLocaleDateString('fr-FR')}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {leave.status === 'rejected' && leave.rejectionReason && (
-            <Card className="border-2 border-red-200 bg-red-50">
-              <CardContent className="pt-4">
-                <div className="flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
-                  <div>
-                    <p className="font-semibold text-red-900 mb-1">Refusé par {leave.rejectedBy}</p>
-                    <p className="text-sm text-red-700">{leave.rejectionReason}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Metadata */}
-          <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t">
-            <span>Demandé le {new Date(leave.requestDate).toLocaleDateString('fr-FR')}</span>
-            <span>Solde restant: {leave.remainingDays} jours</span>
-          </div>
-        </div>
 
         {leave.status === 'pending' && (
           <>
             <Separator />
-            <DialogFooter className="gap-2">
-              <Button variant="outline" onClick={() => onOpenChange(false)}>Fermer</Button>
-              <Button variant="outline" onClick={onReject} className="text-red-600 hover:text-red-700">
-                <XCircle className="w-4 h-4 mr-2" />Refuser
-              </Button>
-              <Button onClick={onApprove} className="bg-green-600 hover:bg-green-700">
-                <CheckCircle2 className="w-4 h-4 mr-2" />Approuver
-              </Button>
+             <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+              <div className="flex items-center space-x-3 justify-end">
+                <Button variant="outline" onClick={() => onOpenChange(false)}>Fermer</Button>
+                <Button variant="outline" onClick={onReject} className="text-red-600 hover:text-red-700">
+                  <XCircle className="w-4 h-4 mr-2" />Refuser
+                </Button>
+                <Button onClick={onApprove} className="bg-green-600 hover:bg-green-700">
+                  <CheckCircle2 className="w-4 h-4 mr-2" />Approuver
+                </Button>
+              </div>
             </DialogFooter>
           </>
         )}
@@ -356,104 +386,133 @@ const LeaveDetailDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean)
 // Create Leave Dialog
 const CreateLeaveDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void }> = ({ open, onOpenChange }) => {
   const [step, setStep] = useState(1);
-  
+  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
+    const [endDate, setEndDate] = useState<Date | undefined>(undefined);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+        <div className="flex items-center gap-3">
             <Plus className="w-5 h-5 text-blue-600" />
-            Créer un congé
-          </DialogTitle>
+            <div className="flex flex-col">
+              <DialogTitle className="text-left text-2xl font-bold text-slate-900">
+                Créer un congé
+              </DialogTitle>
+            </div>
+          </div>
         </DialogHeader>
 
-        {step === 1 && (
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>Enseignant *</Label>
-              <Select>
-                <SelectTrigger><SelectValue placeholder="Sélectionner un enseignant" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">Dr. Marie Dupont</SelectItem>
-                  <SelectItem value="2">Prof. Jean Kouam</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+        <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+                {step === 1 && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label>Enseignant *</Label>
+                      <Select>
+                        <SelectTrigger className="w-full"><SelectValue placeholder="Sélectionner un enseignant" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1">Dr. Marie Dupont</SelectItem>
+                          <SelectItem value="2">Prof. Jean Kouam</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-            <div className="space-y-2">
-              <Label>Type de congé *</Label>
-              <Select>
-                <SelectTrigger><SelectValue placeholder="Sélectionner un type" /></SelectTrigger>
-                <SelectContent>
-                  {Object.keys(typeConfig).map(type => (
-                    <SelectItem key={type} value={type}>{type}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+                    <div className="space-y-2">
+                      <Label>Type de congé *</Label>
+                      <Select>
+                        <SelectTrigger className="w-full"><SelectValue placeholder="Sélectionner un type" /></SelectTrigger>
+                        <SelectContent>
+                          {Object.keys(typeConfig).map(type => (
+                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Date de début *</Label>
-                <Input type="date" />
-              </div>
-              <div className="space-y-2">
-                <Label>Date de fin *</Label>
-                <Input type="date" />
-              </div>
-            </div>
+                    <div className="grid grid-cols-1 gap-4">
+                     {/* 2. Start Date Picker */}
+                      <div className="space-y-2">
+                          <DatePicker
+                              label="Date de début *"
+                              selected={startDate}
+                              onChange={setStartDate}
+                              maxDate={endDate}
+                          />
+                      </div>
 
-            <Card className="border-2 border-blue-200 bg-blue-50">
-              <CardContent className="pt-4">
-                <p className="text-sm font-semibold text-blue-900">Durée: 12 jours</p>
-                <p className="text-xs text-blue-700 mt-1">Solde après: 18 jours restants</p>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+                        {/* 3. End Date Picker */}
+                        <div className="space-y-2">
+                            <DatePicker
+                                label="Date de fin *"
+                                selected={endDate}
+                                onChange={setEndDate}
+                                minDate={startDate}
+                            />
+                        </div>
+                    </div>
 
-        {step === 2 && (
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>Motif *</Label>
-              <Textarea rows={4} placeholder="Expliquez la raison du congé..." />
-            </div>
-
-            <div className="space-y-2">
-              <Label>Remplaçant (optionnel)</Label>
-              <Select>
-                <SelectTrigger><SelectValue placeholder="Aucun remplaçant" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Aucun</SelectItem>
-                  <SelectItem value="1">Dr. Paul Nkolo</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Card className="border-2 border-amber-200 bg-amber-50">
-              <CardContent className="pt-4">
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-amber-600 mt-0.5" />
-                  <div className="text-sm text-amber-800">
-                    <p className="font-semibold">Notification automatique</p>
-                    <p className="text-xs mt-0.5">Un email sera envoyé à l'enseignant</p>
+                    <StatCard
+                      title="Durée et solde"
+                      value= "Durée: 12 jours"
+                      variant="info"
+                      compact
+                    >
+                    <p className="text-xs text-blue-700 mt-1">
+                    Solde après: 18 jours restants
+                    </p>
+                  </StatCard>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+                )}
 
-        <DialogFooter className="gap-2">
-          {step === 2 && <Button variant="outline" onClick={() => setStep(1)}>Retour</Button>}
+                {step === 2 && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label>Motif *</Label>
+                      <Textarea rows={4} placeholder="Expliquez la raison du congé..." />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Remplaçant (optionnel)</Label>
+                      <Select>
+                        <SelectTrigger><SelectValue placeholder="Aucun remplaçant" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Aucun</SelectItem>
+                          <SelectItem value="1">Dr. Paul Nkolo</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <Card className="border-2 border-amber-200 bg-amber-50">
+                      <CardContent className="pt-4">
+                        <div className="flex items-start gap-2">
+                          <AlertCircle className="w-4 h-4 text-amber-600 mt-0.5" />
+                          <div className="text-sm text-amber-800">
+                            <p className="font-semibold">Notification automatique</p>
+                            <p className="text-xs mt-0.5">Un email sera envoyé à l'enseignant</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                )}
+        </div>
+       <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+        <div className="flex items-center space-x-3 justify-end">
+          {step === 2 && 
+          <Button variant="outline" onClick={() => setStep(1)}>Retour</Button>}
           <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
           {step === 1 ? (
-            <Button onClick={() => setStep(2)}>Suivant</Button>
+            <Button 
+              onClick={() => setStep(2)}
+              variant="info"
+              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
+              >
+              Suivant</Button>
           ) : (
             <Button className="bg-green-600 hover:bg-green-700">
               <Send className="w-4 h-4 mr-2" />Créer
             </Button>
           )}
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -461,33 +520,70 @@ const CreateLeaveDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean)
 };
 
 // Reject Dialog
-const RejectDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void; leave: any }> = ({ open, onOpenChange, leave }) => (
-  <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-w-md">
-      <DialogHeader>
-        <DialogTitle className="flex items-center gap-2 text-red-600">
-          <XCircle className="w-5 h-5" />Refuser la demande
-        </DialogTitle>
-      </DialogHeader>
-      <div className="space-y-4">
-        <Card className="border-2 border-red-200 bg-red-50">
-          <CardContent className="pt-4">
-            <p className="font-semibold text-red-900">{leave?.teacherName}</p>
-            <p className="text-sm text-red-700">{leave?.type} • {leave?.days} jours</p>
-          </CardContent>
-        </Card>
-        <div className="space-y-2">
-          <Label>Motif du refus *</Label>
-          <Textarea rows={3} placeholder="Expliquez la raison du refus..." />
-        </div>
-      </div>
-      <DialogFooter>
-        <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
-        <Button variant="destructive"><Send className="w-4 h-4 mr-2" />Refuser</Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
-);
+// const RejectDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void; leave: any }> = ({ open, onOpenChange, leave }) => (
+//   <Dialog open={open} onOpenChange={onOpenChange}>
+//     <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+//       <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+//         <div className="flex items-center gap-3">
+//           <XCircle className="w-5 h-5" />
+//           <div className="flex flex-col">
+//           <DialogTitle className="text-left text-2xl font-bold text-slate-900">
+//             Refuser la demande
+//           </DialogTitle>
+//           </div>
+//         </div>
+//       </DialogHeader>
+
+//       <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+//        <StatCard
+//           title={leave?.teacherName || "Enseignant(e)"}
+//           value={`${leave?.days || 0} jours`}
+//           variant={
+//             leave?.type === "Maladie" ? "danger" :
+//             leave?.type === "Congé payé" ? "info" :
+//             "neutral"
+//           }
+//           compact
+//         >
+//           <p className="text-sm text-red-700">{leave?.type}</p>
+//         </StatCard>
+
+//         <div className="space-y-2 pt-5">
+//           <Label>Motif du refus *</Label>
+//           <Textarea rows={3} placeholder="Expliquez la raison du refus..." />
+//         </div>
+//       </div>
+
+//        <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+//         <div className="flex items-center space-x-3 justify-end">
+//           <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
+//           <Button variant="destructive"><Send className="w-4 h-4 mr-2" />Refuser</Button>
+//         </div>
+//       </DialogFooter>
+//     </DialogContent>
+//   </Dialog>
+// );
+
+const RejectDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void; leave: any }> = ({ open, onOpenChange, leave }) =>{
+
+   const handleRejectConfirm = () =>{
+    onOpenChange(false);
+  }
+
+  return(
+  <ConfirmActionDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      onConfirm={handleRejectConfirm}
+      title=" Refuser la demande de congé"
+      description={`Êtes-vous sûr de vouloir refuser la demande de congé de ${leave?.teacherName || 'cet(te) enseignant(e)'} (${leave?.type}, ${leave?.days} jours) ?`}
+      confirmLabel="Confirmer le refus"
+      cancelLabel="Annuler"
+      variant="danger"
+    />
+    );
+  
+  } 
 
 // Main Component
 export default function LeaveManagementPage() {

@@ -64,9 +64,14 @@ export const useAcademicYearStore = create<AcademicYearStoreState>()(
               description: result.code,
               position: "top-center",
             });
+            //  LOGGING: Log the error result structure
+            console.error('[AcademicYearStore] API returned non-success code. Result:', result);
             set({ error: result.code, loading: false });
           }
         } catch (err: any) {
+
+          //  LOGGING: Log the exception/network error
+          console.error('[AcademicYearStore] Network/Unknown Error:', err);
           set({ error: err.message || "Erreur inconnue", loading: false });
         }
       },
