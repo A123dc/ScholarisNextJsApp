@@ -453,3 +453,37 @@ export const RESSOURCE_TYPES_LIST = [
 
 
 export const SESSION_STATUS_TERMINATED = "TERMINATED"
+
+
+
+
+
+export const CONTRACT_OPTIONS = [
+    { code: "PERMANENT", label: "CDI (Permanent)" },
+    { code: "FIXED_TERM", label: "CDD (Fixed Term)" },
+    { code: "PART_TIME", label: "Temps Partiel" },
+    { code: "INTERNSHIP", label: "Stage (Internship)" },
+];
+
+export const STATUS_OPTIONS = [
+    { code: "ACTIVE", label: "Active" },
+    { code: "INACTIVE", label: "Inactive" },
+    {  code: "CLOSED", label: "Closed" },
+];
+
+export enum RequiredDocumentCode {
+    PASSPORT = 'PASSPORT',
+    BIRTH_CERTIFICATE = 'BIRTH_CERTIFICATE',
+    HIGHEST_DEGREE_DIPLOMA = 'HIGHEST_DEGREE_DIPLOMA',
+    TRANSCRIPTS = 'TRANSCRIPTS',
+    TEACHING_CERTIFICATE = 'TEACHING_CERTIFICATE',
+    CV_RESUME = 'CV_RESUME',
+    REFERENCE_LETTER = 'REFERENCE_LETTER',
+    EMPLOYMENT_CERTIFICATE = 'EMPLOYMENT_CERTIFICATE',
+    CRIMINAL_RECORD = 'CRIMINAL_RECORD',
+    MEDICAL_CLEARANCE = 'MEDICAL_CLEARANCE',
+    COVER_LETTER = 'COVER_LETTER',
+    PHOTO_PASSPORT = 'PHOTO_PASSPORT',
+    CNI_RECTO = 'CNI_RECTO',
+    CNI_VERSO = 'CNI_VERSO',
+}
