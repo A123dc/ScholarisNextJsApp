@@ -134,6 +134,30 @@ export interface IGetJobOfferDetail {
   required_document_codes: string; 
 }
 
+export interface IRequiredDocumentInfo {
+    type_code: string;
+    title: string;
+}
+
+export interface IJobOffer {
+    offer_code: string;
+    job_title: string;
+    job_description: string;
+    contract_type_code: string;
+    published_at: string;
+    deadline: string;
+    offer_status: string;
+    requirements: string;
+    remuneration: number;
+    required_document_codes: string; 
+    status_code: string;
+}
+
+export interface IPublicJobDetailResponse {
+    offer: IJobOffer;
+    required_documents: IRequiredDocumentInfo[];
+}
+
 /**
  * Statistics for applicants
  */
