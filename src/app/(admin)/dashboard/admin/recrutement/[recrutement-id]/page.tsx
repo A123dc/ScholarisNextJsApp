@@ -20,7 +20,7 @@ import {
 import { Avatar } from '@/components/custom-ui/Avatar';
 import PageHeader from '@/layout/PageHeader';
 import StatCard from '@/components/cards/StatCard';
-import { useCandidateData } from '@/hooks/recrutement/useCandidateData';
+import { useCandidateData } from '@/hooks/recrutement/useRrutementData';
 import { Textarea } from '@/components/ui/textarea';
 import { STATUS_OPTIONS } from '@/constant';
 
@@ -35,7 +35,7 @@ export default function ApplicationDetailPage() {
   console.log("Page: All URL Params:", params);
   // If your folder is named [offer_code], this will work. 
   // If not, use the correct key here.
-  const offerCode = params?.['candidate-id'] as string; 
+  const offerCode = params?.['recrutement-id'] as string; 
   console.log("Page: Extracted offerCode:", offerCode);
   // Use the Hook (replaces all local fetch logic)
   const { data, loading, error, refetch } = useCandidateData(offerCode);

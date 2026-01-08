@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Download, Users, Briefcase, CheckCircle2, XCircle, Send, FileText, Sparkles } from 'lucide-react';
+import { Download, Users, Briefcase, CheckCircle2, XCircle, Send, FileText, Sparkles, Clock } from 'lucide-react';
 import OffersJobTab from '@/components/features/recrutement/JobOffersTab';
 import ApplicationJobTab from '@/components/features/recrutement/ApplicationTab';
 import { Button } from '@/components/ui/button';
@@ -10,13 +10,15 @@ import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/layout/PageHeader';
 import StatCard from '@/components/cards/StatCard';
 import { useJobOffersList } from '@/hooks/recrutement/useRrutementData';
+import { useCandidateListData } from '@/hooks/recrutement/useCandidateData';
+import { application_statuses } from '@/constant';
 
 export const applicationStatusConfig = {
-  new: { label: 'Nouvelles', color: 'bg-blue-100 text-blue-800', icon: Sparkles },
-  preselected: { label: 'Présélectionnées', color: 'bg-purple-100 text-purple-800', icon: Sparkles },
-  interview: { label: 'En entretien', color: 'bg-yellow-100 text-yellow-800', icon: Sparkles },
-  accepted: { label: 'Acceptées', color: 'bg-green-100 text-green-800', icon: CheckCircle2 },
-  rejected: { label: 'Refusées', color: 'bg-red-100 text-red-800', icon: XCircle },
+  [application_statuses.SUBMITTED]: { label: 'Reçue', color: 'bg-blue-100 text-blue-800', icon: Clock },
+  [application_statuses.IN_PROGRESS]: { label: 'En cours', color: 'bg-purple-100 text-purple-800', icon: Sparkles },
+  [application_statuses.APPROVED]: { label: 'Approuvée', color: 'bg-green-100 text-green-800', icon: CheckCircle2 },
+  [application_statuses.REJECTED]: { label: 'Refusée', color: 'bg-red-100 text-red-800', icon: XCircle },
+  [application_statuses.DRAFT]: { label: 'Brouillon', color: 'bg-gray-100 text-gray-800', icon: FileText },
 };
 
 const RecruitmentPage: React.FC = () => {
@@ -24,6 +26,7 @@ const RecruitmentPage: React.FC = () => {
 
 // 1. Move the hook here so the parent has access to the data
   const { jobs, loading, error, refresh } = useJobOffersList(); 
+   const { candidates } = useCandidateListData();
   
   // Use a real applications hook if you have one, or keep empty for now
   const emptyApplications: any[] = [];
@@ -33,10 +36,10 @@ const RecruitmentPage: React.FC = () => {
     return {
       totalOffers: jobs.length,
       publishedOffers: jobs.filter(j => j.offer_status === 'ACTIVE').length, // match your status codes
-      totalApplications: 0, 
+      totalApplications: candidates.length, 
       newApplications: 0,
     };
-  }, [jobs]); // Re-calculate when jobs update
+  }, [jobs, candidates]); // Re-calculate when jobs update
 
   return (
     <>
@@ -59,7 +62,8 @@ const RecruitmentPage: React.FC = () => {
         <StatCard
           key="totalOffers"
           title="Total Offres"
-          value={stats.totalOffers.toLocaleString()}
+          // value={stats.totalOffers.toLocaleString()}
+          value={0}
           variant="info"
           icon={Briefcase}
           compact
@@ -69,7 +73,8 @@ const RecruitmentPage: React.FC = () => {
         <StatCard
           key="publishedOffers"
           title="Offres Active"
-          value={stats.publishedOffers.toLocaleString()}
+          // value={stats.publishedOffers.toLocaleString()}
+          value={0}
           variant="success"
           icon={Send}
           compact
@@ -79,7 +84,8 @@ const RecruitmentPage: React.FC = () => {
         <StatCard
           key="totalApplications"
           title="Candidatures Totales"
-          value={stats.totalApplications.toLocaleString()}
+          // value={stats.totalApplications.toLocaleString()}
+          value={0}
           variant="purple"
           icon={Users}
           compact
@@ -124,11 +130,9 @@ const RecruitmentPage: React.FC = () => {
           {/* Contenu de l'onglet Candidatures */}
           <TabsContent value="applications" className="mt-4">
             <ApplicationJobTab
-              initialApplications={emptyApplications}
               applicationStatusConfig={applicationStatusConfig}
             />
           </TabsContent>
-
 
         </Tabs>
       </div>

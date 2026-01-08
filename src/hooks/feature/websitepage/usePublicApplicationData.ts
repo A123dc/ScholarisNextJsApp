@@ -88,6 +88,7 @@ export default function usePublicApplicatioFormLogic(initialJobCode: string) {
     applicant_email: "",
     applicant_first_name: "",
     applicant_last_name: "",
+    phone_number: "",
     gender: "",
     job_offer_code: initialJobCode,
     is_from_previous_institution: false,
@@ -127,63 +128,53 @@ export default function usePublicApplicatioFormLogic(initialJobCode: string) {
         };
     });
     
-    // showToast({
-    //   variant: 'info',
-    //   message: 'Document ajouté',
-    //   description: `${title} a été joint avec succès.`,
-    //   position: 'bottom-right'
-    // });
   };
 
-const handleSubmit = async (e: React.FormEvent, requiredCount: number) => {
-    e.preventDefault();
+// src/hooks/feature/websitepage/usePublicApplicationData.ts
 
-    // 1. Check if the user has uploaded ALL required documents
-    // If the backend requires 3 docs and the user only uploaded 1, we stop them here.
-    if (formData.documents.length < requiredCount) {
+// Change 'e: React.FormEvent' to 'data: IApplicationFormDetail'
+// Replace your existing handleSubmit in usePublicApplicationData.ts
+const handleSubmit = async (data: IApplicationFormDetail, requiredCount: number) => {
+    
+    // VALIDATE: Use 'data' (the values from React Hook Form)
+    if (data.documents.length < requiredCount) {
         showToast({
             variant: "error-solid",
             message: "Documents manquants",
             description: `Veuillez joindre les ${requiredCount} documents demandés avant de soumettre.`,
             closeButton: true,
         });
-        return; // Important: This prevents the API call from running
+        return; 
     }
 
-    // 2. Start Loading only after validation passes
     setLoading(true);
 
     try {
-        const result = await CreateJobApplication(formData);
+        // CALL ACTION: Pass 'data', not 'formData'
+        const result = await CreateJobApplication(data);
 
         if (result.code === "success") {
             showToast({
                 variant: "success-solid",
                 message: "Candidature envoyée !",
-                description: "Votre dossier a été transmis avec succès à notre équipe RH.",
+                description: "Votre dossier a été transmis avec succès.",
                 closeButton: true,
             });
-            setFormData(initialData);
+            // You might want to trigger a form reset in the modal here
         } else {
             showToast({
                 variant: "error-solid",
                 message: "Échec de l'envoi",
-                description: result.error || "Une erreur est survenue lors du traitement.",
+                description: result.error || "Une erreur est survenue.",
                 closeButton: true,
             });
         }
     } catch (err) {
-        console.error("Submission Error:", err);
-        showToast({
-            variant: "error",
-            message: "Erreur réseau",
-            description: "Impossible de contacter le serveur. Veuillez vérifier votre connexion.",
-        });
+        showToast({ variant: "error", message: "Erreur réseau" });
     } finally {
         setLoading(false);
     }
 };
-
   return {
     formData,
     setFormData,

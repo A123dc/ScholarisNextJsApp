@@ -384,7 +384,7 @@ if (Array.isArray(job.required_document_codes)) {
         {
             key: 'offer_status',
             label: 'Statut',
-             priority:"low",
+            priority:"low",
             render: (_, job) => (
                  <Badge size="sm" value={job.offer_status} label={job.offer_status} />
                 )  

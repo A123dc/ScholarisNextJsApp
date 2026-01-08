@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Send, CheckCircle2, Trash2, FileText } from "lucide-react";
+import { IApplicationFormDetail } from "@/types/publicApplicationType";
 
 interface ModalProps {
   jobCode: string;
@@ -27,6 +28,7 @@ interface IApplicationForm {
   applicant_first_name: string;
   applicant_last_name: string;
   applicant_email: string;
+  phone_number: string;
   gender: string;
   is_from_previous_institution: boolean;
   job_offer_code: string;
@@ -58,6 +60,7 @@ const DialogCreateApplicationModal: React.FC<ModalProps> = ({ jobCode, requiredD
       applicant_first_name: "",
       applicant_last_name: "",
       applicant_email: "",
+      phone_number: "",
       gender: "",
       is_from_previous_institution: false,
       job_offer_code: jobCode,
@@ -68,9 +71,21 @@ const DialogCreateApplicationModal: React.FC<ModalProps> = ({ jobCode, requiredD
 
   const watchedDocuments = watch("documents");
 
-  const onSubmit = async (data: IApplicationForm) => {
-    await submitLogic(data as any, requiredDocs.length);
+  const onSubmit = async (formData: IApplicationForm) => {
+  // 1. Format the documents to match the IApplicationDocument interface (content_url)
+  const formattedData: IApplicationFormDetail = {
+    ...formData,
+    job_offer_code: jobCode,
+    documents: formData.documents.map((doc) => ({
+      type_code: doc.type_code,
+      title: doc.title,
+      content_url: doc.file_url, // Map file_url from form to content_url for API
+    })),
   };
+
+  // 2. Pass the formatted data to your hook's submit logic
+  await submitLogic(formattedData, requiredDocs.length);
+};
 
   const handleRemoveDocument = (typeCode: string) => {
   const currentDocs = watch("documents");
@@ -111,6 +126,24 @@ const DialogCreateApplicationModal: React.FC<ModalProps> = ({ jobCode, requiredD
               />
               {errors.applicant_last_name && <p className="text-red-500 text-xs">{errors.applicant_last_name.message}</p>}
             </div>
+
+             <div className="space-y-2">
+                <Label htmlFor="phone_number">Numéro de téléphone <span className="text-red-500">*</span></Label>
+                <Input
+                  id="phone_number"
+                  type="tel"
+                  {...register("phone_number", { 
+                      required: "Le numéro de téléphone est requis",
+                      pattern: { 
+                        value: /^[0-9+\s-]{8,15}$/, 
+                        message: "Format de téléphone invalide (8-15 chiffres)" 
+                      }
+                  })}
+                  placeholder="Ex: +237 000000000"
+                  className={errors.phone_number ? "border-red-500 h-12 w-full" : "h-12 w-full"}
+                />
+                {errors.phone_number && <p className="text-red-500 text-xs">{errors.phone_number.message}</p>}
+              </div>
 
             <div className="space-y-2">
               <Label>Genre <span className="text-red-500">*</span></Label>

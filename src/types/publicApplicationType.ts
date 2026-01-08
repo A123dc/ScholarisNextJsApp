@@ -11,10 +11,11 @@ export interface IGetJPublicOfferDetail {
 
 
 export interface IApplicationFormDetail {
-job_offer_code: string;
+  job_offer_code: string;
   applicant_email: string;
   applicant_first_name: string;
   applicant_last_name: string;
+  phone_number: string;
   gender: string;
   is_from_previous_institution: boolean;
 
