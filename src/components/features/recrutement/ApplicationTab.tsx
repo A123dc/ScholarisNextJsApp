@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import Badge from '@/components/custom-ui/Badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Eye, MoreHorizontal, Users, Clock, ClipboardCheck, UserPlus, RefreshCcw } from 'lucide-react'; 
+import { Eye, MoreHorizontal, Users, Clock, ClipboardCheck, UserPlus, RefreshCcw, Loader2 } from 'lucide-react'; 
 import { ResponsiveTable, TableColumn } from '@/components/tables/ResponsiveTable';
 import { ConfirmActionDialog } from '@/components/ConfirmActionDialog';
 import { Avatar } from '@/components/custom-ui/Avatar';
@@ -243,7 +243,14 @@ const ApplicationJobTab: React.FC<{ applicationStatusConfig: any }> = ({ applica
     },
   ], [applicationStatusConfig]);
 
-  if (loading) return <div className="p-12 text-center">Chargement des candidatures...</div>;
+  if (loading) {
+    return (
+    <div className="flex justify-center items-center h-40">
+      <Loader2 className="w-6 h-6 animate-spin text-blue-500 mr-2" />
+      Chargement des candidatures...
+    </div>
+    );
+  }
   if (error) return <div className="p-12 text-center text-red-500">{error}</div>;
 
   return (

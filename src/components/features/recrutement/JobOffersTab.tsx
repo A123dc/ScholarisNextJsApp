@@ -472,19 +472,7 @@ if (Array.isArray(job.required_document_codes)) {
             </div>
         );
     }
-    
-    if (error) {
-        return (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
-                <p className="font-semibold">Erreur de chargement:</p>
-                <p>{error}</p>
-                <Button onClick={refresh} variant="outline" className="mt-2 text-red-700 border-red-700 hover:bg-red-100 gap-1">
-                    <RefreshCw className="w-4 h-4" />
-                    Réessayer
-                </Button>
-            </div>
-        );
-    }
+     if (error) return <div className="p-12 text-center text-red-500">{error}</div>;
 
     return (
         <>
