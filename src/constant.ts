@@ -487,3 +487,16 @@ export enum RequiredDocumentCode {
     CNI_RECTO = 'CNI_RECTO',
     CNI_VERSO = 'CNI_VERSO',
 }
+
+export enum Specialty {
+  CARDIOLOGY = "Cardiologie",
+  PEDIATRICS = "Pédiatrie",
+  GENERAL_SURGERY = "Chirurgie Générale",
+  MEDICAL_IMAGING = "Imagerie Médicale",
+  HOSPITAL_PHARMACY = "Pharmacie Hospitalière",
+  NURSING_CARE = "Soins Infirmiers",
+  INTERNAL_MEDICINE = "Médecine Interne",
+  OBSTETRICS_GYNECOLOGY = "Gynécologie-Obstétrique",
+  ANESTHESIA_REANIMATION = "Anesthésie-Réanimation",
+  EMERGENCY = "Urgences",
+}
