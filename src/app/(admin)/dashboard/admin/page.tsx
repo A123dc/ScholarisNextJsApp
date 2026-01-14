@@ -29,7 +29,6 @@ import PageHeader from '@/layout/PageHeader';
 import StatCard from '@/components/cards/StatCard';
 import { ResponsiveTable, TableColumn } from '@/components/tables/ResponsiveTable';
 import ContentLayout from '@/layout/ContentLayout';
-import { useDashboardData } from '@/hooks/feature/dashboard';
 // Définir le type d'objet pour les colonnes de ResponsiveTable
 interface UEDifficile{
     rang: number;
@@ -49,13 +48,9 @@ interface AtRiskStudent {
 
 const DashboardPerformance = () => {
   // const [selectedUE, setSelectedUE] = useState(null);
-  const { loadDirectorData, isLoading } = useDashboardData();
   const [showAtRiskStudents, setShowAtRiskStudents] = useState(false);
   
-  // Charger les données au montage du composant
-  useEffect(() => {
-    loadDirectorData();
-  }, [loadDirectorData]);
+
   const [selectedUE, setSelectedUE] = useState<{
   rang: number;
   code: string;
@@ -521,7 +516,7 @@ const taskValue = `${urgentTasks}/${pendingTasks}`;
               >
                   <div className="space-y-4">
                       <p className="text-sm text-gray-500">
-                          Ont dépassé le seuil d'absences autorisées
+                          Ont dépassé le seuil d&apos;absences autorisées
                       </p>
                       <Card></Card>
                    <Dialog open={showAtRiskStudents} onOpenChange={setShowAtRiskStudents}>
