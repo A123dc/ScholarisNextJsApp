@@ -16,10 +16,16 @@ export interface AbsenceHistoryResponse {
   exit: string;
   body: Absence[];
 }
+// export interface JustificationFile {
+//   content_url: string;   // URL of the uploaded file (from Cloudflare R2)
+//   title: string;         // Descriptive title (ex: "Certificat Médical - Dr. Dupont")
+//   type_code: string;     // Type of justificatif (ex: "MEDICAL_CERTIFICATE")
+// }
 export interface JustificationFile {
-  content_url: string;   // URL of the uploaded file (from Cloudflare R2)
-  title: string;         // Descriptive title (ex: "Certificat Médical - Dr. Dupont")
-  type_code: string;     // Type of justificatif (ex: "MEDICAL_CERTIFICATE")
+    content_url?: string; // optionnel
+    title?: string;       // optionnel
+    type_code?: string;   // optionnel
+    [property: string]: any;
 }
 
 export interface SubmitJustificationPayload {

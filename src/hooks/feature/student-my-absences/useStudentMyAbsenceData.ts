@@ -4,22 +4,21 @@
 import { useEffect, useState, useCallback } from 'react';
 import { getMyAbsencesList } from '@/actions/studentMyAbsencesAction';
 import { Absence, AbsenceHistoryResponse } from '@/types/studentmyabsencesTypes';
-import { useUserStore } from '@/store/useAuthStore'
-
-
+import { useUserStore } from '@/store/useAuthStore';
 
 export function useStudentAbsenceData() {
   const [absences, setAbsences] = useState<Absence[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  //Get the current user_code from the auth store
-  const user = useUserStore((state) => state.user);
+  // FIX: Select ONLY the needed piece of state (not an object)
+ const studentNumber = useUserStore(
+    (state) => state.user?.user.student_number
+  );
 
   useEffect(() => {
-    console.log("User data from store:", user);
-    console.log("User code:", user?.user?.user_code);
-  }, [user]);
+    console.log("Student number:", studentNumber);
+  }, [studentNumber]);
 
   const fetchData = useCallback(async () => {
     try {
@@ -47,7 +46,7 @@ export function useStudentAbsenceData() {
         );
       }
     } catch (err: any) {
-      console.error(' Fetch failed:', err);
+      console.error('Fetch failed:', err);
       setAbsences([]);
       setError(err.message || 'Erreur inconnue');
     } finally {
@@ -63,6 +62,6 @@ export function useStudentAbsenceData() {
     absences,
     loading,
     error,
-    refetch: fetchData
+    refetch: fetchData,
   };
 }

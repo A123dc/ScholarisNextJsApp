@@ -23,6 +23,13 @@ interface MyAbsencesListSectionProps {
   loading: boolean;
 }
 
+const formatTimeWithoutTimezoneShift = (isoString: string | null | undefined): string => {
+    if (!isoString) return "—";
+    const date = new Date(isoString); 
+    return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: 'UTC' });
+    
+};
+
 export default function MyAbsencesListSection({
   filteredAbsences,
   handleViewDetails,
@@ -52,14 +59,21 @@ export default function MyAbsencesListSection({
       ),
       priority: "medium"
     },
-    {
-      key: "horaire",
-      label: "Horaires",
-      render: (_, row) =>
-        `${row.start_time ? new Date(row.start_time).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "—"} - ${row.end_time ? new Date(row.end_time).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "—"
-        }`,
-      priority: "medium"
-    },
+    // {
+    //   key: "horaire",
+    //   label: "Horaires",
+    //   render: (_, row) =>
+    //     `${row.start_time ? new Date(row.start_time).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "—"} - ${row.end_time ? new Date(row.end_time).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "—"
+    //     }`,
+    //   priority: "medium"
+    // },
+ {
+ key: "horaire",
+ label: "Horaires",
+ render: (_, row) =>
+ `${formatTimeWithoutTimezoneShift(row.start_time)} - ${formatTimeWithoutTimezoneShift(row.end_time)}`,
+ priority: "medium"
+ },
     {
       key: "status_code",
       label: "Statut",
