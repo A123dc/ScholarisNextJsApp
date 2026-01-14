@@ -116,7 +116,7 @@ const navItems: NavItem[] = [
   {
     icon: <LayoutDashboard className="w-5 h-5" />,
     name: "Requetes",
-    path: "/dashboard/requests",
+    path: "/dashboard/student/requests",
     authorizedRoles: [
       "STUDENT",
     ],
