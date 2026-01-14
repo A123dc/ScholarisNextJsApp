@@ -56,12 +56,14 @@ const CurrentStudents = ({
       priority: 'medium',
       render: (_, data) => (
         <div className="flex items-center gap-3">
-          <Avatar
-            fallback={`${data.first_name} ${data.last_name}`}
-            variant={"info"}
-            className="hidden md:flex"
+         <div className="hidden sm:block">
+            <Avatar
+              fallback={`${data.first_name} ${data.last_name}`}
+              variant={"info"}
+              className="hidden md:flex"
           />
-          <div>
+          </div>
+          <div className="flex flex-col">
             <div className="font-semibold text-gray-900">
               {data.first_name} {data.last_name}
             </div>
@@ -71,16 +73,36 @@ const CurrentStudents = ({
       ),
     },
     {
-      key: "formation", label: "Formation", priority: 'medium', render: (_, row) => (
+      key: "formation", 
+      label: "Formation", 
+      priority: 'medium', render: (_, row) => (
       <div>
         <div className="font-medium">{row.cirriculum.program_name}</div>
         <div className="text-sm text-muted-foreground">{row.cirriculum.study_level}</div>
       </div>
-    )},
-    { key: "status_code", label: "Statut", priority: 'low', render: (_, row) => (
-      <Badge size="sm" value={row.status_code} label={row.status_code} />) },
-    { key: "financial_status", label: "Financier", render: (_, row) => (<Badge size="sm" value={row.financial_status ?? "N/A"} label={row.financial_status ?? "N/A"}/>) },
-    { key: "actions", label: "Actions", priority: 'high', render: (_, row) => (
+    ),
+    priority:"medium"
+  },
+    {
+      key: "status_code", 
+      label: "Statut", 
+      priority: 'low', render: (_, row) => (
+      <Badge size="sm" value={row.status_code} label={row.status_code} />
+    ), 
+    priority:"low"
+    },
+    { 
+      key: "financial_status", 
+      label: "Financier", 
+      render: (_, row) => (<Badge size="sm" value={row.financial_status ?? "N/A"} label={row.financial_status ?? "N/A"}/>
+
+      ),
+      priority:"medium" 
+    },
+    { 
+      key: "actions", 
+      label: "Actions", 
+      priority: 'high', render: (_, row) => (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button>
@@ -102,7 +124,9 @@ const CurrentStudents = ({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    )},
+    ),
+    priority:"high"
+  },
   ];
 
   return (
@@ -111,7 +135,7 @@ const CurrentStudents = ({
         title={`Étudiants actuels`}
         description="Liste des étudiants actuellement inscrits"
         actions = {
-          <div className="mt-4 md:mt-0 space-x-3 space-y-2 w-full">
+          <div className="flex flex-col sm:flex-row gap-2 space-x-2 w-full space-y-2 w-full">
             <Button
               onClick={() => {
                 setAction("CREATE");
@@ -129,16 +153,16 @@ const CurrentStudents = ({
                 setIsStudentDialogOpen(true);
               }}
               variant="info"
-              className="w-full sm:w-fit"
+              className="w-full md:w-auto"
             >
               <Plus className="h-4 w-4 mr-2" />
               Nouvel étudiant
             </Button>         
-            <Button variant="outline" className="text-sm w-full sm:w-fit flex-1 sm:flex-none">
+            <Button variant="outline" className="w-full md:w-auto">
               <Download className="h-4 w-4 mr-2" />
               Exporter
             </Button>
-            <Button variant="outline" className="text-sm w-full sm:w-fit flex-1 sm:flex-none" onClick={() => setDialogOpen(true)}>
+            <Button variant="outline" className="w-full md:w-auto" onClick={() => setDialogOpen(true)}>
               <Upload className="h-4 w-4 mr-2" />
               Importer
             </Button>
