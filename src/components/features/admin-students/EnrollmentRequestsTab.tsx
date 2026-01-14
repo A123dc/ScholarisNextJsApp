@@ -95,6 +95,7 @@ const EnrollmentRequests = ({
           </div>
         </div>
       ),
+      priority:"medium"
     },
     {
       key: "filiere",
@@ -114,6 +115,7 @@ const EnrollmentRequests = ({
       label: "Date demande",
       priority: "medium",
       render: (_, row) => formatDateToText(row.submitted_at),
+      priority:"medium"
     },
     {
       key: "statut",
@@ -128,6 +130,7 @@ const EnrollmentRequests = ({
           />
         </div>
       ),
+      priority:"low"
     },
     {
       key: "actions",
@@ -192,6 +195,7 @@ const EnrollmentRequests = ({
           </DropdownMenuContent>
         </DropdownMenu>
       ),
+      priority:"high"
     },
   ];
 
@@ -234,7 +238,8 @@ const EnrollmentRequests = ({
         title={`Demandes d'inscription`}
         description="Traitement des nouvelles demandes d'inscription"
         actions = {
-          <div className="mt-4 md:mt-0 space-x-3 space-y-2">
+          // <div className="mt-4 md:mt-0 space-x-3 space-y-2">
+          <div className="flex flex-col sm:flex-row gap-2 space-x-2 w-full">
             <Button
               onClick={onCreateEnrollment}
               variant="info"
@@ -243,11 +248,11 @@ const EnrollmentRequests = ({
               <Plus className="h-4 w-4 mr-2" />
               Nouvelle demande
             </Button>         
-            <Button variant="outline" className="text-sm w-full sm:w-fit flex-1 sm:flex-none">
+            <Button variant="outline" className="w-full md:w-auto">
               <Download className="h-4 w-4 mr-2" />
               Exporter
             </Button>
-            <Button variant="outline" className="text-sm w-full sm:w-fit flex-1 sm:flex-none" onClick={() => setDialogOpen(true)}>
+            <Button variant="outline" className="w-full md:w-auto"onClick={() => setDialogOpen(true)}>
               <Upload className="h-4 w-4 mr-2" />
               Importer
             </Button>

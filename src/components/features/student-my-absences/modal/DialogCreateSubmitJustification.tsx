@@ -56,7 +56,10 @@ export default function DialogCreateSubmitJustification({
   const [selectedType, setSelectedType] = useState<string>("")
   const [loading, setLoading] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const user = useUserStore((state) => state.user)
+  
+ const studentNumber = useUserStore(
+  (state) => state.user?.user.student_number // <-- CHANGED HERE
+);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -79,47 +82,89 @@ export default function DialogCreateSubmitJustification({
   }
 
   const handleSubmit = async () => {
-    if (!user?.user?.user_code) {
-      showToast({ variant: "error-solid", message: "Utilisateur non trouvé", position: 'top-center' })
-      return
-    }
-    if (!selectedType) {
-      showToast({ variant: "error-solid", message: "Veuillez sélectionner le type de justificatif", position: 'top-center' })
-      return
-    }
-    if (selectedAbsences.length === 0) {
-      showToast({ variant: "error-solid", message: "Veuillez sélectionner au moins une absence", position: 'top-center' })
-      return
-    }
-
-    setLoading(true)
-
-    const payload = {
-      absence_codes: selectedAbsences.map(index => absencesData[index].absence_code),
-      reason,
-      files: [{ content_url: "", title: selectedFile?.name ?? "", type_code: selectedType }],
-    }
-
-    try {
-      const result = await submitJustification(payload, selectedFile!, user.user.user_code)
-
-      if (result.code === "success") {
-        showToast({ variant: "success-solid", message: "Justificatif soumis avec succès", position: 'top-center' })
-        setIsSubmitJustificationOpen(false)
-        setReason("")
-        setSelectedType("")
-        setSelectedFile(null)
-        onJustificationSubmitted?.()
-      } else {
-        showToast({ variant: "error-solid", message: result.error || "Une erreur est survenue", position: 'top-center' })
-      }
-    } catch (error) {
-      showToast({ variant: "error-solid", message: "Erreur lors de la soumission", position: 'top-center' })
-    } finally {
-      setLoading(false)
-    }
+  if (!studentNumber) {
+    showToast({
+      variant: "error-solid",
+      message: "Numéro étudiant introuvable",
+      position: "top-center",
+    });
+    return;
   }
 
+  if (!selectedType) {
+    showToast({
+      variant: "error-solid",
+      message: "Veuillez sélectionner le type de justificatif",
+      position: "top-center",
+    });
+    return;
+  }
+
+  if (selectedAbsences.length === 0) {
+    showToast({
+      variant: "error-solid",
+      message: "Veuillez sélectionner au moins une absence",
+      position: "top-center",
+    });
+    return;
+  }
+
+  if (!selectedFile) {
+    showToast({
+      variant: "error-solid",
+      message: "Veuillez sélectionner un fichier",
+      position: "top-center",
+    });
+    return;
+  }
+
+  setLoading(true);
+
+  const payload = {
+    absence_codes: selectedAbsences.map(
+      (index) => absencesData[index].absence_code
+    ),
+    reason,
+    files: [
+      {
+        content_url: "", // will be handled in submitJustification
+        title: selectedFile.name,
+        type_code: selectedType,
+      },
+    ],
+  };
+
+  try {
+    const result = await submitJustification(payload, selectedFile, studentNumber);
+
+    if (result.code === "success") {
+      showToast({
+        variant: "success-solid",
+        message: "Justificatif soumis avec succès",
+        position: "top-center",
+      });
+      setIsSubmitJustificationOpen(false);
+      setReason("");
+      setSelectedType("");
+      setSelectedFile(null);
+      onJustificationSubmitted?.();
+    } else {
+      showToast({
+        variant: "error-solid",
+        message: result.error || "Une erreur est survenue",
+        position: "top-center",
+      });
+    }
+  } catch (error) {
+    showToast({
+      variant: "error-solid",
+      message: "Erreur lors de la soumission",
+      position: "top-center",
+    });
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <Dialog open={isSubmitJustificationOpen} onOpenChange={setIsSubmitJustificationOpen}>
       <DialogContent className="max-w-sm md:min-w-xl lg:min-w-2xl md:max-w-3xl max-h-[90vh] flex flex-col p-0 overflow-hidden">

@@ -50,6 +50,8 @@ export interface IUserSession {
   last_name: string;
   gender: "MALE" | "FEMALE";
   phone_number: string;
+
+  student_number?: string | null;
 }
 
 

@@ -36,7 +36,7 @@ const getVariantFromValue = (value: string): BadgeVariant => {
   
   // Statuts de succès/actifs (vert)
   if ([
-    'APPROVED', 'ACTIVE', 'ENROLLED', 'TERMINATED', 'PAID', 
+    'APPROVED', 'ACTIVE', 'ENROLLED', 'TERMINATED', 'PAID', 'SUBMITTED',
     'ACTIF', 'IN_PROGRESS', 'JUSTIFIED',
   ].includes(upperValue)) {
     return 'success';
@@ -66,7 +66,7 @@ const getVariantFromValue = (value: string): BadgeVariant => {
   
   // Statuts d'erreur/rejet (rouge)
   if ([
-    'CANCELED', 'CANCEL', 'REJECTED', 'REJETE', 'UNPAID', 
+    'CANCELED', 'CANCEL', 'REJECTED', 'REJETE', 'UNPAID',
     'INACTIVE', 'INACTIF', 'WITHDRAWN', 'SUSPENDED', 
     'REPEATER', 'DROPPED_OUT', 'OVERDUE'
   ].includes(upperValue)) {

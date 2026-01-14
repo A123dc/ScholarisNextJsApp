@@ -1,0 +1,178 @@
+// page.tsx
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { 
+  Building2, Plus, Users, Stethoscope, 
+  FilterIcon, Grid3x3, List 
+} from "lucide-react";
+import { InternshipAreasCards } from "@/components/features/areas/InternshipAreasCards";
+import { InternshipAreasTab } from "@/components/features/areas/InternshipAreasTab"; 
+import { ICreateInternshipAreas, InternshipSite } from "@/types/internshipAreaType";
+import { DialogCreateInternshipAreasModal } from "@/components/features/areas/modals/DialogCreateInternshipAreasModal";
+import { Specialty } from "@/constant";
+import { Combobox } from "@/components/ui/Combobox";
+import PageHeader from "@/layout/PageHeader";
+import StatCard from "@/components/cards/StatCard";
+import ContentLayout from "@/layout/ContentLayout";
+import { createInternshipSites } from "@/actions/internshipAreasAction";
+import { showToast } from "@/components/ui/showToast";
+
+export default function InternshipSitesManagement() {
+  const [sites, setSites] = useState<InternshipSite[]>([]);
+  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
+  const [createDialog, setCreateDialog] = useState(false);
+  const [selectedSite, setSelectedSite] = useState<InternshipSite | null>(null);
+
+  const [filterHospital, setFilterHospital] = useState("Tous");
+  const [filterSpecialty, setFilterSpecialty] = useState("Tous");
+  const [filterStatus, setFilterStatus] = useState("Tous");
+
+  const uniqueHospitals = useMemo(() => {
+    const names = Array.from(new Set(sites.map((s) => s.hospitalName)));
+    return ["Tous", ...names];
+  }, [sites]);
+
+  const filteredSites = useMemo(() => {
+    return sites.filter((site) => {
+      const matchHospital = filterHospital === "Tous" || site.hospitalName === filterHospital;
+      const matchSpecialty = filterSpecialty === "Tous" || site.specialty === filterSpecialty;
+      const matchStatus = filterStatus === "Tous" || site.status === filterStatus;
+      return matchHospital && matchSpecialty && matchStatus;
+    });
+  }, [sites, filterHospital, filterSpecialty, filterStatus]);
+
+  const stats = useMemo(() => {
+    return {
+      total: sites.length,
+      active: sites.filter((s) => s.status === "active").length,
+      full: sites.filter((s) => s.status === "full").length,
+      totalCapacity: sites.reduce((acc, s) => acc + (s.capacity || 0), 0),
+      totalOccupancy: sites.reduce((acc, s) => acc + (s.currentOccupancy || 0), 0),
+    };
+  }, [sites]);
+
+  // Shared function to handle status toggling
+  const handleToggleStatus = (site: InternshipSite) => {
+    const newStatus = site.status === "inactive" ? "active" : "inactive";
+    setSites((prev) =>
+      prev.map((s) => (s.id === site.id ? { ...s, status: newStatus as any } : s))
+    );
+  };
+
+  
+  const handleSave = async (formData:  Partial<ICreateInternshipAreas>): Promise<boolean> => {
+     console.log('Saving user data:', formData);
+    const result = await createInternshipSites(formData);
+
+
+    if (result.code === "success") {
+      showToast({
+        variant: "success-solid",
+        message: 'Terrain de Stage créé',
+        description: 'Le Terrain de Stage a été créé avec succès.',
+        position: 'top-center',
+      });
+      return true;
+    } else {
+      showToast({
+        variant: "error-solid",
+        message: 'Erreur',
+        description: result.error || 'Une erreur est survenue lors de la création des Terrain de Stage.',
+        position: 'top-center',
+      });
+      return false;
+    }
+  };
+
+  return (
+    <div className="min-h-screen">
+      <PageHeader
+        title="Gestion des Terrains de Stage"
+        description="Coordination et suivi des sites de stage"
+        Icon={Building2}
+      >
+        <Button
+          size="lg"
+          className="gap-2 w-full sm:w-auto"
+          variant={"info"}
+          onClick={() => setCreateDialog(true)}
+        >
+          <Plus className="h-5 w-5" />
+          Nouveau terrain
+        </Button>
+      </PageHeader>
+
+      <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-6">
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard title="Total Terrains" value={stats.total} icon={Building2} variant="info" compact />
+          <StatCard title="Actifs" value={stats.active} icon={Stethoscope} variant="success" compact />
+          <StatCard title="Complets" value={stats.full} icon={Users} variant="warning" compact />
+          <StatCard title="Occupation" value={`${stats.totalOccupancy}/${stats.totalCapacity}`} icon={Users} variant="purple" compact />
+        </div>
+
+        {/* Filters Section */}
+        <ContentLayout
+          title="Filtres de recherche"
+          icon={<FilterIcon className="h-6 w-6" />}
+          description="Affinez la liste des terrains de stage"
+          actions={
+            <div className="flex items-center gap-2 border rounded-lg p-1 bg-white dark:bg-gray-800 shadow-sm">
+              <Button variant={viewMode === "grid" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("grid")} className="h-8 w-10 p-0">
+                <Grid3x3 className="w-4 h-4" />
+              </Button>
+              <Button variant={viewMode === "table" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("table")} className="h-8 w-10 p-0">
+                <List className="w-4 h-4" />
+              </Button>
+            </div>
+          }
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Combobox options={uniqueHospitals.map((h) => ({ value: h, label: h === "Tous" ? "Tous les hôpitaux" : h }))} value={filterHospital} onChange={setFilterHospital} placeholder="Sélectionner un hôpital" />
+            <Combobox
+              options={[
+                { value: "Tous", label: "Toutes spécialités" },
+                ...Object.values(Specialty).map((spec) => ({
+                  value: spec,
+                  label: spec,
+                })),
+              ]}
+              value={filterSpecialty}
+              onChange={setFilterSpecialty}
+              placeholder="Sélectionner une spécialité"
+            />
+            <Combobox options={[{ value: "Tous", label: "Tous statuts" }, { value: "active", label: "Actif" }, { value: "full", label: "Complet" }, { value: "inactive", label: "Inactif" }]} value={filterStatus} onChange={setFilterStatus} placeholder="Sélectionner un statut" />
+          </div>
+        </ContentLayout>
+
+        {/* Conditional Rendering: Grid vs Table */}
+        {viewMode === "grid" ? (
+          <InternshipAreasCards
+            sites={filteredSites}
+            setSites={setSites}
+            onViewAssignments={(site) => setSelectedSite(site)}
+            // We pass the status toggle logic down
+            onToggleStatus={handleToggleStatus}
+          />
+        ) : (
+          <InternshipAreasTab
+            sites={filteredSites}
+            isLoading={false}
+            // Add props that InternshipAreasTab expects
+            onEdit={(site) => setSelectedSite(site)} 
+            onView={(site) => setSelectedSite(site)}
+            onToggleStatus={handleToggleStatus}
+          />
+        )}
+
+        <DialogCreateInternshipAreasModal
+          isOpen={createDialog}
+          onClose={() => setCreateDialog(false)}
+          onSave={handleSave}
+        />
+      </div>
+    </div>
+  );
+}
