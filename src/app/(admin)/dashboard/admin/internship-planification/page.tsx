@@ -3,36 +3,10 @@
 import React, { useState } from "react";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import {Card,CardContent,CardDescription,CardHeader,CardTitle,} from "@/components/ui/card";
+import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogTitle,} from "@/components/ui/dialog";
+import {DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger,} from "@/components/ui/dropdown-menu";
+import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue,} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -41,26 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import {
-  Calendar as CalendarIcon,
-  Users,
-  Building2,
-  Calendar,
-  MoreHorizontal,
-  Edit,
-  Eye,
-  FileText,
-  Trash2,
-  Download,
-  Mail,
-  Printer,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  Sparkles,
-  BarChart3,
-  ChevronRight,
-  Loader2,
+import {Calendar as CalendarIcon,Users,Building2,Calendar,MoreHorizontal,Edit,Eye,FileText,Trash2,Download,Mail,Printer,CheckCircle2,AlertCircle,Clock,Sparkles,BarChart3,ChevronRight,Loader2,
   Target,
   Search,
   UserPlus,
@@ -77,11 +32,11 @@ import { format, addDays } from "date-fns";
 import { fr } from "date-fns/locale";
 import { DateRange } from "react-day-picker";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import {Popover,PopoverContent,PopoverTrigger,} from "@/components/ui/popover";
+import PlannificationInternshipAreasOverviewTab from "@/components/features/internship-plannification/OverviewTab";
+import { ManualAssignmentTab } from "@/components/features/internship-plannification/ManualAssignmentTab";
+import { AutoAssignmentTab } from "@/components/features/internship-plannification/AutoAssignmentTab";
+import { AssignmentListTab } from "@/components/features/internship-plannification/AssignmentListTab";
 
 // ============================================================================
 // TYPES
@@ -415,17 +370,17 @@ export default function InternshipPlanningManagement() {
     );
   };
 
-  const handleOpenAssignmentDialog = () => {
-    if (selectedStudents.length === 0) {
-    //   toast({
-    //     title: "Aucun étudiant sélectionné",
-    //     description: "Veuillez sélectionner au moins un étudiant",
-    //     variant: "destructive",
-    //   });
-      return;
-    }
-    setAssignmentDialog(true);
-  };
+  // const handleOpenAssignmentDialog = () => {
+  //   if (selectedStudents.length === 0) {
+  //   //   toast({
+  //   //     title: "Aucun étudiant sélectionné",
+  //   //     description: "Veuillez sélectionner au moins un étudiant",
+  //   //     variant: "destructive",
+  //   //   });
+  //     return;
+  //   }
+  //   setAssignmentDialog(true);
+  // };
 
   const handleConfirmAssignment = () => {
     if (!selectedSite || !dateRange?.from || !dateRange?.to) {
@@ -667,10 +622,6 @@ export default function InternshipPlanningManagement() {
     return true;
   });
 
-  // ============================================================================
-  // COLONNES TABLEAU
-  // ============================================================================
-
   const assignmentColumns: TableColumn<Assignment>[] = [
     {
       key: "studentName",
@@ -818,11 +769,6 @@ export default function InternshipPlanningManagement() {
       ),
     },
   ];
-
-  // ============================================================================
-  // RENDER
-  // ============================================================================
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/20 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 p-4 md:p-8">
       <div className="max-w-[1800px] mx-auto space-y-6">
@@ -952,1106 +898,87 @@ export default function InternshipPlanningManagement() {
           </TabsList>
 
           {/* TAB 1: Vue d'ensemble */}
-          <TabsContent value="overview" className="mt-6 space-y-6">
-            <Card className="shadow-md border-gray-200 dark:border-gray-700">
-              <CardContent className="p-4">
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Select value={selectedYear} onValueChange={setSelectedYear}>
-                    <SelectTrigger className="w-full sm:w-[200px]">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="2024-2025">Année 2024-2025</SelectItem>
-                      <SelectItem value="2023-2024">Année 2023-2024</SelectItem>
-                    </SelectContent>
-                  </Select>
-
-                  <Select value={overviewLevel} onValueChange={setOverviewLevel}>
-                    <SelectTrigger className="w-full sm:w-[200px]">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Tous">Tous les niveaux</SelectItem>
-                      {LEVELS.map((level) => (
-                        <SelectItem key={level} value={level}>
-                          {level}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="shadow-xl border-gray-200 dark:border-gray-700">
-              <CardHeader className="border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-blue-50/30 dark:from-gray-900 dark:to-blue-900/10">
-                <CardTitle className="flex items-center gap-2">
-                  <CalendarIcon className="w-5 h-5 text-blue-600" />
-                  Calendrier Annuel des Stages
-                </CardTitle>
-                <CardDescription>
-                  Visualisation chronologique des périodes de stage
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-6">
-                <div className="space-y-6">
-                  <div className="flex">
-                    <div className="w-40 flex-shrink-0" />
-                    <div className="flex-1 grid grid-cols-12 gap-1">
-                      {MONTHS.map((month) => (
-                        <div
-                          key={month}
-                          className="text-xs font-semibold text-gray-600 dark:text-gray-400 text-center"
-                        >
-                          {month}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {LEVELS.filter(
-                    (level) => overviewLevel === "Tous" || level === overviewLevel
-                  ).map((level) => (
-                    <div key={level} className="space-y-2">
-                      <div className="flex items-center gap-4">
-                        <div className="w-40 flex-shrink-0">
-                          <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-blue-600" />
-                            <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
-                              {level}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex-1 relative h-16 bg-gradient-to-r from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-700 rounded-xl border border-gray-200 dark:border-gray-600">
-                          {TIMELINE_BLOCKS.filter((block) => block.level === level).map(
-                            (block) => {
-                              const left = (block.startMonth / 12) * 100;
-                              const width =
-                                ((block.endMonth - block.startMonth) / 12) * 100;
-
-                              return (
-                                <div
-                                  key={block.id}
-                                  className="absolute top-2 bottom-2 rounded-lg cursor-pointer hover:scale-105 transition-transform group shadow-md"
-                                  style={{
-                                    left: `${left}%`,
-                                    width: `${width}%`,
-                                    backgroundColor: block.color,
-                                  }}
-                                >
-                                  <div className="h-full flex flex-col justify-center px-3">
-                                    <p className="text-white text-xs font-bold truncate">
-                                      {block.internshipType}
-                                    </p>
-                                    <p className="text-white/90 text-[10px] font-medium">
-                                      {block.studentsCount} étud.
-                                    </p>
-                                  </div>
-                                </div>
-                              );
-                            }
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="shadow-lg border-gray-200 dark:border-gray-700">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <TrendingUp className="w-5 h-5 text-green-600" />
-                    Taux de Remplissage
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {sites.slice(0, 4).map((site) => {
-                      const percentage =
-                        (site.currentOccupancy / site.capacity) * 100;
-                      return (
-                        <div key={site.id} className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span className="font-medium text-gray-700 dark:text-gray-300">
-                              {site.hospital}
-                            </span>
-                            <span className="font-semibold text-gray-900 dark:text-gray-100">
-                              {site.currentOccupancy}/{site.capacity}
-                            </span>
-                          </div>
-                          <Progress value={percentage} className="h-2" />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="shadow-lg border-gray-200 dark:border-gray-700">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Award className="w-5 h-5 text-amber-600" />
-                    Top Performances
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {students
-                      .filter((s) => s.gpa)
-                      .sort((a, b) => (b.gpa || 0) - (a.gpa || 0))
-                      .slice(0, 4)
-                      .map((student, index) => (
-                        <div
-                          key={student.id}
-                          className="flex items-center justify-between p-3 rounded-lg bg-gradient-to-r from-gray-50 to-blue-50/30 dark:from-gray-800 dark:to-blue-900/10 border border-gray-200 dark:border-gray-700"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white font-bold text-xs">
-                              #{index + 1}
-                            </div>
-                            <div>
-                              <p className="font-semibold text-sm text-gray-900 dark:text-gray-100">
-                                {student.name}
-                              </p>
-                              <p className="text-xs text-gray-500 dark:text-gray-400">
-                                {student.level}
-                              </p>
-                            </div>
-                          </div>
-                          <Badge className="bg-amber-100 text-amber-700 border-amber-200 font-bold">
-                            {student.gpa?.toFixed(1)}
-                          </Badge>
-                        </div>
-                      ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
+        <TabsContent value="overview">
+          <PlannificationInternshipAreasOverviewTab 
+            selectedYear={selectedYear}
+            setSelectedYear={setSelectedYear}
+            overviewLevel={overviewLevel}
+            setOverviewLevel={setOverviewLevel}
+            levels={LEVELS}
+            months={MONTHS}
+            timelineBlocks={TIMELINE_BLOCKS}
+            sites={sites}
+            students={students}
+          />
+        </TabsContent>
 
           {/* TAB 2: Affectation manuelle */}
-          <TabsContent value="manual" className="mt-6 space-y-6">
-            {selectedStudents.length > 0 && (
-              <Alert className="border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 dark:border-blue-800">
-                <CheckCircle2 className="h-5 w-5 text-blue-600" />
-                <AlertDescription className="flex items-center justify-between">
-                  <span className="font-semibold text-blue-900 dark:text-blue-100">
-                    {selectedStudents.length} étudiant(s) sélectionné(s)
-                  </span>
-                  <Button
-                    onClick={handleOpenAssignmentDialog}
-                    className="bg-blue-600 hover:bg-blue-700"
-                  >
-                    <UserPlus className="w-4 h-4 mr-2" />
-                    Affecter au terrain
-                  </Button>
-                </AlertDescription>
-              </Alert>
-            )}
+        <TabsContent value="manual">
+          <ManualAssignmentTab 
+            // --- Add these new required props ---
+            students={students}           // The raw list of students
+            setStudents={setStudents}     // State setter for students
+            sites={sites}                 // The raw list of sites
+            setSites={setSites}           // State setter for sites
+            assignments={assignments}     // The list of assignments
+            setAssignments={setAssignments} // State setter for assignments
+            setSelectedStudents={setSelectedStudents} // Setter for selected IDs
 
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              {/* PARTIE GAUCHE - Étudiants */}
-              <Card className="shadow-xl border-gray-200 dark:border-gray-700">
-                <CardHeader className="border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-blue-50/30 dark:from-gray-900 dark:to-blue-900/10">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="flex items-center gap-2">
-                        <Users className="w-5 h-5 text-blue-600" />
-                        Étudiants
-                      </CardTitle>
-                      <CardDescription>
-                        {filteredStudentsTab2.length} étudiant(s) •{" "}
-                        {selectedStudents.length} sélectionné(s)
-                      </CardDescription>
-                    </div>
-                    {filteredStudentsTab2.filter((s) => !s.isAssigned).length >
-                      0 && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleSelectAllStudents}
-                      >
-                        {selectedStudents.length ===
-                        filteredStudentsTab2.filter((s) => !s.isAssigned).length
-                          ? "Tout désélectionner"
-                          : "Tout sélectionner"}
-                      </Button>
-                    )}
-                  </div>
-                </CardHeader>
-
-                <CardContent className="p-4 space-y-4">
-                  <div className="space-y-3">
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                      <Input
-                        placeholder="Rechercher un étudiant..."
-                        value={searchStudent}
-                        onChange={(e) => setSearchStudent(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <Select value={filterLevel} onValueChange={setFilterLevel}>
-                        <SelectTrigger className="h-9">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Tous">Tous niveaux</SelectItem>
-                          {LEVELS.map((level) => (
-                            <SelectItem key={level} value={level}>
-                              {level}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-
-                      <Select value={filterStatus} onValueChange={setFilterStatus}>
-                        <SelectTrigger className="h-9">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Tous">Tous</SelectItem>
-                          <SelectItem value="Affecté">Affectés</SelectItem>
-                          <SelectItem value="Non affecté">Non affectés</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <Separator />
-
-                  <div className="space-y-2 max-h-[600px] overflow-y-auto pr-2">
-                    {filteredStudentsTab2.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center py-12 text-center">
-                        <Users className="w-12 h-12 text-gray-400 mb-3" />
-                        <p className="font-medium text-gray-900 dark:text-gray-100">
-                          Aucun étudiant trouvé
-                        </p>
-                      </div>
-                    ) : (
-                      filteredStudentsTab2.map((student) => (
-                        <div
-                          key={student.id}
-                          className={cn(
-                            "flex items-center gap-3 p-3 rounded-lg border-2 transition-all cursor-pointer",
-                            selectedStudents.includes(student.id)
-                              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                              : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600",
-                            student.isAssigned && "opacity-60"
-                          )}
-                          onClick={() =>
-                            !student.isAssigned && handleSelectStudent(student.id)
-                          }
-                        >
-                          <Checkbox
-                            checked={selectedStudents.includes(student.id)}
-                            disabled={student.isAssigned}
-                            onCheckedChange={() => handleSelectStudent(student.id)}
-                          />
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
-                            {student.name
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="font-semibold text-gray-900 dark:text-gray-100 truncate">
-                                {student.name}
-                              </p>
-                              {student.gpa && (
-                                <Badge className="text-xs bg-amber-100 text-amber-700 border-amber-200">
-                                  {student.gpa.toFixed(1)}
-                                </Badge>
-                              )}
-                            </div>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">
-                              {student.level}
-                            </p>
-                            {student.completedInternships.length > 0 && (
-                              <div className="flex flex-wrap gap-1 mt-1">
-                                {student.completedInternships
-                                  .slice(0, 2)
-                                  .map((internship) => (
-                                    <Badge
-                                      key={internship}
-                                      className="text-xs bg-green-100 text-green-700 border-green-200"
-                                    >
-                                      {internship}
-                                    </Badge>
-                                  ))}
-                              </div>
-                            )}
-                          </div>
-                          {student.isAssigned && (
-                            <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
-                          )}
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* PARTIE DROITE - Terrains */}
-              <Card className="shadow-xl border-gray-200 dark:border-gray-700">
-                <CardHeader className="border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-indigo-50/30 dark:from-gray-900 dark:to-indigo-900/10">
-                  <CardTitle className="flex items-center gap-2">
-                    <Building2 className="w-5 h-5 text-indigo-600" />
-                    Terrains de Stage
-                  </CardTitle>
-                  <CardDescription>
-                    {filteredSites.length} terrain(s) disponible(s)
-                  </CardDescription>
-                </CardHeader>
-
-                <CardContent className="p-4 space-y-4">
-                  <Select value={filterSpecialty} onValueChange={setFilterSpecialty}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Tous">Toutes spécialités</SelectItem>
-                      {SPECIALTIES.map((spec) => (
-                        <SelectItem key={spec} value={spec}>
-                          {spec}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Separator />
-
-                  <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2">
-                    {filteredSites.map((site) => {
-                      const occupancyPercent =
-                        (site.currentOccupancy / site.capacity) * 100;
-                      const isFull = site.currentOccupancy >= site.capacity;
-                      const isAlmostFull = occupancyPercent >= 80;
-
-                      return (
-                        <Card
-                          key={site.id}
-                          className={cn(
-                            "transition-all cursor-pointer hover:shadow-lg",
-                            isFull
-                              ? "border-2 border-orange-300 bg-orange-50/50 dark:border-orange-700 dark:bg-orange-900/10"
-                              : "border-2 border-gray-200 dark:border-gray-700 hover:border-indigo-300 dark:hover:border-indigo-600"
-                          )}
-                        >
-                          <CardHeader className="pb-3">
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
-                                <CardTitle className="text-base flex items-center gap-2">
-                                  <Building2 className="w-4 h-4 text-indigo-600" />
-                                  <span className="truncate">{site.hospital}</span>
-                                </CardTitle>
-                                <CardDescription className="mt-1">
-                                  {site.name}
-                                </CardDescription>
-                              </div>
-                              {isFull ? (
-                                <Badge className="bg-orange-100 text-orange-700 border-orange-200">
-                                  Complet
-                                </Badge>
-                              ) : isAlmostFull ? (
-                                <Badge className="bg-amber-100 text-amber-700 border-amber-200">
-                                  Presque plein
-                                </Badge>
-                              ) : (
-                                <Badge className="bg-green-100 text-green-700 border-green-200">
-                                  Disponible
-                                </Badge>
-                              )}
-                            </div>
-                          </CardHeader>
-
-                          <CardContent className="space-y-3">
-                            <div className="flex items-center gap-2 text-sm">
-                              <Badge className="bg-blue-100 text-blue-700 border-blue-200">
-                                {site.specialty}
-                              </Badge>
-                              <div className="flex items-center gap-1 text-gray-600 dark:text-gray-400">
-                                <MapPin className="w-3.5 h-3.5" />
-                                <span className="text-xs">{site.location}</span>
-                              </div>
-                            </div>
-
-                            <div className="space-y-1">
-                              <div className="flex justify-between text-sm">
-                                <span className="text-gray-600 dark:text-gray-400">
-                                  Occupation
-                                </span>
-                                <span className="font-semibold text-gray-900 dark:text-gray-100">
-                                  {site.currentOccupancy}/{site.capacity}
-                                </span>
-                              </div>
-                              <Progress value={occupancyPercent} className="h-2" />
-                            </div>
-
-                            <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
-                              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                                Maître de stage :
-                              </p>
-                              <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                                {site.supervisor}
-                              </p>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
+            // --- Your existing props ---
+            filteredStudents={filteredStudentsTab2}
+            selectedStudents={selectedStudents}
+            searchStudent={searchStudent}
+            setSearchStudent={setSearchStudent}
+            filterLevel={filterLevel}
+            setFilterLevel={setFilterLevel}
+            filterStatus={filterStatus}
+            setFilterStatus={setFilterStatus}
+            handleSelectStudent={handleSelectStudent}
+            handleSelectAllStudents={handleSelectAllStudents}
+            filteredSites={filteredSites}
+            filterSpecialty={filterSpecialty}
+            setFilterSpecialty={setFilterSpecialty}
+            levels={LEVELS}
+            specialties={SPECIALTIES}
+          />
+        </TabsContent>
 
           {/* TAB 3: Affectation automatique */}
-          <TabsContent value="auto" className="mt-6">
-            <Card className="shadow-xl max-w-4xl mx-auto border-gray-200 dark:border-gray-700">
-              <CardHeader className="border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-indigo-50/30 dark:from-gray-900 dark:to-indigo-900/10">
-                <CardTitle className="flex items-center gap-2">
-                  <Sparkles className="w-6 h-6 text-indigo-600" />
-                  Assistant d'Affectation Automatique
-                </CardTitle>
-                <CardDescription>
-                  Algorithme intelligent pour optimiser les affectations
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent className="p-6">
-                {/* Step 1 */}
-                {autoStep === 1 && (
-                  <div className="space-y-6">
-                    <div className="space-y-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="autoLevel" className="text-base font-semibold">
-                          Promotion / Niveau *
-                        </Label>
-                        <Select
-                          value={autoParams.level}
-                          onValueChange={(value) =>
-                            setAutoParams({ ...autoParams, level: value })
-                          }
-                        >
-                          <SelectTrigger id="autoLevel" className="h-11">
-                            <SelectValue placeholder="Sélectionnez" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {LEVELS.map((level) => (
-                              <SelectItem key={level} value={level}>
-                                {level}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="autoType" className="text-base font-semibold">
-                          Type de stage *
-                        </Label>
-                        <Select
-                          value={autoParams.internshipType}
-                          onValueChange={(value) =>
-                            setAutoParams({ ...autoParams, internshipType: value })
-                          }
-                        >
-                          <SelectTrigger id="autoType" className="h-11">
-                            <SelectValue placeholder="Sélectionnez" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {SPECIALTIES.map((spec) => (
-                              <SelectItem key={spec} value={spec}>
-                                {spec}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label className="text-base font-semibold">
-                            Date de début *
-                          </Label>
-                          <Input
-                            type="date"
-                            value={autoParams.startDate}
-                            onChange={(e) =>
-                              setAutoParams({
-                                ...autoParams,
-                                startDate: e.target.value,
-                              })
-                            }
-                            className="h-11"
-                          />
-                        </div>
-
-                        <div className="space-y-2">
-                          <Label className="text-base font-semibold">
-                            Date de fin *
-                          </Label>
-                          <Input
-                            type="date"
-                            value={autoParams.endDate}
-                            onChange={(e) =>
-                              setAutoParams({
-                                ...autoParams,
-                                endDate: e.target.value,
-                              })
-                            }
-                            className="h-11"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <Separator />
-
-                    <div className="flex justify-end">
-                      <Button
-                        onClick={() => setAutoStep(2)}
-                        disabled={
-                          !autoParams.level ||
-                          !autoParams.internshipType ||
-                          !autoParams.startDate ||
-                          !autoParams.endDate
-                        }
-                        className="bg-indigo-600 hover:bg-indigo-700"
-                        size="lg"
-                      >
-                        Configurer les contraintes
-                        <ChevronRight className="w-4 h-4 ml-2" />
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Step 2 */}
-                {autoStep === 2 && (
-                  <div className="space-y-6">
-                    <div className="space-y-4">
-                      {[
-                        {
-                          id: "equalDistribution",
-                          title: "Répartition équitable",
-                          description: "Équilibrer le nombre d'étudiants par terrain",
-                          icon: Target,
-                        },
-                        {
-                          id: "respectPreferences",
-                          title: "Préférences géographiques",
-                          description: "Prendre en compte la localisation",
-                          icon: MapPin,
-                        },
-                        {
-                          id: "rotationMandatory",
-                          title: "Rotation obligatoire",
-                          description: "Éviter le même terrain deux fois",
-                          icon: Zap,
-                        },
-                        {
-                          id: "respectCapacity",
-                          title: "Respecter les capacités",
-                          description: "Ne jamais dépasser la capacité d'accueil",
-                          icon: AlertCircle,
-                        },
-                      ].map((constraint) => {
-                        const Icon = constraint.icon;
-                        const isActive =
-                          autoConstraints[
-                            constraint.id as keyof typeof autoConstraints
-                          ];
-
-                        return (
-                          <div
-                            key={constraint.id}
-                            className={cn(
-                              "flex items-center justify-between p-4 rounded-xl border-2 transition-all",
-                              isActive
-                                ? "border-indigo-300 bg-indigo-50 dark:border-indigo-700 dark:bg-indigo-900/20"
-                                : "border-gray-200 dark:border-gray-700"
-                            )}
-                          >
-                            <div className="flex items-start gap-3 flex-1">
-                              <div
-                                className={cn(
-                                  "w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0",
-                                  isActive
-                                    ? "bg-indigo-100 dark:bg-indigo-900/40"
-                                    : "bg-gray-100 dark:bg-gray-800"
-                                )}
-                              >
-                                <Icon
-                                  className={cn(
-                                    "w-5 h-5",
-                                    isActive
-                                      ? "text-indigo-600 dark:text-indigo-400"
-                                      : "text-gray-400"
-                                  )}
-                                />
-                              </div>
-                              <div className="flex-1">
-                                <p className="font-semibold text-gray-900 dark:text-gray-100">
-                                  {constraint.title}
-                                </p>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                                  {constraint.description}
-                                </p>
-                              </div>
-                            </div>
-                            <Switch
-                              checked={isActive}
-                              onCheckedChange={(checked) =>
-                                setAutoConstraints({
-                                  ...autoConstraints,
-                                  [constraint.id]: checked,
-                                })
-                              }
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <Separator />
-
-                    <div className="flex justify-between">
-                      <Button
-                        variant="outline"
-                        onClick={() => setAutoStep(1)}
-                        size="lg"
-                      >
-                        Retour
-                      </Button>
-                      <Button
-                        onClick={handleLaunchAutoAssignment}
-                        className="bg-indigo-600 hover:bg-indigo-700"
-                        size="lg"
-                      >
-                        <Sparkles className="w-4 h-4 mr-2" />
-                        Lancer l'algorithme
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Step 3 */}
-                {autoStep === 3 && (
-                  <div className="space-y-6">
-                    {isCalculating ? (
-                      <div className="flex flex-col items-center justify-center py-16">
-                        <div className="relative">
-                          <Loader2 className="w-16 h-16 text-indigo-600 animate-spin" />
-                          <Sparkles className="w-8 h-8 text-indigo-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-                        </div>
-                        <p className="text-xl font-bold text-gray-900 dark:text-gray-100 mt-6">
-                          Calcul en cours...
-                        </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                          Optimisation des affectations
-                        </p>
-                      </div>
-                    ) : (
-                      <>
-                        <Alert className="border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800">
-                          <CheckCircle2 className="h-5 w-5 text-green-600" />
-                          <AlertDescription className="text-green-800 dark:text-green-200 font-medium">
-                            Algorithme terminé ! {autoResults.length} affectation(s)
-                            générée(s).
-                          </AlertDescription>
-                        </Alert>
-
-                        <div className="grid grid-cols-3 gap-4">
-                          <Card className="border-l-4 border-l-green-500">
-                            <CardContent className="p-4">
-                              <div className="flex items-center gap-3">
-                                <CheckCircle2 className="w-8 h-8 text-green-600" />
-                                <div>
-                                  <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                                    {autoResults.length}
-                                  </p>
-                                  <p className="text-xs text-gray-600 dark:text-gray-400">
-                                    Affectations
-                                  </p>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-
-                          <Card className="border-l-4 border-l-blue-500">
-                            <CardContent className="p-4">
-                              <div className="flex items-center gap-3">
-                                <Building2 className="w-8 h-8 text-blue-600" />
-                                <div>
-                                  <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                                    {new Set(autoResults.map((r) => r.siteId)).size}
-                                  </p>
-                                  <p className="text-xs text-gray-600 dark:text-gray-400">
-                                    Terrains
-                                  </p>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-
-                          <Card className="border-l-4 border-l-indigo-500">
-                            <CardContent className="p-4">
-                              <div className="flex items-center gap-3">
-                                <TrendingUp className="w-8 h-8 text-indigo-600" />
-                                <div>
-                                  <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                                    100%
-                                  </p>
-                                  <p className="text-xs text-gray-600 dark:text-gray-400">
-                                    Réussite
-                                  </p>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        </div>
-
-                        <div className="border rounded-lg overflow-hidden">
-                          <div className="bg-gray-50 dark:bg-gray-800 px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-                            <p className="font-semibold text-gray-900 dark:text-gray-100">
-                              Aperçu des affectations
-                            </p>
-                          </div>
-                          <div className="max-h-[400px] overflow-y-auto">
-                            {autoResults.map((result, index) => (
-                              <div
-                                key={result.id}
-                                className={cn(
-                                  "flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700 last:border-0",
-                                  index % 2 === 0
-                                    ? "bg-white dark:bg-gray-900"
-                                    : "bg-gray-50 dark:bg-gray-800"
-                                )}
-                              >
-                                <div className="flex items-center gap-3 flex-1">
-                                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xs">
-                                    {index + 1}
-                                  </div>
-                                  <div>
-                                    <p className="font-medium text-gray-900 dark:text-gray-100">
-                                      {result.studentName}
-                                    </p>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                                      {result.siteName}
-                                    </p>
-                                  </div>
-                                </div>
-                                <Badge className="bg-green-100 text-green-700 border-green-200">
-                                  <CheckCircle2 className="w-3 h-3 mr-1" />
-                                  OK
-                                </Badge>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        <Separator />
-
-                        <div className="flex justify-between">
-                          <Button
-                            variant="outline"
-                            onClick={() => {
-                              setAutoStep(1);
-                              setAutoResults([]);
-                            }}
-                            size="lg"
-                          >
-                            Recommencer
-                          </Button>
-                          <Button
-                            onClick={handleValidateAutoAssignments}
-                            className="bg-green-600 hover:bg-green-700"
-                            size="lg"
-                          >
-                            <Check className="w-4 h-4 mr-2" />
-                            Valider toutes les affectations
-                          </Button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                {/* Progress */}
-                <div className="flex items-center justify-center gap-3 mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-                  {[
-                    { step: 1, label: "Paramètres" },
-                    { step: 2, label: "Contraintes" },
-                    { step: 3, label: "Résultats" },
-                  ].map((item) => (
-                    <div key={item.step} className="flex flex-col items-center gap-2">
-                      <div
-                        className={cn(
-                          "w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all",
-                          autoStep === item.step
-                            ? "bg-indigo-600 text-white scale-110"
-                            : autoStep > item.step
-                            ? "bg-green-600 text-white"
-                            : "bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
-                        )}
-                      >
-                        {autoStep > item.step ? (
-                          <Check className="w-5 h-5" />
-                        ) : (
-                          item.step
-                        )}
-                      </div>
-                      <p
-                        className={cn(
-                          "text-xs font-medium",
-                          autoStep >= item.step
-                            ? "text-gray-900 dark:text-gray-100"
-                            : "text-gray-500 dark:text-gray-400"
-                        )}
-                      >
-                        {item.label}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+          <TabsContent value="auto">
+              <AutoAssignmentTab 
+              autoStep={autoStep}
+              setAutoStep={setAutoStep}
+              autoParams={autoParams}
+              setAutoParams={setAutoParams}
+              autoConstraints={autoConstraints}
+              setAutoConstraints={setAutoConstraints}
+              isCalculating={isCalculating}
+              autoResults={autoResults}
+              setAutoResults={setAutoResults}
+              handleLaunchAutoAssignment={handleLaunchAutoAssignment}
+              handleValidateAutoAssignments={handleValidateAutoAssignments}
+              LEVELS={LEVELS}
+              SPECIALTIES={SPECIALTIES}
+            />
           </TabsContent>
-
           {/* TAB 4: Liste */}
-          <TabsContent value="list" className="mt-6 space-y-4">
-            <Card className="shadow-md border-gray-200 dark:border-gray-700">
-              <CardContent className="p-4">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <Select
-                    value={listFilterLevel}
-                    onValueChange={setListFilterLevel}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Tous">Tous les niveaux</SelectItem>
-                      {LEVELS.map((level) => (
-                        <SelectItem key={level} value={level}>
-                          {level}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Select
-                    value={listFilterSpecialty}
-                    onValueChange={setListFilterSpecialty}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Tous">Toutes spécialités</SelectItem>
-                      {SPECIALTIES.map((spec) => (
-                        <SelectItem key={spec} value={spec}>
-                          {spec}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Select
-                    value={listFilterStatus}
-                    onValueChange={setListFilterStatus}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Tous">Tous statuts</SelectItem>
-                      <SelectItem value="planned">Planifié</SelectItem>
-                      <SelectItem value="ongoing">En cours</SelectItem>
-                      <SelectItem value="completed">Terminé</SelectItem>
-                      <SelectItem value="validated">Validé</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="shadow-xl border-gray-200 dark:border-gray-700">
-              <CardHeader className="border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-blue-50/30 dark:from-gray-900 dark:to-blue-900/10">
-                <CardTitle className="flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-blue-600" />
-                  Liste Complète des Affectations
-                </CardTitle>
-                <CardDescription>
-                  {filteredAssignments.length} résultat(s)
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-0">
-                <ResponsiveTable
-                  columns={assignmentColumns}
-                  data={filteredAssignments}
-                  searchKey={["studentName", "siteName", "internshipType"]}
-                  paginate={10}
-                  locale="fr"
-                  keyField="id"
-                />
-              </CardContent>
-            </Card>
+          <TabsContent value="list">
+          <AssignmentListTab
+              listFilterLevel={listFilterLevel}
+              setListFilterLevel={setListFilterLevel}
+              listFilterSpecialty={listFilterSpecialty}
+              setListFilterSpecialty={setListFilterSpecialty}
+              listFilterStatus={listFilterStatus}
+              setListFilterStatus={setListFilterStatus}
+              filteredAssignments={filteredAssignments}
+              assignmentColumns={assignmentColumns}
+              LEVELS={LEVELS}
+              SPECIALTIES={SPECIALTIES}
+            />
           </TabsContent>
         </Tabs>
 
         {/* MODALES */}
-
-        {/* Modal: Affectation */}
-        <Dialog open={assignmentDialog} onOpenChange={setAssignmentDialog}>
-          <DialogContent className="sm:max-w-2xl">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <UserPlus className="w-6 h-6 text-blue-600" />
-                Affecter au terrain
-              </DialogTitle>
-              <DialogDescription>
-                Affectez {selectedStudents.length} étudiant(s)
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-5 py-4">
-              <div className="space-y-2">
-                <Label className="text-sm font-semibold">
-                  Étudiants sélectionnés ({selectedStudents.length})
-                </Label>
-                <div className="flex flex-wrap gap-2">
-                  {selectedStudents.map((id) => {
-                    const student = students.find((s) => s.id === id);
-                    return (
-                      <Badge
-                        key={id}
-                        className="bg-blue-100 text-blue-700 border-blue-200 px-3 py-1"
-                      >
-                        {student?.name}
-                      </Badge>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <Separator />
-
-              <div className="space-y-2">
-                <Label htmlFor="siteSelect" className="text-sm font-semibold">
-                  Terrain de stage *
-                </Label>
-                <Select value={selectedSite} onValueChange={setSelectedSite}>
-                  <SelectTrigger id="siteSelect" className="h-11">
-                    <SelectValue placeholder="Sélectionnez" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {filteredSites.map((site) => {
-                      const available = site.capacity - site.currentOccupancy;
-                      const canAccommodate = available >= selectedStudents.length;
-
-                      return (
-                        <SelectItem
-                          key={site.id}
-                          value={site.id}
-                          disabled={!canAccommodate}
-                        >
-                          <div className="flex flex-col">
-                            <span className="font-medium">
-                              {site.hospital} - {site.name}
-                            </span>
-                            <span className="text-xs text-gray-500">
-                              {available} place(s) disponible(s)
-                            </span>
-                          </div>
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-sm font-semibold">Période *</Label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "w-full justify-start text-left font-normal h-11",
-                        !dateRange && "text-muted-foreground"
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {dateRange?.from ? (
-                        dateRange.to ? (
-                          <>
-                            {format(dateRange.from, "dd MMM yyyy", { locale: fr })} -{" "}
-                            {format(dateRange.to, "dd MMM yyyy", { locale: fr })}
-                          </>
-                        ) : (
-                          format(dateRange.from, "dd MMM yyyy", { locale: fr })
-                        )
-                      ) : (
-                        <span>Sélectionner</span>
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <CalendarComponent
-                      initialFocus
-                      mode="range"
-                      defaultMonth={dateRange?.from}
-                      selected={dateRange}
-                      onSelect={setDateRange}
-                      numberOfMonths={2}
-                      locale={fr}
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
-
-              {selectedSite && (
-                <Alert className="border-blue-200 bg-blue-50 dark:bg-blue-900/20">
-                  <AlertCircle className="h-4 w-4 text-blue-600" />
-                  <AlertDescription className="text-sm text-blue-800 dark:text-blue-200">
-                    Les étudiants seront affectés au terrain sélectionné.
-                  </AlertDescription>
-                </Alert>
-              )}
-            </div>
-
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setAssignmentDialog(false);
-                  setSelectedSite("");
-                }}
-                className="w-full sm:w-auto"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={handleConfirmAssignment}
-                disabled={!selectedSite || !dateRange?.from || !dateRange?.to}
-                className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
-              >
-                <CheckCircle2 className="w-4 h-4 mr-2" />
-                Confirmer
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
         {/* Modal: Détails */}
         <Dialog open={detailDialog} onOpenChange={setDetailDialog}>
           <DialogContent className="sm:max-w-2xl">
