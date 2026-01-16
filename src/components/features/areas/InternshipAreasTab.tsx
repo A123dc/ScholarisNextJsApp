@@ -58,7 +58,7 @@ export function InternshipAreasTab({
       priority: "medium",
       render: (_, row) => (
         <div className="flex flex-col gap-1 py-1">
-          <div className="text-xs flex items-center gap-1 text-muted-foreground">
+          <div className="text-sm flex items-center gap-1 text-muted-foreground">
             <MapPin className="w-3 h-3" />
             {row.service || "Général"}
           </div>
@@ -71,7 +71,7 @@ export function InternshipAreasTab({
       priority: "medium",
       render: (value) => (
         <Badge 
-          size="sm"
+          size="xs"
           value={value === "disponible" ? "AVAILABLE" : "ACTIVE"}
           label={String(value || "N/A")}
           icon={value === "disponible" ? CheckCircle2: null}
@@ -82,7 +82,7 @@ export function InternshipAreasTab({
       key: "capacity",
       label: "Capacité",
       priority: "medium",
-      render: (value) => <span className="font-medium">{String(value)} Étudiant</span>,
+      render: (value) => <span className="font-medium text-sm">{String(value)} Étudiant</span>,
     },
     {
       key: "location_id",

@@ -500,3 +500,26 @@ export enum Specialty {
   ANESTHESIA_REANIMATION = "Anesthésie-Réanimation",
   EMERGENCY = "Urgences",
 }
+
+// internship planning
+export enum Level {
+  YEAR_1 = "Année 1",
+  YEAR_2 = "Année 2",
+  YEAR_3 = "Année 3",
+  YEAR_4 = "Année 4",
+}
+
+export enum Month {
+  JAN = "Jan",
+  FEB = "Fév",
+  MAR = "Mar",
+  APR = "Avr",
+  MAY = "Mai",
+  JUN = "Juin",
+  JUL = "Juil",
+  AUG = "Août",
+  SEP = "Sep",
+  OCT = "Oct",
+  NOV = "Nov",
+  DEC = "Déc",
+}

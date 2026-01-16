@@ -1,20 +1,20 @@
+"use client";
+
 import React from "react";
-import { FileText } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { FileText, Filter, LayoutList, Search, GraduationCap, ClipboardCheck } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TabsContent } from "@/components/ui/tabs";
 import { ResponsiveTable } from "@/components/tables/ResponsiveTable";
+import ContentLayout from "@/layout/ContentLayout";
 
 interface AssignmentListTabProps {
-  // Filtres
   listFilterLevel: string;
   setListFilterLevel: (value: string) => void;
   listFilterSpecialty: string;
   setListFilterSpecialty: (value: string) => void;
   listFilterStatus: string;
   setListFilterStatus: (value: string) => void;
-  
-  // Données et Config
   filteredAssignments: any[];
   assignmentColumns: any[];
   LEVELS: string[];
@@ -34,48 +34,65 @@ export const AssignmentListTab = ({
   SPECIALTIES,
 }: AssignmentListTabProps) => {
   return (
-    <TabsContent value="list" className="mt-6 space-y-4">
-      {/* Barre de Filtres */}
-      <Card className="shadow-md border-gray-200 dark:border-gray-700">
-        <CardContent className="p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Filtre Niveau */}
+    <TabsContent value="list" className="mt-0 space-y-6 outline-none">
+      
+      {/* SECTION 1: Filters styled like your Absence Dashboard */}
+      <ContentLayout
+        title="Filtres de recherche"
+        icon={<Filter className="h-6 w-6 text-blue-600" />}
+        description="Affinez la liste des affectations en filtrant par niveau, spécialité et statut."
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {/* Filter Niveau */}
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground mb-1">
+               <GraduationCap className="w-4 h-4" />
+               Niveau Académique
+            </div>
             <Select value={listFilterLevel} onValueChange={setListFilterLevel}>
-              <SelectTrigger>
-                <SelectValue placeholder="Niveau" />
+              <SelectTrigger className="w-full h-10 bg-background border shadow-sm">
+                <SelectValue placeholder="Sélectionner un niveau" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="Tous">Tous les niveaux</SelectItem>
                 {LEVELS.map((level) => (
-                  <SelectItem key={level} value={level}>
-                    {level}
-                  </SelectItem>
+                  <SelectItem key={level} value={level}>{level}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
+          </div>
 
-            {/* Filtre Spécialité */}
+          {/* Filter Spécialité */}
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground mb-1">
+               <LayoutList className="w-4 h-4" />
+               Spécialité / Service
+            </div>
             <Select value={listFilterSpecialty} onValueChange={setListFilterSpecialty}>
-              <SelectTrigger>
-                <SelectValue placeholder="Spécialité" />
+              <SelectTrigger className="w-full h-10 bg-background border shadow-sm">
+                <SelectValue placeholder="Toutes les spécialités" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="Tous">Toutes spécialités</SelectItem>
                 {SPECIALTIES.map((spec) => (
-                  <SelectItem key={spec} value={spec}>
-                    {spec}
-                  </SelectItem>
+                  <SelectItem key={spec} value={spec}>{spec}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
+          </div>
 
-            {/* Filtre Statut */}
+          {/* Filter Statut */}
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground mb-1">
+               <ClipboardCheck className="w-4 h-4" />
+               Statut de l'affectation
+            </div>
             <Select value={listFilterStatus} onValueChange={setListFilterStatus}>
-              <SelectTrigger>
-                <SelectValue placeholder="Statut" />
+              <SelectTrigger className="w-full h-10 bg-background border shadow-sm">
+                <SelectValue placeholder="État du dossier" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Tous">Tous statuts</SelectItem>
+                <SelectItem value="Tous">Tous les statuts</SelectItem>
                 <SelectItem value="planned">Planifié</SelectItem>
                 <SelectItem value="ongoing">En cours</SelectItem>
                 <SelectItem value="completed">Terminé</SelectItem>
@@ -83,31 +100,46 @@ export const AssignmentListTab = ({
               </SelectContent>
             </Select>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </ContentLayout>
 
-      {/* Table des résultats */}
-      <Card className="shadow-xl border-gray-200 dark:border-gray-700">
-        <CardHeader className="border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-blue-50/30 dark:from-gray-900 dark:to-blue-900/10">
-          <CardTitle className="flex items-center gap-2">
-            <FileText className="w-5 h-5 text-blue-600" />
-            Liste Complète des Affectations
-          </CardTitle>
-          <CardDescription>
-            {filteredAssignments.length} résultat(s)
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
-          <ResponsiveTable
-            columns={assignmentColumns}
-            data={filteredAssignments}
-            searchKey={["studentName", "siteName", "internshipType"]}
-            paginate={10}
-            locale="fr"
-            keyField="id"
-          />
-        </CardContent>
-      </Card>
+      {/* SECTION 2: Results List */}
+      <ContentLayout
+        title="Liste des Affectations"
+        description={`${filteredAssignments.length} affectation(s) trouvée(s)`}
+        icon={<FileText className="w-6 h-6 text-blue-600" />}
+      >
+        <div className="mt-4">
+          {filteredAssignments.length === 0 ? (
+            <div className="border-2 border-dashed rounded-xl bg-gray-50/50">
+              <div className="flex flex-col items-center justify-center p-10 text-center space-y-4">
+                <div className="rounded-full bg-background p-5 border shadow-sm">
+                  <Search className="h-10 w-10 text-muted-foreground" />
+                </div>
+                <div className="max-w-md">
+                  <h3 className="text-lg font-semibold text-card-foreground">
+                    Aucune donnée trouvée
+                  </h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Essayez de modifier vos filtres pour obtenir des résultats.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="border rounded-lg overflow-hidden shadow-sm">
+              <ResponsiveTable
+                columns={assignmentColumns}
+                data={filteredAssignments}
+                searchKey={["studentName", "siteName", "internshipType"]}
+                paginate={10}
+                locale="fr"
+                keyField="id"
+              />
+            </div>
+          )}
+        </div>
+      </ContentLayout>
     </TabsContent>
   );
 };

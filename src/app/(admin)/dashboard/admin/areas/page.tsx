@@ -6,7 +6,7 @@ import {
   Building2, Plus, Users, Stethoscope, 
   FilterIcon, Grid3x3, List 
 } from "lucide-react";
-import { InternshipAreasCards } from "@/components/features/areas/InternshipAreasCards";
+import { InternshipAreasBody } from "@/components/features/areas/InternshipAreasBody";
 import { InternshipAreasTab } from "@/components/features/areas/InternshipAreasTab"; 
 import { IGetInternshipAreas, ICreateInternshipAreas, IUpdateInternshipAreas } from "@/types/internshipAreaType";
 import { DialogCreateInternshipAreasModal } from "@/components/features/areas/modals/DialogCreateInternshipAreasModal";
@@ -107,7 +107,7 @@ const handleUpdateInternshipArea = async (formData: IUpdateInternshipAreas) => {
   }
 };
   return (
-    <div className="min-h-screen">
+    <>
       <PageHeader
         title="Gestion des Terrains de Stage"
         description="Coordination et suivi des sites de stage"
@@ -124,7 +124,7 @@ const handleUpdateInternshipArea = async (formData: IUpdateInternshipAreas) => {
         </Button>
       </PageHeader>
 
-      <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-6">
+      <div className="space-y-6 p-2 md:px-4">
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
           <StatCard title="Total Terrains" value={stats.total} icon={Building2} variant="info" compact />
           <StatCard title="Actifs" value={stats.active} icon={Stethoscope} variant="success" compact />
@@ -164,7 +164,7 @@ const handleUpdateInternshipArea = async (formData: IUpdateInternshipAreas) => {
         </ContentLayout>
 
         {viewMode === "grid" ? (
-          <InternshipAreasCards
+          <InternshipAreasBody
             sites={filteredSites as any} 
             setSites={setInternshipAreas as any}
             onViewAssignments={(site) => setSelectedSite(site as any)}
@@ -188,6 +188,6 @@ const handleUpdateInternshipArea = async (formData: IUpdateInternshipAreas) => {
           onSave={handleSave}
         />
       </div>
-    </div>
+    </>
   );
 }
