@@ -38,7 +38,7 @@ export function InternshipAreasTab({
     {
       key: "name",
       label: "Terrain",
-      priority: "high",
+      priority: "medium",
       render: (_, row) => (
         <div className="flex flex-col gap-1 py-1">
           <div className="font-bold text-blue-700 flex items-center gap-1">
@@ -68,7 +68,7 @@ export function InternshipAreasTab({
     {
       key: "availability",
       label: "Disponibilité",
-      priority: "medium",
+      priority: "low",
       render: (value) => (
         <Badge 
           size="xs"

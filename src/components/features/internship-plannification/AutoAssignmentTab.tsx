@@ -11,6 +11,8 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { IAffectationPlannificationInternshipArea, IPlannificationStudent } from "@/types/plannificationInternshipAreasTypes";
+import { IGetInternshipAreas } from "@/types/internshipAreaType";
 
 // Typage des props
 interface AutoAssignmentProps {
@@ -29,9 +31,11 @@ interface AutoAssignmentProps {
     rotationMandatory: boolean;
     respectCapacity: boolean;
   };
+  students: IPlannificationStudent[]; // Add this
+  sites: IGetInternshipAreas[];      // Add this
+  autoResults: IAffectationPlannificationInternshipArea[];
   setAutoConstraints: (constraints: any) => void;
   isCalculating: boolean;
-  autoResults: any[];
   setAutoResults: (results: any[]) => void;
   handleLaunchAutoAssignment: () => void;
   handleValidateAutoAssignments: () => void;
@@ -47,6 +51,8 @@ export const AutoAssignmentTab = ({
   autoConstraints,
   setAutoConstraints,
   isCalculating,
+  students,
+  sites,
   autoResults,
   setAutoResults,
   handleLaunchAutoAssignment,
@@ -189,70 +195,66 @@ export const AutoAssignmentTab = ({
           )}
 
           {/* Étape 3 : Résultats */}
-          {autoStep === 3 && (
-            <div className="space-y-6">
-              {isCalculating ? (
-                <div className="flex flex-col items-center justify-center py-16">
-                  <div className="relative">
-                    <Loader2 className="w-16 h-16 text-indigo-600 animate-spin" />
-                    <Sparkles className="w-8 h-8 text-indigo-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-                  </div>
-                  <p className="text-xl font-bold text-gray-900 dark:text-gray-100 mt-6">Calcul en cours...</p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">Optimisation des affectations</p>
-                </div>
-              ) : (
-                <>
-                  <Alert className="border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800">
-                    <CheckCircle2 className="h-5 w-5 text-green-600" />
-                    <AlertDescription className="text-green-800 dark:text-green-200 font-medium">
-                      Algorithme terminé ! {autoResults.length} affectation(s) générée(s).
-                    </AlertDescription>
-                  </Alert>
+          {/* Step 3: Results */}
+       {autoStep === 3 && (
+         <div className="space-y-6">
+           {isCalculating ? (
+             <div className="flex flex-col items-center justify-center py-16">
+                <Loader2 className="w-16 h-16 text-indigo-600 animate-spin" />
+                <p className="mt-4 font-bold">Calcul des meilleures options...</p>
+             </div>
+           ) : (
+             <>
+               <Alert className="border-green-200 bg-green-50 dark:bg-green-900/20">
+                 <CheckCircle2 className="h-5 w-5 text-green-600" />
+                 <AlertDescription className="text-green-800">
+                   {autoResults.length} affectations optimisées prêtes à être validées.
+                 </AlertDescription>
+               </Alert>
 
-                  <div className="grid grid-cols-3 gap-4">
-                    <Card className="border-l-4 border-l-green-500">
-                        <CardContent className="p-4 flex items-center gap-3">
-                            <CheckCircle2 className="w-8 h-8 text-green-600" />
-                            <div>
-                                <p className="text-2xl font-bold">{autoResults.length}</p>
-                                <p className="text-xs text-gray-500">Affectations</p>
-                            </div>
-                        </CardContent>
-                    </Card>
-                    {/* ... Autres mini-cards de stats (Sites, Réussite) ... */}
-                  </div>
+               <div className="border rounded-lg overflow-hidden">
+                 <div className="max-h-[400px] overflow-y-auto">
+                   {autoResults.map((result, index) => {
+                     // FIND NAMES FROM IDs
+                     const student = students.find(s => s.user_code === result.student_user_code);
+                     const site = sites.find(s => s.location_id === result.location_id);
 
-                  <div className="border rounded-lg overflow-hidden">
-                    <div className="bg-gray-50 dark:bg-gray-800 px-4 py-3 border-b">
-                      <p className="font-semibold">Aperçu des affectations</p>
-                    </div>
-                    <div className="max-h-[400px] overflow-y-auto">
-                      {autoResults.map((result, index) => (
-                        <div key={result.id} className={cn("flex items-center justify-between p-4 border-b last:border-0", index % 2 === 0 ? "bg-white dark:bg-gray-900" : "bg-gray-50 dark:bg-gray-800")}>
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs">{index + 1}</div>
-                            <div>
-                              <p className="font-medium">{result.studentName}</p>
-                              <p className="text-sm text-gray-500">{result.siteName}</p>
-                            </div>
-                          </div>
-                          <Badge className="bg-green-100 text-green-700"><CheckCircle2 className="w-3 h-3 mr-1" /> OK</Badge>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                     return (
+                       <div key={index} className="flex items-center justify-between p-4 border-b last:border-0 bg-white">
+                         <div className="flex items-center gap-3">
+                           <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold">
+                             {index + 1}
+                           </div>
+                           <div>
+                             <p className="font-medium text-sm">
+                               {student ? `${student.first_name} ${student.last_name}` : result.student_user_code}
+                             </p>
+                             <p className="text-xs text-gray-500">
+                               {site ? site.name : `Terrain ID: ${result.location_id}`}
+                             </p>
+                           </div>
+                         </div>
+                         <Badge variant="secondary" className="bg-green-100 text-green-700 border-none">
+                           Suggéré
+                         </Badge>
+                       </div>
+                     );
+                   })}
+                 </div>
+               </div>
 
-                  <Separator />
-                  <div className="flex justify-between">
-                    <Button variant="outline" onClick={() => { setAutoStep(1); setAutoResults([]); }} size="lg">Recommencer</Button>
-                    <Button onClick={handleValidateAutoAssignments} className="bg-green-600 hover:bg-green-700" size="lg">
-                      <Check className="w-4 h-4 mr-2" /> Valider tout
-                    </Button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
+               <div className="flex justify-between pt-4">
+                 <Button variant="outline" onClick={() => { setAutoStep(1); setAutoResults([]); }}>
+                   Annuler
+                 </Button>
+                 <Button onClick={handleValidateAutoAssignments} className="bg-green-600 hover:bg-green-700">
+                   Confirmer l'affectation massive
+                 </Button>
+               </div>
+             </>
+           )}
+         </div>
+       )}
 
           {/* Indicateur de Progression (Step Dots) */}
           <div className="flex items-center justify-center gap-3 mt-8 pt-6 border-t">

@@ -21,7 +21,7 @@ interface InternshipAreaCardProps {
 }
 const InternshipAreaCard = ({site, handleEditClick, onToggleStatus, onViewAssignments}: InternshipAreaCardProps) => {
   return (
-    <Card
+            <Card
               key={site.location_id}
               className="shadow-lg border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all cursor-pointer group flex flex-col justify-between"
             >
