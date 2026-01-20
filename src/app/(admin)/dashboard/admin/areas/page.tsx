@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { 
   Building2, Plus, Users, Stethoscope, 
   FilterIcon, Grid3x3, List 
 } from "lucide-react";
-import { InternshipAreasBody } from "@/components/features/areas/InternshipAreasBody";
+import { InternshipAreasBodyCards } from "@/components/features/areas/InternshipAreasBodyCards";
 import { InternshipAreasTab } from "@/components/features/areas/InternshipAreasTab"; 
 import { IGetInternshipAreas, ICreateInternshipAreas, IUpdateInternshipAreas } from "@/types/internshipAreaType";
 import { DialogCreateInternshipAreasModal } from "@/components/features/areas/modals/DialogCreateInternshipAreasModal";
@@ -15,13 +15,14 @@ import { Combobox } from "@/components/ui/Combobox";
 import PageHeader from "@/layout/PageHeader";
 import StatCard from "@/components/cards/StatCard";
 import ContentLayout from "@/layout/ContentLayout";
-import { createInternshipSites, updateInternshipSites } from "@/actions/internshipAreasAction";
+import { createInternshipSites, deleteInternshipSie, updateInternshipSites } from "@/actions/internshipAreasAction";
 import { showToast } from "@/components/ui/showToast";
-import { useInternshipAreaData } from "@/hooks/feature/feedback/areas/useInternshipAreasData";
+import { useInternshipAreasData } from "@/hooks/feature/feedback/areas/useInternshipAreasData";
+import { useFactorizedProgramStore } from "@/store/programStore";
 
 export default function InternshipSitesManagement() {
-  const { internshipAreas, setInternshipAreas, loading, refresh } = useInternshipAreaData();
-  
+  const { sites, setSites, isLoading, refresh } = useInternshipAreasData();
+
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
   const [createDialog, setCreateDialog] = useState(false);
   const [selectedSite, setSelectedSite] = useState<IGetInternshipAreas | null>(null);
@@ -29,36 +30,57 @@ export default function InternshipSitesManagement() {
   const [filterHospital, setFilterHospital] = useState("Tous");
   const [filterSpecialty, setFilterSpecialty] = useState("Tous");
 
+ const { factorizedPrograms, fetchPrograms, loading: programsLoading } = useFactorizedProgramStore();
+
+// Fetch programs on mount
+  useEffect(() => {
+    if (factorizedPrograms.length === 0) {
+      fetchPrograms();
+    }
+  }, [factorizedPrograms.length, fetchPrograms]);
+
+  // Transform factorizedPrograms into specialty options
+ const specialtyOptions = useMemo(() => {
+  const options = factorizedPrograms.map((p) => ({
+    // Use the unique code for the key/value, but the name for the display
+    value: p.program.program_code, 
+    label: p.program.program_name, 
+  }));
+
+  return [{ value: "Tous", label: "Toutes spécialités" }, ...options];
+}, [factorizedPrograms]);
+  
+ // 1. Updated Hospital Filter List
   const uniqueHospitals = useMemo(() => {
-    const names = Array.from(new Set(internshipAreas.map((s) => s.displayTerrain)));
-    return ["Tous", ...names];
-  }, [internshipAreas]);
+    const names = Array.from(new Set(sites.map((s) => s.hospital_name)));
+    return [
+    { value: "Tous", label: "Tous les terrains" },
+    ...names.map(name => ({ value: name, label: name }))
+  ];
+  }, [sites]);
 
-  const filteredSites = useMemo(() => {
-    return internshipAreas.filter((site) => {
-      const matchHospital = filterHospital === "Tous" || site.displayTerrain === filterHospital;
-      const matchSpecialty = filterSpecialty === "Tous" || site.service.includes(filterSpecialty);
-      return matchHospital && matchSpecialty;
-    });
-  }, [internshipAreas, filterHospital, filterSpecialty]);
-
+ // 2. Updated Filtering Logic
+ const filteredSites = useMemo(() => {
+  return sites.filter((site) => {
+    const matchHospital = filterHospital === "Tous" || site.hospital_name === filterHospital;
+    
+    // Find the program name associated with the selected code
+    const selectedProgram = factorizedPrograms.find(p => p.program.program_code === filterSpecialty);
+    const matchSpecialty = filterSpecialty === "Tous" || site.service_name === selectedProgram?.program.program_name; 
+;
+    
+    return matchHospital && matchSpecialty;
+  });
+}, [sites, filterHospital, filterSpecialty, factorizedPrograms]);
+// 3. Updated Stats Logic
   const stats = useMemo(() => {
-    return {
-      total: internshipAreas.length,
-      active: internshipAreas.filter((s) => s.status === "active").length, 
-      totalCapacity: internshipAreas.reduce((acc, s) => acc + (s.capacity || 0), 0)
-    };
-  }, [internshipAreas]);
-
-  const handleToggleStatus = (site: IGetInternshipAreas) => {
-    setInternshipAreas((prev) =>
-      prev.map((s) => 
-        s.location_id === site.location_id 
-          ? { ...s, status: s.status === "inactive" ? "active" : "inactive" } 
-          : s
-      )
-    );
+  return {
+    total: sites.length,
+    // Strictly check for the number 1
+    active: sites.filter((s) => Number(s.is_active) === 1).length, 
+    totalCapacity: sites.reduce((acc, s) => acc + (Number(s.capacity) || 0), 0)
   };
+}, [sites]);
 
   const handleSave = async (formData: Partial<ICreateInternshipAreas>): Promise<boolean> => {
     const result = await createInternshipSites(formData);
@@ -82,12 +104,25 @@ export default function InternshipSitesManagement() {
       return false;
     }
   };
-const handleUpdateInternshipArea = async (formData: IUpdateInternshipAreas) => {
-  // Extract the ID from the form data to satisfy the second argument
-  const id = formData.location_id;
 
-  // Pass both arguments: the data object AND the id string
-  const result = await updateInternshipSites(formData, id);
+  // 4. Update the Toggle Logic to use is_active
+const handleToggleStatus = async (site: IGetInternshipAreas) => {
+  const updated = {
+    ...site,
+    is_active: site.is_active === 1 ? 0 : 1,
+  };
+
+  const result = await updateInternshipSites(updated, site.location_id);
+
+  if (result.code === "success") {
+    refresh(); //  IMPORTANT
+  }
+};
+
+
+const handleUpdateInternshipArea = async (data: IUpdateInternshipAreas, id: string) => {
+  console.log("Updating ID:", id);
+  const result = await updateInternshipSites(data, id);
 
   if (result.code === "success") {
     showToast({
@@ -96,7 +131,8 @@ const handleUpdateInternshipArea = async (formData: IUpdateInternshipAreas) => {
       description: 'Le terrain a été modifié avec succès.',
       position: 'top-center',
     });
-    refresh();
+    // This fetches the fresh data from the DB to overwrite the optimistic UI
+    await refresh(); 
   } else {
     showToast({
       variant: "error-solid",
@@ -104,6 +140,33 @@ const handleUpdateInternshipArea = async (formData: IUpdateInternshipAreas) => {
       description: result.error || 'Une erreur est survenue.',
       position: 'top-center',
     });
+    // IMPORTANT: If error, refresh anyway to clear the "fake" optimistic update
+    await refresh(); 
+  }
+};
+
+const handleDeleteInternshipArea = async (id: string) => {
+  try {
+    const result = await deleteInternshipSie(id);
+
+    if (result.code === 'success') {
+      showToast({
+      variant: "success-solid",
+      message: 'Mis à jour',
+      description: "Le terrain de stage a été supprimé.",
+      position: 'top-center',
+    });
+    } else {
+       showToast({
+          variant: "error-solid",
+          message: 'Mis à jour',
+          description: "Une erreur est survenue lors de la suppression.",
+          position: 'top-center',
+        });
+    }
+  } catch (error) {
+    console.error("Delete Error:", error);
+    throw error; 
   }
 };
   return (
@@ -147,38 +210,43 @@ const handleUpdateInternshipArea = async (formData: IUpdateInternshipAreas) => {
           }
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Combobox 
-              options={uniqueHospitals.map((h) => ({ value: h, label: h === "Tous" ? "Tous les terrain" : h }))} 
+           <Combobox 
+              options={uniqueHospitals} // Simplified
               value={filterHospital} 
               onChange={setFilterHospital} 
             />
             <Combobox
-              options={[
-                { value: "Tous", label: "Toutes spécialités" },
-                ...Object.values(Specialty).map((spec) => ({ value: spec, label: spec })),
-              ]}
+              options={specialtyOptions} // Use the dynamic list here
               value={filterSpecialty}
               onChange={setFilterSpecialty}
+              // Optional: show a loading state if programs are still fetching
+              disabled={programsLoading} 
             />
           </div>
         </ContentLayout>
 
         {viewMode === "grid" ? (
-          <InternshipAreasBody
-            sites={filteredSites as any} 
-            setSites={setInternshipAreas as any}
-            onViewAssignments={(site) => setSelectedSite(site as any)}
+          <InternshipAreasBodyCards
+            sites={filteredSites} 
+            setSites={setSites}
+            onViewAssignments={(site) => console.log("View", site)}
             onEdit={handleUpdateInternshipArea}
-            onToggleStatus={handleToggleStatus as any}
-            isLoading={loading}
+            onToggleStatus={handleToggleStatus}
+            isLoading={isLoading}
+            onDelete={handleDeleteInternshipArea}
           />
         ) : (
-          <InternshipAreasTab
-            sites={filteredSites as any}
-            isLoading={loading}
-            onEdit={(site) => { setSelectedSite(site as any); setCreateDialog(true); }} 
-            onView={(site) => setSelectedSite(site as any)}
-            onToggleStatus={handleToggleStatus as any}
+         <InternshipAreasTab
+            sites={filteredSites}
+            setSites={setSites}
+            isLoading={isLoading}
+            onView={(site) => {
+              setSelectedSite(site);
+              console.log("Viewing site:", site);
+            }}
+            onEdit={handleUpdateInternshipArea}
+            onToggleStatus={handleToggleStatus}
+            onDelete={handleDeleteInternshipArea}
           />
         )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import {
   Dialog,
@@ -12,32 +12,32 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { 
   Building2, Users, Mail, Save, Calendar, 
-  AlertCircle, Edit, Hash 
+  Edit, MapPin, UserCog, Phone, Info,
+  Hash, AlertCircle
 } from "lucide-react";
 import { IUpdateInternshipAreas } from "@/types/internshipAreaType";
+import { Combobox, Option } from "@/components/ui/Combobox";
 import { DateTimePicker } from "@/components/ui/DateTimePicker";
-import { Specialty } from "@/constant";
-import { Combobox } from "@/components/ui/Combobox";
+import { useFactorizedProgramStore } from "@/store/programStore";
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   site: IUpdateInternshipAreas | null;
-  onUpdate: (site: IUpdateInternshipAreas) => void;
+  onUpdate: (data: IUpdateInternshipAreas, id: string) => void;
 }
 
 export function DialogUpdateInternshipAreasModal({ isOpen, onClose, site, onUpdate }: Props) {
-  // Local states for split logic
-  const [terrainName, setTerrainName] = useState("");
-  const [selectedService, setSelectedService] = useState("");
-  
-  // States for availability (Simplified for update - or you can implement the full generator logic)
+  const { factorizedPrograms, fetchPrograms } = useFactorizedProgramStore();
+
+  // --- Availability Logic States ---
   const [startDate, setStartDate] = useState<Date | undefined>(new Date());
   const [endDate, setEndDate] = useState<Date | undefined>(new Date());
-  const [startTime, setStartTime] = useState<string>("06:00:00");
-  const [endTime, setEndTime] = useState<string>("15:00:00");
+  const [startTime, setStartTime] = useState<string>("08:00:00");
+  const [endTime, setEndTime] = useState<string>("16:00:00");
 
   const {
     handleSubmit,
@@ -46,56 +46,120 @@ export function DialogUpdateInternshipAreasModal({ isOpen, onClose, site, onUpda
     setValue,
     setError,
     clearErrors,
-    formState: { errors, isSubmitting },
+    formState: { isSubmitting, errors },
   } = useForm<IUpdateInternshipAreas>({
     defaultValues: {
       location_id: "",
-      name: "",
+      hospital_name: "",
+      service_name: "",
       capacity: 0,
       contact: "",
+      supervisor_name: "",
+      supervisor_email: "",
+      supervisor_phone: "",
       availability: "",
+      city: "",
+      region: "",
+      address: "",
+      notes: ""
     },
   });
 
-  // --- Initialize Form with Existing Data ---
-  useEffect(() => {
-    if (site) {
-      reset(site);
+  const parseAvailability = (text: string | null | undefined) => {
+  if (!text) return null;
+
+  try {
+    // 1. Extract Time (HHhMM)
+    const timeMatch = text.match(/(\d{2})h(\d{2})?.*-.*(\d{2})h(\d{2})?/);
+    let startT = "08:00:00";
+    let endT = "16:00:00";
+
+    if (timeMatch) {
+      const sh = timeMatch[1].padStart(2, '0');
+      const sm = (timeMatch[2] || "00").padStart(2, '0');
+      const eh = timeMatch[3].padStart(2, '0');
+      const em = (timeMatch[4] || "00").padStart(2, '0');
+      startT = `${sh}:${sm}:00`;
+      endT = `${eh}:${em}:00`;
+    }
+
+    // 2. Extract Dates
+    // Pattern matches: "19 janv." and "21 janv."
+    const dateMatches = text.match(/(\d{1,2})\s([a-zéû.]+)/gi);
+    
+    const monthMap: { [key: string]: number } = {
+      'janv.': 0, 'févr.': 1, 'mars': 2, 'avr.': 3, 'mai': 4, 'juin': 5,
+      'juil.': 6, 'août': 7, 'sept.': 8, 'oct.': 9, 'nov.': 10, 'déc.': 11
+    };
+
+    let startD = new Date();
+    let endD = new Date();
+
+    if (dateMatches && dateMatches.length >= 2) {
+      const currentYear = new Date().getFullYear();
       
-      // Parse "Terrain - Service de Specialité" back into parts
-      if (site.name.includes(" - Service de ")) {
-        const [tName, sName] = site.name.split(" - Service de ");
-        setTerrainName(tName);
-        setSelectedService(sName);
-      } else {
-        setTerrainName(site.name);
+      const parsePart = (part: string) => {
+        const [day, mon] = part.split(' ');
+        const monthIndex = monthMap[mon.toLowerCase()] ?? 0;
+        return new Date(currentYear, monthIndex, parseInt(day));
+      };
+
+      startD = parsePart(dateMatches[0]);
+      endD = parsePart(dateMatches[1]);
+    }
+
+    return { startD, endD, startT, endT };
+  } catch (e) {
+    console.error("Parsing error", e);
+    return null;
+  }
+};
+
+  // Fetch programs for the combobox
+  useEffect(() => {
+    if (isOpen && factorizedPrograms.length === 0) {
+      fetchPrograms();
+    }
+  }, [isOpen, factorizedPrograms.length, fetchPrograms]);
+
+  // Sync form with site data
+  useEffect(() => {
+  if (site) {
+    // 1. Reset form values
+    reset(site);
+
+    // 2. Sync Local States for Pickers
+    if (site.availability) {
+      const parsed = parseAvailability(site.availability);
+      if (parsed) {
+        setStartDate(parsed.startD);
+        setEndDate(parsed.endD);
+        setStartTime(parsed.startT);
+        setEndTime(parsed.endT);
       }
     }
-  }, [site, reset]);
+  }
+}, [site, reset]);
 
-  // --- Logic for Name Generation: "Terrain - Service" ---
-  useEffect(() => {
-    if (terrainName && selectedService) {
-      const fullName = `${terrainName} - Service de ${selectedService}`;
-      setValue("name", fullName);
-    }
-  }, [terrainName, selectedService, setValue]);
+  const specialtyOptions: Option[] = useMemo(() => {
+    return factorizedPrograms.map((fp) => ({
+      label: fp.program.program_name, 
+      value: fp.program.program_code, 
+    }));
+  }, [factorizedPrograms]);
 
-  // --- Availability Logic (Same as Create) ---
+  // --- Availability Formatter Logic ---
   const formatFrPart = (date: Date | undefined) => {
     if (!date) return "";
     const str = new Intl.DateTimeFormat("fr-FR", {
-      weekday: "long",
-      day: "numeric",
-      month: "short",
-      year: "numeric",
+      weekday: "short", day: "numeric", month: "short",
     }).format(date);
-    return (str.charAt(0).toUpperCase() + str.slice(1)).replace(".", "");
+    return str.charAt(0).toUpperCase() + str.slice(1);
   };
 
   const formatTimePart = (timeStr: string) => {
-    const hours = parseInt(timeStr?.split(":")[0] || "0", 10);
-    return `${hours}h`;
+    const parts = timeStr.split(":");
+    return `${parts[0]}h${parts[1] !== "00" ? parts[1] : ""}`;
   };
 
   useEffect(() => {
@@ -103,70 +167,80 @@ export function DialogUpdateInternshipAreasModal({ isOpen, onClose, site, onUpda
       if (endDate < startDate) {
         setError("availability", {
           type: "manual",
-          message: "La date de fin ne peut pas être antérieure.",
+          message: "La date de fin ne peut pas être antérieure à la date de début.",
         });
       } else {
         clearErrors("availability");
+        const finalString = `${formatFrPart(startDate)} au ${formatFrPart(endDate)}, ${formatTimePart(startTime)} - ${formatTimePart(endTime)}`;
+        setValue("availability", finalString);
       }
-
-      const finalString = `${formatFrPart(startDate)} - ${formatFrPart(endDate)}, ${formatTimePart(startTime)} - ${formatTimePart(endTime)}`;
-      setValue("availability", finalString);
     }
   }, [startDate, endDate, startTime, endTime, setValue, setError, clearErrors]);
 
   const onSubmit = async (data: IUpdateInternshipAreas) => {
-    onUpdate(data);
+    // Resolve program code to name
+    const selectedProgram = factorizedPrograms.find(
+      (fp) => fp.program.program_code === data.service_name
+    );
+
+    const finalData = {
+      ...data,
+      service_name: selectedProgram ? selectedProgram.program.program_name : data.service_name,
+    };
+
+    onUpdate(finalData, data.location_id);
     onClose();
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="md:max-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
-        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+      <DialogContent className="md:max-w-4xl max-h-[95vh] p-0 gap-0 overflow-hidden flex flex-col">
+        <DialogHeader className="p-4 border-b border-slate-200 bg-slate-50">
           <DialogTitle className="text-left text-2xl font-bold text-slate-900 flex items-center gap-2">
             <Edit className="w-6 h-6 text-indigo-600" />
             Modifier le terrain de stage
           </DialogTitle>
         </DialogHeader>
 
-        <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+        <div className="p-6 overflow-y-auto flex-1">
+          <form id="update-site-form" onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+            
+            {/* Section 1: Établissement */}
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold tracking-wider flex items-center gap-2">
-                <Building2 className="w-4 h-4" />
-                Nom
+              <h3 className="text-sm font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-2">
+                <Building2 className="w-4 h-4" /> Informations de l'Établissement
               </h3>
-
-              <div className="grid gap-4 bg-slate-50/50 p-4 rounded-xl border border-slate-200">
-                <div className="space-y-1.5 col-span-2">
-                  <Label htmlFor="terrain">Terrain (Établissement) *</Label>
-                  <Input
-                    id="terrain"
-                    value={terrainName}
-                    onChange={(e) => setTerrainName(e.target.value)}
-                    disabled={isSubmitting}
-                  />
-                </div>
-
-                <div className="space-y-1.5 col-span-2">
-                  <Label>Service (Spécialité) *</Label>
-                  <Combobox
-                    options={[
-                      { value: "Tous", label: "Toutes spécialités" },
-                      ...Object.values(Specialty).map((spec) => ({ value: spec, label: spec })),
-                    ]}
-                    value={selectedService}
-                    onChange={setSelectedService}
-                    placeholder="Sélectionner un service"
-                    className="bg-white"
-                    disabled={isSubmitting}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 bg-slate-50/50 p-4 rounded-xl border border-slate-200">
                 <div className="space-y-1.5">
-                  <Label htmlFor="capacity">Capacité *</Label>
+                  <Label>Nom de l'Hôpital *</Label>
+                  <Controller
+                    name="hospital_name"
+                    control={control}
+                    rules={{ required: "Requis" }}
+                    render={({ field }) => <Input {...field} disabled={isSubmitting} />}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label>Service / Spécialité *</Label>
+                  <Controller
+                    name="service_name"
+                    control={control}
+                    rules={{ required: "Requis" }}
+                    render={({ field }) => (
+                      <Combobox
+                        options={specialtyOptions}
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder="Sélectionner un service"
+                        disabled={isSubmitting}
+                      />
+                    )}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label>Capacité d'accueil *</Label>
                   <div className="relative">
                     <Users className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <Controller
@@ -179,156 +253,135 @@ export function DialogUpdateInternshipAreasModal({ isOpen, onClose, site, onUpda
                           type="number"
                           className="pl-9"
                           onChange={(e) => field.onChange(Number(e.target.value))}
+                          disabled={isSubmitting}
                         />
                       )}
                     />
                   </div>
                 </div>
+              </div>
+            </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="contact">Contact *</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                    <Controller
-                      name="contact"
-                      control={control}
-                      rules={{ required: "Requis" }}
-                      render={({ field }) => <Input {...field} className="pl-9" />}
+            {/* Section 2: Localisation */}
+            <div className="space-y-4">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-2">
+                <MapPin className="w-4 h-4" /> Localisation
+              </h3>
+              <div className="grid grid-cols-1 gap-4 bg-slate-50/50 p-4 rounded-xl border border-slate-200">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label>Région</Label>
+                    <Controller 
+                      name="region" 
+                      control={control} 
+                      render={({ field }) => <Input {...field} value={field.value ?? ""} />} 
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Ville</Label>
+                    <Controller 
+                      name="city" 
+                      control={control} 
+                      render={({ field }) => <Input {...field} value={field.value ?? ""} />} 
                     />
                   </div>
                 </div>
+                <div className="space-y-1.5">
+                <Label>Adresse</Label>
+                <Controller 
+                  name="address" 
+                  control={control} 
+                  render={({ field }) => (
+                    <Input 
+                      {...field} 
+                      value={field.value ?? ""} // Fix: converts null to empty string for the UI
+                    />
+                  )} 
+                />
               </div>
+              </div>
+            </div>
 
-              <div className="space-y-4 pt-4">
-                <h3 className="text-sm font-semibold tracking-wide flex items-center gap-2">
-                  <Calendar className="w-4 h-4" />
-                  Disponibilité *
-                </h3>
-                <div className="grid grid-cols-1 gap-6 p-4 rounded-xl border border-slate-200 bg-slate-50/50">
-                  <DateTimePicker date={startDate} time={startTime} onDateChange={setStartDate} onTimeChange={setStartTime} />
-                  <DateTimePicker date={endDate} time={endTime} onDateChange={setEndDate} onTimeChange={setEndTime} />
-                </div>
+            {/* Section 3: Availability Logic (NEW) */}
+            <div className="space-y-4">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-2">
+                <Calendar className="w-4 h-4" /> Disponibilité
+              </h3>
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-4">
+                <DateTimePicker date={startDate} time={startTime} onDateChange={setStartDate} onTimeChange={setStartTime} />
+                <DateTimePicker date={endDate} time={endTime} onDateChange={setEndDate} onTimeChange={setEndTime} />
                 
                 {errors.availability && (
-                  <div className="flex items-center gap-2 p-3 rounded-lg bg-red-50 border border-red-100 text-red-600 text-sm">
-                    <AlertCircle className="w-4 h-4" />
-                    {errors.availability.message}
+                  <div className="flex items-center gap-2 text-red-600 text-xs bg-red-50 p-2 rounded">
+                    <AlertCircle className="w-3 h-3" /> {errors.availability.message}
                   </div>
                 )}
+                {/* <p className="text-[10px] text-slate-500 italic">Valeur générée : {control._formValues.availability}</p> */}
+              </div>
+            </div>
+
+            {/* Section 4: Contact & Notes */}
+            <div className="space-y-4">
+               <h3 className="text-sm font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-2">
+                <UserCog className="w-4 h-4" /> Contact & Notes
+              </h3>
+              <div className="grid grid-cols-1 gap-4 bg-slate-50/50 p-4 rounded-xl border border-slate-200">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label>Nom Superviseur</Label>
+                  <Controller 
+                    name="supervisor_name" 
+                    control={control} 
+                    render={({ field }) => (
+                      /* Use ?? "" to convert null to an empty string */
+                      <Input {...field} value={field.value ?? ""} /> 
+                    )} 
+                  />
+                </div>
+                
+                <div className="space-y-1.5">
+                  <Label>Email Superviseur</Label>
+                  <Controller 
+                    name="supervisor_email" 
+                    control={control} 
+                    render={({ field }) => (
+                      <Input type="email" {...field} value={field.value ?? ""} />
+                    )} 
+                  />
+                </div>
               </div>
 
-              {/* ID Section (Read Only) */}
-              <div className="p-3 bg-slate-100 rounded-lg border border-slate-200 flex items-center gap-3">
-                <span className="text-sm font-mono text-slate-600">ID: {site?.location_id}</span>
+              <div className="space-y-1.5">
+                <Label>Notes</Label>
+                <Controller 
+                  name="notes" 
+                  control={control} 
+                  render={({ field }) => (
+                    <Textarea 
+                      {...field} 
+                      value={field.value ?? ""} 
+                      className="min-h-[80px]" 
+                    />
+                  )} 
+                />
               </div>
+            </div>
+            </div>
+
+            <div className="pt-2">
+               <Label className="text-slate-400 text-xs flex items-center gap-1"> <Hash className="w-3 h-3"/> ID: {control._formValues.location_id}</Label>
             </div>
           </form>
         </div>
 
         <DialogFooter className="p-4 border-t bg-slate-50">
-          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
-            Annuler
-          </Button>
-          <Button onClick={handleSubmit(onSubmit)} disabled={isSubmitting || !!errors.availability} className="bg-indigo-600">
+          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Annuler</Button>
+          <Button form="update-site-form" type="submit" disabled={isSubmitting || !!errors.availability} className="bg-indigo-600 hover:bg-indigo-700">
             <Save className="w-4 h-4 mr-2" />
-            {isSubmitting ? "Mise à jour..." : "Mettre à jour"}
+            {isSubmitting ? "Mise à jour..." : "Enregistrer"}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
-
-
-
-
-
-
-
-
-
-// import React, { useState, useEffect } from "react";
-// import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-// import { Button } from "@/components/ui/button";
-// import { Input } from "@/components/ui/input";
-// import { Label } from "@/components/ui/label";
-// import { Edit, Users, Calendar, X } from "lucide-react";
-// import { InternshipSite, InternshipSiteFormData } from "@/types/internshipAreaType";
-
-// interface Props {
-//   isOpen: boolean;
-//   onClose: () => void;
-//   site: InternshipSite | null;
-//   onUpdate: (site: InternshipSite) => void;
-// }
-
-// export function DialogUpdateInternshipAreasModal({ isOpen, onClose, site, onUpdate }: Props) {
-//   const [form, setForm] = useState<InternshipSiteFormData | null>(null);
-
-//   useEffect(() => {
-//     if (site) setForm({ ...site });
-//   }, [site]);
-
-//   if (!form) return null;
-
-//   const handleUpdate = () => {
-//     if (form && site) {
-//       onUpdate({ ...site, ...form } as InternshipSite);
-//       onClose();
-//     }
-//   };
-
-//   return (
-//     <Dialog open={isOpen} onOpenChange={onClose}>
-//       <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
-//         <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
-//           <DialogTitle className="text-left text-2xl font-bold text-slate-900">
-//             <Edit className="w-6 h-6 text-blue-600" /> Modifier : {site?.hospitalName}
-//           </DialogTitle>
-//         </DialogHeader>
-
-//         <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
-//             <form className="space-y-4">
-//                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-//                     <div className="space-y-2">
-//                     <Label>Service</Label>
-//                     <Input value={form.service} onChange={(e) => setForm({...form, service: e.target.value})} />
-//                     </div>
-//                     <div className="space-y-2">
-//                     <Label>Capacité</Label>
-//                     <Input type="number" value={form.capacity} onChange={(e) => setForm({...form, capacity: parseInt(e.target.value)})} />
-//                     </div>
-//                 </div>
-
-//                 <div className="space-y-4 pt-4 border-t">
-//                     <h3 className="text-sm font-semibold flex items-center gap-2"><Users className="w-4 h-4 text-blue-600"/> Contact Superviseur</h3>
-//                     <Input value={form.supervisor.name} onChange={(e) => setForm({...form, supervisor: {...form.supervisor, name: e.target.value}})} />
-//                     <Input value={form.supervisor.phone} onChange={(e) => setForm({...form, supervisor: {...form.supervisor, phone: e.target.value}})} />
-//                 </div>
-//             </form>
-//         </div>
-
-//         <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
-//             <div className="flex items-center space-x-3 justify-end">
-//                 <Button
-//                 type="button"
-//                 variant="outline"
-//                 onClick={onClose}
-//                 >
-//                     Annuler
-//                 </Button>
-
-//                 <Button 
-//                 onClick={handleUpdate} 
-//                 className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
-//                 >
-//                     Enregistrer les modifications
-//                 </Button>
-//           </div>
-//         </DialogFooter>
-//       </DialogContent>
-//     </Dialog>
-//   );
-// }
-
-
