@@ -5,8 +5,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IGetInternshipAreas, IUpdateInternshipAreas } from "@/types/internshipAreaType";
 import { DialogUpdateInternshipAreasModal } from "./modals/DialogUpdateInternshipAreasModal";
-import { InternshipAreaCard } from "./InternshipAreasCards";
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
+import { InternshipAreaCard } from "./InternshipAreaCards";
 
 interface InternshipAreasCardsProps {
   sites: IGetInternshipAreas[];
