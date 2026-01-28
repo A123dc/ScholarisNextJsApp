@@ -501,25 +501,17 @@ export enum Specialty {
   EMERGENCY = "Urgences",
 }
 
-// internship planning
-export enum Level {
-  YEAR_1 = "Année 1",
-  YEAR_2 = "Année 2",
-  YEAR_3 = "Année 3",
-  YEAR_4 = "Année 4",
+export enum RelationshipType {
+  EMERGENCY_CONTACT = "EMERGENCY_CONTACT",
+  GUARDIAN = "GUARDIAN",
+  FATHER = "FATHER",
+  MOTHER = "MOTHER",
+  SPOUSE = "SPOUSE",
 }
-
-export enum Month {
-  JAN = "Jan",
-  FEB = "Fév",
-  MAR = "Mar",
-  APR = "Avr",
-  MAY = "Mai",
-  JUN = "Juin",
-  JUL = "Juil",
-  AUG = "Août",
-  SEP = "Sep",
-  OCT = "Oct",
-  NOV = "Nov",
-  DEC = "Déc",
-}
+export const RelationshipLabels: Record<RelationshipType, string> = {
+  [RelationshipType.EMERGENCY_CONTACT]: "Contact d'urgence",
+  [RelationshipType.GUARDIAN]: "Tuteur / Gardien",
+  [RelationshipType.FATHER]: "Père",
+  [RelationshipType.MOTHER]: "Mère",
+  [RelationshipType.SPOUSE]: "Conjoint(e)",
+};
