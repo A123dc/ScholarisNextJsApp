@@ -1,68 +1,159 @@
+// Create partner location or internship site
 export interface ICreateInternshipAreas {
-    // availability: string; remove important in stage creation
-    // capacity: number; 
-    // contact: string;
-    // created_at: string; remove
-    // location_id: string;
-    // name: string;
-
-    hospital_name: string;
-    service_name: string;
-    capacity: number;
-    contact: string;
-    availability: string;
-    supervisor_name: string;
-    supervisor_email: string;
-    supervisor_phone: string;
+    location_name: string;        // Replaces hospital_name/service_name
+    location_code: string;        // New field from Apidog
     address: string;
-    city: string;
-    region: string;
+    availability: string;
+    default_capacity: number;     // Renamed from capacity
+    emails: string;               // General contact emails
     notes?: string;
-    is_active: number;
-    location_id: string;
+    is_active: number;            // 1 for active, 0 for inactive
+    // Nested object for supervisor/contact person details
+    primary_person: PrimaryPerson; 
     [property: string]: any;
 }
-
-export interface IGetInternshipAreas {
-    // availability: string;
-    // capacity: number;
-    // contact: string;
-    // created_at: string;
-    // location_id: string;
-    // name: string;
-
-    location_id: string;
-    capacity: number;
-    contact: string | null;
-    availability: string | null;
-    hospital_name: string;
-    service_name: string;
-    supervisor_name: string | null;
-    supervisor_email: string | null;
-    supervisor_phone: string | null;
-    address: string | null;
-    city: string;
-    region: string;
-    notes: string | null;
-    is_active: number; // 1 for active, 0 for inactive
-    created_at: string;
+export interface PrimaryPerson {
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone_number: string;
+    occupation: string;
+    address: string;
     [property: string]: any;
 }
 
 
-export interface IUpdateInternshipAreas {
-  location_id: string;
-  capacity: number;
-  contact: string | null;
+// Get partner location or internship site
+export interface ILocation {
+  location_code: string;
+  location_name: string;
+  default_capacity: number;
+  emails: string;
+  notes: string;
   availability: string | null;
-  hospital_name: string;
-  service_name: string;
-  supervisor_name: string | null;
-  supervisor_email: string | null;
-  supervisor_phone: string | null;
-  address: string | null;
-  city: string;
-  region: string;
-  notes: string | null;
-  [property: string]: any;
+  address: string;
+  is_active: number;
+  created_at: string;
+  primary_person_code: string;
+}
+export interface IPrimaryPerson {
+  person_code: string;
+  first_name: string;
+  last_name: string;
+  phone_number: string;
+  email: string;
+  address: string;
+  occupation: string;
+}
+export interface IGetInternshipAreas{
+  location: ILocation;
+  primary_person: IPrimaryPerson;
+}
+
+
+// update partner location or internship site
+export interface IUpdateInternshipAreas{
+  location_code: string;
+  location_name?: string;
+  default_capacity?: number;
+  emails?: string;
+  notes?: string;
+  is_active?: number;
+  availability?: string | null;
+  address?: string;  
+  primary_person?: Partial<IPrimaryPerson>;
+}
+
+
+// Create add New contact
+export interface IPerson {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  address: string;
+  occupation: string;
+}
+export interface IAddContactPayload {
+  relationship_type_code: "EMERGENCY_CONTACT" | string;
+  person?: IPerson;
+}
+
+//  Create add existing contact
+ export interface IAddExistingContact{
+    relationship_type_code: "EMERGENCY_CONTACT" | string;
+    person_code?: string;
+  
+}
+
+// Get detail internship site/ partner locations
+export interface IPerson {
+  person_code: string;
+  first_name: string;
+  last_name: string;
+  phone_number: string;
+  email: string;
+  address: string;
+  occupation: string;
+}
+export interface ILocationDetails {
+  location_code: string;
+  location_name: string;
+  default_capacity: number;
+  emails: string;
+  notes: string;
+  availability: string;
+  address: string;
+  is_active: number;
+  created_at: string;
+  primary_person_code: string;
+}
+
+export interface IContactLink {
+  entity_contact_code: string;
+  relationship_type_code: string;
+  person_code: string;
+  person: IPerson;
+}
+export interface IInternshipAreaDetailBody {
+  location: ILocationDetails;
+  primary_person: IPerson;
+  contacts: IContactLink[];
+}
+export interface IInternshipAreaDetailResponse {
+  code: string;
+  message: string;
+  body: IInternshipAreaDetailBody;
+}
+
+
+//  Update new primary person
+export interface IPersonPatch {
+  first_name: string;
+  last_name: string;
+  phone_number: string;
+  email: string;
+  address: string;
+  occupation: string;
+}
+export interface IUpdatePrimaryPersonRequest {
+  person: IPersonPatch;
+}
+export interface IPerson extends IPersonPatch {
+  person_code: string;
+}
+export interface IActionResponse<T = any> {
+  code: "success" | "error";
+  error: string | null;
+  data?: T;
+}
+
+//  Update existing primary person
+export interface ILinkExistingPersonRequest {
+    person_code: string;
+}
+export interface IActionResponse<T = any> {
+    code: "success" | "error";
+    error: string | null;
+    data?: T;
 }

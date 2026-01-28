@@ -4,6 +4,38 @@ import { useState, useCallback, useEffect } from "react";
 import { getInternshipAreasList } from "@/actions/internshipAreasAction";
 import { IGetInternshipAreas } from "@/types/internshipAreaType";
 import { showToast } from "@/components/ui/showToast";
+import { getInternshipAreaDetails } from "@/actions/internshipAreasAction";
+import { IInternshipAreaDetailBody } from "@/types/internshipAreaType";
+
+export function useInternshipAreaDetails(locationCode: string) {
+  const [data, setData] = useState<IInternshipAreaDetailBody | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchDetails = useCallback(async () => {
+    if (!locationCode) return;
+    
+    setIsLoading(true);
+    try {
+      const result = await getInternshipAreaDetails(locationCode);
+      
+      if (result.code === "success") {
+        // We set the body directly to state for easier access
+        setData(result.data.body); 
+      } else {
+        setError(result.error || "Erreur");
+      }
+    } catch (err) {
+      setError("Erreur serveur");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [locationCode]);
+
+  useEffect(() => { fetchDetails(); }, [fetchDetails]);
+
+  return { data, isLoading, error, refresh: fetchDetails };
+}
 
 export function useInternshipAreasData() {
   const [sites, setSites] = useState<IGetInternshipAreas[]>([]);
@@ -11,22 +43,14 @@ export function useInternshipAreasData() {
   const [error, setError] = useState<string | null>(null);
 
   /**
-   * Transforms raw API data into our enriched frontend interface.
-   * Eliminates the 'split' error by using direct property access.
+   * Simply maps the raw data to ensure it conforms to our IGetInternshipAreas interface.
+   * Since the API and Interface now match, we just return the item.
    */
   const transformData = useCallback((data: any[]): IGetInternshipAreas[] => {
-    return data.map((item) => {
-      return {
-        ...item,
-        
-        // Safety Fallbacks: Ensure strings exist to prevent UI crashes
-        hospital_name: item.hospital_name || "Établissement inconnu",
-        service_name: item.service_name || "Service Général",
-        
-        // Backward compatibility for components using 'displayTerrain'
-        displayTerrain: item.hospital_name, 
-      };
-    });
+    return data.map((item) => ({
+      location: item.location,
+      primary_person: item.primary_person,
+    }));
   }, []);
 
   const fetchData = useCallback(async () => {
@@ -37,6 +61,7 @@ export function useInternshipAreasData() {
       const result = await getInternshipAreasList();
 
       if (result.code === "success" && result.data?.body) {
+        // We pass the body array directly to our transform function
         const transformed = transformData(result.data.body);
         setSites(transformed);
       } else {
@@ -58,14 +83,10 @@ export function useInternshipAreasData() {
     }
   }, [transformData]);
 
-  // Initial fetch on mount
   useEffect(() => {
     fetchData();
   }, [fetchData]);
 
-  /**
-   * Helper to manually refresh the list after a create/update/delete action
-   */
   const refresh = useCallback(() => {
     return fetchData();
   }, [fetchData]);
@@ -78,3 +99,4 @@ export function useInternshipAreasData() {
     refresh,
   };
 }
+
