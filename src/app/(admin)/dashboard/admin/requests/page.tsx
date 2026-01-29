@@ -47,7 +47,6 @@ import {
   AlertCircle,
   Eye,
   UserCheck,
-  Users,
   Send,
   FileText,
   Calendar,
@@ -57,13 +56,15 @@ import {
   Plus,
   Edit,
   Trash2,
-  ClipboardList,
-  TrendingUp,
   UserPlus,
+  Plane,
+  Heart,
+  GraduationCap,
 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Combobox } from "@/components/ui/Combobox";
 import { showToast } from "@/components/ui/showToast";
+import PageHeader from "@/layout/PageHeader";
+import StatCard from "@/components/cards/StatCard";
 
 // Types
 interface Request {
@@ -752,98 +753,47 @@ export default function AdminRequestsManagement() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-indigo-50/20 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="flex-1">
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg">
-                <ClipboardList className="w-6 h-6 text-white" />
-              </div>
-              Gestion des Requêtes
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-2">
-              Tableau de bord administrateur
-            </p>
-          </div>
-        </div>
+    <div>
+      {/* Header */}
+      <PageHeader
+        title="Gestion des Requêtes"
+        description="Tableau de bord administrateur"
+        Icon={Calendar}
+      >
+      </PageHeader>
 
+      <div className="p-6">
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-          <Card className="border-l-4 border-l-blue-500 shadow-md hover:shadow-lg transition-shadow">
-            <CardContent className="p-4 md:p-5">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs md:text-sm font-medium text-gray-600 dark:text-gray-400">
-                    Total
-                  </p>
-                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                    <MessageSquare className="w-4 h-4 md:w-5 md:h-5 text-blue-600 dark:text-blue-400" />
-                  </div>
-                </div>
-                <p className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100">
-                  {stats.total}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-l-4 border-l-amber-500 shadow-md hover:shadow-lg transition-shadow">
-            <CardContent className="p-4 md:p-5">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs md:text-sm font-medium text-gray-600 dark:text-gray-400">
-                    En attente
-                  </p>
-                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                    <Clock className="w-4 h-4 md:w-5 md:h-5 text-amber-600 dark:text-amber-400" />
-                  </div>
-                </div>
-                <p className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100">
-                  {stats.pending}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-l-4 border-l-blue-500 shadow-md hover:shadow-lg transition-shadow">
-            <CardContent className="p-4 md:p-5">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs md:text-sm font-medium text-gray-600 dark:text-gray-400">
-                    En cours
-                  </p>
-                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                    <AlertCircle className="w-4 h-4 md:w-5 md:h-5 text-blue-600 dark:text-blue-400" />
-                  </div>
-                </div>
-                <p className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100">
-                  {stats.inProgress}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-l-4 border-l-green-500 shadow-md hover:shadow-lg transition-shadow">
-            <CardContent className="p-4 md:p-5">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs md:text-sm font-medium text-gray-600 dark:text-gray-400">
-                    Résolues
-                  </p>
-                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                    <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5 text-green-600 dark:text-green-400" />
-                  </div>
-                </div>
-                <p className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100">
-                  {stats.resolved}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <StatCard
+            title="Résolues"
+            icon={Plane}
+            value={stats.resolved}
+            variant="success"
+            compact
+          />
+          <StatCard
+            title="En cours"
+            icon={AlertCircle}
+            value={stats.inProgress}
+            variant="info"
+            compact
+          />
+          <StatCard
+            title="En attente"
+            icon={Clock}
+            value={stats.pending}
+            variant="warning"
+            compact
+          />
+          <StatCard
+            title="Total"
+            icon={MessageSquare}
+            value={stats.total}
+            variant="purple"
+            compact
+          />
+          </div>
         {/* Tabs */}
         <Tabs defaultValue="requests" className="w-full">
           <TabsList className="grid w-full grid-cols-2 lg:w-[400px]">
@@ -937,709 +887,709 @@ export default function AdminRequestsManagement() {
             </Card>
           </TabsContent>
         </Tabs>
+      </div>
 
-        {/* Dialog: Détails de la requête */}
-        <Dialog open={detailDialog} onOpenChange={setDetailDialog}>
-          <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl">
-                <FileText className="w-6 h-6 text-blue-600" />
-                {selectedRequest?.title}
-              </DialogTitle>
-              <DialogDescription>
-                Détails complets de la requête
-              </DialogDescription>
-            </DialogHeader>
+      {/* Dialog: Détails de la requête */}
+      <Dialog open={detailDialog} onOpenChange={setDetailDialog}>
+        <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <FileText className="w-6 h-6 text-blue-600" />
+              {selectedRequest?.title}
+            </DialogTitle>
+            <DialogDescription>
+              Détails complets de la requête
+            </DialogDescription>
+          </DialogHeader>
 
-            {selectedRequest && (
-              <div className="space-y-6 py-4">
-                {/* Informations étudiant */}
-                <Card className="border-gray-200 dark:border-gray-700 bg-blue-50 dark:bg-blue-900/10">
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold">
-                        {selectedRequest.studentName
-                          .split(" ")
-                          .map((n) => n[0])
-                          .join("")}
-                      </div>
-                      <div>
-                        <p className="font-semibold text-gray-900 dark:text-gray-100">
-                          {selectedRequest.studentName}
-                        </p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                          {selectedRequest.studentEmail}
-                        </p>
-                      </div>
+          {selectedRequest && (
+            <div className="space-y-6 py-4">
+              {/* Informations étudiant */}
+              <Card className="border-gray-200 dark:border-gray-700 bg-blue-50 dark:bg-blue-900/10">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold">
+                      {selectedRequest.studentName
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")}
                     </div>
-                  </CardContent>
-                </Card>
+                    <div>
+                      <p className="font-semibold text-gray-900 dark:text-gray-100">
+                        {selectedRequest.studentName}
+                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        {selectedRequest.studentEmail}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
 
-                {/* Informations principales */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <Card className="border-gray-200 dark:border-gray-700">
-                    <CardContent className="p-4">
-                      <div className="space-y-1">
-                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                          Catégorie
-                        </p>
-                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                          {selectedRequest.category}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="border-gray-200 dark:border-gray-700">
-                    <CardContent className="p-4">
-                      <div className="space-y-1">
-                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                          Priorité
-                        </p>
-                        <div>
-                          {selectedRequest.priority === "low" && (
-                            <Badge className="bg-gray-100 text-gray-700 border-gray-200">
-                              Basse
-                            </Badge>
-                          )}
-                          {selectedRequest.priority === "medium" && (
-                            <Badge className="bg-blue-100 text-blue-700 border-blue-200">
-                              Moyenne
-                            </Badge>
-                          )}
-                          {selectedRequest.priority === "high" && (
-                            <Badge className="bg-orange-100 text-orange-700 border-orange-200">
-                              Haute
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="border-gray-200 dark:border-gray-700">
-                    <CardContent className="p-4">
-                      <div className="space-y-1">
-                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                          Assigné à
-                        </p>
-                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                          {selectedRequest.assignedTo || "Non assigné"}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Statut et dates */}
+              {/* Informations principales */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Card className="border-gray-200 dark:border-gray-700">
                   <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-1">
-                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                          Statut actuel
-                        </p>
-                        <div>
-                          {selectedRequest.status === "pending" && (
-                            <Badge className="bg-amber-100 text-amber-700 border-amber-200 flex items-center gap-1.5 w-fit">
-                              <Clock className="w-3.5 h-3.5" />
-                              En attente
-                            </Badge>
-                          )}
-                          {selectedRequest.status === "in_progress" && (
-                            <Badge className="bg-blue-100 text-blue-700 border-blue-200 flex items-center gap-1.5 w-fit">
-                              <AlertCircle className="w-3.5 h-3.5" />
-                              En cours
-                            </Badge>
-                          )}
-                          {selectedRequest.status === "resolved" && (
-                            <Badge className="bg-green-100 text-green-700 border-green-200 flex items-center gap-1.5 w-fit">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              Résolue
-                            </Badge>
-                          )}
-                          {selectedRequest.status === "rejected" && (
-                            <Badge className="bg-red-100 text-red-700 border-red-200 flex items-center gap-1.5 w-fit">
-                              <XCircle className="w-3.5 h-3.5" />
-                              Refusée
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                        Catégorie
+                      </p>
+                      <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                        {selectedRequest.category}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
 
-                      <div className="text-right">
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                          Créée le
-                        </p>
-                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                          {formatDate(selectedRequest.createdAt)}
-                        </p>
+                <Card className="border-gray-200 dark:border-gray-700">
+                  <CardContent className="p-4">
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                        Priorité
+                      </p>
+                      <div>
+                        {selectedRequest.priority === "low" && (
+                          <Badge className="bg-gray-100 text-gray-700 border-gray-200">
+                            Basse
+                          </Badge>
+                        )}
+                        {selectedRequest.priority === "medium" && (
+                          <Badge className="bg-blue-100 text-blue-700 border-blue-200">
+                            Moyenne
+                          </Badge>
+                        )}
+                        {selectedRequest.priority === "high" && (
+                          <Badge className="bg-orange-100 text-orange-700 border-orange-200">
+                            Haute
+                          </Badge>
+                        )}
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
-                {/* Description */}
+                <Card className="border-gray-200 dark:border-gray-700">
+                  <CardContent className="p-4">
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                        Assigné à
+                      </p>
+                      <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                        {selectedRequest.assignedTo || "Non assigné"}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Statut et dates */}
+              <Card className="border-gray-200 dark:border-gray-700">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                        Statut actuel
+                      </p>
+                      <div>
+                        {selectedRequest.status === "pending" && (
+                          <Badge className="bg-amber-100 text-amber-700 border-amber-200 flex items-center gap-1.5 w-fit">
+                            <Clock className="w-3.5 h-3.5" />
+                            En attente
+                          </Badge>
+                        )}
+                        {selectedRequest.status === "in_progress" && (
+                          <Badge className="bg-blue-100 text-blue-700 border-blue-200 flex items-center gap-1.5 w-fit">
+                            <AlertCircle className="w-3.5 h-3.5" />
+                            En cours
+                          </Badge>
+                        )}
+                        {selectedRequest.status === "resolved" && (
+                          <Badge className="bg-green-100 text-green-700 border-green-200 flex items-center gap-1.5 w-fit">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Résolue
+                          </Badge>
+                        )}
+                        {selectedRequest.status === "rejected" && (
+                          <Badge className="bg-red-100 text-red-700 border-red-200 flex items-center gap-1.5 w-fit">
+                            <XCircle className="w-3.5 h-3.5" />
+                            Refusée
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="text-right">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        Créée le
+                      </p>
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                        {formatDate(selectedRequest.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Description */}
+              <div className="space-y-2">
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+                  <MessageSquare className="w-4 h-4 text-blue-600" />
+                  Demande de l'étudiant
+                </h3>
+                <Card className="border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                  <CardContent className="p-4">
+                    <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
+                      {selectedRequest.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Réponse si disponible */}
+              {selectedRequest.response && (
                 <div className="space-y-2">
                   <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4 text-blue-600" />
-                    Demande de l'étudiant
+                    <User className="w-4 h-4 text-green-600" />
+                    Réponse du service
                   </h3>
-                  <Card className="border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
-                    <CardContent className="p-4">
-                      <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
-                        {selectedRequest.description}
+                  <Card className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/10">
+                    <CardContent className="p-4 space-y-3">
+                      <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                        {selectedRequest.response}
                       </p>
+                      <div className="flex items-center justify-between pt-2 border-t border-green-200 dark:border-green-800">
+                        <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                          <User className="w-3.5 h-3.5" />
+                          <span className="font-medium">
+                            {selectedRequest.respondedBy}
+                          </span>
+                        </div>
+                        {selectedRequest.respondedAt && (
+                          <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                            <Calendar className="w-3.5 h-3.5" />
+                            {formatDate(selectedRequest.respondedAt)}
+                          </div>
+                        )}
+                      </div>
                     </CardContent>
                   </Card>
                 </div>
+              )}
+            </div>
+          )}
 
-                {/* Réponse si disponible */}
-                {selectedRequest.response && (
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                      <User className="w-4 h-4 text-green-600" />
-                      Réponse du service
-                    </h3>
-                    <Card className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/10">
-                      <CardContent className="p-4 space-y-3">
-                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-                          {selectedRequest.response}
-                        </p>
-                        <div className="flex items-center justify-between pt-2 border-t border-green-200 dark:border-green-800">
-                          <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-                            <User className="w-3.5 h-3.5" />
-                            <span className="font-medium">
-                              {selectedRequest.respondedBy}
-                            </span>
-                          </div>
-                          {selectedRequest.respondedAt && (
-                            <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                              <Calendar className="w-3.5 h-3.5" />
-                              {formatDate(selectedRequest.respondedAt)}
-                            </div>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                )}
-              </div>
-            )}
+          <DialogFooter>
+            <Button
+              onClick={() => setDetailDialog(false)}
+              className="w-full sm:w-auto"
+            >
+              Fermer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-            <DialogFooter>
-              <Button
-                onClick={() => setDetailDialog(false)}
-                className="w-full sm:w-auto"
+      {/* Dialog: Prendre en charge */}
+      <Dialog open={takeChargeDialog} onOpenChange={setTakeChargeDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <UserCheck className="w-6 h-6 text-blue-600" />
+              Prendre en charge la requête
+            </DialogTitle>
+            <DialogDescription>
+              Confirmez que vous souhaitez prendre en charge cette requête
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="py-4">
+            <Alert className="border-blue-200 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-800">
+              <AlertCircle className="h-4 w-4 text-blue-600" />
+              <AlertDescription className="text-sm text-blue-800 dark:text-blue-200">
+                La requête <strong>"{selectedRequest?.title}"</strong> sera
+                assignée à vous et son statut passera à "En cours". L'étudiant
+                sera notifié.
+              </AlertDescription>
+            </Alert>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => setTakeChargeDialog(false)}
+              className="w-full sm:w-auto"
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={handleTakeCharge}
+              className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
+            >
+              <UserCheck className="w-4 h-4 mr-2" />
+              Confirmer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog: Assigner à un agent */}
+      <Dialog open={assignDialog} onOpenChange={setAssignDialog}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <UserPlus className="w-6 h-6 text-indigo-600" />
+              Assigner la requête
+            </DialogTitle>
+            <DialogDescription>
+              Sélectionnez un agent pour traiter cette requête
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-5 py-4">
+            {/* Sélecteur d'agent */}
+            <div className="space-y-2">
+              <Label htmlFor="agent" className="text-sm font-semibold">
+                Agent assigné *
+              </Label>
+              <Select
+                value={assignForm.agentId}
+                onValueChange={(value) =>
+                  setAssignForm({ ...assignForm, agentId: value })
+                }
               >
-                Fermer
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        {/* Dialog: Prendre en charge */}
-        <Dialog open={takeChargeDialog} onOpenChange={setTakeChargeDialog}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl">
-                <UserCheck className="w-6 h-6 text-blue-600" />
-                Prendre en charge la requête
-              </DialogTitle>
-              <DialogDescription>
-                Confirmez que vous souhaitez prendre en charge cette requête
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="py-4">
-              <Alert className="border-blue-200 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-800">
-                <AlertCircle className="h-4 w-4 text-blue-600" />
-                <AlertDescription className="text-sm text-blue-800 dark:text-blue-200">
-                  La requête <strong>"{selectedRequest?.title}"</strong> sera
-                  assignée à vous et son statut passera à "En cours". L'étudiant
-                  sera notifié.
-                </AlertDescription>
-              </Alert>
+                <SelectTrigger id="agent" className="h-11">
+                  <SelectValue placeholder="Sélectionnez un agent" />
+                </SelectTrigger>
+                <SelectContent>
+                  {agents.map((agent) => (
+                    <SelectItem key={agent.id} value={agent.id}>
+                      <div className="flex flex-col">
+                        <span className="font-medium">{agent.name}</span>
+                        <span className="text-xs text-gray-500">
+                          {agent.role} - {agent.department}
+                        </span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button
-                variant="outline"
-                onClick={() => setTakeChargeDialog(false)}
-                className="w-full sm:w-auto"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={handleTakeCharge}
-                className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
-              >
-                <UserCheck className="w-4 h-4 mr-2" />
-                Confirmer
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            {/* Commentaire optionnel */}
+            <div className="space-y-2">
+              <Label htmlFor="comment" className="text-sm font-semibold">
+                Commentaire (optionnel)
+              </Label>
+              <Textarea
+                id="comment"
+                placeholder="Ajoutez une note pour l'agent assigné..."
+                value={assignForm.comment}
+                onChange={(e) =>
+                  setAssignForm({ ...assignForm, comment: e.target.value })
+                }
+                rows={4}
+                className="resize-none"
+              />
+            </div>
 
-        {/* Dialog: Assigner à un agent */}
-        <Dialog open={assignDialog} onOpenChange={setAssignDialog}>
-          <DialogContent className="sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl">
-                <UserPlus className="w-6 h-6 text-indigo-600" />
-                Assigner la requête
-              </DialogTitle>
-              <DialogDescription>
-                Sélectionnez un agent pour traiter cette requête
-              </DialogDescription>
-            </DialogHeader>
+            {/* Info */}
+            <Alert className="border-indigo-200 bg-indigo-50 dark:bg-indigo-900/20 dark:border-indigo-800">
+              <AlertCircle className="h-4 w-4 text-indigo-600" />
+              <AlertDescription className="text-sm text-indigo-800 dark:text-indigo-200">
+                L'agent recevra une notification et la requête passera en
+                statut "En cours".
+              </AlertDescription>
+            </Alert>
+          </div>
 
-            <div className="space-y-5 py-4">
-              {/* Sélecteur d'agent */}
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setAssignDialog(false);
+                setAssignForm({ agentId: "", comment: "" });
+              }}
+              className="w-full sm:w-auto"
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={handleAssign}
+              disabled={!assignForm.agentId}
+              className="bg-indigo-600 hover:bg-indigo-700 w-full sm:w-auto"
+            >
+              <UserPlus className="w-4 h-4 mr-2" />
+              Assigner
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog: Répondre à la requête */}
+      <Dialog open={respondDialog} onOpenChange={setRespondDialog}>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <Send className="w-6 h-6 text-green-600" />
+              Répondre à la requête
+            </DialogTitle>
+            <DialogDescription>
+              Envoyez une réponse à l'étudiant
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-5 py-4">
+            {/* Type de réponse */}
+            <RadioGroup
+              value={respondForm.responseType}
+              onValueChange={(value: "custom" | "predefined") =>
+                setRespondForm({ ...respondForm, responseType: value })
+              }
+            >
+              <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer">
+                <RadioGroupItem value="custom" id="custom" />
+                <Label htmlFor="custom" className="flex-1 cursor-pointer">
+                  <div>
+                    <p className="font-semibold">Réponse personnalisée</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Rédigez une réponse unique pour cette requête
+                    </p>
+                  </div>
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer">
+                <RadioGroupItem value="predefined" id="predefined" />
+                <Label htmlFor="predefined" className="flex-1 cursor-pointer">
+                  <div>
+                    <p className="font-semibold">Réponse prédéfinie</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Utilisez un modèle de réponse existant
+                    </p>
+                  </div>
+                </Label>
+              </div>
+            </RadioGroup>
+
+            {/* Contenu selon le type */}
+            {respondForm.responseType === "custom" ? (
               <div className="space-y-2">
-                <Label htmlFor="agent" className="text-sm font-semibold">
-                  Agent assigné *
+                <Label htmlFor="customResponse" className="text-sm font-semibold">
+                  Votre réponse *
+                </Label>
+                <Textarea
+                  id="customResponse"
+                  placeholder="Rédigez votre réponse à l'étudiant..."
+                  value={respondForm.customResponse}
+                  onChange={(e) =>
+                    setRespondForm({
+                      ...respondForm,
+                      customResponse: e.target.value,
+                    })
+                  }
+                  rows={8}
+                  className="resize-none"
+                />
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Label htmlFor="predefinedResponse" className="text-sm font-semibold">
+                  Sélectionnez une réponse *
                 </Label>
                 <Select
-                  value={assignForm.agentId}
+                  value={respondForm.predefinedResponseId}
                   onValueChange={(value) =>
-                    setAssignForm({ ...assignForm, agentId: value })
+                    setRespondForm({
+                      ...respondForm,
+                      predefinedResponseId: value,
+                    })
                   }
                 >
-                  <SelectTrigger id="agent" className="h-11">
-                    <SelectValue placeholder="Sélectionnez un agent" />
+                  <SelectTrigger id="predefinedResponse" className="h-11">
+                    <SelectValue placeholder="Choisissez une réponse prédéfinie" />
                   </SelectTrigger>
                   <SelectContent>
-                    {agents.map((agent) => (
-                      <SelectItem key={agent.id} value={agent.id}>
+                    {predefinedResponses.map((response) => (
+                      <SelectItem key={response.id} value={response.id}>
                         <div className="flex flex-col">
-                          <span className="font-medium">{agent.name}</span>
+                          <span className="font-medium">{response.title}</span>
                           <span className="text-xs text-gray-500">
-                            {agent.role} - {agent.department}
+                            {response.category}
                           </span>
                         </div>
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
 
-              {/* Commentaire optionnel */}
-              <div className="space-y-2">
-                <Label htmlFor="comment" className="text-sm font-semibold">
-                  Commentaire (optionnel)
-                </Label>
-                <Textarea
-                  id="comment"
-                  placeholder="Ajoutez une note pour l'agent assigné..."
-                  value={assignForm.comment}
-                  onChange={(e) =>
-                    setAssignForm({ ...assignForm, comment: e.target.value })
-                  }
-                  rows={4}
-                  className="resize-none"
-                />
-              </div>
-
-              {/* Info */}
-              <Alert className="border-indigo-200 bg-indigo-50 dark:bg-indigo-900/20 dark:border-indigo-800">
-                <AlertCircle className="h-4 w-4 text-indigo-600" />
-                <AlertDescription className="text-sm text-indigo-800 dark:text-indigo-200">
-                  L'agent recevra une notification et la requête passera en
-                  statut "En cours".
-                </AlertDescription>
-              </Alert>
-            </div>
-
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setAssignDialog(false);
-                  setAssignForm({ agentId: "", comment: "" });
-                }}
-                className="w-full sm:w-auto"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={handleAssign}
-                disabled={!assignForm.agentId}
-                className="bg-indigo-600 hover:bg-indigo-700 w-full sm:w-auto"
-              >
-                <UserPlus className="w-4 h-4 mr-2" />
-                Assigner
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        {/* Dialog: Répondre à la requête */}
-        <Dialog open={respondDialog} onOpenChange={setRespondDialog}>
-          <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl">
-                <Send className="w-6 h-6 text-green-600" />
-                Répondre à la requête
-              </DialogTitle>
-              <DialogDescription>
-                Envoyez une réponse à l'étudiant
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-5 py-4">
-              {/* Type de réponse */}
-              <RadioGroup
-                value={respondForm.responseType}
-                onValueChange={(value: "custom" | "predefined") =>
-                  setRespondForm({ ...respondForm, responseType: value })
-                }
-              >
-                <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer">
-                  <RadioGroupItem value="custom" id="custom" />
-                  <Label htmlFor="custom" className="flex-1 cursor-pointer">
-                    <div>
-                      <p className="font-semibold">Réponse personnalisée</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        Rédigez une réponse unique pour cette requête
+                {/* Aperçu de la réponse prédéfinie */}
+                {respondForm.predefinedResponseId && (
+                  <Card className="border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 mt-3">
+                    <CardContent className="p-4">
+                      <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">
+                        Aperçu :
                       </p>
-                    </div>
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer">
-                  <RadioGroupItem value="predefined" id="predefined" />
-                  <Label htmlFor="predefined" className="flex-1 cursor-pointer">
-                    <div>
-                      <p className="font-semibold">Réponse prédéfinie</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        Utilisez un modèle de réponse existant
+                      <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                        {
+                          predefinedResponses.find(
+                            (r) => r.id === respondForm.predefinedResponseId
+                          )?.content
+                        }
                       </p>
-                    </div>
-                  </Label>
-                </div>
-              </RadioGroup>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            )}
 
-              {/* Contenu selon le type */}
-              {respondForm.responseType === "custom" ? (
-                <div className="space-y-2">
-                  <Label htmlFor="customResponse" className="text-sm font-semibold">
-                    Votre réponse *
-                  </Label>
-                  <Textarea
-                    id="customResponse"
-                    placeholder="Rédigez votre réponse à l'étudiant..."
-                    value={respondForm.customResponse}
-                    onChange={(e) =>
-                      setRespondForm({
-                        ...respondForm,
-                        customResponse: e.target.value,
-                      })
-                    }
-                    rows={8}
-                    className="resize-none"
-                  />
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <Label htmlFor="predefinedResponse" className="text-sm font-semibold">
-                    Sélectionnez une réponse *
-                  </Label>
-                  <Select
-                    value={respondForm.predefinedResponseId}
-                    onValueChange={(value) =>
-                      setRespondForm({
-                        ...respondForm,
-                        predefinedResponseId: value,
-                      })
-                    }
-                  >
-                    <SelectTrigger id="predefinedResponse" className="h-11">
-                      <SelectValue placeholder="Choisissez une réponse prédéfinie" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {predefinedResponses.map((response) => (
-                        <SelectItem key={response.id} value={response.id}>
-                          <div className="flex flex-col">
-                            <span className="font-medium">{response.title}</span>
-                            <span className="text-xs text-gray-500">
-                              {response.category}
-                            </span>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+            {/* Info */}
+            <Alert className="border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800">
+              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              <AlertDescription className="text-sm text-green-800 dark:text-green-200">
+                L'étudiant recevra votre réponse par email et la requête sera
+                marquée comme résolue.
+              </AlertDescription>
+            </Alert>
+          </div>
 
-                  {/* Aperçu de la réponse prédéfinie */}
-                  {respondForm.predefinedResponseId && (
-                    <Card className="border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 mt-3">
-                      <CardContent className="p-4">
-                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">
-                          Aperçu :
-                        </p>
-                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-                          {
-                            predefinedResponses.find(
-                              (r) => r.id === respondForm.predefinedResponseId
-                            )?.content
-                          }
-                        </p>
-                      </CardContent>
-                    </Card>
-                  )}
-                </div>
-              )}
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setRespondDialog(false);
+                setRespondForm({
+                  responseType: "custom",
+                  customResponse: "",
+                  predefinedResponseId: "",
+                });
+              }}
+              className="w-full sm:w-auto"
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={handleRespond}
+              disabled={
+                (respondForm.responseType === "custom" &&
+                  !respondForm.customResponse) ||
+                (respondForm.responseType === "predefined" &&
+                  !respondForm.predefinedResponseId)
+              }
+              className="bg-green-600 hover:bg-green-700 w-full sm:w-auto"
+            >
+              <Send className="w-4 h-4 mr-2" />
+              Envoyer la réponse
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-              {/* Info */}
-              <Alert className="border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800">
-                <CheckCircle2 className="h-4 w-4 text-green-600" />
-                <AlertDescription className="text-sm text-green-800 dark:text-green-200">
-                  L'étudiant recevra votre réponse par email et la requête sera
-                  marquée comme résolue.
-                </AlertDescription>
-              </Alert>
+      {/* Dialog: Créer une réponse prédéfinie */}
+      <Dialog
+        open={createResponseDialog}
+        onOpenChange={setCreateResponseDialog}
+      >
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <Plus className="w-6 h-6 text-blue-600" />
+              Créer une réponse prédéfinie
+            </DialogTitle>
+            <DialogDescription>
+              Ajoutez une nouvelle réponse prédéfinie à votre bibliothèque
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-5 py-4">
+            {/* Titre */}
+            <div className="space-y-2">
+              <Label htmlFor="responseTitle" className="text-sm font-semibold">
+                Titre de la réponse *
+              </Label>
+              <Input
+                id="responseTitle"
+                placeholder="Ex: Relevé de notes disponible"
+                value={responseForm.title}
+                onChange={(e) =>
+                  setResponseForm({ ...responseForm, title: e.target.value })
+                }
+                className="h-11"
+              />
             </div>
 
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setRespondDialog(false);
-                  setRespondForm({
-                    responseType: "custom",
-                    customResponse: "",
-                    predefinedResponseId: "",
-                  });
-                }}
-                className="w-full sm:w-auto"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={handleRespond}
-                disabled={
-                  (respondForm.responseType === "custom" &&
-                    !respondForm.customResponse) ||
-                  (respondForm.responseType === "predefined" &&
-                    !respondForm.predefinedResponseId)
+            {/* Catégorie */}
+            <div className="space-y-2">
+              <Label htmlFor="responseCategory" className="text-sm font-semibold">
+                Catégorie *
+              </Label>
+              <Select
+                value={responseForm.category}
+                onValueChange={(value) =>
+                  setResponseForm({ ...responseForm, category: value })
                 }
-                className="bg-green-600 hover:bg-green-700 w-full sm:w-auto"
               >
-                <Send className="w-4 h-4 mr-2" />
-                Envoyer la réponse
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        {/* Dialog: Créer une réponse prédéfinie */}
-        <Dialog
-          open={createResponseDialog}
-          onOpenChange={setCreateResponseDialog}
-        >
-          <DialogContent className="sm:max-w-2xl">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl">
-                <Plus className="w-6 h-6 text-blue-600" />
-                Créer une réponse prédéfinie
-              </DialogTitle>
-              <DialogDescription>
-                Ajoutez une nouvelle réponse prédéfinie à votre bibliothèque
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-5 py-4">
-              {/* Titre */}
-              <div className="space-y-2">
-                <Label htmlFor="responseTitle" className="text-sm font-semibold">
-                  Titre de la réponse *
-                </Label>
-                <Input
-                  id="responseTitle"
-                  placeholder="Ex: Relevé de notes disponible"
-                  value={responseForm.title}
-                  onChange={(e) =>
-                    setResponseForm({ ...responseForm, title: e.target.value })
-                  }
-                  className="h-11"
-                />
-              </div>
-
-              {/* Catégorie */}
-              <div className="space-y-2">
-                <Label htmlFor="responseCategory" className="text-sm font-semibold">
-                  Catégorie *
-                </Label>
-                <Select
-                  value={responseForm.category}
-                  onValueChange={(value) =>
-                    setResponseForm({ ...responseForm, category: value })
-                  }
-                >
-                  <SelectTrigger id="responseCategory" className="h-11">
-                    <SelectValue placeholder="Sélectionnez une catégorie" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((cat) => (
-                      <SelectItem key={cat} value={cat}>
-                        {cat}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Contenu */}
-              <div className="space-y-2">
-                <Label htmlFor="responseContent" className="text-sm font-semibold">
-                  Contenu de la réponse *
-                </Label>
-                <Textarea
-                  id="responseContent"
-                  placeholder="Rédigez le contenu de votre réponse prédéfinie..."
-                  value={responseForm.content}
-                  onChange={(e) =>
-                    setResponseForm({
-                      ...responseForm,
-                      content: e.target.value,
-                    })
-                  }
-                  rows={6}
-                  className="resize-none"
-                />
-              </div>
+                <SelectTrigger id="responseCategory" className="h-11">
+                  <SelectValue placeholder="Sélectionnez une catégorie" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {cat}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setCreateResponseDialog(false);
-                  setResponseForm({ title: "", category: "", content: "" });
-                }}
-                className="w-full sm:w-auto"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={handleCreatePredefinedResponse}
-                disabled={
-                  !responseForm.title ||
-                  !responseForm.category ||
-                  !responseForm.content
+            {/* Contenu */}
+            <div className="space-y-2">
+              <Label htmlFor="responseContent" className="text-sm font-semibold">
+                Contenu de la réponse *
+              </Label>
+              <Textarea
+                id="responseContent"
+                placeholder="Rédigez le contenu de votre réponse prédéfinie..."
+                value={responseForm.content}
+                onChange={(e) =>
+                  setResponseForm({
+                    ...responseForm,
+                    content: e.target.value,
+                  })
                 }
-                className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Créer
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+                rows={6}
+                className="resize-none"
+              />
+            </div>
+          </div>
 
-        {/* Dialog: Modifier une réponse prédéfinie */}
-        <Dialog open={editResponseDialog} onOpenChange={setEditResponseDialog}>
-          <DialogContent className="sm:max-w-2xl">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl">
-                <Edit className="w-6 h-6 text-blue-600" />
-                Modifier la réponse prédéfinie
-              </DialogTitle>
-              <DialogDescription>
-                Modifiez le contenu de cette réponse prédéfinie
-              </DialogDescription>
-            </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setCreateResponseDialog(false);
+                setResponseForm({ title: "", category: "", content: "" });
+              }}
+              className="w-full sm:w-auto"
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={handleCreatePredefinedResponse}
+              disabled={
+                !responseForm.title ||
+                !responseForm.category ||
+                !responseForm.content
+              }
+              className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Créer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-            <div className="space-y-5 py-4">
-              {/* Titre */}
-              <div className="space-y-2">
-                <Label htmlFor="editTitle" className="text-sm font-semibold">
-                  Titre de la réponse *
-                </Label>
-                <Input
-                  id="editTitle"
-                  placeholder="Ex: Relevé de notes disponible"
-                  value={responseForm.title}
-                  onChange={(e) =>
-                    setResponseForm({ ...responseForm, title: e.target.value })
-                  }
-                  className="h-11"
-                />
-              </div>
+      {/* Dialog: Modifier une réponse prédéfinie */}
+      <Dialog open={editResponseDialog} onOpenChange={setEditResponseDialog}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <Edit className="w-6 h-6 text-blue-600" />
+              Modifier la réponse prédéfinie
+            </DialogTitle>
+            <DialogDescription>
+              Modifiez le contenu de cette réponse prédéfinie
+            </DialogDescription>
+          </DialogHeader>
 
-              {/* Catégorie */}
-              <div className="space-y-2">
-                <Label htmlFor="editCategory" className="text-sm font-semibold">
-                  Catégorie *
-                </Label>
-                <Select
-                  value={responseForm.category}
-                  onValueChange={(value) =>
-                    setResponseForm({ ...responseForm, category: value })
-                  }
-                >
-                  <SelectTrigger id="editCategory" className="h-11">
-                    <SelectValue placeholder="Sélectionnez une catégorie" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((cat) => (
-                      <SelectItem key={cat} value={cat}>
-                        {cat}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Contenu */}
-              <div className="space-y-2">
-                <Label htmlFor="editContent" className="text-sm font-semibold">
-                  Contenu de la réponse *
-                </Label>
-                <Textarea
-                  id="editContent"
-                  placeholder="Rédigez le contenu de votre réponse prédéfinie..."
-                  value={responseForm.content}
-                  onChange={(e) =>
-                    setResponseForm({
-                      ...responseForm,
-                      content: e.target.value,
-                    })
-                  }
-                  rows={6}
-                  className="resize-none"
-                />
-              </div>
+          <div className="space-y-5 py-4">
+            {/* Titre */}
+            <div className="space-y-2">
+              <Label htmlFor="editTitle" className="text-sm font-semibold">
+                Titre de la réponse *
+              </Label>
+              <Input
+                id="editTitle"
+                placeholder="Ex: Relevé de notes disponible"
+                value={responseForm.title}
+                onChange={(e) =>
+                  setResponseForm({ ...responseForm, title: e.target.value })
+                }
+                className="h-11"
+              />
             </div>
 
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setEditResponseDialog(false);
-                  setSelectedResponse(null);
-                  setResponseForm({ title: "", category: "", content: "" });
-                }}
-                className="w-full sm:w-auto"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={handleUpdatePredefinedResponse}
-                disabled={
-                  !responseForm.title ||
-                  !responseForm.category ||
-                  !responseForm.content
+            {/* Catégorie */}
+            <div className="space-y-2">
+              <Label htmlFor="editCategory" className="text-sm font-semibold">
+                Catégorie *
+              </Label>
+              <Select
+                value={responseForm.category}
+                onValueChange={(value) =>
+                  setResponseForm({ ...responseForm, category: value })
                 }
-                className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
               >
-                <Edit className="w-4 h-4 mr-2" />
-                Enregistrer
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+                <SelectTrigger id="editCategory" className="h-11">
+                  <SelectValue placeholder="Sélectionnez une catégorie" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {cat}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Contenu */}
+            <div className="space-y-2">
+              <Label htmlFor="editContent" className="text-sm font-semibold">
+                Contenu de la réponse *
+              </Label>
+              <Textarea
+                id="editContent"
+                placeholder="Rédigez le contenu de votre réponse prédéfinie..."
+                value={responseForm.content}
+                onChange={(e) =>
+                  setResponseForm({
+                    ...responseForm,
+                    content: e.target.value,
+                  })
+                }
+                rows={6}
+                className="resize-none"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setEditResponseDialog(false);
+                setSelectedResponse(null);
+                setResponseForm({ title: "", category: "", content: "" });
+              }}
+              className="w-full sm:w-auto"
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={handleUpdatePredefinedResponse}
+              disabled={
+                !responseForm.title ||
+                !responseForm.category ||
+                !responseForm.content
+              }
+              className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
+            >
+              <Edit className="w-4 h-4 mr-2" />
+              Enregistrer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
