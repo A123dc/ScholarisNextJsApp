@@ -39,6 +39,10 @@ export function useFeedbackForms() {
 
       if (result.code === 'success' && result.data) {
         console.log('Loaded forms:', result.data.body);
+       console.log('Available Forms:', result.data.body.map((f: IGetFeedbackForm) => ({
+    title: f.title,
+    target: f.target_level_code
+})));
         setFormsList(result.data.body);
       } else {
         setError(result.error || 'Erreur lors du chargement des formulaires');
@@ -63,6 +67,7 @@ export function useFeedbackForms() {
       const result = await getFeedBackTargetLevel();
 
       if (result.code === 'success' && result.data) {
+        console.log('--- VALID TARGET LEVELS ---', result.data.body); 
         setTargetLevels(result.data.body);
       }
     } catch (err) {

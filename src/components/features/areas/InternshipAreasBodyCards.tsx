@@ -10,7 +10,7 @@ import { showToast } from "@/components/ui/showToast";
 import { addExistingInternshipContact, addInternshipContact } from "@/actions/internshipAreasAction";
 import { DialogAddContactModal } from "./modals/DialogAddContactModal";
 import { DialogAddExistingContactModal } from "./modals/DialogAddExistingContactModal";
-import { InternshipAreaCard } from "./InternshipAreaCards";
+import { InternshipAreaCard } from "./InternshipAreasCards";
 
 interface InternshipAreasCardsProps {
   sites: IGetInternshipAreas[];
