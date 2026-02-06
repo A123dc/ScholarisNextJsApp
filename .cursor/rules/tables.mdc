@@ -1,0 +1,322 @@
+---
+description: "Règles pour les tableaux - ResponsiveTable, colonnes et filtres"
+globs: ["src/components/tables/**/*.tsx", "src/components/**/Table*.tsx"]
+alwaysApply: false
+---
+
+# Tables - Règles et Patterns
+
+## Composant Principal: ResponsiveTable
+
+Fichier: `src/components/tables/ResponsiveTable.tsx`
+
+### Fonctionnalités
+- Recherche sur un ou plusieurs champs
+- Filtres dropdown multiples
+- Pagination avec taille de page configurable
+- Responsive (cartes sur mobile, tableau sur desktop)
+- États de chargement avec skeletons
+- État vide avec icône
+- Handlers de clic sur ligne
+- Affichage basé sur la priorité des colonnes
+
+## Pattern d'Utilisation Standard
+
+```typescript
+"use client";
+
+import { ResponsiveTable } from "@/components/tables/ResponsiveTable";
+import { Badge } from "@/components/ui/badge";
+
+interface TableColumn<T> {
+  key: string;
+  label: string;
+  render?: (value: any, row: T) => React.ReactNode;
+  priority?: 'high' | 'medium' | 'low';
+}
+
+// Définition des colonnes
+const columns: TableColumn<IStudent>[] = [
+  {
+    key: 'student_number',
+    label: 'Matricule',
+    priority: 'high',
+  },
+  {
+    key: 'full_name',
+    label: 'Nom complet',
+    priority: 'high',
+    render: (_, row) => `${row.first_name} ${row.last_name}`
+  },
+  {
+    key: 'email',
+    label: 'Email',
+    priority: 'medium',
+  },
+  {
+    key: 'status',
+    label: 'Statut',
+    priority: 'medium',
+    render: (value) => (
+      <Badge variant={value === 'ACTIVE' ? 'success' : 'secondary'}>
+        {value}
+      </Badge>
+    )
+  },
+  {
+    key: 'created_at',
+    label: 'Date inscription',
+    priority: 'low',
+    render: (value) => new Date(value).toLocaleDateString('fr-FR')
+  },
+];
+
+// Utilisation
+<ResponsiveTable
+  columns={columns}
+  data={students}
+  searchKey={["student_number", "first_name", "last_name", "email"]}
+  paginate={10}
+  filters={[
+    {
+      key: "status",
+      label: "Statut",
+      values: [
+        { label: "Actif", value: "ACTIVE" },
+        { label: "Suspendu", value: "SUSPENDED" },
+        { label: "Complété", value: "COMPLETED" }
+      ]
+    },
+    {
+      key: "curriculum_code",
+      label: "Filière",
+      values: curriculums.map(c => ({
+        label: c.curriculum_name,
+        value: c.curriculum_code
+      }))
+    }
+  ]}
+  onRowClick={(row) => router.push(`/students/${row.student_code}`)}
+  isLoading={loading}
+  emptyMessage="Aucun étudiant trouvé"
+/>
+```
+
+## Structure des Colonnes
+
+```typescript
+interface TableColumn<T> {
+  key: string;           // Clé d'accès à la donnée (accessorKey)
+  label: string;         // Libellé affiché dans l'en-tête
+  render?: (value: any, row: T) => React.ReactNode;  // Rendu personnalisé
+  priority?: 'high' | 'medium' | 'low';  // Priorité d'affichage
+}
+```
+
+### Priorité des Colonnes
+- `high` - Toujours visible (mobile, tablet, desktop)
+- `medium` - Masquée sur mobile, visible sur tablet/desktop
+- `low` - Masquée sur mobile/tablet, visible uniquement sur desktop
+
+## Props du ResponsiveTable
+
+```typescript
+interface ResponsiveTableProps<T> {
+  // Obligatoires
+  columns: TableColumn<T>[];
+  data: T[];
+
+  // Recherche
+  searchKey?: string | string[];  // Champ(s) de recherche
+
+  // Pagination
+  paginate?: number | {
+    pageSize: number;
+    currentPage?: number;
+    onPageChange?: (page: number) => void;
+  };
+
+  // Filtres
+  filters?: Array<{
+    key: string;
+    label?: string;
+    values: Array<{ label: string; value: string }>;
+  }>;
+
+  // États
+  isLoading?: boolean;
+  emptyMessage?: string;
+  emptyIcon?: React.ReactNode;
+
+  // Interactions
+  onRowClick?: (row: T) => void;
+}
+```
+
+## Patterns de Rendu Personnalisé
+
+### Badge de Statut
+```typescript
+{
+  key: 'status',
+  label: 'Statut',
+  render: (value) => {
+    const variants = {
+      ACTIVE: { variant: 'success', label: 'Actif' },
+      PENDING: { variant: 'warning', label: 'En attente' },
+      SUSPENDED: { variant: 'destructive', label: 'Suspendu' },
+    };
+    const config = variants[value] || { variant: 'secondary', label: value };
+    return <Badge variant={config.variant}>{config.label}</Badge>;
+  }
+}
+```
+
+### Date Formatée
+```typescript
+{
+  key: 'created_at',
+  label: 'Date',
+  render: (value) => {
+    if (!value) return '-';
+    return new Date(value).toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  }
+}
+```
+
+### Avatar avec Nom
+```typescript
+{
+  key: 'user',
+  label: 'Utilisateur',
+  render: (_, row) => (
+    <div className="flex items-center gap-2">
+      <Avatar>
+        <AvatarImage src={row.avatar_url} />
+        <AvatarFallback>
+          {row.first_name[0]}{row.last_name[0]}
+        </AvatarFallback>
+      </Avatar>
+      <span>{row.first_name} {row.last_name}</span>
+    </div>
+  )
+}
+```
+
+### Actions
+```typescript
+{
+  key: 'actions',
+  label: 'Actions',
+  priority: 'high',
+  render: (_, row) => (
+    <div className="flex gap-2">
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={(e) => {
+          e.stopPropagation(); // Empêcher onRowClick
+          handleEdit(row);
+        }}
+      >
+        <Pencil className="h-4 w-4" />
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleDelete(row.code);
+        }}
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    </div>
+  )
+}
+```
+
+### Montant Financier
+```typescript
+{
+  key: 'amount',
+  label: 'Montant',
+  render: (value) => {
+    const formatted = new Intl.NumberFormat('fr-FR', {
+      style: 'currency',
+      currency: 'XAF',
+      minimumFractionDigits: 0
+    }).format(value);
+    return <span className="font-mono">{formatted}</span>;
+  }
+}
+```
+
+## Filtres Dynamiques
+
+```typescript
+// Générer les filtres depuis les données
+const statusFilter = {
+  key: "status",
+  label: "Statut",
+  values: [...new Set(data.map(d => d.status))].map(status => ({
+    label: statusLabels[status] || status,
+    value: status
+  }))
+};
+
+// Filtre avec données externes
+const curriculumFilter = {
+  key: "curriculum_code",
+  label: "Filière",
+  values: curriculums.map(c => ({
+    label: c.curriculum_name,
+    value: c.curriculum_code
+  }))
+};
+```
+
+## Règles Obligatoires
+
+1. **Toujours** définir une priorité pour les colonnes sur mobile
+2. **Toujours** utiliser `e.stopPropagation()` dans les boutons d'action si onRowClick est défini
+3. **Toujours** fournir un `emptyMessage` en français
+4. **Toujours** gérer `isLoading` pour afficher les skeletons
+5. **Toujours** utiliser `useMemo` pour les colonnes si elles dépendent de callbacks
+6. **Jamais** inclure de données sensibles sans protection
+
+## Mémoisation des Colonnes
+
+```typescript
+const columns = useMemo(() => [
+  {
+    key: 'name',
+    label: 'Nom',
+    priority: 'high',
+  },
+  {
+    key: 'actions',
+    label: 'Actions',
+    render: (_, row) => (
+      <Button onClick={() => handleAction(row)}>
+        Action
+      </Button>
+    )
+  }
+], [handleAction]); // Dépendances importantes
+```
+
+## État Vide Personnalisé
+
+```typescript
+<ResponsiveTable
+  columns={columns}
+  data={data}
+  emptyMessage="Aucune donnée disponible pour cette période"
+  emptyIcon={<FileX className="h-12 w-12 text-muted-foreground" />}
+/>
+```

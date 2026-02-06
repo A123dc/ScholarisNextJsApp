@@ -1,14 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import {
   Dialog,
@@ -37,7 +35,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   MessageSquare,
@@ -52,38 +49,25 @@ import {
   Calendar,
   User,
   MoreHorizontal,
-  Settings,
   Plus,
   Edit,
-  Trash2,
   UserPlus,
   Plane,
-  Heart,
-  GraduationCap,
+  Archive,
+  CheckCircle,
 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { showToast } from "@/components/ui/showToast";
 import PageHeader from "@/layout/PageHeader";
 import StatCard from "@/components/cards/StatCard";
+import { adminStudentPendingRequests, manageRequest, takeInChargeOfRequest } from "@/actions/requestSubmissionActions";
+import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
+import { IAdminGetPendingRequest } from "@/types/requestType";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import ContentLayout from "@/layout/ContentLayout";
 
 // Types
-interface Request {
-  id: string;
-  studentName: string;
-  studentEmail: string;
-  title: string;
-  category: string;
-  description: string;
-  status: "pending" | "in_progress" | "resolved" | "rejected";
-  priority: "low" | "medium" | "high";
-  assignedTo?: string;
-  createdAt: string;
-  updatedAt: string;
-  response?: string;
-  respondedBy?: string;
-  respondedAt?: string;
-}
-
 interface Agent {
   id: string;
   name: string;
@@ -100,79 +84,30 @@ interface PredefinedResponse {
   createdAt: string;
 }
 
-// Mock data
-const generateMockRequests = (): Request[] => [
-  {
-    id: "1",
-    studentName: "Marie Kouam",
-    studentEmail: "marie.kouam@student.com",
-    title: "Demande de relevé de notes",
-    category: "Documents académiques",
-    description:
-      "Bonjour, j'aimerais obtenir un relevé de notes complet pour mon dossier de stage. J'ai besoin de tous mes relevés depuis ma première année.",
-    status: "pending",
-    priority: "medium",
-    createdAt: "2025-11-15T10:30:00",
-    updatedAt: "2025-11-15T10:30:00",
-  },
-  {
-    id: "2",
-    studentName: "Jean Nkongho",
-    studentEmail: "jean.nkongho@student.com",
-    title: "Problème d'accès à la plateforme e-learning",
-    category: "Support technique",
-    description:
-      "Je n'arrive pas à accéder aux cours en ligne. Le message d'erreur indique 'accès refusé'. Mon identifiant est correct mais le système ne me reconnait pas.",
-    status: "in_progress",
-    priority: "high",
-    assignedTo: "Sophie Martin",
-    createdAt: "2025-12-01T09:15:00",
-    updatedAt: "2025-12-01T11:30:00",
-  },
-  {
-    id: "3",
-    studentName: "Aminata Sow",
-    studentEmail: "aminata.sow@student.com",
-    title: "Changement de groupe de TD",
-    category: "Planification",
-    description:
-      "Pour des raisons professionnelles, j'ai besoin de changer de groupe de TD. Je souhaiterais passer du groupe A au groupe C si possible.",
-    status: "pending",
-    priority: "medium",
-    createdAt: "2025-12-02T16:45:00",
-    updatedAt: "2025-12-02T16:45:00",
-  },
-  {
-    id: "4",
-    studentName: "Paul Essomba",
-    studentEmail: "paul.essomba@student.com",
-    title: "Justificatif d'absence",
-    category: "Absences",
-    description:
-      "J'ai été absent le 25 novembre dernier pour raison médicale. Je vous transmets mon certificat médical en pièce jointe.",
-    status: "resolved",
-    priority: "low",
-    assignedTo: "Admin RH",
-    createdAt: "2025-11-26T08:20:00",
-    updatedAt: "2025-11-27T10:00:00",
-    response: "Votre justificatif a été enregistré. Absence validée.",
-    respondedBy: "Admin RH",
-    respondedAt: "2025-11-27T10:00:00",
-  },
-  {
-    id: "5",
-    studentName: "Fatou Diallo",
-    studentEmail: "fatou.diallo@student.com",
-    title: "Demande de report d'examen",
-    category: "Examens",
-    description:
-      "Suite à un accident, je ne pourrai pas me présenter à l'examen de pharmacologie du 10 décembre. Je souhaiterais reporter cet examen à la session de rattrapage.",
-    status: "pending",
-    priority: "high",
-    createdAt: "2025-11-28T14:00:00",
-    updatedAt: "2025-11-28T14:00:00",
-  },
-];
+// Mapping des types de requêtes
+const requestTypeLabels: Record<string, string> = {
+  ADMIN_DOC: "Document administratif",
+  TRANSCRIPT: "Relevé de notes",
+  ENROLLMENT_CERT: "Certificat d'inscription",
+  DOCUMENT_REQUEST: "Demande de document",
+  TECHNICAL_SUPPORT: "Support technique",
+  SCHEDULING: "Planification",
+  ABSENCE: "Absence",
+  EXAM: "Examen",
+  INTERNSHIP: "Stage",
+  ENROLLMENT: "Inscription",
+  SCHOLARSHIP: "Bourse",
+  OTHER: "Autre",
+};
+
+// Mapping des statuts
+const statusLabels: Record<string, string> = {
+  SUBMITTED: "En attente",
+  IN_PROGRESS: "En cours",
+  RESOLVED: "Résolue",
+  REJECTED: "Refusée",
+  CLOSED: "Fermée",
+};
 
 const generateMockAgents = (): Agent[] => [
   {
@@ -241,21 +176,33 @@ const generateMockPredefinedResponses = (): PredefinedResponse[] => [
 ];
 
 export default function AdminRequestsManagement() {
-  const [requests, setRequests] = useState<Request[]>(generateMockRequests());
+  const router = useRouter();
+  const [requests, setRequests] = useState<IAdminGetPendingRequest[]>([]);
+  const [loading, setLoading] = useState(true);
   const [agents] = useState<Agent[]>(generateMockAgents());
   const [predefinedResponses, setPredefinedResponses] = useState<PredefinedResponse[]>(generateMockPredefinedResponses());
 
-  const currentAdminName = "Admin Principal"; // Simuler l'admin connecté
-
   // États pour les modales
   const [detailDialog, setDetailDialog] = useState(false);
-  const [takeChargeDialog, setTakeChargeDialog] = useState(false);
   const [assignDialog, setAssignDialog] = useState(false);
   const [respondDialog, setRespondDialog] = useState(false);
   const [createResponseDialog, setCreateResponseDialog] = useState(false);
   const [editResponseDialog, setEditResponseDialog] = useState(false);
+  const [confirmStatusDialog, setConfirmStatusDialog] = useState(false);
+  const [isChangingStatus, setIsChangingStatus] = useState(false);
+  const [pendingStatusChange, setPendingStatusChange] = useState<{
+    requestCode: string;
+    status: "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "RESOLVED" | "REJECTED";
+    requestSubject?: string;
+  } | null>(null);
+  const [confirmTakeChargeDialog, setConfirmTakeChargeDialog] = useState(false);
+  const [isTakingCharge, setIsTakingCharge] = useState(false);
+  const [pendingTakeCharge, setPendingTakeCharge] = useState<{
+    requestCode: string;
+    requestSubject?: string;
+  } | null>(null);
 
-  const [selectedRequest, setSelectedRequest] = useState<Request | null>(null);
+  const [selectedRequest] = useState<IAdminGetPendingRequest | null>(null);
   const [selectedResponse, setSelectedResponse] =
     useState<PredefinedResponse | null>(null);
 
@@ -277,84 +224,195 @@ export default function AdminRequestsManagement() {
     content: "",
   });
 
+  // Charger les requêtes
+  const loadRequests = useCallback(async () => {
+    try {
+      setLoading(true);
+      const result = await adminStudentPendingRequests({
+        status: "",
+        offset: 0,
+        query: "",
+        limit: 100,
+        start_date: "",
+        end_date: "",
+      });
+
+      if (result.code === "success" && result.data?.body) {
+        setRequests(result.data.body);
+      } else {
+        showToast({
+          variant: "error-solid",
+          message: "Erreur",
+          description: result.error || "Impossible de charger les requêtes",
+          position: "top-center",
+        });
+      }
+    } catch (error) {
+      console.error("Error loading requests:", error);
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: "Une erreur s'est produite lors du chargement des requêtes",
+        position: "top-center",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadRequests();
+  }, [loadRequests]);
+
   // Stats
   const stats = {
     total: requests.length,
-    pending: requests.filter((r) => r.status === "pending").length,
-    inProgress: requests.filter((r) => r.status === "in_progress").length,
-    resolved: requests.filter((r) => r.status === "resolved").length,
+    pending: requests.filter((r) => r.status_code === "SUBMITTED").length,
+    inProgress: requests.filter((r) => r.status_code === "IN_PROGRESS").length,
+    resolved: requests.filter((r) => r.status_code === "RESOLVED").length,
   };
 
   // Formater la date
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("fr-FR", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    try {
+      return format(new Date(dateString), "dd MMM yyyy à HH:mm", {
+        locale: fr,
+      });
+    } catch {
+      return dateString;
+    }
   };
 
-  // Prendre en charge une requête
-  const handleTakeCharge = () => {
-    if (!selectedRequest) return;
+  // Ouvrir la modale de confirmation pour changer le statut
+  const handleChangeStatus = useCallback((
+    requestCode: string,
+    status: "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "RESOLVED" | "REJECTED",
+    requestSubject?: string
+  ) => {
+    setPendingStatusChange({ requestCode, status, requestSubject });
+    setConfirmStatusDialog(true);
+  }, []);
 
-    setRequests((prev) =>
-      prev.map((r) =>
-        r.id === selectedRequest.id
-          ? {
-              ...r,
-              status: "in_progress",
-              assignedTo: currentAdminName,
-              updatedAt: new Date().toISOString(),
-            }
-          : r
-      )
-    );
+  // Exécuter réellement le changement de statut
+  const executeStatusChange = useCallback(async () => {
+    if (!pendingStatusChange) return;
 
-    setTakeChargeDialog(false);
-    showToast({
-        variant: "success-solid",
-        message: "Requête prise en charge",
-        description: `Vous avez pris en charge la requête "${selectedRequest.title}"`,
-        position: 'top-center',
-    });
-  };
+    try {
+      setIsChangingStatus(true);
+      const result = await manageRequest(pendingStatusChange.requestCode, pendingStatusChange.status);
+      console.log('-->executeStatusChange.result', result)
+      if (result.code === "success") {
+        await loadRequests();
+        const statusLabels: Record<string, string> = {
+          IN_PROGRESS: "En cours",
+          ARCHIVED: "Archivée",
+          AWAITING_STUDENT: "En attente de l'étudiant",
+          RESOLVED: "Résolue",
+          REJECTED: "Refusée",
+        };
+        
+        showToast({
+          variant: "success-solid",
+          message: "Statut mis à jour",
+          description: `La requête "${pendingStatusChange.requestSubject || pendingStatusChange.requestCode}" est maintenant ${statusLabels[pendingStatusChange.status]}`,
+          position: "top-center",
+        });
+        
+        setConfirmStatusDialog(false);
+        setPendingStatusChange(null);
+      } else {
+        showToast({
+          variant: "error-solid",
+          message: "Erreur",
+          description: result.error || "Impossible de changer le statut de la requête",
+          position: "top-center",
+        });
+      }
+    } catch (error) {
+      console.error("Error changing status:", error);
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: "Une erreur s'est produite",
+        position: "top-center",
+      });
+    } finally {
+      setIsChangingStatus(false);
+    }
+  }, [pendingStatusChange, loadRequests]);
+
+  // Ouvrir la modale de confirmation pour prendre en charge
+  const handleTakeCharge = useCallback((
+    requestCode: string,
+    requestSubject?: string
+  ) => {
+    setPendingTakeCharge({ requestCode, requestSubject });
+    setConfirmTakeChargeDialog(true);
+  }, []);
+
+  // Exécuter réellement la prise en charge
+  const executeTakeCharge = useCallback(async () => {
+    if (!pendingTakeCharge) return;
+
+    try {
+      setIsTakingCharge(true);
+      const result = await takeInChargeOfRequest(pendingTakeCharge.requestCode);
+      console.log('-->executeTakeCharge.result', result);
+      
+      if (result.code === "success") {
+        await loadRequests();
+        showToast({
+          variant: "success-solid",
+          message: "Requête prise en charge",
+          description: `La requête "${pendingTakeCharge.requestSubject || pendingTakeCharge.requestCode}" a été assignée à vous et est maintenant en cours`,
+          position: "top-center",
+        });
+        
+        setConfirmTakeChargeDialog(false);
+        setPendingTakeCharge(null);
+      } else {
+        showToast({
+          variant: "error-solid",
+          message: "Erreur",
+          description: result.error || "Impossible de prendre en charge la requête",
+          position: "top-center",
+        });
+      }
+    } catch (error) {
+      console.error("Error taking charge:", error);
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: "Une erreur s'est produite lors de la prise en charge",
+        position: "top-center",
+      });
+    } finally {
+      setIsTakingCharge(false);
+    }
+  }, [pendingTakeCharge, loadRequests]);
 
   // Assigner à un agent
-  const handleAssign = () => {
+  const handleAssign = async () => {
     if (!selectedRequest || !assignForm.agentId) return;
 
     const agent = agents.find((a) => a.id === assignForm.agentId);
     if (!agent) return;
 
-    setRequests((prev) =>
-      prev.map((r) =>
-        r.id === selectedRequest.id
-          ? {
-              ...r,
-              status: "in_progress",
-              assignedTo: agent.name,
-              updatedAt: new Date().toISOString(),
-            }
-          : r
-      )
-    );
-
+    // TODO: Implémenter l'assignation à un agent via l'API
+    // Pour l'instant, on simule juste la mise à jour locale
     setAssignDialog(false);
     setAssignForm({ agentId: "", comment: "" });
     showToast({
-        variant: "info-solid",
-        message: "Requête assignée",
-        description: `La requête a été assignée à ${agent.name}`,
-        position: 'top-center',
+      variant: "info-solid",
+      message: "Requête assignée",
+      description: `La requête a été assignée à ${agent.name}`,
+      position: "top-center",
     });
+    await loadRequests();
   };
 
   // Répondre à une requête
-  const handleRespond = () => {
+  const handleRespond = async () => {
     if (!selectedRequest) return;
 
     let responseText = "";
@@ -369,21 +427,8 @@ export default function AdminRequestsManagement() {
 
     if (!responseText) return;
 
-    setRequests((prev) =>
-      prev.map((r) =>
-        r.id === selectedRequest.id
-          ? {
-              ...r,
-              status: "resolved",
-              response: responseText,
-              respondedBy: currentAdminName,
-              respondedAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            }
-          : r
-      )
-    );
-
+    // TODO: Implémenter l'envoi de réponse via l'API
+    // Pour l'instant, on simule juste la mise à jour locale
     setRespondDialog(false);
     setRespondForm({
       responseType: "custom",
@@ -391,12 +436,21 @@ export default function AdminRequestsManagement() {
       predefinedResponseId: "",
     });
     showToast({
-        variant: "success-solid",
-        message: "Réponse envoyée",
-        description: `La réponse a été envoyée à l'étudiant`,
-        position: 'top-center',
+      variant: "success-solid",
+      message: "Réponse envoyée",
+      description: `La réponse a été envoyée à l'étudiant`,
+      position: "top-center",
     });
+    await loadRequests();
   };
+
+  // Naviguer vers les détails d'une requête
+  const handleViewDetails = useMemo(
+    () => (request: IAdminGetPendingRequest) => {
+      router.push(`/dashboard/admin/requests/${request.request_code}`);
+    },
+    [router]
+  );
 
   // Créer une réponse prédéfinie
   const handleCreatePredefinedResponse = () => {
@@ -456,37 +510,25 @@ export default function AdminRequestsManagement() {
     });
   };
 
-  // Supprimer une réponse prédéfinie
-  const handleDeletePredefinedResponse = (id: string) => {
-    setPredefinedResponses((prev) => prev.filter((r) => r.id !== id));
-    showToast({
-        variant: "success-solid",
-        message: "Réponse supprimée",
-        description: `La réponse prédéfinie a été supprimée`,
-        position: 'top-center',
-    });
-  };
 
   // Colonnes du tableau des requêtes
-  const requestColumns: TableColumn<Request>[] = [
+  const requestColumns = useMemo<TableColumn<IAdminGetPendingRequest>[]>(
+    () => [
     {
-      key: "studentName",
-      label: "Étudiant",
+      key: "ticket_number",
+      label: "Ticket",
       priority: "high",
-      render: (value, row) => (
+      render: (value) => (
         <div>
           <div className="font-semibold text-gray-900 dark:text-gray-100">
             {value}
-          </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-            {row.studentEmail}
           </div>
         </div>
       ),
     },
     {
-      key: "title",
-      label: "Titre",
+      key: "subject",
+      label: "Sujet",
       priority: "high",
       render: (value, row) => (
         <div>
@@ -494,74 +536,48 @@ export default function AdminRequestsManagement() {
             {value}
           </div>
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-            {row.category}
+            {requestTypeLabels[row.type_code] || row.type_code}
           </div>
         </div>
       ),
     },
     {
-      key: "priority",
-      label: "Priorité",
-      priority: "medium",
-      render: (value) => {
-        const priorityConfig = {
-          low: {
-            label: "Basse",
-            color:
-              "bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600",
-          },
-          medium: {
-            label: "Moyenne",
-            color:
-              "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700",
-          },
-          high: {
-            label: "Haute",
-            color:
-              "bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-700",
-          },
-        };
-        const config = priorityConfig[value as keyof typeof priorityConfig];
-
-        return (
-          <Badge className={`${config.color} border font-medium w-fit`}>
-            {config.label}
-          </Badge>
-        );
-      },
-    },
-    {
-      key: "status",
+      key: "status_code",
       label: "Statut",
       priority: "high",
       render: (value, row) => {
-        const statusConfig = {
-          pending: {
+        const statusConfig: Record<string, { label: string; color: string; icon: React.ComponentType<{ className?: string }> }> = {
+          SUBMITTED: {
             label: "En attente",
             color:
               "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700",
             icon: Clock,
           },
-          in_progress: {
+          IN_PROGRESS: {
             label: "En cours",
             color:
               "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700",
             icon: AlertCircle,
           },
-          resolved: {
+          RESOLVED: {
             label: "Résolue",
             color:
               "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700",
             icon: CheckCircle2,
           },
-          rejected: {
+          REJECTED: {
             label: "Refusée",
             color:
               "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700",
             icon: XCircle,
           },
         };
-        const config = statusConfig[value as keyof typeof statusConfig];
+        const config = statusConfig[value as string] || {
+          label: statusLabels[value as string] || value,
+          color:
+            "bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600",
+          icon: AlertCircle,
+        };
         const Icon = config.icon;
 
         return (
@@ -572,10 +588,10 @@ export default function AdminRequestsManagement() {
               <Icon className="w-3.5 h-3.5" />
               {config.label}
             </Badge>
-            {row.assignedTo && (
+            {row.assigned_agent_user_code && (
               <div className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
                 <User className="w-3 h-3" />
-                {row.assignedTo}
+                Assigné
               </div>
             )}
           </div>
@@ -583,7 +599,7 @@ export default function AdminRequestsManagement() {
       },
     },
     {
-      key: "createdAt",
+      key: "created_at",
       label: "Date",
       priority: "medium",
       render: (value) => (
@@ -607,138 +623,82 @@ export default function AdminRequestsManagement() {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
               <DropdownMenuItem
-                onClick={() => {
-                  setSelectedRequest(row);
-                  setDetailDialog(true);
-                }}
+                onClick={() => handleViewDetails(row)}
               >
                 <Eye className="mr-2 h-4 w-4" />
                 Voir détails
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              {row.status === "pending" && (
+              
+              {/* Actions selon le statut actuel */}
                 <>
                   <DropdownMenuItem
-                    onClick={() => {
-                      setSelectedRequest(row);
-                      setTakeChargeDialog(true);
-                    }}
+                    onClick={() => handleTakeCharge(row.request_code, row.subject)}
                   >
                     <UserCheck className="mr-2 h-4 w-4 text-blue-600" />
                     Prendre en charge
                   </DropdownMenuItem>
+                </>
+
+              {/* Actions disponibles pour tous les statuts */}
+              {row.status_code !== "IN_PROGRESS" && (
+                <DropdownMenuItem
+                  onClick={() => handleChangeStatus(row.request_code, "IN_PROGRESS", row.subject)}
+                >
+                  <AlertCircle className="mr-2 h-4 w-4 text-blue-600" />
+                  Mettre en cours
+                </DropdownMenuItem>
+              )}
+
+              {row.status_code !== "RESOLVED" && (
+                <DropdownMenuItem
+                  onClick={() => handleChangeStatus(row.request_code, "RESOLVED", row.subject)}
+                >
+                  <CheckCircle className="mr-2 h-4 w-4 text-green-600" />
+                  Marquer comme résolue
+                </DropdownMenuItem>
+              )}
+
+              {row.status_code !== "AWAITING_STUDENT" && (
+                <DropdownMenuItem
+                  onClick={() => handleChangeStatus(row.request_code, "AWAITING_STUDENT", row.subject)}
+                >
+                  <UserPlus className="mr-2 h-4 w-4 text-amber-600" />
+                  En attente de l&apos;étudiant
+                </DropdownMenuItem>
+              )}
+
+              {row.status_code !== "REJECTED" && (
+                <DropdownMenuItem
+                  onClick={() => handleChangeStatus(row.request_code, "REJECTED", row.subject)}
+                  className="text-red-600"
+                >
+                  <XCircle className="mr-2 h-4 w-4 text-red-600" />
+                  Refuser
+                </DropdownMenuItem>
+              )}
+
+              {row.status_code !== "ARCHIVED" && (
+                <>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    onClick={() => {
-                      setSelectedRequest(row);
-                      setAssignDialog(true);
-                    }}
+                    onClick={() => handleChangeStatus(row.request_code, "ARCHIVED", row.subject)}
+                    className="text-gray-600"
                   >
-                    <UserPlus className="mr-2 h-4 w-4 text-indigo-600" />
-                    Assigner à un agent
+                    <Archive className="mr-2 h-4 w-4 text-gray-600" />
+                    Archiver
                   </DropdownMenuItem>
                 </>
               )}
-              {(row.status === "pending" || row.status === "in_progress") && (
-                <DropdownMenuItem
-                  onClick={() => {
-                    setSelectedRequest(row);
-                    setRespondDialog(true);
-                  }}
-                >
-                  <Send className="mr-2 h-4 w-4 text-green-600" />
-                  Répondre
-                </DropdownMenuItem>
-              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       ),
     },
-  ];
+  ],
+    [handleViewDetails, handleChangeStatus, handleTakeCharge]
+  );
 
-  // Colonnes du tableau des réponses prédéfinies
-  const predefinedResponseColumns: TableColumn<PredefinedResponse>[] = [
-    {
-      key: "title",
-      label: "Titre",
-      priority: "high",
-      render: (value) => (
-        <span className="font-semibold text-gray-900 dark:text-gray-100">
-          {value}
-        </span>
-      ),
-    },
-    {
-      key: "category",
-      label: "Catégorie",
-      priority: "medium",
-      render: (value) => (
-        <Badge className="bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700">
-          {value}
-        </Badge>
-      ),
-    },
-    {
-      key: "content",
-      label: "Contenu",
-      priority: "medium",
-      render: (value) => (
-        <span className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
-          {value}
-        </span>
-      ),
-    },
-    {
-      key: "createdAt",
-      label: "Créée le",
-      priority: "low",
-      render: (value) => (
-        <span className="text-sm text-gray-600 dark:text-gray-400">
-          {formatDate(value)}
-        </span>
-      ),
-    },
-    {
-      key: "actions",
-      label: "Actions",
-      priority: "high",
-      render: (_, row) => (
-        <div onClick={(e) => e.stopPropagation()}>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Actions</DropdownMenuLabel>
-              <DropdownMenuItem
-                onClick={() => {
-                  setSelectedResponse(row);
-                  setResponseForm({
-                    title: row.title,
-                    category: row.category,
-                    content: row.content,
-                  });
-                  setEditResponseDialog(true);
-                }}
-              >
-                <Edit className="mr-2 h-4 w-4" />
-                Modifier
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => handleDeletePredefinedResponse(row.id)}
-                className="text-red-600"
-              >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Supprimer
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      ),
-    },
-  ];
 
   const categories = [
     "Documents académiques",
@@ -762,7 +722,7 @@ export default function AdminRequestsManagement() {
       >
       </PageHeader>
 
-      <div className="p-6">
+      <div className="p-4 space-y-4 lg:space-y-6 lg:p-6">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <StatCard
@@ -794,99 +754,31 @@ export default function AdminRequestsManagement() {
             compact
           />
           </div>
-        {/* Tabs */}
-        <Tabs defaultValue="requests" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 lg:w-[400px]">
-            <TabsTrigger value="requests" className="flex items-center gap-2">
-              <MessageSquare className="w-4 h-4" />
-              Requêtes
-            </TabsTrigger>
-            <TabsTrigger value="responses" className="flex items-center gap-2">
-              <Settings className="w-4 h-4" />
-              Réponses prédéfinies
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Tab 1: Requêtes */}
-          <TabsContent value="requests" className="mt-6">
-            <Card className="shadow-xl border-gray-200 dark:border-gray-700">
-              <CardHeader className="border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-blue-50/30 dark:from-gray-900 dark:to-blue-900/10">
-                <CardTitle className="flex items-center gap-2 text-lg md:text-xl">
-                  <FileText className="w-5 h-5 text-blue-600" />
-                  Liste des requêtes étudiantes
-                </CardTitle>
-                <CardDescription>
-                  Gérez et traitez les requêtes des étudiants
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-0">
-                <ResponsiveTable
-                  columns={requestColumns}
-                  data={requests}
-                  searchKey={["studentName", "title", "category"]}
-                  paginate={10}
-                  locale="fr"
-                  keyField="id"
-                  filters={[
-                    {
-                      key: "status",
-                      values: [
-                        { label: "En attente", value: "pending" },
-                        { label: "En cours", value: "in_progress" },
-                        { label: "Résolue", value: "resolved" },
-                        { label: "Refusée", value: "rejected" },
-                      ],
-                    },
-                    {
-                      key: "priority",
-                      values: [
-                        { label: "Basse", value: "low" },
-                        { label: "Moyenne", value: "medium" },
-                        { label: "Haute", value: "high" },
-                      ],
-                    },
-                  ]}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Tab 2: Réponses prédéfinies */}
-          <TabsContent value="responses" className="mt-6">
-            <Card className="shadow-xl border-gray-200 dark:border-gray-700">
-              <CardHeader className="border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-blue-50/30 dark:from-gray-900 dark:to-blue-900/10">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="flex items-center gap-2 text-lg md:text-xl">
-                      <Settings className="w-5 h-5 text-blue-600" />
-                      Réponses prédéfinies
-                    </CardTitle>
-                    <CardDescription>
-                      Créez et gérez vos réponses prédéfinies
-                    </CardDescription>
-                  </div>
-                  <Button
-                    onClick={() => setCreateResponseDialog(true)}
-                    className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-                  >
-                    <Plus className="w-4 h-4 mr-2" />
-                    Nouvelle réponse
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="p-0">
-                <ResponsiveTable
-                  columns={predefinedResponseColumns}
-                  data={predefinedResponses}
-                  searchKey={["title", "category", "content"]}
-                  paginate={10}
-                  locale="fr"
-                  keyField="id"
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+          <ContentLayout
+            title="Liste des requêtes étudiantes"
+            description="Gérez et traitez les requêtes des étudiants"
+          >
+            <ResponsiveTable
+              columns={requestColumns}
+              data={requests}
+              searchKey={["ticket_number", "subject", "type_code"]}
+              paginate={10}
+              isLoading={loading}
+              locale="fr"
+              keyField="request_code"
+              filters={[
+                {
+                  key: "status_code",
+                  values: [
+                    { label: "En attente", value: "SUBMITTED" },
+                    { label: "En cours", value: "IN_PROGRESS" },
+                    { label: "Résolue", value: "RESOLVED" },
+                    { label: "Refusée", value: "REJECTED" },
+                  ],
+                },
+              ]}
+            />
+          </ContentLayout>
       </div>
 
       {/* Dialog: Détails de la requête */}
@@ -895,7 +787,7 @@ export default function AdminRequestsManagement() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl">
               <FileText className="w-6 h-6 text-blue-600" />
-              {selectedRequest?.title}
+              {selectedRequest?.subject}
             </DialogTitle>
             <DialogDescription>
               Détails complets de la requête
@@ -904,22 +796,19 @@ export default function AdminRequestsManagement() {
 
           {selectedRequest && (
             <div className="space-y-6 py-4">
-              {/* Informations étudiant */}
+              {/* Informations ticket */}
               <Card className="border-gray-200 dark:border-gray-700 bg-blue-50 dark:bg-blue-900/10">
                 <CardContent className="p-4">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold">
-                      {selectedRequest.studentName
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")}
+                      {selectedRequest.ticket_number.substring(0, 2)}
                     </div>
                     <div>
                       <p className="font-semibold text-gray-900 dark:text-gray-100">
-                        {selectedRequest.studentName}
+                        {selectedRequest.ticket_number}
                       </p>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        {selectedRequest.studentEmail}
+                        Code: {selectedRequest.request_code.substring(0, 8)}...
                       </p>
                     </div>
                   </div>
@@ -932,10 +821,10 @@ export default function AdminRequestsManagement() {
                   <CardContent className="p-4">
                     <div className="space-y-1">
                       <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                        Catégorie
+                        Type
                       </p>
                       <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                        {selectedRequest.category}
+                        {requestTypeLabels[selectedRequest.type_code] || selectedRequest.type_code}
                       </p>
                     </div>
                   </CardContent>
@@ -945,22 +834,27 @@ export default function AdminRequestsManagement() {
                   <CardContent className="p-4">
                     <div className="space-y-1">
                       <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                        Priorité
+                        Statut
                       </p>
                       <div>
-                        {selectedRequest.priority === "low" && (
-                          <Badge className="bg-gray-100 text-gray-700 border-gray-200">
-                            Basse
+                        {selectedRequest.status_code === "SUBMITTED" && (
+                          <Badge className="bg-amber-100 text-amber-700 border-amber-200">
+                            En attente
                           </Badge>
                         )}
-                        {selectedRequest.priority === "medium" && (
+                        {selectedRequest.status_code === "IN_PROGRESS" && (
                           <Badge className="bg-blue-100 text-blue-700 border-blue-200">
-                            Moyenne
+                            En cours
                           </Badge>
                         )}
-                        {selectedRequest.priority === "high" && (
-                          <Badge className="bg-orange-100 text-orange-700 border-orange-200">
-                            Haute
+                        {selectedRequest.status_code === "RESOLVED" && (
+                          <Badge className="bg-green-100 text-green-700 border-green-200">
+                            Résolue
+                          </Badge>
+                        )}
+                        {selectedRequest.status_code === "REJECTED" && (
+                          <Badge className="bg-red-100 text-red-700 border-red-200">
+                            Refusée
                           </Badge>
                         )}
                       </div>
@@ -975,7 +869,7 @@ export default function AdminRequestsManagement() {
                         Assigné à
                       </p>
                       <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                        {selectedRequest.assignedTo || "Non assigné"}
+                        {selectedRequest.assigned_agent_user_code || "Non assigné"}
                       </p>
                     </div>
                   </CardContent>
@@ -991,25 +885,25 @@ export default function AdminRequestsManagement() {
                         Statut actuel
                       </p>
                       <div>
-                        {selectedRequest.status === "pending" && (
+                        {selectedRequest.status_code === "SUBMITTED" && (
                           <Badge className="bg-amber-100 text-amber-700 border-amber-200 flex items-center gap-1.5 w-fit">
                             <Clock className="w-3.5 h-3.5" />
                             En attente
                           </Badge>
                         )}
-                        {selectedRequest.status === "in_progress" && (
+                        {selectedRequest.status_code === "IN_PROGRESS" && (
                           <Badge className="bg-blue-100 text-blue-700 border-blue-200 flex items-center gap-1.5 w-fit">
                             <AlertCircle className="w-3.5 h-3.5" />
                             En cours
                           </Badge>
                         )}
-                        {selectedRequest.status === "resolved" && (
+                        {selectedRequest.status_code === "RESOLVED" && (
                           <Badge className="bg-green-100 text-green-700 border-green-200 flex items-center gap-1.5 w-fit">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Résolue
                           </Badge>
                         )}
-                        {selectedRequest.status === "rejected" && (
+                        {selectedRequest.status_code === "REJECTED" && (
                           <Badge className="bg-red-100 text-red-700 border-red-200 flex items-center gap-1.5 w-fit">
                             <XCircle className="w-3.5 h-3.5" />
                             Refusée
@@ -1023,7 +917,7 @@ export default function AdminRequestsManagement() {
                         Créée le
                       </p>
                       <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        {formatDate(selectedRequest.createdAt)}
+                        {formatDate(selectedRequest.created_at)}
                       </p>
                     </div>
                   </div>
@@ -1034,47 +928,16 @@ export default function AdminRequestsManagement() {
               <div className="space-y-2">
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
                   <MessageSquare className="w-4 h-4 text-blue-600" />
-                  Demande de l'étudiant
+                  Demande de l&apos;étudiant
                 </h3>
                 <Card className="border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
                   <CardContent className="p-4">
                     <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
-                      {selectedRequest.description}
+                      {selectedRequest.details}
                     </p>
                   </CardContent>
                 </Card>
               </div>
-
-              {/* Réponse si disponible */}
-              {selectedRequest.response && (
-                <div className="space-y-2">
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                    <User className="w-4 h-4 text-green-600" />
-                    Réponse du service
-                  </h3>
-                  <Card className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/10">
-                    <CardContent className="p-4 space-y-3">
-                      <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-                        {selectedRequest.response}
-                      </p>
-                      <div className="flex items-center justify-between pt-2 border-t border-green-200 dark:border-green-800">
-                        <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-                          <User className="w-3.5 h-3.5" />
-                          <span className="font-medium">
-                            {selectedRequest.respondedBy}
-                          </span>
-                        </div>
-                        {selectedRequest.respondedAt && (
-                          <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                            <Calendar className="w-3.5 h-3.5" />
-                            {formatDate(selectedRequest.respondedAt)}
-                          </div>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
             </div>
           )}
 
@@ -1089,48 +952,30 @@ export default function AdminRequestsManagement() {
         </DialogContent>
       </Dialog>
 
-      {/* Dialog: Prendre en charge */}
-      <Dialog open={takeChargeDialog} onOpenChange={setTakeChargeDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl">
-              <UserCheck className="w-6 h-6 text-blue-600" />
-              Prendre en charge la requête
-            </DialogTitle>
-            <DialogDescription>
-              Confirmez que vous souhaitez prendre en charge cette requête
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="py-4">
-            <Alert className="border-blue-200 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-800">
-              <AlertCircle className="h-4 w-4 text-blue-600" />
-              <AlertDescription className="text-sm text-blue-800 dark:text-blue-200">
-                La requête <strong>"{selectedRequest?.title}"</strong> sera
-                assignée à vous et son statut passera à "En cours". L'étudiant
-                sera notifié.
-              </AlertDescription>
-            </Alert>
-          </div>
-
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              onClick={() => setTakeChargeDialog(false)}
-              className="w-full sm:w-auto"
-            >
-              Annuler
-            </Button>
-            <Button
-              onClick={handleTakeCharge}
-              className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
-            >
-              <UserCheck className="w-4 h-4 mr-2" />
-              Confirmer
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Dialog: Confirmation de prise en charge */}
+      <ConfirmActionDialog
+        open={confirmTakeChargeDialog}
+        onOpenChange={(open) => {
+          if (!isTakingCharge) {
+            setConfirmTakeChargeDialog(open);
+            if (!open) {
+              setPendingTakeCharge(null);
+            }
+          }
+        }}
+        onConfirm={executeTakeCharge}
+        title="Prendre en charge la requête"
+        description={
+          pendingTakeCharge
+            ? `La requête "${pendingTakeCharge.requestSubject || pendingTakeCharge.requestCode}" sera assignée à vous et son statut passera à "En cours". L'étudiant sera notifié.`
+            : ""
+        }
+        confirmLabel="Confirmer"
+        cancelLabel="Annuler"
+        variant="info"
+        loading={isTakingCharge}
+        loadingText="Traitement en cours..."
+      />
 
       {/* Dialog: Assigner à un agent */}
       <Dialog open={assignDialog} onOpenChange={setAssignDialog}>
@@ -1196,8 +1041,8 @@ export default function AdminRequestsManagement() {
             <Alert className="border-indigo-200 bg-indigo-50 dark:bg-indigo-900/20 dark:border-indigo-800">
               <AlertCircle className="h-4 w-4 text-indigo-600" />
               <AlertDescription className="text-sm text-indigo-800 dark:text-indigo-200">
-                L'agent recevra une notification et la requête passera en
-                statut "En cours".
+                L&apos;agent recevra une notification et la requête passera en
+                statut &quot;En cours&quot;.
               </AlertDescription>
             </Alert>
           </div>
@@ -1234,7 +1079,7 @@ export default function AdminRequestsManagement() {
               Répondre à la requête
             </DialogTitle>
             <DialogDescription>
-              Envoyez une réponse à l'étudiant
+              Envoyez une réponse à l&apos;étudiant
             </DialogDescription>
           </DialogHeader>
 
@@ -1345,7 +1190,7 @@ export default function AdminRequestsManagement() {
             <Alert className="border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800">
               <CheckCircle2 className="h-4 w-4 text-green-600" />
               <AlertDescription className="text-sm text-green-800 dark:text-green-200">
-                L'étudiant recevra votre réponse par email et la requête sera
+                L&apos;étudiant recevra votre réponse par email et la requête sera
                 marquée comme résolue.
               </AlertDescription>
             </Alert>
@@ -1590,6 +1435,31 @@ export default function AdminRequestsManagement() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Dialog: Confirmation de changement de statut */}
+      <ConfirmActionDialog
+        open={confirmStatusDialog}
+        onOpenChange={(open) => {
+          if (!isChangingStatus) {
+            setConfirmStatusDialog(open);
+            if (!open) {
+              setPendingStatusChange(null);
+            }
+          }
+        }}
+        onConfirm={executeStatusChange}
+        title="Confirmer le changement de statut"
+        description={
+          pendingStatusChange
+            ? `Êtes-vous sûr de vouloir changer le statut de la requête "${pendingStatusChange.requestSubject || pendingStatusChange.requestCode}" en "${statusLabels[pendingStatusChange.status] || pendingStatusChange.status}" ?`
+            : ""
+        }
+        confirmLabel="Confirmer"
+        cancelLabel="Annuler"
+        variant="info"
+        loading={isChangingStatus}
+        loadingText="Traitement en cours..."
+      />
     </div>
   );
 }

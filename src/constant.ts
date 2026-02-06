@@ -500,3 +500,15 @@ export enum Specialty {
   ANESTHESIA_REANIMATION = "Anesthésie-Réanimation",
   EMERGENCY = "Urgences",
 }
+
+export enum REQUEST_TYPES {
+  TRANSCRIPT = "Transcript Request",
+  ENROLLMENT_CERT = "Enrollment Certificate",
+  ID_UPDATE = "ID / Profile Update",
+  ADMIN_DOC = "Administrative Document",
+  SCHOLARSHIP_ATTESTATION = "Scholarship Attestation",
+  FINANCE_PAYMENT_ISSUE = "Finance Payment Issue",
+  TECH_ACCESS_ISSUE = "Technical Access Issue",
+}
+
+export type request_status = "SUBMITTED" | "IN_PROGRESS" | "AWAITING_STUDENT" | "RESOLVED" | "ARCHIVED";

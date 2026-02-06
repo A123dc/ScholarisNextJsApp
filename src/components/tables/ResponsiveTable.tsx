@@ -39,7 +39,7 @@ interface DataTableProps<T> {
   keyField?: string;
 }
 
-const SkeletonRow = ({ columnsCount }: { columnsCount: number }) => (
+const SkeletonRow = React.memo(({ columnsCount }: { columnsCount: number }) => (
   <tr>
     {Array.from({ length: columnsCount }).map((_, index) => (
       <td key={uuidv4()} className="px-6 py-4">
@@ -47,9 +47,10 @@ const SkeletonRow = ({ columnsCount }: { columnsCount: number }) => (
       </td>
     ))}
   </tr>
-);
+));
+SkeletonRow.displayName = 'SkeletonRow';
 
-const SkeletonCard = () => (
+const SkeletonCard = React.memo(() => (
   <div className="bg-white dark:bg-gray-800 rounded-xl p-2 md:p-6 shadow-sm border border-gray-100 dark:border-gray-700 animate-pulse">
     <div className="space-y-4">
       <div className="h-5 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded w-3/4"></div>
@@ -57,9 +58,10 @@ const SkeletonCard = () => (
       <div className="h-4 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded w-2/3"></div>
     </div>
   </div>
-);
+));
+SkeletonCard.displayName = 'SkeletonCard';
 
-const EmptyState = ({ locale }: { locale: "fr" | "en" }) => (
+const EmptyState = React.memo(({ locale }: { locale: "fr" | "en" }) => (
   <div className="flex flex-col items-center justify-center py-16 px-4">
     <div className="w-20 h-20 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl flex items-center justify-center mb-6 shadow-sm">
       <Inbox className="w-10 h-10 text-blue-400 dark:text-blue-500" />
@@ -73,7 +75,8 @@ const EmptyState = ({ locale }: { locale: "fr" | "en" }) => (
         : "There is currently no data to display in this table."}
     </p>
   </div>
-);
+));
+EmptyState.displayName = 'EmptyState';
 
 const getValueByKey = (obj: any, key: string) => {
   if (!obj) return "";
@@ -109,6 +112,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string>>({});
+  const [pageSize, setPageSize] = useState(paginate ?? 20);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
@@ -160,10 +164,14 @@ export const ResponsiveTable = <T extends Record<string, any>>({
     }, 200);
   };
 
-  const startIndex = paginate ? (page - 1) * paginate : 0;
-  const endIndex = paginate ? startIndex + paginate : filteredData.length;
+  const effectivePageSize = paginate ? pageSize : undefined;
+
+  const startIndex = paginate && effectivePageSize ? (page - 1) * effectivePageSize : 0;
+  const endIndex = paginate && effectivePageSize ? startIndex + effectivePageSize : filteredData.length;
   const paginatedData = filteredData.slice(startIndex, endIndex);
-  const totalPages = paginate ? Math.max(1, Math.ceil(filteredData.length / paginate)) : 1;
+  const totalPages = paginate && effectivePageSize ? Math.max(1, Math.ceil(filteredData.length / effectivePageSize)) : 1;
+
+  const skeletonCount = paginate && effectivePageSize ? effectivePageSize : 5;
 
   const anyFilterActive = Object.values(selectedFilters).some((v) => v && v !== "");
 
@@ -257,7 +265,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
       {/* Vue Mobile - Cartes */}
       <div className={`md:hidden space-y-3 transition-opacity duration-200 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
         {isLoading ? (
-          Array.from({ length: paginate || 5 }).map((_, index) => (
+          Array.from({ length: skeletonCount }).map((_, index) => (
             <SkeletonCard key={uuidv4()} />
           ))
         ) : paginatedData.length === 0 && data.length === 0 ? (
@@ -423,7 +431,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
 
           <tbody className={`divide-y divide-gray-100 dark:divide-gray-700 transition-opacity duration-200 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
             {isLoading ? (
-              Array.from({ length: paginate || 5 }).map((_, index) => (
+              Array.from({ length: skeletonCount }).map((_, index) => (
                 <SkeletonRow key={uuidv4()} columnsCount={columns.length} />
               ))
             ) : paginatedData.length === 0 && data.length === 0 ? (
@@ -472,30 +480,72 @@ export const ResponsiveTable = <T extends Record<string, any>>({
 
       {/* Pagination */}
       {!isLoading && paginate && totalPages > 1 && (
-        <div className="flex justify-center items-center gap-3 pb-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => handlePageChange(Math.max(page - 1, 1))}
-            disabled={page === 1 || isTransitioning}
-            className="px-4 h-10 border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-all disabled:opacity-50"
-          >
-            {locale === "fr" ? "Précédent" : "Previous"}
-          </Button>
-          <div className="px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
-            <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">
-              {locale === "fr" ? `Page ${page} sur ${totalPages}` : `Page ${page} of ${totalPages}`}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-2">
+          {/* Sélecteur de taille de page */}
+          <div className="flex items-center justify-center md:justify-start gap-2">
+            <span className="text-xs md:text-sm text-gray-700 dark:text-gray-300">
+              {locale === "fr" ? "Éléments par page :" : "Items per page:"}
             </span>
+            <select
+              value={pageSize}
+              onChange={(e) => {
+                const newSize = Number(e.target.value);
+                setPageSize(newSize);
+                setPage(1);
+              }}
+              className="h-9 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-xs md:text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              {[10, 20, 50, 100].map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
           </div>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => handlePageChange(Math.min(page + 1, totalPages))}
-            disabled={page === totalPages || isTransitioning}
-            className="px-4 h-10 border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-all disabled:opacity-50"
-          >
-            {locale === "fr" ? "Suivant" : "Next"}
-          </Button>
+
+          {/* Contrôles de pagination */}
+          <div className="flex items-center justify-center gap-3">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handlePageChange(Math.max(page - 1, 1))}
+              disabled={page === 1 || isTransitioning}
+              className="px-3 md:px-4 h-9 md:h-10 border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-all disabled:opacity-50"
+            >
+              {locale === "fr" ? "Précédent" : "Previous"}
+            </Button>
+
+            {/* Sélecteur de page */}
+            <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
+              <span className="text-xs text-gray-700 dark:text-gray-200">
+                {locale === "fr" ? "Page" : "Page"}
+              </span>
+              <select
+                value={page}
+                onChange={(e) => handlePageChange(Number(e.target.value))}
+                className="h-8 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-xs text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+              <span className="text-xs text-gray-700 dark:text-gray-200">
+                {locale === "fr" ? `sur ${totalPages}` : `of ${totalPages}`}
+              </span>
+            </div>
+
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handlePageChange(Math.min(page + 1, totalPages))}
+              disabled={page === totalPages || isTransitioning}
+              className="px-3 md:px-4 h-9 md:h-10 border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-all disabled:opacity-50"
+            >
+              {locale === "fr" ? "Suivant" : "Next"}
+            </Button>
+          </div>
         </div>
       )}
 

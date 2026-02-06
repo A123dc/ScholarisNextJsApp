@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsContents, TabsList, TabsTrigger } from '@/components/animate-ui/components/animate/tabs'
 import {
@@ -12,17 +12,94 @@ import {
 
 import TeacherTab from "@/components/features/teachers/TeacherTab";
 import ApplicantTab from "@/components/features/teachers/ApplicationsTab";
-import { useTeacherData } from "@/hooks/feature/teachers/useTeacherData";
+import { useTeacherDataQuery } from "@/hooks/feature/teachers/useTeacherDataQuery";
+import { useInvalidateTeachers } from "@/hooks/feature/teachers/useTeacherDataQuery";
+import { PageSuspense, TableSuspense } from "@/components/common/PageSuspense";
 import PageHeader from "@/layout/PageHeader";
+import { TeacherTabSkeleton } from "@/components/features/teachers/skeleton/TeacherTabSkeleton";
 
+// Composant qui utilise le hook TanStack Query
+function TeachersContent({
+  isExportModalOpen,
+  setIsExportModalOpen,
+  isImportModalOpen,
+  setIsImportModalOpen,
+  isCreateTeacherOpen,
+  setIsCreateTeacherOpen,
+}: {
+  isExportModalOpen: boolean;
+  setIsExportModalOpen: (open: boolean) => void;
+  isImportModalOpen: boolean;
+  setIsImportModalOpen: (open: boolean) => void;
+  isCreateTeacherOpen: boolean;
+  setIsCreateTeacherOpen: (open: boolean) => void;
+}) {
+  const { data: teachers = [], isLoading, error, refetch } = useTeacherDataQuery();
+  const invalidateTeachers = useInvalidateTeachers();
+  
+  // Pour les applications, on garde un tableau vide pour l'instant
+  // TODO: Créer un hook useTeacherApplicationsQuery si nécessaire
+  const applications: never[] = [];
+
+  const handleRefresh = () => {
+    invalidateTeachers();
+    refetch();
+  };
+
+  if (error) {
+    return (
+      <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+        <p className="text-red-800">Erreur: {error.message}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 p-2 sm:p-4 lg:p-6">
+      <Tabs defaultValue="enseignants" className="space-y-4">
+        <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-nowrap space-x-1 shadow-sm h-auto w-full mt-2 mb-2 overflow-x-auto">
+          <TabsTrigger value="enseignants"
+            className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+          >
+            Enseignants ({teachers.length})
+          </TabsTrigger>
+          <TabsTrigger value="candidatures"
+            className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+          >
+            Candidatures ({applications.length})
+          </TabsTrigger>
+        </TabsList>
+        <TabsContents>
+          <TabsContent value="enseignants" className="space-y-4">
+            <TeacherTab 
+              teachers={teachers}
+              setIsCreateTeacherOpen={setIsCreateTeacherOpen}
+              isCreateTeacherOpen={isCreateTeacherOpen}
+              isExportModalOpen={isExportModalOpen}
+              setIExportModalOpen={setIsExportModalOpen}
+              isImportModalOpen={isImportModalOpen}
+              setIsImportModalOpen={setIsImportModalOpen}
+              isDataLoading={isLoading}
+              refresh={handleRefresh}
+            />
+          </TabsContent>
+
+          <TabsContent value="candidatures" className="space-y-4">
+            <ApplicantTab
+              applicants={applications}
+              isDataLoading={isLoading}
+            />
+          </TabsContent>
+        </TabsContents>
+      </Tabs>
+    </div>
+  );
+}
 
 export default function TeachersPage() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isCreateTeacherOpen, setIsCreateTeacherOpen] = useState(false);
-  
-
-  const { loading, refresh, teachers, applications} = useTeacherData();
 
 
   
@@ -49,60 +126,16 @@ export default function TeachersPage() {
         </div>
       </PageHeader>
 
-      <div className="space-y-6 p-2 sm:p-4 lg:p-6">
-        {/* Stats Cards */}
-        {/* <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          {statsData.map((stat) => (
-            <StatCard
-              key={uuidv4()}
-              title={stat.title}
-              value={stat.value}
-              description={stat.description}
-            />
-          ))}
-        </div> */}
-
-
-        {/* Main Content */}
-        <Tabs defaultValue="enseignants" className="space-y-4">
-          <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-nowrap space-x-1 shadow-sm h-auto w-full mt-2 mb-2 overflow-x-auto">
-            <TabsTrigger value="enseignants"
-              className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
-            >
-              Enseignants ({teachers.length})
-            </TabsTrigger>
-            <TabsTrigger value="candidatures"
-              className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
-            >
-              Candidatures ({applications.length})
-            </TabsTrigger>
-          </TabsList>
-          <TabsContents>
-            {/* Teachers Tab */}
-            <TabsContent value="enseignants" className="space-y-4">
-              <TeacherTab 
-                teachers={teachers}
-                setIsCreateTeacherOpen={setIsCreateTeacherOpen}
-                isCreateTeacherOpen={isCreateTeacherOpen}
-                isExportModalOpen={isExportModalOpen}
-                setIExportModalOpen={setIsExportModalOpen}
-                isImportModalOpen={isImportModalOpen}
-                setIsImportModalOpen={setIsImportModalOpen}
-                isDataLoading={loading}
-                refresh={refresh}
-              />
-            </TabsContent>
-
-            {/* Applications Tab */}
-            <TabsContent value="candidatures" className="space-y-4">
-              <ApplicantTab
-                applicants={applications}
-                isDataLoading={loading}
-              />
-            </TabsContent>
-          </TabsContents>
-        </Tabs>
-      </div>
+      <PageSuspense fallback={<TeacherTabSkeleton />}>
+        <TeachersContent
+          isExportModalOpen={isExportModalOpen}
+          setIsExportModalOpen={setIsExportModalOpen}
+          isImportModalOpen={isImportModalOpen}
+          setIsImportModalOpen={setIsImportModalOpen}
+          isCreateTeacherOpen={isCreateTeacherOpen}
+          setIsCreateTeacherOpen={setIsCreateTeacherOpen}
+        />
+      </PageSuspense>
     </>  
   );
 }

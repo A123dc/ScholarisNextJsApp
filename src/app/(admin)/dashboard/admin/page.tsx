@@ -24,7 +24,7 @@ import {
   BarChart3,
   Save
 } from 'lucide-react';
-import { Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell, Line, ComposedChart} from 'recharts';
+import { Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell, Line, ComposedChart} from '@/components/charts/DynamicChart';
 import PageHeader from '@/layout/PageHeader';
 import StatCard from '@/components/cards/StatCard';
 import { ResponsiveTable, TableColumn } from '@/components/tables/ResponsiveTable';

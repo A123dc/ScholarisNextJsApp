@@ -1,0 +1,342 @@
+---
+description: "Règles pour les formulaires - react-hook-form, validation et composants"
+globs: ["src/components/**/form/**/*.tsx", "src/components/**/*Form*.tsx"]
+alwaysApply: false
+---
+
+# Formulaires - Règles et Patterns
+
+## Librairies Utilisées
+
+- **react-hook-form 7.62.0** - Gestion des formulaires
+- **Zod** - Validation de schéma
+- **Controller** - Pour les composants UI complexes
+
+## Pattern de Formulaire Standard
+
+```typescript
+"use client";
+
+import { useForm, Controller, useWatch } from "react-hook-form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/Combobox";
+import { DateTimePicker } from "@/components/ui/DateTimePicker";
+import { showToast } from "@/components/ui/showToast";
+
+interface FormData {
+  first_name: string;
+  last_name: string;
+  email: string;
+  curriculum_code: string;
+  start_date: string;
+}
+
+export function MyForm() {
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    watch,
+    setValue,
+    setError,
+    formState: { errors, isSubmitting }
+  } = useForm<FormData>({
+    defaultValues: {
+      first_name: "",
+      last_name: "",
+      email: "",
+      curriculum_code: "",
+      start_date: "",
+    },
+  });
+
+  const onSubmit = async (data: FormData) => {
+    // Ajouter 'Z' pour timezone UTC avant envoi
+    const formattedData = {
+      ...data,
+      start_date: data.start_date + 'Z'
+    };
+
+    const result = await submitAction(formattedData);
+
+    if (result.code === "success") {
+      showToast({ variant: "success-solid", message: "Enregistré!" });
+      reset();
+    } else {
+      showToast({ variant: "error-solid", message: result.error });
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      {/* Input simple avec register */}
+      <div>
+        <label className="text-sm font-medium">Prénom</label>
+        <Input
+          {...register("first_name", { required: "Le prénom est requis" })}
+          placeholder="Entrer le prénom"
+        />
+        {errors.first_name && (
+          <p className="text-sm text-red-500 mt-1">{errors.first_name.message}</p>
+        )}
+      </div>
+
+      {/* Input avec Controller pour Combobox */}
+      <div>
+        <label className="text-sm font-medium">Filière</label>
+        <Controller
+          name="curriculum_code"
+          control={control}
+          rules={{ required: "La filière est requise" }}
+          render={({ field }) => (
+            <Combobox
+              options={curriculumOptions}
+              value={field.value}
+              onChange={field.onChange}
+              placeholder="Sélectionner une filière"
+            />
+          )}
+        />
+        {errors.curriculum_code && (
+          <p className="text-sm text-red-500 mt-1">{errors.curriculum_code.message}</p>
+        )}
+      </div>
+
+      {/* DateTimePicker avec Controller */}
+      <div>
+        <label className="text-sm font-medium">Date de début</label>
+        <Controller
+          name="start_date"
+          control={control}
+          rules={{ required: "La date est requise" }}
+          render={({ field }) => (
+            <DateTimePicker
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+      </div>
+
+      <Button type="submit" disabled={isSubmitting}>
+        {isSubmitting ? "Enregistrement..." : "Enregistrer"}
+      </Button>
+    </form>
+  );
+}
+```
+
+## Pattern avec useWatch pour Réactivité
+
+```typescript
+const { control, setValue } = useForm<FormData>();
+
+// Observer les changements d'un champ
+const selectedCurriculum = useWatch({ control, name: 'curriculum_code' });
+
+// Réagir aux changements
+useEffect(() => {
+  if (selectedCurriculum) {
+    // Charger les données dépendantes
+    loadUEsForCurriculum(selectedCurriculum);
+  }
+}, [selectedCurriculum]);
+```
+
+## Pattern de Synchronisation de Dates
+
+```typescript
+// Synchroniser end_date avec start_date (même jour, heure différente)
+const startTime = useWatch({ control, name: 'start_time' });
+const endTime = useWatch({ control, name: 'end_time' });
+
+useEffect(() => {
+  if (startTime) {
+    const [startDate] = startTime.split('T');
+    if (endTime) {
+      const [, endTimeOnly] = endTime.split('T');
+      setValue('end_time', `${startDate}T${endTimeOnly}`, { shouldValidate: false });
+    }
+  }
+}, [startTime, setValue]);
+```
+
+## Composants de Formulaire
+
+### Input Standard
+```typescript
+<Input
+  {...register("field_name", { required: "Message d'erreur" })}
+  placeholder="Placeholder"
+  type="text" // ou "email", "password", "number"
+/>
+```
+
+### Select avec Controller
+```typescript
+<Controller
+  name="status"
+  control={control}
+  render={({ field }) => (
+    <Select value={field.value} onValueChange={field.onChange}>
+      <SelectTrigger>
+        <SelectValue placeholder="Sélectionner" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="active">Actif</SelectItem>
+        <SelectItem value="inactive">Inactif</SelectItem>
+      </SelectContent>
+    </Select>
+  )}
+/>
+```
+
+### Combobox (avec recherche)
+```typescript
+<Controller
+  name="teacher_code"
+  control={control}
+  render={({ field }) => (
+    <Combobox
+      options={teachers.map(t => ({
+        value: t.teacher_code,
+        label: `${t.first_name} ${t.last_name}`
+      }))}
+      value={field.value}
+      onChange={field.onChange}
+      placeholder="Rechercher un enseignant"
+    />
+  )}
+/>
+```
+
+### MultiSelect
+```typescript
+<Controller
+  name="selected_students"
+  control={control}
+  render={({ field }) => (
+    <MultiSelect
+      options={students}
+      value={field.value || []}
+      onChange={field.onChange}
+      placeholder="Sélectionner les étudiants"
+    />
+  )}
+/>
+```
+
+### DateTimePicker
+```typescript
+<Controller
+  name="start_time"
+  control={control}
+  render={({ field }) => (
+    <DateTimePicker
+      value={field.value}
+      onChange={field.onChange}
+      showTime={true}
+    />
+  )}
+/>
+```
+
+### Checkbox
+```typescript
+<Controller
+  name="is_active"
+  control={control}
+  render={({ field }) => (
+    <div className="flex items-center space-x-2">
+      <Checkbox
+        checked={field.value}
+        onCheckedChange={field.onChange}
+      />
+      <label>Activer</label>
+    </div>
+  )}
+/>
+```
+
+## Gestion des Dates
+
+### Format de stockage
+- Stocker en ISO strings: `YYYY-MM-DDTHH:mm:ss`
+- Exemple: `2024-03-15T14:30:00`
+
+### Avant envoi au backend
+```typescript
+// Ajouter 'Z' pour timezone UTC
+const formattedDate = data.start_time + 'Z';
+// Résultat: 2024-03-15T14:30:00Z
+```
+
+### Validation de dates
+```typescript
+const onSubmit = async (data: FormData) => {
+  // Valider end >= start
+  if (new Date(data.end_time) < new Date(data.start_time)) {
+    setError('end_time', {
+      message: 'La date de fin doit être après la date de début'
+    });
+    return;
+  }
+  // ...
+};
+```
+
+## Règles de Validation
+
+```typescript
+// Règles inline
+{...register("email", {
+  required: "L'email est requis",
+  pattern: {
+    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+    message: "Email invalide"
+  }
+})}
+
+// Avec Zod schema
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const schema = z.object({
+  email: z.string().email("Email invalide"),
+  first_name: z.string().min(2, "Minimum 2 caractères"),
+  age: z.number().min(18, "Âge minimum 18 ans"),
+});
+
+const { register, handleSubmit } = useForm({
+  resolver: zodResolver(schema)
+});
+```
+
+## Règles Obligatoires
+
+1. **Toujours** utiliser TypeScript interface pour les données du formulaire
+2. **Toujours** utiliser Controller pour les composants UI complexes (Select, Combobox, DatePicker)
+3. **Toujours** afficher les messages d'erreur sous les champs
+4. **Toujours** désactiver le bouton submit pendant isSubmitting
+5. **Toujours** utiliser `shouldValidate: false` dans setValue pour éviter les boucles
+6. **Toujours** ajouter 'Z' aux dates ISO avant envoi au backend
+7. **Toujours** valider end date >= start date avant soumission
+8. **Jamais** oublier de reset le formulaire après succès si nécessaire
+
+## Erreurs à Éviter
+
+```typescript
+// INCORRECT - Ne pas utiliser onChange directement
+<Input onChange={(e) => setField(e.target.value)} />
+
+// CORRECT - Utiliser register ou Controller
+<Input {...register("field")} />
+
+// INCORRECT - Boucle infinie avec shouldValidate: true
+setValue('field', value, { shouldValidate: true }); // dans un useEffect
+
+// CORRECT
+setValue('field', value, { shouldValidate: false });
+```

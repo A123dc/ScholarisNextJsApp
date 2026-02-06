@@ -205,7 +205,7 @@ const getRandomVariant = (): StatCardVariant => {
   return variants[Math.floor(Math.random() * variants.length)];
 };
 
-export const StatCard: React.FC<StatCardProps> = ({
+export const StatCard: React.FC<StatCardProps> = React.memo(({
   title,
   value,
   icon: Icon = TrendingUp,
@@ -277,6 +277,8 @@ export const StatCard: React.FC<StatCardProps> = ({
       </CardContent>
     </Card>
   );
-};
+});
+
+StatCard.displayName = 'StatCard';
 
 export default StatCard;

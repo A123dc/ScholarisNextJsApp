@@ -49,7 +49,7 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-} from "recharts";
+} from "@/components/charts/DynamicChart";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,

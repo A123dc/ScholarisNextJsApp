@@ -1,0 +1,419 @@
+"use client";
+
+import React, { useCallback, useState } from "react";
+import { useParams } from "next/navigation";
+import PageHeader from "@/layout/PageHeader";
+import ContentLayout from "@/layout/ContentLayout";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  MessageSquare,
+  AlertCircle,
+  CheckCircle,
+  MoreHorizontal,
+  UserCheck,
+  UserPlus,
+  Archive,
+  CheckCircle as CheckCircleIcon,
+  XCircle,
+} from "lucide-react";
+import { useRequestDetails } from "@/hooks/feature/requests/useRequestDetails";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import Badge from "@/components/custom-ui/Badge";
+import { RequestChat } from "@/components/features/requests/RequestChat";
+import { RequestDetailPageSkeleton } from "@/components/features/requests/RequestDetailPageSkeleton";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
+import { manageRequest, takeInChargeOfRequest } from "@/actions/requestSubmissionActions";
+import { showToast } from "@/components/ui/showToast";
+
+const formatDate = (dateString: string) => {
+  try {
+    // Gérer le format "YYYY-MM-DD HH:mm:ss" ou ISO
+    const date = new Date(dateString.replace(' ', 'T'));
+    return format(date, "dd MMM yyyy à HH:mm", {
+      locale: fr,
+    });
+  } catch {
+    return dateString;
+  }
+};
+
+
+export default function RequestDetailPage() {
+  const params = useParams();
+  const requestCode = params.requestCode as string;
+
+  const { request, loading, refresh } = useRequestDetails(requestCode);
+
+  const [confirmStatusDialog, setConfirmStatusDialog] = useState(false);
+  const [isChangingStatus, setIsChangingStatus] = useState(false);
+  const [pendingStatusChange, setPendingStatusChange] = useState<{
+    requestCode: string;
+    status: "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "RESOLVED" | "REJECTED";
+    requestSubject?: string;
+  } | null>(null);
+
+  const [confirmTakeChargeDialog, setConfirmTakeChargeDialog] = useState(false);
+  const [isTakingCharge, setIsTakingCharge] = useState(false);
+  const [pendingTakeCharge, setPendingTakeCharge] = useState<{
+    requestCode: string;
+    requestSubject?: string;
+  } | null>(null);
+
+  const handleChangeStatus = useCallback(
+    (
+      code: string,
+      status: "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "RESOLVED" | "REJECTED",
+      subject?: string
+    ) => {
+      setPendingStatusChange({ requestCode: code, status, requestSubject: subject });
+      setConfirmStatusDialog(true);
+    },
+    []
+  );
+
+  const executeStatusChange = useCallback(async () => {
+    if (!pendingStatusChange) return;
+
+    try {
+      setIsChangingStatus(true);
+      const result = await manageRequest(pendingStatusChange.requestCode, pendingStatusChange.status);
+      if (result.code === "success") {
+        await refresh();
+        const statusLabels: Record<string, string> = {
+          IN_PROGRESS: "En cours",
+          ARCHIVED: "Archivée",
+          AWAITING_STUDENT: "En attente de l'étudiant",
+          RESOLVED: "Résolue",
+          REJECTED: "Refusée",
+        };
+
+        showToast({
+          variant: "success-solid",
+          message: "Statut mis à jour",
+          description: `La requête "${pendingStatusChange.requestSubject || pendingStatusChange.requestCode}" est maintenant ${statusLabels[pendingStatusChange.status]}`,
+          position: "top-center",
+        });
+
+        setConfirmStatusDialog(false);
+        setPendingStatusChange(null);
+      } else {
+        showToast({
+          variant: "error-solid",
+          message: "Erreur",
+          description: result.error || "Impossible de changer le statut de la requête",
+          position: "top-center",
+        });
+      }
+    } catch (error) {
+      console.error("Error changing status:", error);
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: "Une erreur s'est produite",
+        position: "top-center",
+      });
+    } finally {
+      setIsChangingStatus(false);
+    }
+  }, [pendingStatusChange, refresh]);
+
+  const handleTakeCharge = useCallback((code: string, subject?: string) => {
+    setPendingTakeCharge({ requestCode: code, requestSubject: subject });
+    setConfirmTakeChargeDialog(true);
+  }, []);
+
+  const executeTakeCharge = useCallback(async () => {
+    if (!pendingTakeCharge) return;
+
+    try {
+      setIsTakingCharge(true);
+      const result = await takeInChargeOfRequest(pendingTakeCharge.requestCode);
+
+      if (result.code === "success") {
+        await refresh();
+        showToast({
+          variant: "success-solid",
+          message: "Requête prise en charge",
+          description: `La requête "${pendingTakeCharge.requestSubject || pendingTakeCharge.requestCode}" a été assignée à vous et est maintenant en cours`,
+          position: "top-center",
+        });
+
+        setConfirmTakeChargeDialog(false);
+        setPendingTakeCharge(null);
+      } else {
+        showToast({
+          variant: "error-solid",
+          message: "Erreur",
+          description: result.error || "Impossible de prendre en charge la requête",
+          position: "top-center",
+        });
+      }
+    } catch (error) {
+      console.error("Error taking charge:", error);
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: "Une erreur s'est produite lors de la prise en charge",
+        position: "top-center",
+      });
+    } finally {
+      setIsTakingCharge(false);
+    }
+  }, [pendingTakeCharge, refresh]);
+
+  if (loading) {
+    return (
+      <div>
+        <PageHeader
+          title="Chargement..."
+          description="Récupération des détails de la requête"
+          backUrl="/dashboard/admin/requests"
+          loading={true}
+          Icon={MessageSquare}
+        >
+          
+        </PageHeader>
+        <RequestDetailPageSkeleton />
+      </div>
+    );
+  }
+
+  if (!request) {
+    return (
+      <div>
+        <PageHeader
+          title="Requête introuvable"
+          description="La requête demandée n'existe pas ou a été supprimée"
+          backUrl="/dashboard/student/requests"
+          Icon={MessageSquare}
+        />
+        <div className="p-6">
+          <Alert className="max-w-4xl mx-auto">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              Impossible de charger les détails de cette requête.
+            </AlertDescription>
+          </Alert>
+        </div>
+      </div>
+    );
+  }
+
+
+  return (
+    <div>
+      <PageHeader
+        title={request.subject}
+        // description={`Requête ${request.ticket_number || request.request_code}`}
+        backUrl="/dashboard/student/requests"
+        Icon={MessageSquare}
+        status={
+          <Badge size="sm" value={request.status_code} label={request.status_code} icon={CheckCircle} />
+        }
+      >
+        <div className="flex items-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="h-9 px-3 gap-2">
+                <MoreHorizontal className="h-4 w-4" />
+                <span className="hidden sm:inline">
+                  Actions
+                </span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+
+              {/* Actions selon le statut actuel */}
+              <DropdownMenuItem
+                onClick={() => handleTakeCharge(request.request_code, request.subject)}
+              >
+                <UserCheck className="mr-2 h-4 w-4 text-blue-600" />
+                Prendre en charge
+              </DropdownMenuItem>
+
+              {/* Actions disponibles pour tous les statuts */}
+              <DropdownMenuSeparator />
+
+              {request.status_code !== "IN_PROGRESS" && (
+                <DropdownMenuItem
+                  onClick={() => handleChangeStatus(request.request_code, "IN_PROGRESS", request.subject)}
+                >
+                  <AlertCircle className="mr-2 h-4 w-4 text-blue-600" />
+                  Mettre en cours
+                </DropdownMenuItem>
+              )}
+
+              {request.status_code !== "RESOLVED" && (
+                <DropdownMenuItem
+                  onClick={() => handleChangeStatus(request.request_code, "RESOLVED", request.subject)}
+                >
+                  <CheckCircleIcon className="mr-2 h-4 w-4 text-green-600" />
+                  Marquer comme résolue
+                </DropdownMenuItem>
+              )}
+
+              {request.status_code !== "AWAITING_STUDENT" && (
+                <DropdownMenuItem
+                  onClick={() => handleChangeStatus(request.request_code, "AWAITING_STUDENT", request.subject)}
+                >
+                  <UserPlus className="mr-2 h-4 w-4 text-amber-600" />
+                  En attente de l&apos;étudiant
+                </DropdownMenuItem>
+              )}
+
+              {request.status_code !== "REJECTED" && (
+                <DropdownMenuItem
+                  onClick={() => handleChangeStatus(request.request_code, "REJECTED", request.subject)}
+                  className="text-red-600"
+                >
+                  <XCircle className="mr-2 h-4 w-4 text-red-600" />
+                  Refuser
+                </DropdownMenuItem>
+              )}
+
+              {request.status_code !== "ARCHIVED" && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => handleChangeStatus(request.request_code, "ARCHIVED", request.subject)}
+                    className="text-gray-600"
+                  >
+                    <Archive className="mr-2 h-4 w-4 text-gray-600" />
+                    Archiver
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </PageHeader>
+
+      <div className="p-6">
+        <div className="space-y-6">
+          {/* Informations de la requête */}
+          <ContentLayout
+          title="Informations"
+          description="Informations sur la requête"
+          >
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Sujet
+                </p>
+                <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                  {request.subject}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Detail
+                </p>
+                <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                  {request.details}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Code de la requête
+                </p>
+                <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                  {request.ticket_number}
+                </p>
+              </div>
+              <div>
+                <p className="text-gray-500 dark:text-gray-400">
+                  Créée le
+                </p>
+                <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                  {formatDate(request.created_at)}
+                </p>
+              </div>
+            </div>
+            {request.updated_at !== request.created_at && (
+              <div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Dernière mise à jour
+                </p>
+                <p className="text-sm font-medium text-gray-900 dark:text-gray-100 mt-1">
+                  {formatDate(request.updated_at)}
+                </p>
+              </div>
+            )}
+          </ContentLayout>
+          <ContentLayout
+            title="Conversation"
+            description="Messages et échanges concernant cette requête"
+          >
+            <RequestChat
+              requestCode={requestCode}
+              studentUserCode={request.student_user_code}
+              requestStatus={request.status_code}
+            />
+          </ContentLayout>
+        </div>
+      </div>
+
+      {/* Dialog: Confirmation de prise en charge */}
+      <ConfirmActionDialog
+        open={confirmTakeChargeDialog}
+        onOpenChange={(open) => {
+          if (!isTakingCharge) {
+            setConfirmTakeChargeDialog(open);
+            if (!open) {
+              setPendingTakeCharge(null);
+            }
+          }
+        }}
+        onConfirm={executeTakeCharge}
+        title="Prendre en charge la requête"
+        description={
+          pendingTakeCharge
+            ? `La requête "${pendingTakeCharge.requestSubject || pendingTakeCharge.requestCode}" sera assignée à vous et son statut passera à "En cours". L'étudiant sera notifié.`
+            : ""
+        }
+        confirmLabel="Confirmer"
+        cancelLabel="Annuler"
+        variant="info"
+        loading={isTakingCharge}
+        loadingText="Traitement en cours..."
+      />
+
+      {/* Dialog: Confirmation de changement de statut */}
+      <ConfirmActionDialog
+        open={confirmStatusDialog}
+        onOpenChange={(open) => {
+          if (!isChangingStatus) {
+            setConfirmStatusDialog(open);
+            if (!open) {
+              setPendingStatusChange(null);
+            }
+          }
+        }}
+        onConfirm={executeStatusChange}
+        title="Confirmer le changement de statut"
+        description={
+          pendingStatusChange
+            ? `Êtes-vous sûr de vouloir changer le statut de la requête "${pendingStatusChange.requestSubject || pendingStatusChange.requestCode}" en "${pendingStatusChange.status}" ?`
+            : ""
+        }
+        confirmLabel="Confirmer"
+        cancelLabel="Annuler"
+        variant="info"
+        loading={isChangingStatus}
+        loadingText="Traitement en cours..."
+      />
+    </div>
+  );
+}
+

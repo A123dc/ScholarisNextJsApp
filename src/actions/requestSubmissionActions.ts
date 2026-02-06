@@ -4,6 +4,152 @@ import { actionErrorHandler } from "./errorManagement";
 import { CreateApplicantRequest, Document } from "@/types/requestSubmissionTypes";
 import { uploadFile } from "@/lib/fileUpload";
 import { getExtension } from "@/lib/utils";
+import { verifySession } from "@/lib/session";
+import { IEnrichRequestType, ISubmitRequestType, Attachment, IParamPagination, ICreateStaffLeaveRequest } from "@/types/requestType";
+
+export async function uploadRequestAttachments(files: File[], student_number: string) {
+    try {
+        if (!student_number) {
+            return {
+                code: "USER_NOT_FOUND",
+                error: "Numéro étudiant introuvable",
+                data: null,
+            };
+        }
+
+        if (!files || files.length === 0) {
+            return {
+                code: "success",
+                error: null,
+                data: [],
+            };
+        }
+
+        const processName = "requests";
+        const timestamp = Date.now();
+        const attachments: Attachment[] = [];
+
+        for (const file of files) {
+            const fileName = `${timestamp}_${file.name}`;
+            const filePath = `${process.env.STUDENT_FILE_NAME_SRC}/${student_number}/${processName}/${timestamp}/${fileName}`;
+
+            const uploadResult = await uploadFile(file, filePath);
+            
+            if (uploadResult.error) {
+                return {
+                    code: uploadResult.code ?? "UPLOAD_ERROR",
+                    error: `Erreur lors du téléversement du fichier ${file.name}: ${uploadResult.error}`,
+                    data: null,
+                };
+            }
+
+            attachments.push({
+                file_name: file.name,
+                file_url: process.env.CLOUDFLARE_FILE_BASE_URL + '/' + uploadResult.filePath!,
+            });
+        }
+
+        return {
+            code: "success",
+            error: null,
+            data: attachments,
+        };
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.uploadRequestAttachments.error", error);
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+export async function uploadMessageAttachments(files: File[], request_code: string) {
+    try {
+        console.log("-->uploadMessageAttachments.start", { 
+            filesCount: files?.length, 
+            request_code,
+            filesInfo: files?.map(f => ({ name: f.name, size: f.size, type: f.type }))
+        });
+
+        if (!request_code) {
+            console.log("-->uploadMessageAttachments.error: REQUEST_NOT_FOUND");
+            return {
+                code: "REQUEST_NOT_FOUND",
+                error: "Code de requête introuvable",
+                data: null,
+            };
+        }
+
+        if (!files || files.length === 0) {
+            console.log("-->uploadMessageAttachments: No files provided");
+            return {
+                code: "success",
+                error: null,
+                data: [],
+            };
+        }
+
+        // Récupérer le user_code depuis la session
+        const session = await verifySession();
+        if (!session?.user?.user_code) {
+            console.log("-->uploadMessageAttachments.error: USER_NOT_FOUND", { session: !!session });
+            return {
+                code: "USER_NOT_FOUND",
+                error: "Utilisateur non authentifié",
+                data: null,
+            };
+        }
+
+        const userCode = session.user.user_code;
+        console.log("-->uploadMessageAttachments: User code", userCode);
+        const attachments: Attachment[] = [];
+
+        for (const file of files) {
+            // Structure: Chats/{channelId}/{isUser}/{fichier}
+            // channelId = request_code, isUser = user_code, fichier = nom du fichier
+            const filePath = `Chats/${request_code}/${userCode}/${file.name}`;
+            console.log("-->uploadMessageAttachments: Uploading file", { 
+                fileName: file.name, 
+                filePath,
+                fileSize: file.size,
+                fileType: file.type
+            });
+
+            const uploadResult = await uploadFile(file, filePath);
+            console.log("-->uploadMessageAttachments: Upload result", { 
+                error: uploadResult.error, 
+                code: uploadResult.code,
+                filePath: uploadResult.filePath
+            });
+            
+            if (uploadResult.error) {
+                console.log("-->uploadMessageAttachments.error: Upload failed", uploadResult);
+                return {
+                    code: uploadResult.code ?? "UPLOAD_ERROR",
+                    error: `Erreur lors du téléversement du fichier ${file.name}: ${uploadResult.error}`,
+                    data: null,
+                };
+            }
+
+            const fileUrl = process.env.CLOUDFLARE_FILE_BASE_URL + '/' + uploadResult.filePath!;
+            console.log("-->uploadMessageAttachments: File URL", fileUrl);
+
+            attachments.push({
+                file_name: file.name,
+                file_url: fileUrl,
+            });
+        }
+
+        console.log("-->uploadMessageAttachments.success", { attachmentsCount: attachments.length });
+        return {
+            code: "success",
+            error: null,
+            data: attachments,
+        };
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.uploadMessageAttachments.error", error);
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
 
 export async function searchStudentByMatricule(matricule: string) {
     try {
@@ -174,3 +320,555 @@ export async function submitAdmissionRequest(formData: CreateApplicantRequest, a
         return errResult;
     }
 }
+
+
+export async function studentSubmitRequest(payload: ISubmitRequestType) {
+    try {
+      const session = await verifySession();
+      const token = session.accessToken;
+  
+      const response = await axios.post(
+        `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests`,
+        { ...payload },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      console.log('-->studentSubmitRequest.result', response.data)
+  
+      return {
+        code: "success" as const,
+        error: null,
+        data: response.data,
+      };
+    } catch (error: unknown) {
+      console.log("-->requestSubmissionActions.studentSubmitRequest.error");
+      const errResult = actionErrorHandler(error);
+      return errResult;
+    }
+}
+
+export async function studentGetListOfRequest() {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+        const response = await axios.get(
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/mine`,
+            {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+            }
+        );
+
+        return {
+            code: "success",
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.getListOfRequest.error");
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+export async function adminGetPendingRequestList() {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+        const response = await axios.get(
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/queue`,
+            {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+            }
+        );
+
+        return {
+            code: "success",
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.adminGetPendingRequestList.error");
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+export async function getRequestDetails(request_code: string) {
+    try {
+        console.log('-->getRequestDetails.request_code', request_code)
+        const session = await verifySession();
+        const token = session.accessToken;
+        const response = await axios.get(
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/${request_code}/details`,
+            {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+            }
+        );
+        console.log('-->getRequestDetails.result', response.data)
+        return {
+            code: "success",
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.getRequestDetails.error");
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+export async function studentEnrichRequest(request_code: string, payload: IEnrichRequestType) {
+    try {
+      const session = await verifySession();
+      const token = session.accessToken;
+  
+      const response = await axios.post(
+        `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/${request_code}/messages`,
+        { ...payload },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+  
+      return {
+        code: "success" as const,
+        error: null,
+        data: response.data,
+      };
+    } catch (error: unknown) {
+      console.log("-->requestSubmissionActions.studentEnrichRequest.error");
+      const errResult = actionErrorHandler(error);
+      return errResult;
+    }
+}
+
+export async function enrichStudentRequest (request_code: string, payload: IEnrichRequestType) {
+    try {
+      const session = await verifySession();
+      const token = session.accessToken;
+  
+      console.log("-->enrichStudentRequest: Sending payload", {
+        request_code,
+        content: payload.content,
+        hasFile: !!payload.file,
+        file: payload.file
+      });
+
+      const requestBody: { content: string; file?: { title: string; content_url: string; type_code: "DOCUMENT" } } = {
+        content: payload.content,
+      };
+
+      // Ajouter le fichier seulement s'il est présent
+      if (payload.file) {
+        requestBody.file = payload.file;
+      }
+
+      const response = await axios.post(
+        `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/conversations/comments/students/request/${request_code}/messages`,
+        requestBody,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+  
+      console.log("-->enrichStudentRequest: Success", response.data);
+      return {
+        code: "success" as const,
+        error: null,
+        data: response.data,
+      };
+    } catch (error: unknown) {
+      console.log("-->requestSubmissionActions.enrichStudentRequest.error", error);
+      const errResult = actionErrorHandler(error);
+      return errResult;
+    }
+}
+
+export async function searchMessages (request_code: string) {
+    try {
+      const session = await verifySession();
+      const token = session.accessToken;
+  
+      const response = await axios.get(
+        `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/conversations/channels/${request_code}/messages/search`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+  
+      return {
+        code: "success" as const,
+        error: null,
+        data: response.data,
+      };
+    } catch (error: unknown) {
+      console.log("-->requestSubmissionActions.searchMessages.error");
+      const errResult = actionErrorHandler(error);
+      return errResult;
+    }
+}
+
+export async function assignATeacherToACourseUnit(request_code: string) {
+    try {
+      const session = await verifySession();
+      
+      const token = session.accessToken;
+      
+      const response = await axios.patch(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/student-requests/${request_code}/assign`,
+        {headers: {Authorization: `Bearer ${token}`}}
+      );
+      
+      
+      return {
+        code: 'success',
+        error: null,
+        data: response.data
+      }
+    } catch (error: unknown) {
+      const errResult = actionErrorHandler(error);
+      return errResult;
+    }
+}
+
+export async function manageRequest(request_code: string, status: "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "RESOLVED" | "REJECTED") {
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+        const response = await axios.patch(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/${request_code}/status`,
+            {
+                "status": status
+            },
+            {headers: {Authorization: `Bearer ${token}`}}
+        );
+        
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.manageRequest.error", error);
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+/* ADMIN */
+
+export async function adminStudentPendingRequests(params: IParamPagination) {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+        const response = await axios.get(
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/queue`,
+            {
+                headers: {
+                Authorization: `Bearer ${token}`,
+                },
+                params: { ...params },
+            }
+        );
+
+        return {
+            code: "success",
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.getListOfRequest.error");
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+export async function adminGetPendingLeaveRequestList(params: IParamPagination) {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+        const response = await axios.get(
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/pending`,
+            {
+                headers: {
+                Authorization: `Bearer ${token}`,
+                },
+                params: { ...params },
+            }
+        );
+
+        return {
+            code: "success",
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.adminGetPendingLeaveRequestList.error");
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+export async function STAFFDashboard() {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+        const response = await axios.get(
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/dashboard/staff`,
+            {
+                headers: {
+                Authorization: `Bearer ${token}`,
+                },
+            }
+        );
+
+        return {
+            code: "success",
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.STAFFDashboard.error");
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+export async function approveLeaveRequest(leave_code: string, comment: string) {
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+        const response = await axios.patch(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/${leave_code}/approve`,
+            {
+                "comment": comment
+            },
+            {headers: {Authorization: `Bearer ${token}`}}
+        );
+        
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+export async function rejectLeaveRequest(leave_code: string, comment: string) {
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+        const response = await axios.patch(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/${leave_code}/reject`,
+            {
+                "comment": comment
+            },
+            {headers: {Authorization: `Bearer ${token}`}}
+        );
+        
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+/* HR */
+
+export async function HRApproveLeaveRequest(leave_code: string, comment: string) {
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+        const response = await axios.patch(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/requests/${leave_code}/hr-approve`,
+            {
+                "comment": comment
+            },
+            {headers: {Authorization: `Bearer ${token}`}}
+        );
+        
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+export async function takeInChargeOfRequest(request_code: string) {
+    try {
+      const session = await verifySession();
+      
+      const token = session.accessToken;
+      
+      const response = await axios.patch(
+        `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/${request_code}/assign`,
+        {},
+        {
+          headers: {Authorization: `Bearer ${token}`},
+        }
+      );
+      
+      
+      return {
+        code: 'success',
+        error: null,
+        data: response.data
+      }
+    } catch (error: unknown) {
+      const errResult = actionErrorHandler(error);
+      return errResult;
+    }
+  }
+
+// STAFF //
+export async function staffGetRequestList(params: IParamPagination) {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+        const response = await axios.get(
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/mine`,
+            {
+                headers: {
+                Authorization: `Bearer ${token}`,
+                },
+                params: { ...params },
+            }
+        );
+
+        return {
+            code: "success",
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.staffGetRequestList.error");
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+export async function staffSendLeaveRequest(payload: ICreateStaffLeaveRequest) {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+    
+        const response = await axios.post(
+          `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests`,
+          { ...payload },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+    
+        return {
+          code: "success" as const,
+          error: null,
+          data: response.data,
+        };
+      } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.staffSendLeaveRequest.error");
+        const errResult = actionErrorHandler(error);
+        return errResult;
+      }
+}
+
+export async function getLeaveRequestDetails(leave_code: string) {
+    try {
+        console.log('-->getLeaveRequestDetails.leave_code', leave_code)
+        const session = await verifySession();
+        const token = session.accessToken;
+        const response = await axios.get(
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/${leave_code}`,
+            {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+            }
+        );
+        console.log('-->getLeaveRequestDetails.result', response.data)
+        return {
+            code: "success",
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.getLeaveRequestDetails.error");
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+
+
+// GENERIC CHAT MESSAGES //
+
+export async function genericChatMessages(request_code: string, payload: IEnrichRequestType, parent_level_code: string) {
+    try {
+      const session = await verifySession();
+      const token = session.accessToken;
+  
+      const response = await axios.post(
+        `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/conversations/comments/channels/${request_code}/messages`,
+        { ...payload },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          params: {
+            parent_level_code: parent_level_code,
+          },
+        }
+      );
+  
+      return {
+        code: "success" as const,
+        error: null,
+        data: response.data,
+      };
+    } catch (error: unknown) {
+      console.log("-->requestSubmissionActions.genericChatMessages.error");
+      const errResult = actionErrorHandler(error);
+      return errResult;
+    }
+}
+
+// /leave-requests/requests/{leave_code}/hr-approve
+// /leave-requests/{leave_code}/reject

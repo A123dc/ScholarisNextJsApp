@@ -1,0 +1,345 @@
+---
+description: "Règles pour l'intégration FullCalendar - planification et événements"
+globs: ["src/components/**/Calendar*.tsx", "src/components/features/planification/**/*.tsx", "src/components/features/exam-planning/**/*.tsx"]
+alwaysApply: false
+---
+
+# FullCalendar - Règles et Patterns
+
+## Librairie
+
+FullCalendar 6.1.15 avec plugins:
+- `@fullcalendar/react`
+- `@fullcalendar/daygrid`
+- `@fullcalendar/timegrid`
+- `@fullcalendar/interaction`
+
+## Pattern Standard d'Intégration
+
+```typescript
+"use client";
+
+import { useState, useCallback, useMemo } from "react";
+import FullCalendar from "@fullcalendar/react";
+import dayGridPlugin from "@fullcalendar/daygrid";
+import timeGridPlugin from "@fullcalendar/timegrid";
+import interactionPlugin from "@fullcalendar/interaction";
+import { EventClickArg, DateSelectArg } from "@fullcalendar/core";
+import frLocale from "@fullcalendar/core/locales/fr";
+
+interface CalendarProps {
+  schedules: IGetSchedule[];
+  onEventClick?: (event: ICalendarEvent) => void;
+  onDateSelect?: (start: Date, end: Date) => void;
+}
+
+export function CalendarPlanification({
+  schedules,
+  onEventClick,
+  onDateSelect
+}: CalendarProps) {
+  // Conversion des données en format FullCalendar
+  const events = useMemo(() =>
+    convertIntoFullCalendarFormat(schedules),
+    [schedules]
+  );
+
+  const handleEventClick = useCallback((info: EventClickArg) => {
+    const { extendedProps } = info.event;
+
+    // Passer l'événement complet au parent
+    onEventClick?.({
+      id: info.event.id,
+      title: info.event.title,
+      start: info.event.start,
+      end: info.event.end,
+      extendedProps
+    });
+  }, [onEventClick]);
+
+  const handleDateSelect = useCallback((selectInfo: DateSelectArg) => {
+    onDateSelect?.(selectInfo.start, selectInfo.end);
+  }, [onDateSelect]);
+
+  return (
+    <FullCalendar
+      plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+      initialView="timeGridWeek"
+      locale={frLocale}
+      headerToolbar={{
+        left: "prev,next today",
+        center: "title",
+        right: "dayGridMonth,timeGridWeek,timeGridDay"
+      }}
+      events={events}
+      eventClick={handleEventClick}
+      selectable={true}
+      select={handleDateSelect}
+      slotMinTime="07:00:00"
+      slotMaxTime="22:00:00"
+      allDaySlot={false}
+      weekends={true}
+      nowIndicator={true}
+      eventDisplay="block"
+      height="auto"
+    />
+  );
+}
+```
+
+## Conversion des Données Backend
+
+### Fonction de Conversion Standard
+
+```typescript
+interface ICalendarEvent {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  backgroundColor?: string;
+  borderColor?: string;
+  textColor?: string;
+  extendedProps: {
+    schedule_code: string;
+    session_code: string;
+    curriculum_code: string;
+    course_unit_code: string;
+    teacher_code: string;
+    classroom_code: string;
+    academic_year_code: string;
+    // Noms pour affichage (optionnel)
+    teacher_name?: string;
+    classroom_name?: string;
+    course_unit_name?: string;
+  };
+}
+
+export function convertIntoFullCalendarFormat(
+  schedules: IGetSchedule[]
+): ICalendarEvent[] {
+  return schedules.map((schedule) => ({
+    id: schedule.schedule_code,
+    title: schedule.course_unit?.course_unit_name || 'Session',
+    start: schedule.start_time,
+    end: schedule.end_time,
+    backgroundColor: getColorForCurriculum(schedule.curriculum_code),
+    borderColor: getColorForCurriculum(schedule.curriculum_code),
+    textColor: '#ffffff',
+    extendedProps: {
+      // CODES - Pour les mises à jour
+      schedule_code: schedule.schedule_code,
+      session_code: schedule.session_code,
+      curriculum_code: schedule.curriculum_code,
+      course_unit_code: schedule.course_unit_code,
+      teacher_code: schedule.teacher_code,
+      classroom_code: schedule.classroom_code,
+      academic_year_code: schedule.academic_year_code,
+      // NOMS - Pour l'affichage (optionnel)
+      teacher_name: schedule.teacher
+        ? `${schedule.teacher.first_name} ${schedule.teacher.last_name}`
+        : undefined,
+      classroom_name: schedule.classroom?.classroom_name,
+      course_unit_name: schedule.course_unit?.course_unit_name,
+    }
+  }));
+}
+
+// Palette de couleurs par curriculum
+const curriculumColors: Record<string, string> = {};
+const colorPalette = [
+  '#3788d8', '#28a745', '#dc3545', '#ffc107',
+  '#17a2b8', '#6f42c1', '#fd7e14', '#20c997'
+];
+
+function getColorForCurriculum(code: string): string {
+  if (!curriculumColors[code]) {
+    const index = Object.keys(curriculumColors).length % colorPalette.length;
+    curriculumColors[code] = colorPalette[index];
+  }
+  return curriculumColors[code];
+}
+```
+
+## Handler d'Événement Click
+
+```typescript
+const [selectedEvent, setSelectedEvent] = useState<ICalendarEvent | null>(null);
+const [openUpdateDialog, setOpenUpdateDialog] = useState(false);
+
+const handleEventClick = useCallback((event: ICalendarEvent) => {
+  setSelectedEvent(event);
+  setOpenUpdateDialog(true);
+}, []);
+
+// Passer à DialogUpdate
+<DialogUpdateSession
+  open={openUpdateDialog}
+  onOpenChange={setOpenUpdateDialog}
+  eventData={selectedEvent}
+  onSave={refreshSchedules}
+/>
+```
+
+## Pattern de Création depuis Sélection
+
+```typescript
+const [newEventDates, setNewEventDates] = useState<{
+  start: Date;
+  end: Date;
+} | null>(null);
+const [openCreateDialog, setOpenCreateDialog] = useState(false);
+
+const handleDateSelect = useCallback((start: Date, end: Date) => {
+  setNewEventDates({ start, end });
+  setOpenCreateDialog(true);
+}, []);
+
+// Pré-remplir le formulaire avec les dates sélectionnées
+<DialogCreateSession
+  open={openCreateDialog}
+  onOpenChange={setOpenCreateDialog}
+  defaultDates={newEventDates}
+  curriculumCode={selectedCurriculum}
+  onSave={refreshSchedules}
+/>
+```
+
+## ExtendedProps - Règle Critique
+
+### TOUJOURS stocker les codes dans extendedProps
+
+```typescript
+// CORRECT
+extendedProps: {
+  schedule_code: schedule.schedule_code,
+  curriculum_code: schedule.curriculum_code,
+  teacher_code: schedule.teacher_code,
+  classroom_code: schedule.classroom_code,
+}
+
+// INCORRECT - Ne jamais utiliser uniquement les noms
+extendedProps: {
+  teacher: "Jean Dupont",  // Non! Impossible de faire une mise à jour
+  classroom: "Salle A101", // Non!
+}
+```
+
+### Utilisation dans DialogUpdate
+
+```typescript
+// Dans le dialog de mise à jour
+useEffect(() => {
+  if (open && eventData) {
+    // Utiliser les CODES depuis extendedProps
+    setValue('curriculum_code', eventData.extendedProps.curriculum_code);
+    setValue('teacher_code', eventData.extendedProps.teacher_code);
+    setValue('classroom_code', eventData.extendedProps.classroom_code);
+
+    // PAS les noms d'affichage
+    // setValue('teacher_code', eventData.title); // NON!
+  }
+}, [open, eventData]);
+```
+
+## Configuration FullCalendar Recommandée
+
+```typescript
+<FullCalendar
+  // Plugins
+  plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+
+  // Vue initiale
+  initialView="timeGridWeek"
+
+  // Locale français
+  locale={frLocale}
+
+  // Toolbar
+  headerToolbar={{
+    left: "prev,next today",
+    center: "title",
+    right: "dayGridMonth,timeGridWeek,timeGridDay"
+  }}
+
+  // Événements
+  events={events}
+  eventClick={handleEventClick}
+  eventContent={renderEventContent} // Optionnel: rendu personnalisé
+
+  // Sélection
+  selectable={true}
+  select={handleDateSelect}
+  selectMirror={true}
+
+  // Plages horaires
+  slotMinTime="07:00:00"
+  slotMaxTime="22:00:00"
+  slotDuration="00:30:00"
+
+  // Options
+  allDaySlot={false}
+  weekends={true}
+  nowIndicator={true}
+  eventDisplay="block"
+
+  // Taille
+  height="auto" // ou "600px"
+  contentHeight="auto"
+
+  // Navigation
+  navLinks={true}
+
+  // Drag & Drop (si besoin)
+  editable={false} // Mettre true pour permettre le déplacement
+  eventDrop={handleEventDrop}
+  eventResize={handleEventResize}
+/>
+```
+
+## Rendu d'Événement Personnalisé
+
+```typescript
+const renderEventContent = (eventInfo: EventContentArg) => {
+  const { extendedProps } = eventInfo.event;
+
+  return (
+    <div className="p-1 overflow-hidden">
+      <div className="font-semibold text-xs truncate">
+        {eventInfo.event.title}
+      </div>
+      <div className="text-xs opacity-80 truncate">
+        {extendedProps.teacher_name}
+      </div>
+      <div className="text-xs opacity-60 truncate">
+        {extendedProps.classroom_name}
+      </div>
+    </div>
+  );
+};
+```
+
+## Règles Obligatoires
+
+1. **TOUJOURS** stocker les codes dans `extendedProps`
+2. **TOUJOURS** utiliser `useMemo` pour la conversion des événements
+3. **TOUJOURS** utiliser `useCallback` pour les handlers
+4. **TOUJOURS** utiliser la locale française
+5. **TOUJOURS** passer le curriculum_code depuis les filtres de page
+6. **JAMAIS** utiliser les valeurs d'affichage pour les mises à jour
+7. **JAMAIS** modifier directement les événements sans passer par le backend
+
+## Skeleton de Chargement
+
+```typescript
+import { CalendarSkeleton } from "@/components/Skeletons/CalendarSkeleton";
+
+{loading ? (
+  <CalendarSkeleton />
+) : (
+  <CalendarPlanification
+    schedules={schedules}
+    onEventClick={handleEventClick}
+  />
+)}
+```

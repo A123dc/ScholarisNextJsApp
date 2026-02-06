@@ -52,6 +52,7 @@ const navItems: NavItem[] = [
       "ADMIN_ACADEMIC",
     ],
   },
+  /*
   {
     icon: <LayoutDashboard className="w-5 h-5" />,
     name: "Requetes dashboard (SUPERVISEUR)",
@@ -61,6 +62,7 @@ const navItems: NavItem[] = [
       "ADMIN_ACADEMIC",
     ],
   },
+  */
   {
     icon: <LayoutDashboard className="w-5 h-5" />,
     name: "Terrains (Cordinator stage)",

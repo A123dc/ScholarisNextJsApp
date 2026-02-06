@@ -5,7 +5,8 @@ import { Loader2 } from "lucide-react"; // Importer une icône pour le chargemen
 import {  IGetSchedule } from "@/types/planificationType";
 import { getCurriculumSchedule, getResourceSchedule, getTeacherSchedule } from "@/actions/planificationAction";
 import { useFactorizedProgramStore } from "@/store/programStore";
-import Calendar, { convertIntoFullCalendarFormat, IFullCalendarEvent } from "@/components/features/planification/Calendar/CalendarPlanification";
+import dynamic from "next/dynamic";
+import { convertIntoFullCalendarFormat, IFullCalendarEvent } from "@/components/features/planification/Calendar/CalendarPlanification";
 import { Label } from "@/components/ui/label";
 import { PLANIFICATION_FILTER } from "@/constant";
 import { PlanificationStatus, Teacher } from "@/types/teacherTypes";
@@ -15,6 +16,16 @@ import { IGetClassroom } from "@/types/classroomType";
 import ContentLayout from "@/layout/ContentLayout";
 import PageHeader from "@/layout/PageHeader";
 import { Combobox } from "@/components/ui/Combobox";
+import { CalendarSkeleton } from "@/components/Skeletons/CalendarSkeleton";
+
+// Dynamic import pour le calendrier (180KB)
+const Calendar = dynamic(
+  () => import("@/components/features/planification/Calendar/CalendarPlanification").then(mod => mod.default),
+  { 
+    loading: () => <CalendarSkeleton />,
+    ssr: false 
+  }
+);
 
 interface FilterItem {
   value: string;
