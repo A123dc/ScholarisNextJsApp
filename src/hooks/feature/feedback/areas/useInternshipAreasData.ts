@@ -1,65 +1,85 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { getInternshipAreasList } from "@/actions/internshipAreasAction";
 import { IGetInternshipAreas } from "@/types/internshipAreaType";
 import { showToast } from "@/components/ui/showToast";
+import { getInternshipAreaDetails } from "@/actions/internshipAreasAction";
+import { IInternshipAreaDetailBody } from "@/types/internshipAreaType";
 
-// Define the UI-specific type that includes the split service
-export interface IInternshipAreaUI extends IGetInternshipAreas {
-  service: string;
-  displayTerrain: string; // The name without the service
+export function useInternshipAreaDetails(locationCode: string) {
+  const [data, setData] = useState<IInternshipAreaDetailBody | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchDetails = useCallback(async () => {
+    if (!locationCode) return;
+    
+    setIsLoading(true);
+    try {
+      const result = await getInternshipAreaDetails(locationCode);
+      
+      if (result.code === "success") {
+        // We set the body directly to state for easier access
+        setData(result.data.body); 
+      } else {
+        setError(result.error || "Erreur");
+      }
+    } catch (err) {
+      setError("Erreur serveur");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [locationCode]);
+
+  useEffect(() => { fetchDetails(); }, [fetchDetails]);
+
+  return { data, isLoading, error, refresh: fetchDetails };
 }
 
-export function useInternshipAreaData() {
-  const [internshipAreas, setInternshipAreas] = useState<IInternshipAreaUI[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+export function useInternshipAreasData() {
+  const [sites, setSites] = useState<IGetInternshipAreas[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   /**
-   * Helper function to split the name string
+   * Simply maps the raw data to ensure it conforms to our IGetInternshipAreas interface.
+   * Since the API and Interface now match, we just return the item.
    */
-  const transformData = useCallback((data: IGetInternshipAreas[]): IInternshipAreaUI[] => {
-    return data.map((item) => {
-      // Split by " - " to separate Terrain and Service
-      const parts = item.name.split(" - ");
-      
-      return {
-        ...item,
-        // If split works, parts[0] is Terrain, parts[1] is Service. 
-        // Otherwise, fallback to the original name.
-        displayTerrain: parts[0] || item.name,
-        service: parts[1] || "Service non spécifié",
-      };
-    });
+  const transformData = useCallback((data: any[]): IGetInternshipAreas[] => {
+    return data.map((item) => ({
+      location: item.location,
+      primary_person: item.primary_person,
+    }));
   }, []);
 
   const fetchData = useCallback(async () => {
-    setLoading(true);
+    setIsLoading(true);
     setError(null);
 
     try {
       const result = await getInternshipAreasList();
-      
+
       if (result.code === "success" && result.data?.body) {
-        // Transform the raw API data into our split UI format
+        // We pass the body array directly to our transform function
         const transformed = transformData(result.data.body);
-        setInternshipAreas(transformed);
+        setSites(transformed);
       } else {
-        const errorMessage = result.error || "Erreur lors de la récupération des terrains";
+        const errorMessage = result.error || "Impossible de charger les terrains de stage";
+        setError(errorMessage);
+        
         showToast({
           variant: "error-solid",
-          message: "Erreur",
+          message: "Erreur de chargement",
           description: errorMessage,
-          position: 'top-center',
+          position: "top-center",
         });
-        setError(errorMessage);
       }
-    } catch (err) {
-      console.error("Hook Error:", err);
-      setError("Une erreur inattendue est survenue");
+    } catch (err: any) {
+      const msg = err.message || "Une erreur inattendue est survenue";
+      setError(msg);
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   }, [transformData]);
 
@@ -67,15 +87,16 @@ export function useInternshipAreaData() {
     fetchData();
   }, [fetchData]);
 
-  const refresh = useCallback(async () => {
-    await fetchData();
+  const refresh = useCallback(() => {
+    return fetchData();
   }, [fetchData]);
 
   return {
-    internshipAreas,
-    setInternshipAreas,
-    loading,
+    sites,
+    setSites,
+    isLoading,
     error,
-    refresh
+    refresh,
   };
 }
+

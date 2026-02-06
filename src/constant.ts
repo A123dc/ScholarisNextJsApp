@@ -512,3 +512,17 @@ export enum REQUEST_TYPES {
 }
 
 export type request_status = "SUBMITTED" | "IN_PROGRESS" | "AWAITING_STUDENT" | "RESOLVED" | "ARCHIVED";
+export enum RelationshipType {
+  EMERGENCY_CONTACT = "EMERGENCY_CONTACT",
+  GUARDIAN = "GUARDIAN",
+  FATHER = "FATHER",
+  MOTHER = "MOTHER",
+  SPOUSE = "SPOUSE",
+}
+export const RelationshipLabels: Record<RelationshipType, string> = {
+  [RelationshipType.EMERGENCY_CONTACT]: "Contact d'urgence",
+  [RelationshipType.GUARDIAN]: "Tuteur / Gardien",
+  [RelationshipType.FATHER]: "Père",
+  [RelationshipType.MOTHER]: "Mère",
+  [RelationshipType.SPOUSE]: "Conjoint(e)",
+};
