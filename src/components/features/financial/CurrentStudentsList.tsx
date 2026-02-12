@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Edit, Eye, Download, Upload } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@bprogress/next/app"; 
 import { IListStudent } from "@/types/staffType";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";

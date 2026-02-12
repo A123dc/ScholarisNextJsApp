@@ -6,7 +6,7 @@ import { cookies } from 'next/headers'
 const routeRoles: Record<string, string[]> = {
   'STUDENT': ['/dashboard/student', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/dashboard/feedback', '/dashboard/student/requests'],
   'TEACHER': ['/dashboard/teacher', '/dashboard/support', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/dashboard/requests'],
-  'ADMIN_SUPER': ['/dashboard/admin', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/feedback-system'],
+  'ADMIN_SUPER': ['/dashboard/admin', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/feedback-system', '/dashboard/admin/vacancy'],
   'ADMIN_ACADEMIC': ['/dashboard/admin', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/dashboard/feedback-system'],
   'FINANCE': ['/dashboard/admin', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/dashboard/feedback-system'],
 };

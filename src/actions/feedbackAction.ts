@@ -158,18 +158,6 @@ export async function createFeedbackForm(formData: ICreateFeedbackForm) {
       { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
     );
 
-    // console.log('-->createFeedbackForm', formData);
-
-    // // Simulation d'un délai réseau
-    // await new Promise(resolve => setTimeout(resolve, 500));
-
-    // const newForm: FeedbackForm = {
-    //   ...formData,
-    //   id: Date.now().toString(),
-    //   createdAt: new Date(),
-    //   status: 'draft'
-    // };
-
     return {
       code: 'success' as const,
       error: null,

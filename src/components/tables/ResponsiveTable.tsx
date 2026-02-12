@@ -112,7 +112,9 @@ export const ResponsiveTable = <T extends Record<string, any>>({
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string>>({});
-  const [pageSize, setPageSize] = useState(paginate ?? 20);
+  // La pagination est toujours active avec une valeur par défaut de 20 si paginate n'est pas défini
+  const defaultPageSize = paginate ?? 20;
+  const [pageSize, setPageSize] = useState(defaultPageSize);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
@@ -164,14 +166,13 @@ export const ResponsiveTable = <T extends Record<string, any>>({
     }, 200);
   };
 
-  const effectivePageSize = paginate ? pageSize : undefined;
-
-  const startIndex = paginate && effectivePageSize ? (page - 1) * effectivePageSize : 0;
-  const endIndex = paginate && effectivePageSize ? startIndex + effectivePageSize : filteredData.length;
+  // La pagination est toujours active
+  const startIndex = (page - 1) * pageSize;
+  const endIndex = startIndex + pageSize;
   const paginatedData = filteredData.slice(startIndex, endIndex);
-  const totalPages = paginate && effectivePageSize ? Math.max(1, Math.ceil(filteredData.length / effectivePageSize)) : 1;
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
 
-  const skeletonCount = paginate && effectivePageSize ? effectivePageSize : 5;
+  const skeletonCount = pageSize;
 
   const anyFilterActive = Object.values(selectedFilters).some((v) => v && v !== "");
 
@@ -466,7 +467,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                   {columns.map((col) => (
                     <td
                       key={uuidv4()}
-                      className="px-6 py-4 text-gray-800 dark:text-gray-200"
+                      className="px-6 py-2 text-gray-800 dark:text-gray-200"
                     >
                       {col.render ? col.render(getValueByKey(row, col.key), row) : getValueByKey(row, col.key)}
                     </td>
@@ -476,81 +477,176 @@ export const ResponsiveTable = <T extends Record<string, any>>({
             )}
           </tbody>
         </table>
-      </div>
 
-      {/* Pagination */}
-      {!isLoading && paginate && totalPages > 1 && (
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-2">
-          {/* Sélecteur de taille de page */}
-          <div className="flex items-center justify-center md:justify-start gap-2">
-            <span className="text-xs md:text-sm text-gray-700 dark:text-gray-300">
-              {locale === "fr" ? "Éléments par page :" : "Items per page:"}
-            </span>
-            <select
-              value={pageSize}
-              onChange={(e) => {
-                const newSize = Number(e.target.value);
-                setPageSize(newSize);
-                setPage(1);
-              }}
-              className="h-9 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-xs md:text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              {[10, 20, 50, 100].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Contrôles de pagination */}
-          <div className="flex items-center justify-center gap-3">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => handlePageChange(Math.max(page - 1, 1))}
-              disabled={page === 1 || isTransitioning}
-              className="px-3 md:px-4 h-9 md:h-10 border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-all disabled:opacity-50"
-            >
-              {locale === "fr" ? "Précédent" : "Previous"}
-            </Button>
-
-            {/* Sélecteur de page */}
-            <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
-              <span className="text-xs text-gray-700 dark:text-gray-200">
-                {locale === "fr" ? "Page" : "Page"}
+        {/* Pagination - Intégrée au tableau */}
+        {!isLoading && (
+          <div className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 border-t border-gray-200 dark:border-gray-700">
+            <div className="flex flex-row items-center gap-4 px-6 py-3">
+            {/* Sélecteur de taille de page - À gauche */}
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <span className="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                {locale === "fr" ? "Par page" : "Per page"}
               </span>
               <select
-                value={page}
-                onChange={(e) => handlePageChange(Number(e.target.value))}
-                className="h-8 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-xs text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={pageSize}
+                onChange={(e) => {
+                  const newSize = Number(e.target.value);
+                  setPageSize(newSize);
+                  setPage(1);
+                }}
+                className="h-8 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2.5 text-xs text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
               >
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                  <option key={p} value={p}>
-                    {p}
+                {[10, 20, 50, 100].map((size) => (
+                  <option key={size} value={size}>
+                    {size}
                   </option>
                 ))}
               </select>
-              <span className="text-xs text-gray-700 dark:text-gray-200">
-                {locale === "fr" ? `sur ${totalPages}` : `of ${totalPages}`}
+            </div>
+
+            {/* Informations sur les résultats - Au centre */}
+            <div className="flex items-center justify-center flex-1 text-xs text-gray-600 dark:text-gray-400">
+              <span className="font-medium text-gray-700 dark:text-gray-300">
+                {locale === "fr" 
+                  ? `Affichage de ${startIndex + 1} à ${Math.min(endIndex, filteredData.length)} sur ${filteredData.length}`
+                  : `Showing ${startIndex + 1} to ${Math.min(endIndex, filteredData.length)} of ${filteredData.length}`
+                }
               </span>
             </div>
 
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => handlePageChange(Math.min(page + 1, totalPages))}
-              disabled={page === totalPages || isTransitioning}
-              className="px-3 md:px-4 h-9 md:h-10 border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-all disabled:opacity-50"
-            >
-              {locale === "fr" ? "Suivant" : "Next"}
-            </Button>
+            {/* Contrôles de pagination - À droite */}
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => handlePageChange(Math.max(page - 1, 1))}
+                disabled={page === 1 || isTransitioning}
+                className="h-8 px-3 text-xs text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              >
+                {locale === "fr" ? "Précédent" : "Previous"}
+              </Button>
+
+              {/* Sélecteur de page */}
+              <div className="flex items-center gap-2 px-2.5 py-1.5 bg-white dark:bg-gray-800 rounded-md border border-gray-300 dark:border-gray-600">
+                <span className="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                  {locale === "fr" ? "Page" : "Page"}
+                </span>
+                <select
+                  value={page}
+                  onChange={(e) => handlePageChange(Number(e.target.value))}
+                  className="h-6 rounded border-0 bg-transparent px-1.5 text-xs font-semibold text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                >
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+                <span className="text-xs text-gray-500 dark:text-gray-500">
+                  {locale === "fr" ? `sur ${totalPages}` : `of ${totalPages}`}
+                </span>
+              </div>
+
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => handlePageChange(Math.min(page + 1, totalPages))}
+                disabled={page === totalPages || isTransitioning}
+                className="h-8 px-3 text-xs text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              >
+                {locale === "fr" ? "Suivant" : "Next"}
+              </Button>
+            </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Pagination Mobile */}
+      {!isLoading && (
+        <div className="md:hidden bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-4">
+          <div className="flex flex-col gap-3">
+            {/* Sélecteur de taille de page */}
+            <div className="flex items-center justify-center gap-2">
+              <span className="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                {locale === "fr" ? "Éléments par page :" : "Items per page:"}
+              </span>
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  const newSize = Number(e.target.value);
+                  setPageSize(newSize);
+                  setPage(1);
+                }}
+                className="h-9 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-xs text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {[10, 20, 50, 100].map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Informations sur les résultats */}
+            <div className="flex items-center justify-center text-xs text-gray-600 dark:text-gray-400">
+              <span className="font-medium">
+                {locale === "fr" 
+                  ? `Affichage de ${startIndex + 1} à ${Math.min(endIndex, filteredData.length)} sur ${filteredData.length}`
+                  : `Showing ${startIndex + 1} to ${Math.min(endIndex, filteredData.length)} of ${filteredData.length}`
+                }
+              </span>
+            </div>
+
+            {/* Contrôles de pagination */}
+            <div className="flex items-center justify-center gap-3">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handlePageChange(Math.max(page - 1, 1))}
+                disabled={page === 1 || isTransitioning}
+                className="px-4 h-9 border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-all disabled:opacity-50"
+              >
+                {locale === "fr" ? "Précédent" : "Previous"}
+              </Button>
+
+              {/* Sélecteur de page */}
+              <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
+                <span className="text-xs text-gray-700 dark:text-gray-200">
+                  {locale === "fr" ? "Page" : "Page"}
+                </span>
+                <select
+                  value={page}
+                  onChange={(e) => handlePageChange(Number(e.target.value))}
+                  className="h-8 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-xs text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+                <span className="text-xs text-gray-700 dark:text-gray-200">
+                  {locale === "fr" ? `sur ${totalPages}` : `of ${totalPages}`}
+                </span>
+              </div>
+
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handlePageChange(Math.min(page + 1, totalPages))}
+                disabled={page === totalPages || isTransitioning}
+                className="px-4 h-9 border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-all disabled:opacity-50"
+              >
+                {locale === "fr" ? "Suivant" : "Next"}
+              </Button>
+            </div>
           </div>
         </div>
       )}
 
-      {/* ShowMore link */}
-      {!isLoading && showMore && !paginate && (
+      {/* ShowMore link - Affiche seulement si showMore est défini et qu'on n'utilise pas la pagination */}
+      {!isLoading && showMore && (
         <div className="text-center pt-2">
           <a
             href={showMore.url}

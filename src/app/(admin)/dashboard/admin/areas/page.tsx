@@ -1,81 +1,43 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { 
   Building2, Plus, Users, Stethoscope, 
-  FilterIcon, Grid3x3, List 
+  Grid3x3, List 
 } from "lucide-react";
-import { InternshipAreasBodyCards } from "@/components/features/areas/InternshipAreasBodyCards";
-import { InternshipAreasTab } from "@/components/features/areas/InternshipAreasTab"; 
 import { IGetInternshipAreas, ICreateInternshipAreas, IUpdateInternshipAreas } from "@/types/internshipAreaType";
 import { DialogCreateInternshipAreasModal } from "@/components/features/areas/modals/DialogCreateInternshipAreasModal";
-import { Combobox } from "@/components/ui/Combobox";
 import PageHeader from "@/layout/PageHeader";
 import StatCard from "@/components/cards/StatCard";
 import ContentLayout from "@/layout/ContentLayout";
-import { createInternshipSites, deleteInternshipSie, updateInternshipSites } from "@/actions/internshipAreasAction";
+import { createInternshipSites, deleteInternshipSie, updateInternshipSites } from "@/actions/internshipAction";
 import { showToast } from "@/components/ui/showToast";
 import { useInternshipAreasData } from "@/hooks/feature/feedback/areas/useInternshipAreasData";
-import { useFactorizedProgramStore } from "@/store/programStore";
+import { InternshipAreasCardsView } from "@/components/features/areas/InternshipAreasCardsView";
+import { InternshipAreasTableView } from "@/components/features/areas/InternshipAreasTableView";
+import { IAddContactPayload, IAddExistingContact } from "@/types/internshipAreaType";
+import { addExistingInternshipContact, addInternshipContact } from "@/actions/internshipAction";
+import { DialogAddContactModal } from "@/components/features/areas/modals/DialogAddContactModal";
+import { DialogAddExistingContactModal } from "@/components/features/areas/modals/DialogAddExistingContactModal";
+import { DialogUpdateInternshipAreasModal } from "@/components/features/areas/modals/DialogUpdateInternshipAreasModal";
 
 export default function InternshipSitesManagement() {
-  const { sites, setSites, isLoading, refresh } = useInternshipAreasData();
-
-  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
-  const [createDialog, setCreateDialog] = useState(false);
-  const [filterHospital, setFilterHospital] = useState("Tous");
-  const [filterSpecialty, setFilterSpecialty] = useState("Tous");
-
-  const { factorizedPrograms, fetchPrograms, loading: programsLoading } = useFactorizedProgramStore();
-
-  // Debugging nested data
-  useEffect(() => {
-    if (sites.length > 0) {
-      console.log("FRONTEND SITES DATA:", sites);
-    }
-  }, [sites]);
-
-  useEffect(() => {
-    if (factorizedPrograms.length === 0) {
-      fetchPrograms();
-    }
-  }, [factorizedPrograms.length, fetchPrograms]);
-
-  // 1. Specialty Options from Store
-  const specialtyOptions = useMemo(() => {
-    const options = factorizedPrograms.map((p) => ({
-      value: p.program.program_code, 
-      label: p.program.program_name, 
-    }));
-    return [{ value: "Tous", label: "Toutes spécialités" }, ...options];
-  }, [factorizedPrograms]);
+  const { sites, setSites, isLoading, refresh, refreshSilent } = useInternshipAreasData();
   
-  // 2. Hospital Filter List (Accessing location.location_name)
-  const uniqueHospitals = useMemo(() => {
-    const names = Array.from(new Set(sites.map((s) => s.location.location_name)));
-    return [
-      { value: "Tous", label: "Tous les terrains" },
-      ...names.map(name => ({ value: name, label: name }))
-    ];
-  }, [sites]);
+  const [viewMode, setViewMode] = useState<"grid" | "table">("table");
+  const [createDialog, setCreateDialog] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
 
-  // 3. Filtering Logic (Nested properties)
-  const filteredSites = useMemo(() => {
-    return sites.filter((site) => {
-      // Access nested location_name
-      const matchHospital = filterHospital === "Tous" || site.location.location_name === filterHospital;
-      
-      const selectedProgram = factorizedPrograms.find(p => p.program.program_code === filterSpecialty);
-      // Checking if the location name or notes contain the specialty name as a fallback
-      const matchSpecialty = filterSpecialty === "Tous" || 
-        site.location.location_name.toLowerCase().includes(selectedProgram?.program.program_name.toLowerCase() || ""); 
-      
-      return matchHospital && matchSpecialty;
-    });
-  }, [sites, filterHospital, filterSpecialty, factorizedPrograms]);
+  // Modals state
+  const [selectedSite, setSelectedSite] = useState<IGetInternshipAreas | null>(null);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [isAddContactModalOpen, setIsAddContactModalOpen] = useState(false);
+  const [isAddExistingContactModalOpen, setIsAddExistingContactModalOpen] = useState(false);
+  const [selectedPerson, setSelectedPerson] = useState<{person_code: string, name: string} | null>(null);
 
-  // 4. Stats Logic (Nested properties)
+  // Stats Logic (Nested properties)
   const stats = useMemo(() => {
     return {
       total: sites.length,
@@ -85,22 +47,66 @@ export default function InternshipSitesManagement() {
   }, [sites]);
 
   const handleSave = async (formData: Partial<ICreateInternshipAreas>): Promise<boolean> => {
+    setIsCreating(true);
+    try {
     const result = await createInternshipSites(formData);
     if (result.code === "success") {
-      showToast({ variant: "success-solid", message: 'Succès', description: 'Terrain créé.', position: 'top-center' });
-      refresh();
+        showToast({ variant: "success-solid", message: 'Succès', description: 'Terrain créé.', position: 'top-center' });
+        // Refresh silencieux sans afficher le loading
+        await refreshSilent();
+        setIsCreating(false);
       return true;
+    } else {
+      showToast({
+        variant: "error-solid",
+        message: 'Erreur',
+          description: result.error || 'Impossible de créer le terrain.', 
+          position: 'top-center' 
+        });
+        setIsCreating(false);
+        return false;
+      }
+    } catch {
+      showToast({ 
+        variant: "error-solid", 
+        message: 'Erreur', 
+        description: 'Une erreur est survenue lors de la création.', 
+        position: 'top-center' 
+      });
+      setIsCreating(false);
+      return false;
     }
-    return false;
   };
 
   const handleUpdateInternshipArea = async (data: IUpdateInternshipAreas, id: string) => {
-    const result = await updateInternshipSites(data, id);
-    if (result.code === "success") {
-      showToast({ variant: "success-solid", message: 'Mis à jour', description: 'Le terrain a été modifié.', position: 'top-center' });
-      await refresh(); 
-    } else {
-      await refresh(); 
+    setIsUpdating(true);
+    try {
+      const result = await updateInternshipSites(data, id);
+  if (result.code === "success") {
+        showToast({ variant: "success-solid", message: 'Mis à jour', description: 'Le terrain a été modifié.', position: 'top-center' });
+        // Refresh silencieux sans afficher le loading
+        await refreshSilent();
+        setIsUpdating(false);
+        return true;
+      } else {
+    showToast({
+          variant: "error-solid", 
+          message: 'Erreur', 
+          description: result.error || 'Impossible de mettre à jour le terrain.', 
+          position: 'top-center' 
+        });
+        setIsUpdating(false);
+        return false;
+      }
+    } catch {
+    showToast({
+      variant: "error-solid",
+      message: 'Erreur',
+        description: 'Une erreur est survenue lors de la mise à jour.', 
+        position: 'top-center' 
+      });
+      setIsUpdating(false);
+      return false;
     }
   };
 
@@ -108,70 +114,173 @@ export default function InternshipSitesManagement() {
     const result = await deleteInternshipSie(id);
     if (result.code === 'success') {
       showToast({ variant: "success-solid", message: 'Supprimé', description: "Terrain supprimé.", position: 'top-center' });
+      refresh();
     }
   };
 
-  return (
+  const handleAddContactSave = async (code: string, data: IAddContactPayload) => {
+    const result = await addInternshipContact(code, data);
+    if (result.code === "success") {
+      showToast({ variant: "success-solid", message: 'Succès', description: 'Contact ajouté.', position: 'top-center' });
+      refresh();
+    return true;
+    } else {
+      showToast({ variant: "error-solid", message: 'Échec', description: 'Échec de la création du Contact.', position: 'top-center' });
+      return false;
+    }
+  };
+
+  const handleAddExistingContactSave = async (code: string, data: IAddExistingContact) => {
+    const result = await addExistingInternshipContact(code, data);
+    if (result.code === "success") {
+      showToast({ variant: "success-solid", message: 'Succès', description: 'Contact lié avec succès.' });
+      refresh();
+      return true;
+    } else {
+      showToast({ variant: "error-solid", message: 'Erreur', description: 'Impossible de lier ce contact.' });
+      return false;
+    }
+  };
+
+  const handleUpdateSubmit = async (updatedData: IUpdateInternshipAreas) => {
+    const targetId = updatedData.location_code;
+    if (!targetId) return;
+    const success = await handleUpdateInternshipArea(updatedData, targetId);
+    if (success) {
+      setIsUpdateModalOpen(false);
+      setSelectedSite(null);
+    }
+  };
+
+        return (
     <div className="min-h-screen">
       <PageHeader title="Gestion des Terrains" description="Suivi des sites de stage" Icon={Building2}>
         <Button size="lg" className="gap-2 w-full sm:w-auto" variant="info" onClick={() => setCreateDialog(true)}>
           <Plus className="h-5 w-5" /> Nouveau terrain
-        </Button>
+              </Button>
       </PageHeader>
 
-      <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-6">
+      <div className="mx-auto p-4 md:p-6 space-y-6">
+        {/* Stats Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
           <StatCard title="Total" value={stats.total} icon={Building2} variant="info" compact />
           <StatCard title="Actifs" value={stats.active} icon={Stethoscope} variant="success" compact />
-          <StatCard title="Capacité" value={stats.totalCapacity} icon={Users} variant="purple" compact />
-        </div>
+          <StatCard title="Capacité" value={stats.totalCapacity} icon={Users} variant="neutral" compact />
+              </div>
 
+        {/* Single ContentLayout with view toggle */}
         <ContentLayout
-          title="Filtres"
-          icon={<FilterIcon className="h-6 w-6" />}
+          title="Terrains de Stage"
+          description="Gérez et visualisez tous les terrains de stage"
+          icon={<Building2 className="h-6 w-6 text-gray-600" />}
           actions={
-            <div className="flex items-center gap-2 border rounded-lg p-1 bg-white">
-              <Button variant={viewMode === "grid" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("grid")} className="h-8 w-10 p-0">
-                <Grid3x3 className="w-4 h-4" />
-              </Button>
-              <Button variant={viewMode === "table" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("table")} className="h-8 w-10 p-0">
-                <List className="w-4 h-4" />
-              </Button>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 border rounded-lg p-1 bg-white">
+                <Button
+                  variant={viewMode === "grid" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setViewMode("grid")}
+                  className="h-8 w-10 p-0"
+                >
+                  <Grid3x3 className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant={viewMode === "table" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setViewMode("table")}
+                  className="h-8 w-10 p-0"
+                >
+                  <List className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
           }
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Combobox options={uniqueHospitals} value={filterHospital} onChange={setFilterHospital} />
-            {/* <Combobox options={specialtyOptions} value={filterSpecialty} onChange={setFilterSpecialty} disabled={programsLoading} /> */}
-          </div>
+          {/* Content: Cards or Table */}
+          {viewMode === "grid" ? (
+            <InternshipAreasCardsView
+              sites={sites}
+              setSites={setSites}
+              onViewAssignments={(s) => console.log(s)}
+              onEdit={handleUpdateInternshipArea}
+              onDelete={handleDeleteInternshipArea}
+              isLoading={isLoading}
+            />
+          ) : (
+            <InternshipAreasTableView
+              sites={sites}
+              onEdit={(site) => {
+                              setSelectedSite(site);
+                setIsUpdateModalOpen(true);
+              }}
+              onView={(site) => console.log("Viewing site:", site)}
+              onDelete={handleDeleteInternshipArea}
+              onAddContact={(site) => {
+                setSelectedSite(site);
+                setIsAddContactModalOpen(true);
+              }}
+              onAddExistingContact={(site) => {
+                setSelectedSite(site);
+                if (site.primary_person) {
+                  setSelectedPerson({
+                    person_code: site.primary_person.person_code,
+                    name: `${site.primary_person.first_name} ${site.primary_person.last_name}`,
+                  });
+                }
+                setIsAddExistingContactModalOpen(true);
+              }}
+              isLoading={isLoading}
+            />
+          )}
         </ContentLayout>
 
-        {viewMode === "grid" ? (
-          <InternshipAreasBodyCards
-            sites={filteredSites} 
-            setSites={setSites}
-            onViewAssignments={(s) => console.log(s)}
-            onEdit={handleUpdateInternshipArea}
-            // onToggleStatus={handleToggleStatus}
-            isLoading={isLoading}
-            onDelete={handleDeleteInternshipArea}
-          />
-        ) : (
-          <InternshipAreasTab
-            sites={filteredSites}
-            setSites={setSites}
-            isLoading={isLoading}
-            onEdit={handleUpdateInternshipArea}
-            onView={(site) => console.log("Viewing site:", site)}
-            // onToggleStatus={handleToggleStatus}
-            onDelete={handleDeleteInternshipArea}
-          />
-        )}
-
+        {/* Modals */}
         <DialogCreateInternshipAreasModal 
           isOpen={createDialog} 
-          onClose={() => setCreateDialog(false)} 
-          onSave={handleSave} 
+          onClose={() => {
+            if (!isCreating) {
+              setCreateDialog(false);
+            }
+          }} 
+          onSave={handleSave}
+          isCreating={isCreating}
+        />
+
+        <DialogUpdateInternshipAreasModal
+          isOpen={isUpdateModalOpen}
+          onClose={() => {
+            if (!isUpdating) {
+              setIsUpdateModalOpen(false);
+              setSelectedSite(null);
+            }
+          }}
+          site={selectedSite}
+          onUpdate={handleUpdateSubmit}
+          isUpdating={isUpdating}
+        />
+
+        <DialogAddContactModal
+          isOpen={isAddContactModalOpen}
+          onClose={() => {
+            setIsAddContactModalOpen(false);
+            setSelectedSite(null);
+          }}
+          locationCode={selectedSite?.location.location_code || ""}
+          locationName={selectedSite?.location.location_name || ""}
+          onSave={handleAddContactSave}
+        />
+
+        <DialogAddExistingContactModal
+          isOpen={isAddExistingContactModalOpen}
+          onClose={() => {
+            setIsAddExistingContactModalOpen(false);
+                  setSelectedSite(null);
+            setSelectedPerson(null);
+          }}
+          locationCode={selectedSite?.location.location_code || ""}
+          locationName={selectedSite?.location.location_name || ""}
+          personCode={selectedPerson?.person_code || ""}
+          onSave={handleAddExistingContactSave}
         />
       </div>
     </div>

@@ -47,7 +47,7 @@ import {
   Award,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@bprogress/next/app"; 
 
 // ============================================================================
 // TYPES

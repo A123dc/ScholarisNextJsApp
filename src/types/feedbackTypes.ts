@@ -74,7 +74,7 @@ export interface IGetFeedbackForm {
 export interface ICreateFeedbackForm {
   title: string;
   description: string;
-  target_level_code: string; // ex: 'COURSE_UNIT'
+  target_level_code: 'INTERNSHIPS' | 'COURSE_UNIT' | 'SESSION' | 'COURSE' | 'PROGRAM' | 'OTHER' | string; // ex: 'COURSE_UNIT'
   is_default: boolean;
   questions: IAddQuestionsToForm[];
 }

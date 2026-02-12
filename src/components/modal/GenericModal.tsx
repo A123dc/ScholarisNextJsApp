@@ -1,9 +1,11 @@
 'use client'
-import React from "react";
+import React, { useState, useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 const Dialog = DialogPrimitive.Root;
 const DialogPortal = DialogPrimitive.Portal;
@@ -92,13 +94,17 @@ interface GenericModalProps {
   description?: string;
   children: React.ReactNode;
   onCancel?: () => void;
-  onConfirm?: (e: React.MouseEvent<HTMLButtonElement>) => void | Promise<void>;
+  onConfirm?: (comment?: string) => void | Promise<void>;
   confirmText?: React.ReactNode;
   cancelText?: string;
   size?: string;
   titleClassName?: string;
   confirmButtonClassName?: string;
   cancelButtonClassName?: string;
+  enableComment?: boolean;
+  commentLabel?: string;
+  commentPlaceholder?: string;
+  commentRequired?: boolean;
 }
 
 const GenericModal: React.FC<GenericModalProps> = ({
@@ -115,7 +121,28 @@ const GenericModal: React.FC<GenericModalProps> = ({
   titleClassName = "",
   confirmButtonClassName = "",
   cancelButtonClassName = "",
+  enableComment = false,
+  commentLabel = "Commentaire",
+  commentPlaceholder = "Ajoutez un commentaire (optionnel)...",
+  commentRequired = false,
 }) => {
+  const [comment, setComment] = useState("");
+
+  // Reset comment when modal closes
+  useEffect(() => {
+    if (!open) {
+      setComment("");
+    }
+  }, [open]);
+
+  const handleConfirm = () => {
+    if (onConfirm) {
+      onConfirm(comment.trim() || undefined);
+    }
+  };
+
+  const canConfirm = !enableComment || !commentRequired || comment.trim().length > 0;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={size}>
@@ -136,6 +163,22 @@ const GenericModal: React.FC<GenericModalProps> = ({
           {children}
         </div>
 
+        {enableComment && (
+          <div className="space-y-2 mt-4">
+            <Label htmlFor="modal-comment" className="text-sm font-medium">
+              {commentLabel} {commentRequired && <span className="text-red-500">*</span>}
+            </Label>
+            <Textarea
+              id="modal-comment"
+              placeholder={commentPlaceholder}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              rows={3}
+              className="resize-none"
+            />
+          </div>
+        )}
+
         <div className="mt-4 w-full h-px bg-border" aria-hidden="true" />
         
         <div className="flex justify-end gap-2">
@@ -151,7 +194,8 @@ const GenericModal: React.FC<GenericModalProps> = ({
             <Button
               type="button"
               variant="default"
-              onClick={onConfirm}
+              onClick={handleConfirm}
+              disabled={!canConfirm}
               className={cn(
                 'bg-primary text-primary-foreground hover:bg-primary/90',
                 confirmButtonClassName

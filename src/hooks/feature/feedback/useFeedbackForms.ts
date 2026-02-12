@@ -39,7 +39,7 @@ export function useFeedbackForms() {
 
       if (result.code === 'success' && result.data) {
         console.log('Loaded forms:', result.data.body);
-        setFormsList(result.data.body);
+        setFormsList(result.data.body.forms);
       } else {
         setError(result.error || 'Erreur lors du chargement des formulaires');
         showToast({

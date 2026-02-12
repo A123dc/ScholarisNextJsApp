@@ -8,7 +8,7 @@ import { DialogUpdateInternshipAreasModal } from "./modals/DialogUpdateInternshi
 import { InternshipAreaCard } from "./InternshipAreasCards";
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import { showToast } from "@/components/ui/showToast";
-import { addExistingInternshipContact, addInternshipContact } from "@/actions/internshipAreasAction";
+import { addExistingInternshipContact, addInternshipContact } from "@/actions/internshipAction";
 import { DialogAddContactModal } from "./modals/DialogAddContactModal";
 import { DialogAddExistingContactModal } from "./modals/DialogAddExistingContactModal";
 
@@ -91,17 +91,13 @@ const handleAddContactClick = (site: IGetInternshipAreas) => {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleUpdateSubmit = (updatedData: IUpdateInternshipAreas) => {
-  // 1. Identify the record code
-  // We use updatedData.location_code (or site.location.location_code)
+  const handleUpdateSubmit = async (updatedData: IUpdateInternshipAreas) => {
   const targetId = updatedData.location_code;
 
   if (!targetId) return;
 
-  // 2. Trigger the API action (Parent call)
   onEdit(updatedData, targetId);
 
-  // 3. Perform Optimistic UI Update
   setSites((prevSites) =>
     prevSites.map((s) => {
       if (s.location.location_code === targetId) {

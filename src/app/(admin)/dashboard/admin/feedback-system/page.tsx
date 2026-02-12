@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PageHeader from '@/layout/PageHeader';
 import { UIQuestion } from '@/lib/feedbackTransformers';
-import { useRouter } from 'next/navigation';
+import { useRouter } from "@bprogress/next/app"; 
 
 // Import custom hooks
 import { useFeedbackForms } from '@/hooks/feature/feedback/useFeedbackForms';

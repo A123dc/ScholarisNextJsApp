@@ -511,7 +511,7 @@ export enum REQUEST_TYPES {
   TECH_ACCESS_ISSUE = "Technical Access Issue",
 }
 
-export type request_status = "SUBMITTED" | "IN_PROGRESS" | "AWAITING_STUDENT" | "RESOLVED" | "ARCHIVED";
+export type request_status = "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "RESOLVED" | "REJECTED";
 export enum RelationshipType {
   EMERGENCY_CONTACT = "EMERGENCY_CONTACT",
   GUARDIAN = "GUARDIAN",

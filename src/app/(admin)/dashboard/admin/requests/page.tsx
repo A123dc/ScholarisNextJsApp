@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@bprogress/next/app"; 
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,7 +32,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -49,8 +48,6 @@ import {
   Calendar,
   User,
   MoreHorizontal,
-  Plus,
-  Edit,
   UserPlus,
   Plane,
   Archive,
@@ -62,10 +59,13 @@ import PageHeader from "@/layout/PageHeader";
 import StatCard from "@/components/cards/StatCard";
 import { adminStudentPendingRequests, manageRequest, takeInChargeOfRequest } from "@/actions/requestSubmissionActions";
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
+import { DialogCreatePredefinedResponse } from "@/components/features/requests/DialogCreatePredefinedResponse";
+import { DialogUpdatePredefinedResponse } from "@/components/features/requests/DialogUpdatePredefinedResponse";
 import { IAdminGetPendingRequest } from "@/types/requestType";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import ContentLayout from "@/layout/ContentLayout";
+import { request_status } from "@/constant";
 
 // Types
 interface Agent {
@@ -192,7 +192,7 @@ export default function AdminRequestsManagement() {
   const [isChangingStatus, setIsChangingStatus] = useState(false);
   const [pendingStatusChange, setPendingStatusChange] = useState<{
     requestCode: string;
-    status: "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "RESOLVED" | "REJECTED";
+    status: request_status;
     requestSubject?: string;
   } | null>(null);
   const [confirmTakeChargeDialog, setConfirmTakeChargeDialog] = useState(false);
@@ -216,12 +216,6 @@ export default function AdminRequestsManagement() {
     responseType: "custom" as "custom" | "predefined",
     customResponse: "",
     predefinedResponseId: "",
-  });
-
-  const [responseForm, setResponseForm] = useState({
-    title: "",
-    category: "",
-    content: "",
   });
 
   // Charger les requêtes
@@ -453,21 +447,16 @@ export default function AdminRequestsManagement() {
   );
 
   // Créer une réponse prédéfinie
-  const handleCreatePredefinedResponse = () => {
-    if (!responseForm.title || !responseForm.category || !responseForm.content)
-      return;
-
+  const handleCreatePredefinedResponse = async (data: { title: string; category: string; content: string }) => {
     const newResponse: PredefinedResponse = {
       id: String(predefinedResponses.length + 1),
-      title: responseForm.title,
-      category: responseForm.category,
-      content: responseForm.content,
+      title: data.title,
+      category: data.category,
+      content: data.content,
       createdAt: new Date().toISOString(),
     };
 
     setPredefinedResponses([newResponse, ...predefinedResponses]);
-    setCreateResponseDialog(false);
-    setResponseForm({ title: "", category: "", content: "" });
     showToast({
         variant: "success-solid",
         message: "Réponse créée",
@@ -477,31 +466,21 @@ export default function AdminRequestsManagement() {
   };
 
   // Modifier une réponse prédéfinie
-  const handleUpdatePredefinedResponse = () => {
-    if (
-      !selectedResponse ||
-      !responseForm.title ||
-      !responseForm.category ||
-      !responseForm.content
-    )
-      return;
-
+  const handleUpdatePredefinedResponse = async (id: string, data: { title: string; category: string; content: string }) => {
     setPredefinedResponses((prev) =>
       prev.map((r) =>
-        r.id === selectedResponse.id
+        r.id === id
           ? {
               ...r,
-              title: responseForm.title,
-              category: responseForm.category,
-              content: responseForm.content,
+              title: data.title,
+              category: data.category,
+              content: data.content,
             }
           : r
       )
     );
 
-    setEditResponseDialog(false);
     setSelectedResponse(null);
-    setResponseForm({ title: "", category: "", content: "" });
     showToast({
         variant: "success-solid",
         message: "Réponse modifiée",
@@ -1229,212 +1208,26 @@ export default function AdminRequestsManagement() {
       </Dialog>
 
       {/* Dialog: Créer une réponse prédéfinie */}
-      <Dialog
+      <DialogCreatePredefinedResponse
         open={createResponseDialog}
         onOpenChange={setCreateResponseDialog}
-      >
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl">
-              <Plus className="w-6 h-6 text-blue-600" />
-              Créer une réponse prédéfinie
-            </DialogTitle>
-            <DialogDescription>
-              Ajoutez une nouvelle réponse prédéfinie à votre bibliothèque
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-5 py-4">
-            {/* Titre */}
-            <div className="space-y-2">
-              <Label htmlFor="responseTitle" className="text-sm font-semibold">
-                Titre de la réponse *
-              </Label>
-              <Input
-                id="responseTitle"
-                placeholder="Ex: Relevé de notes disponible"
-                value={responseForm.title}
-                onChange={(e) =>
-                  setResponseForm({ ...responseForm, title: e.target.value })
-                }
-                className="h-11"
-              />
-            </div>
-
-            {/* Catégorie */}
-            <div className="space-y-2">
-              <Label htmlFor="responseCategory" className="text-sm font-semibold">
-                Catégorie *
-              </Label>
-              <Select
-                value={responseForm.category}
-                onValueChange={(value) =>
-                  setResponseForm({ ...responseForm, category: value })
-                }
-              >
-                <SelectTrigger id="responseCategory" className="h-11">
-                  <SelectValue placeholder="Sélectionnez une catégorie" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat} value={cat}>
-                      {cat}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Contenu */}
-            <div className="space-y-2">
-              <Label htmlFor="responseContent" className="text-sm font-semibold">
-                Contenu de la réponse *
-              </Label>
-              <Textarea
-                id="responseContent"
-                placeholder="Rédigez le contenu de votre réponse prédéfinie..."
-                value={responseForm.content}
-                onChange={(e) =>
-                  setResponseForm({
-                    ...responseForm,
-                    content: e.target.value,
-                  })
-                }
-                rows={6}
-                className="resize-none"
-              />
-            </div>
-          </div>
-
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setCreateResponseDialog(false);
-                setResponseForm({ title: "", category: "", content: "" });
-              }}
-              className="w-full sm:w-auto"
-            >
-              Annuler
-            </Button>
-            <Button
-              onClick={handleCreatePredefinedResponse}
-              disabled={
-                !responseForm.title ||
-                !responseForm.category ||
-                !responseForm.content
-              }
-              className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Créer
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        categories={categories}
+        onCreate={handleCreatePredefinedResponse}
+      />
 
       {/* Dialog: Modifier une réponse prédéfinie */}
-      <Dialog open={editResponseDialog} onOpenChange={setEditResponseDialog}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl">
-              <Edit className="w-6 h-6 text-blue-600" />
-              Modifier la réponse prédéfinie
-            </DialogTitle>
-            <DialogDescription>
-              Modifiez le contenu de cette réponse prédéfinie
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-5 py-4">
-            {/* Titre */}
-            <div className="space-y-2">
-              <Label htmlFor="editTitle" className="text-sm font-semibold">
-                Titre de la réponse *
-              </Label>
-              <Input
-                id="editTitle"
-                placeholder="Ex: Relevé de notes disponible"
-                value={responseForm.title}
-                onChange={(e) =>
-                  setResponseForm({ ...responseForm, title: e.target.value })
-                }
-                className="h-11"
-              />
-            </div>
-
-            {/* Catégorie */}
-            <div className="space-y-2">
-              <Label htmlFor="editCategory" className="text-sm font-semibold">
-                Catégorie *
-              </Label>
-              <Select
-                value={responseForm.category}
-                onValueChange={(value) =>
-                  setResponseForm({ ...responseForm, category: value })
-                }
-              >
-                <SelectTrigger id="editCategory" className="h-11">
-                  <SelectValue placeholder="Sélectionnez une catégorie" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat} value={cat}>
-                      {cat}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Contenu */}
-            <div className="space-y-2">
-              <Label htmlFor="editContent" className="text-sm font-semibold">
-                Contenu de la réponse *
-              </Label>
-              <Textarea
-                id="editContent"
-                placeholder="Rédigez le contenu de votre réponse prédéfinie..."
-                value={responseForm.content}
-                onChange={(e) =>
-                  setResponseForm({
-                    ...responseForm,
-                    content: e.target.value,
-                  })
-                }
-                rows={6}
-                className="resize-none"
-              />
-            </div>
-          </div>
-
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setEditResponseDialog(false);
-                setSelectedResponse(null);
-                setResponseForm({ title: "", category: "", content: "" });
-              }}
-              className="w-full sm:w-auto"
-            >
-              Annuler
-            </Button>
-            <Button
-              onClick={handleUpdatePredefinedResponse}
-              disabled={
-                !responseForm.title ||
-                !responseForm.category ||
-                !responseForm.content
-              }
-              className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
-            >
-              <Edit className="w-4 h-4 mr-2" />
-              Enregistrer
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <DialogUpdatePredefinedResponse
+        open={editResponseDialog}
+        onOpenChange={(open) => {
+          setEditResponseDialog(open);
+          if (!open) {
+            setSelectedResponse(null);
+          }
+        }}
+        selectedResponse={selectedResponse}
+        categories={categories}
+        onUpdate={handleUpdatePredefinedResponse}
+      />
 
       {/* Dialog: Confirmation de changement de statut */}
       <ConfirmActionDialog

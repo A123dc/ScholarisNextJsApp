@@ -3,39 +3,18 @@
 import { verifySession } from "@/lib/session";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
-import { IActionResponse, IAddContactPayload, IAddExistingContact, ICreateInternshipAreas, ILinkExistingPersonRequest, IUpdateInternshipAreas, IUpdatePrimaryPersonRequest } from "@/types/internshipAreaType";
+import { IAddContactPayload, IAddExistingContact, ICreateInternshipAreas, ILinkExistingPersonRequest, IUpdateInternshipAreas, IUpdatePrimaryPersonRequest } from "@/types/internshipAreaType";
+import { IParamPaginationInternship } from "@/types/requestType";
 
 export async function updateInternshipSites(areas: IUpdateInternshipAreas, id: string) {
+  console.log("--> updateInternshipSites", id);
   try {
     const session = await verifySession();
     const token = session.accessToken;
 
-    // Based on your cURL, the API expects these specific fields in the body.
-    // We only send what's provided to support partial updates.
-    const payload = {
-      location_name: areas.location_name,
-      default_capacity: areas.default_capacity ? Number(areas.default_capacity) : undefined,
-      availability: areas.availability, // "S1 2026" or similar string
-      notes: areas.notes,
-      emails: areas.emails,
-      address: areas.address,
-      is_active: areas.is_active,
-      // If your API also allows updating the primary person via this same endpoint:
-      // primary_person: areas.primary_person 
-    };
-
-    // Remove undefined fields so we don't overwrite data with nulls unintentionally
-    Object.keys(payload).forEach(key => 
-      (payload as any)[key] === undefined && delete (payload as any)[key]
-    );
-
-    console.log("--- OUTGOING UPDATE REQUEST ---");
-    console.log("URL:", `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/partner-locations/${id}`);
-    console.log("BODY:", JSON.stringify(payload, null, 2));
-
     const response = await axios.put(
       `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/partner-locations/${id}`,
-      payload,
+      areas,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -44,18 +23,17 @@ export async function updateInternshipSites(areas: IUpdateInternshipAreas, id: s
       }
     );
 
+    console.log("--> updateInternshipSites.result", response.data);
+
     return {
       code: "success",
       error: null,
       data: response.data,
     };
-  } catch (error: any) {
-    console.error("--> UPDATE_API_ERROR:", error.response?.data || error.message);
-    
-    return {
-      code: "error",
-      error: error.response?.data?.message || "Erreur lors de la mise à jour du terrain."
-    };
+  } catch (error: unknown) {
+    console.log("--> updateInternshipSites.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
   }
 }
 
@@ -88,7 +66,6 @@ export async function getInternshipAreasList() {
 }
 
 export async function createInternshipSites(internshipData: Partial<ICreateInternshipAreas>) {
-    console.log("--> createInternshipSites", internshipData.name);
     try {
         const session = await verifySession();
         const token = session.accessToken;
@@ -138,6 +115,7 @@ export async function deleteInternshipSie (id: string) {
             data: response.data
         }
     } catch (error: unknown) {
+        console.log('-->deleteInternshipSie.error');
         const errResult = actionErrorHandler(error);
         return errResult;
     }
@@ -236,7 +214,7 @@ export async function getInternshipAreaDetails(locationCode: string) {
 export async function updatePrimaryPerson(
   locationCode: string, 
   data: IUpdatePrimaryPersonRequest
-): Promise<IActionResponse> {
+) {
   try {
     const session = await verifySession();
     const token = session.accessToken;
@@ -274,20 +252,17 @@ export async function updatePrimaryPerson(
       error: null,
       data: response.data,
     };
-  } catch (error: any) {
-    console.error("--> PATCH_PRIMARY_PERSON_ERROR:", error.response?.data || error.message);
-    
-    return {
-      code: "error",
-      error: error.response?.data?.message || "Erreur lors du changement du superviseur principal."
-    };
+  } catch (error: unknown) {
+    console.log("--> updatePrimaryPerson.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
   }
 }
 
 export async function linkExistingPrimaryPerson(
   locationCode: string, 
   data: ILinkExistingPersonRequest
-): Promise<IActionResponse> {
+) {
   try {
     const session = await verifySession();
     const token = session.accessToken;
@@ -317,12 +292,40 @@ export async function linkExistingPrimaryPerson(
       error: null,
       data: response.data,
     };
-  } catch (error: any) {
-    console.error("--> LINK_PRIMARY_PERSON_ERROR:", error.response?.data || error.message);
-    
+  } catch (error: unknown) {
+    console.log("--> linkExistingPrimaryPerson.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+
+
+
+
+
+
+
+/* INTERNSHIP CONFIGURATION */
+
+export async function getInternshipFormList(params: IParamPaginationInternship) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+    console.log('@@@URL', `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/feedback/forms`);
+    console.log('@@@token', token);
+    const response = await axios.get(`${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/feedback/forms`, {
+      headers: { Authorization: `Bearer ${token}` },
+      params: { ...params },
+    });
+
     return {
-      code: "error",
-      error: error.response?.data?.message || "Erreur lors de l'assignation du superviseur existant."
+      code: 'success' as const,
+      error: null,
+      data: response.data
     };
+  } catch (error: unknown) {
+    console.error('-->getFeedbackForms.error', error);
+    return actionErrorHandler(error);
   }
 }

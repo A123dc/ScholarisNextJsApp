@@ -5,7 +5,7 @@ import { CreateApplicantRequest, Document } from "@/types/requestSubmissionTypes
 import { uploadFile } from "@/lib/fileUpload";
 import { getExtension } from "@/lib/utils";
 import { verifySession } from "@/lib/session";
-import { IEnrichRequestType, ISubmitRequestType, Attachment, IParamPagination, ICreateStaffLeaveRequest } from "@/types/requestType";
+import { IEnrichRequestType, ISubmitRequestType, Attachment, IParamPagination, ICreateStaffLeaveRequest, IUpdateStaffLeaveRequest } from "@/types/requestType";
 
 export async function uploadRequestAttachments(files: File[], student_number: string) {
     try {
@@ -455,6 +455,35 @@ export async function studentEnrichRequest(request_code: string, payload: IEnric
     }
 }
 
+export async function genericComment(code: string, parent_level_code: string, payload: IEnrichRequestType) {
+    try {
+      const session = await verifySession();
+      const token = session.accessToken;
+  
+      const response = await axios.post(
+        `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/conversations/comments/channels/${code}/messages`,
+        { ...payload },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          params: { parent_level_code: parent_level_code },
+        }
+      );
+  
+      return {
+        code: "success" as const,
+        error: null,
+        data: response.data,
+      };
+    } catch (error: unknown) {
+      console.log("-->requestSubmissionActions.genericComment.error");
+      const errResult = actionErrorHandler(error);
+      return errResult;
+    }
+}
+
 export async function enrichStudentRequest (request_code: string, payload: IEnrichRequestType) {
     try {
       const session = await verifySession();
@@ -607,7 +636,7 @@ export async function adminGetPendingLeaveRequestList(params: IParamPagination) 
         const session = await verifySession();
         const token = session.accessToken;
         const response = await axios.get(
-            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/pending`,
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/search`,
             {
                 headers: {
                 Authorization: `Bearer ${token}`,
@@ -653,7 +682,7 @@ export async function STAFFDashboard() {
     }
 }
 
-export async function approveLeaveRequest(leave_code: string, comment: string) {
+export async function admniApproveLeaveRequest(leave_code: string, comment: string) {
     try {
         const session = await verifySession();
         
@@ -677,6 +706,7 @@ export async function approveLeaveRequest(leave_code: string, comment: string) {
         return errResult;
     }
 }
+
 export async function rejectLeaveRequest(leave_code: string, comment: string) {
     try {
         const session = await verifySession();
@@ -701,6 +731,8 @@ export async function rejectLeaveRequest(leave_code: string, comment: string) {
         return errResult;
     }
 }
+
+
 
 /* HR */
 
@@ -729,6 +761,8 @@ export async function HRApproveLeaveRequest(leave_code: string, comment: string)
     }
 }
 
+
+
 export async function takeInChargeOfRequest(request_code: string) {
     try {
       const session = await verifySession();
@@ -756,7 +790,7 @@ export async function takeInChargeOfRequest(request_code: string) {
   }
 
 // STAFF //
-export async function staffGetRequestList(params: IParamPagination) {
+export async function staffMyGetRequestList(params: IParamPagination) {
     try {
         const session = await verifySession();
         const token = session.accessToken;
@@ -776,12 +810,12 @@ export async function staffGetRequestList(params: IParamPagination) {
             data: response.data,
         };
     } catch (error: unknown) {
-        console.log("-->requestSubmissionActions.staffGetRequestList.error");
+        console.log("-->requestSubmissionActions.staffMyGetRequestList.error");
         const errResult = actionErrorHandler(error);
         return errResult;
     }
 }
-export async function staffSendLeaveRequest(payload: ICreateStaffLeaveRequest) {
+export async function staffSendMyLeaveRequest(payload: ICreateStaffLeaveRequest) {
     try {
         const session = await verifySession();
         const token = session.accessToken;
@@ -803,12 +837,11 @@ export async function staffSendLeaveRequest(payload: ICreateStaffLeaveRequest) {
           data: response.data,
         };
       } catch (error: unknown) {
-        console.log("-->requestSubmissionActions.staffSendLeaveRequest.error");
+        console.log("-->requestSubmissionActions.staffSendMyLeaveRequest.error");
         const errResult = actionErrorHandler(error);
         return errResult;
       }
 }
-
 export async function getLeaveRequestDetails(leave_code: string) {
     try {
         console.log('-->getLeaveRequestDetails.leave_code', leave_code)
@@ -834,7 +867,84 @@ export async function getLeaveRequestDetails(leave_code: string) {
         return errResult;
     }
 }
+export async function staffDeleteMyLeaveRequest(leave_code: string) {
+    try {
+      const session = await verifySession();
+      const token = session.accessToken;
+  
+      const response = await axios.delete(
+        `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/${leave_code}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+  
+      console.log("-->staffDeleteMyLeaveRequest.result", response.data);
+  
+      return {
+        code: "success",
+        error: null,
+        data: response.data,
+      };
+    } catch (error: unknown) {
+      console.log("-->staffDeleteMyLeaveRequest.error");
+      const errResult = actionErrorHandler(error);
+      return errResult;
+    }
+}
+export async function staffUpdateMyLeaveRequest(leave_code: string, formData: IUpdateStaffLeaveRequest) {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+        const response = await axios.put(
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/${leave_code}`,
+            formData,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                },
+            }
+        );
 
+        return {
+            code: "success",
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.staffUpdateMyLeaveRequest.error");
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+export async function staffGetMyLeaveRequestDetails(leave_code: string) {
+    try {
+        console.log('-->staffGetMyLeaveRequestDetails.leave_code', leave_code)
+        const session = await verifySession();
+        const token = session.accessToken;
+        const response = await axios.get(
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/${leave_code}`,
+            {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+            }
+        );
+        console.log('-->staffGetMyLeaveRequestDetails.result', response.data)
+        return {
+            code: "success",
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.log("-->requestSubmissionActions.staffGetMyLeaveRequestDetails.error");
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
 
 
 // GENERIC CHAT MESSAGES //
@@ -870,5 +980,149 @@ export async function genericChatMessages(request_code: string, payload: IEnrich
     }
 }
 
-// /leave-requests/requests/{leave_code}/hr-approve
-// /leave-requests/{leave_code}/reject
+// LEAVE REQUEST MESSAGES //
+
+export async function enrichLeaveRequest(leave_code: string, payload: IEnrichRequestType) {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+    
+        console.log("-->enrichLeaveRequest: Sending payload", {
+            leave_code,
+            content: payload.content,
+            hasFile: !!payload.file,
+            file: payload.file
+        });
+
+        const requestBody: { content: string; file?: { title: string; content_url: string; type_code: "DOCUMENT" } } = {
+            content: payload.content,
+        };
+
+        // Ajouter le fichier seulement s'il est présent
+        if (payload.file) {
+            requestBody.file = payload.file;
+        }
+
+        const response = await axios.post(
+            `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/conversations/comments/leave-request/${leave_code}/messages`,
+            requestBody,
+            {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+            },
+            }
+        );
+    
+        console.log("-->enrichLeaveRequest: Success", response.data);
+        return {
+            code: "success" as const,
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+      console.log("-->requestSubmissionActions.enrichLeaveRequest.error", error);
+      const errResult = actionErrorHandler(error);
+      return errResult;
+    }
+}
+
+export async function searchLeaveMessages(leave_code: string) {
+    try {
+      const session = await verifySession();
+      const token = session.accessToken;
+  
+      const response = await axios.get(
+        `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/conversations/channels/${leave_code}/messages/search`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+  
+      return {
+        code: "success" as const,
+        error: null,
+        data: response.data,
+      };
+    } catch (error: unknown) {
+      console.log("-->requestSubmissionActions.searchLeaveMessages.error");
+      const errResult = actionErrorHandler(error);
+      return errResult;
+    }
+}
+
+export async function uploadLeaveMessageAttachments(files: File[], leave_code: string) {
+    try {
+        console.log("-->uploadLeaveMessageAttachments.start", { 
+            filesCount: files?.length, 
+            leave_code,
+            filesInfo: files?.map(f => ({ name: f.name, size: f.size, type: f.type }))
+        });
+
+        if (!leave_code) {
+            console.log("-->uploadLeaveMessageAttachments.error: LEAVE_NOT_FOUND");
+            return {
+                code: "LEAVE_NOT_FOUND",
+                error: "Code de congé introuvable",
+                data: null,
+            };
+        }
+
+        if (!files || files.length === 0) {
+            console.log("-->uploadLeaveMessageAttachments: No files provided");
+            return {
+                code: "success",
+                error: null,
+                data: [],
+            };
+        }
+
+        // Récupérer le user_code depuis la session
+        const session = await verifySession();
+        if (!session?.user?.user_code) {
+            console.log("-->uploadLeaveMessageAttachments.error: USER_NOT_FOUND", { session: !!session });
+            return {
+                code: "USER_NOT_FOUND",
+                error: "Utilisateur non authentifié",
+                data: null,
+            };
+        }
+
+        const processName = "leave-requests";
+        const timestamp = Date.now();
+        const attachments: Attachment[] = [];
+
+        for (const file of files) {
+            const fileName = `${timestamp}_${file.name}`;
+            const filePath = `${process.env.STUDENT_FILE_NAME_SRC}/${session.user.user_code}/${processName}/${leave_code}/${timestamp}/${fileName}`;
+
+            const uploadResult = await uploadFile(file, filePath);
+            
+            if (uploadResult.error) {
+                return {
+                    code: uploadResult.code ?? "UPLOAD_ERROR",
+                    error: `Erreur lors du téléversement du fichier ${file.name}: ${uploadResult.error}`,
+                    data: null,
+                };
+            }
+
+            attachments.push({
+                file_name: file.name,
+                file_url: process.env.CLOUDFLARE_FILE_BASE_URL + '/' + uploadResult.filePath!,
+            });
+        }
+
+        return {
+            code: "success",
+            error: null,
+            data: attachments,
+        };
+    } catch (error: unknown) {
+        console.log("-->uploadLeaveMessageAttachments.error", error);
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}

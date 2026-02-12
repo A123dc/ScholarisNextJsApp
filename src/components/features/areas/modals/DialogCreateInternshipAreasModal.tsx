@@ -24,12 +24,14 @@ interface DialogCreateInternshipAreasModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (data: ICreateInternshipAreas) => Promise<boolean>;
+  isCreating?: boolean;
 }
 
 export function DialogCreateInternshipAreasModal({
   isOpen,
   onClose,
   onSave,
+  isCreating = false,
 }: DialogCreateInternshipAreasModalProps) {
   
   const {
@@ -71,12 +73,17 @@ export function DialogCreateInternshipAreasModal({
 
     const isSuccess = await onSave(finalData);
     if (isSuccess) {
+      reset();
       onClose();
     }
   };
 
    return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      if (!open && !isCreating && !isSubmitting) {
+        onClose();
+      }
+    }}>
        <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 overflow-hidden flex flex-col">
           {/* <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden"> */}
              <DialogHeader className="p-6 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
@@ -100,7 +107,7 @@ export function DialogCreateInternshipAreasModal({
                    <Controller
                     name="location_name"
                     control={control}
-                    rules={{ required: "Requis" }}
+                    rules={{ required: "Le nom du terrain est requis" }}
                     render={({ field }) => <Input {...field} placeholder="Ex: Clinique Centrale" />}
                   />
                   {errors.location_name && <p className="text-red-500 text-xs">{errors.location_name.message}</p>}
@@ -113,11 +120,12 @@ export function DialogCreateInternshipAreasModal({
                     <Controller
                       name="default_capacity"
                       control={control}
-                      rules={{ required: "Requis", min: 1 }}
+                      rules={{ required: "La capacité est requise", min: { value: 1, message: "La capacité doit être supérieure à 0" } }}
                       render={({ field }) => (
                         <Input type="number" className="pl-9" {...field} onChange={e => field.onChange(Number(e.target.value))} />
                       )}
                     />
+                    {errors.default_capacity && <p className="text-red-500 text-xs">{errors.default_capacity.message}</p>}
                   </div>
                 </div>
               </div>
@@ -130,20 +138,24 @@ export function DialogCreateInternshipAreasModal({
               </h3>
               <div className="grid grid-cols-1 gap-4">
                 <div className="space-y-1.5">
-                  <Label>Emails institutionnels</Label>
+                  <Label>Emails institutionnels *</Label>
                    <Controller
                     name="emails"
                     control={control}
+                    rules={{ required: "L'email est requis" }}
                     render={({ field }) => <Input {...field} placeholder="contact@clinique.example" />}
                   />
+                  {errors.emails && <p className="text-red-500 text-xs">{errors.emails.message}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Adresse physique complète</Label>
+                  <Label>Adresse physique complète *</Label>
                   <Controller
                     name="address"
                     control={control}
+                    rules={{ required: "L'adresse est requise" }}
                     render={({ field }) => <Input {...field} placeholder="Av. de la Santé, Ville" />}
                   />
+                  {errors.address && <p className="text-red-500 text-xs">{errors.address.message}</p>}
                 </div>
                </div>
             </section>
@@ -155,58 +167,69 @@ export function DialogCreateInternshipAreasModal({
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-1 gap-4 bg-slate-50 p-4 rounded-lg border">
                 <div className="space-y-1.5">
-                  <Label>Prénom</Label>
+                  <Label>Prénom *</Label>
                   <Controller
                     name="primary_person.first_name"
                     control={control}
+                    rules={{ required: "Le prénom est requis" }}
                     render={({ field }) => <Input {...field} />}
                   />
+                  {errors.primary_person?.first_name && <p className="text-red-500 text-xs">{errors.primary_person.first_name.message}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Nom</Label>
+                  <Label>Nom *</Label>
                   <Controller
                     name="primary_person.last_name"
                     control={control}
+                    rules={{ required: "Le nom est requis" }}
                     render={({ field }) => <Input {...field} />}
                   />
+                  {errors.primary_person?.last_name && <p className="text-red-500 text-xs">{errors.primary_person.last_name.message}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Poste / Titre</Label>
+                  <Label>Poste / Titre *</Label>
                   <div className="relative">
                     <Briefcase className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <Controller
                       name="primary_person.occupation"
                       control={control}
+                      rules={{ required: "Le poste est requis" }}
                       render={({ field }) => <Input className="pl-9" {...field} placeholder="Ex: Médecin Chef" />}
                     />
                   </div>
+                  {errors.primary_person?.occupation && <p className="text-red-500 text-xs">{errors.primary_person.occupation.message}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Téléphone Direct</Label>
+                  <Label>Téléphone Direct *</Label>
                    <div className="relative">
                     <Phone className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                    <Controller
                       name="primary_person.phone_number"
                       control={control}
+                      rules={{ required: "Le téléphone est requis" }}
                       render={({ field }) => <Input className="pl-9" {...field} placeholder="+237..." />}
                     />
                   </div>
+                  {errors.primary_person?.phone_number && <p className="text-red-500 text-xs">{errors.primary_person.phone_number.message}</p>}
                 </div>
                 <div className="space-y-1.5 md:col-span-1">
-                  <Label>Email Direct</Label>
+                  <Label>Email Direct *</Label>
                   <Controller
                     name="primary_person.email"
                     control={control}
+                    rules={{ required: "L'email est requis", pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Format d'email invalide" } }}
                     render={({ field }) => <Input type="email" {...field} placeholder="alice.durand@example.com" />}
                   />
+                  {errors.primary_person?.email && <p className="text-red-500 text-xs">{errors.primary_person.email.message}</p>}
                 </div>
                 <div className="space-y-1.5 md:col-span-1">
-                  <Label>Address</Label>
+                  <Label>Address *</Label>
                   <div className="relative">
                     <MapIcon className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <Controller
                       name="primary_person.address"
                       control={control}
+                      rules={{ required: "L'adresse est requise" }}
                       render={({ field }) => (
                         <Input 
                           className="pl-9" 
@@ -216,6 +239,7 @@ export function DialogCreateInternshipAreasModal({
                       )}
                     />
                   </div>
+                  {errors.primary_person?.address && <p className="text-red-500 text-xs">{errors.primary_person.address.message}</p>}
                 </div>
               </div>
             </section>
@@ -260,10 +284,20 @@ export function DialogCreateInternshipAreasModal({
         </div>
 
         <DialogFooter className="p-6 border-t bg-slate-50 gap-3">
-          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Annuler</Button>
-          <Button type="submit" form="internship-form" disabled={isSubmitting || !!errors.availability}   className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
-              >
-            {isSubmitting ? "Création..." : "Enregistrer le terrain"}
+          <Button 
+            variant="outline" 
+            onClick={onClose} 
+            disabled={isSubmitting || isCreating}
+          >
+            Annuler
+          </Button>
+          <Button 
+            type="submit" 
+            form="internship-form" 
+            disabled={isSubmitting || isCreating || Object.keys(errors).length > 0}   
+            className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
+          >
+            {(isSubmitting || isCreating) ? "Création en cours..." : "Enregistrer le terrain"}
           </Button>
         </DialogFooter>
       </DialogContent>

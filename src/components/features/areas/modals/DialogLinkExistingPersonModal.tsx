@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import {
   Dialog,
@@ -10,14 +10,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { 
-  UserCircle2, 
-  Fingerprint,
-  Info
+import {
+  User,
+  Info,
+  Loader2
 } from "lucide-react";
-
+import { Combobox, Option } from "@/components/ui/Combobox";
+import { getUserList } from "@/actions/userAction";
+import { IGetUser } from "@/types/staffType";
 import { ILinkExistingPersonRequest } from "@/types/internshipAreaType";
 
 interface DialogLinkExistingPersonModalProps {
@@ -35,6 +36,8 @@ export function DialogLinkExistingPersonModal({
   onSave,
   currentPersonCode,
 }: DialogLinkExistingPersonModalProps) {
+  const [users, setUsers] = useState<IGetUser[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
   
   const {
     handleSubmit,
@@ -47,12 +50,34 @@ export function DialogLinkExistingPersonModal({
     },
   });
 
-  // Sync internal state when modal opens
+  // Charger la liste des utilisateurs quand le modal s'ouvre
   useEffect(() => {
     if (isOpen) {
+      const fetchUsers = async () => {
+        setLoadingUsers(true);
+        try {
+          const result = await getUserList(1000, 0);
+          if (result.code === "success" && result.data?.body) {
+            setUsers(result.data.body);
+          }
+        } catch (error) {
+          console.error("Erreur lors du chargement des utilisateurs:", error);
+        } finally {
+          setLoadingUsers(false);
+        }
+      };
+      fetchUsers();
       reset({ person_code: currentPersonCode || "" });
     }
   }, [isOpen, reset, currentPersonCode]);
+
+  // Formater les utilisateurs pour le Combobox
+  const userOptions: Option[] = useMemo(() => {
+    return users.map((user) => ({
+      value: user.user_code, // Utiliser user_code comme person_code
+      label: `${user.first_name} ${user.last_name}${user.email ? ` (${user.email})` : ""}`,
+    }));
+  }, [users]);
 
   const onSubmit = async (data: ILinkExistingPersonRequest) => {
     const isSuccess = await onSave(data);
@@ -64,12 +89,12 @@ export function DialogLinkExistingPersonModal({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 overflow-hidden flex flex-col">
-        <DialogHeader className="p-6 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10 gap-0">
           <DialogTitle className="text-2xl font-bold text-slate-900">
             Lier un Contact Principal (Superviseur)
           </DialogTitle>
-          <p className="text-sm text-slate-500 mt-1">
-            Assigner une personne ressource existante via son code unique.
+          <p className="text-sm text-slate-500">
+            Sélectionnez une personne ressource existante dans le système.
           </p>
         </DialogHeader>
 
@@ -78,34 +103,41 @@ export function DialogLinkExistingPersonModal({
             
             <section className="space-y-4">
               <h3 className="text-[11px] font-bold tracking-[0.2em] text-indigo-600 uppercase flex items-center gap-2">
-                <Fingerprint className="w-4 h-4" /> Identification
+                <User className="w-4 h-4" /> Sélection de la Personne
               </h3>
               
               <div className="space-y-1.5">
-                <Label htmlFor="person_code">Code de la Personne (Person Code) *</Label>
-                <div className="relative">
+                <Label htmlFor="person_code">Personne (Contact Principal) *</Label>
+                {loadingUsers ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+                    <span className="ml-2 text-sm text-slate-500">Chargement des utilisateurs...</span>
+                  </div>
+                ) : (
                   <Controller
                     name="person_code"
                     control={control}
                     rules={{ 
-                      required: "Le code de la personne est requis",
-                      minLength: { value: 3, message: "Code trop court" }
+                      required: "Veuillez sélectionner une personne",
                     }}
                     render={({ field }) => (
-                      <Input 
-                        {...field} 
-                        id="person_code" 
-                        placeholder="Ex: PER-2024-001" 
-                        className={errors.person_code ? "border-red-500 shadow-sm" : ""}
+                      <Combobox
+                        options={userOptions}
+                        value={field.value || ""}
+                        onChange={field.onChange}
+                        placeholder="Rechercher et sélectionner une personne..."
+                        emptyMessage="Aucun utilisateur trouvé."
+                        disabled={isSubmitting || loadingUsers}
+                        className={errors.person_code ? "border-red-500" : ""}
                       />
                     )}
                   />
-                </div>
+                )}
                 {errors.person_code ? (
-                  <p className="text-red-500 text-[10px] font-medium">{errors.person_code.message}</p>
+                  <p className="text-red-500 text-[10px] font-medium mt-1">{errors.person_code.message}</p>
                 ) : (
-                  <p className="text-[10px] text-slate-400 flex items-center gap-1">
-                    <Info className="w-3 h-3" /> Entrez le code unique du contact déjà enregistré.
+                  <p className="text-[10px] text-slate-400 flex items-center gap-1 mt-1">
+                    <Info className="w-3 h-3" /> Recherchez et sélectionnez une personne existante dans le système.
                   </p>
                 )}
               </div>
@@ -113,18 +145,17 @@ export function DialogLinkExistingPersonModal({
 
             <div className="p-4 rounded-lg bg-blue-50 border border-blue-100">
                 <p className="text-xs text-blue-700 leading-relaxed">
-                    <strong>Note:</strong> Cette action remplacera le contact Principal (superviseur) actuel par la personne correspondant à ce code dans le système.
+                    <strong>Note:</strong> Cette action remplacera le contact Principal (superviseur) actuel par la personne sélectionnée dans le système.
                 </p>
             </div>
           </form>
         </div>
 
-       <DialogFooter className="p-6 border-t bg-slate-50 gap-3">
+        <DialogFooter className="p-3 border-t bg-slate-50 gap-3">
           <Button 
             variant="ghost" 
             onClick={onClose} 
             disabled={isSubmitting}
-            className="text-slate-500 hover:text-slate-700"
           >
             Annuler
           </Button>
@@ -132,8 +163,8 @@ export function DialogLinkExistingPersonModal({
             type="submit" 
             form="link-person-form" 
             disabled={isSubmitting}
-            className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
-            >
+            variant={"info"}
+          >
             {isSubmitting ? "Liaison..." : "Lier le contact"}
           </Button>
         </DialogFooter>

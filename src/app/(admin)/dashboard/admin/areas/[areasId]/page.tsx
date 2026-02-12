@@ -1,11 +1,11 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
 import React, { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-  ArrowLeft, Building2, Mail, MapPin, Edit, Trash2, 
+  ArrowLeft, Building2, Mail, MapPin, Edit,
   Users, Info, Phone, Briefcase, UserCheck, CheckCircle2, XCircle,
-  IdCard,
   Link2
 } from 'lucide-react';
 import {
@@ -13,14 +13,12 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useInternshipAreaDetails } from "@/hooks/feature/feedback/areas/useInternshipAreasData";
-import { getStatusColor } from '@/lib/utils';
 import { showToast } from '@/components/ui/showToast';
-import { ConfirmActionDialog } from '@/components/ConfirmActionDialog';
 import PageHeader from '@/layout/PageHeader';
 import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
 import Badge from "@/components/custom-ui/Badge";
 import { DialogChangeNewPrimaryPersonModal } from '@/components/features/areas/modals/DialogChangeNewPrimaryPersonModal';
-import { linkExistingPrimaryPerson, updatePrimaryPerson } from '@/actions/internshipAreasAction';
+import { linkExistingPrimaryPerson, updatePrimaryPerson } from '@/actions/internshipAction';
 import { ILinkExistingPersonRequest, IUpdatePrimaryPersonRequest } from "@/types/internshipAreaType";
 import { DialogLinkExistingPersonModal } from '@/components/features/areas/modals/DialogLinkExistingPersonModal';
 
@@ -59,7 +57,8 @@ const InternshipAreaDetailPage = () => {
         });
         return false;
       }
-    } catch (err) {
+    } catch (err: unknown) {
+      console.error('handleSavePrimaryPerson.error', err);
       showToast({ 
         variant: "error-solid", 
         message: "Erreur", 
@@ -92,7 +91,7 @@ const InternshipAreaDetailPage = () => {
         });
         return false;
       }
-    } catch (err) {
+    } catch (err: unknown) {
       showToast({ 
         variant: "error", 
         message: "Erreur", 
@@ -128,12 +127,12 @@ const InternshipAreaDetailPage = () => {
   const statusValue = location.is_active === 1 ? 'ACTIVE' : 'INACTIVE';
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
-      <div className="mx-auto space-y-6">
+    <div>
+      <div>
         {/* Header section */}
         <PageHeader
           title={location.location_name}
-          backLabel='Terrains de stage'
+          backLabel='Retour'
           backUrl='/dashboard/admin/areas'
           status={
             <Badge 
@@ -155,7 +154,7 @@ const InternshipAreaDetailPage = () => {
               disabled={processing}
             >
               <Edit className="h-4 w-4 mr-2" />
-              Modifier Contact principal (superviseur)
+              Modifier Contact principal
             </Button>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
@@ -172,11 +171,11 @@ const InternshipAreaDetailPage = () => {
           </div>
         </PageHeader>
 
-        <div className='p-6'>
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div className='p-4'>
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             
             {/* Informations Générales */}
-            <Card className="border-0 shadow-sm">
+            <Card className="border-0 shadow-sm gap-2">
               <CardHeader className="pb-4">
                 <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
                   <Building2 className="h-5 w-5 mr-2 text-gray-600" />
@@ -202,10 +201,6 @@ const InternshipAreaDetailPage = () => {
                     <dt className="text-sm font-medium text-gray-500">Disponibilité</dt>
                     <dd className="mt-1 text-sm text-gray-900">{location.availability || 'Non défini'}</dd>
                   </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Code Localisation</dt>
-                     <dd className="text-xs text-gray-400 font-mono">{location.location_code}</dd>
-                  </div>
                 </div>
                 <div>
                   <dt className="text-sm font-medium text-gray-500 flex items-center gap-1">
@@ -225,16 +220,12 @@ const InternshipAreaDetailPage = () => {
             </Card>
 
             {/* Superviseur Principal */}
-            <Card className="border-0 shadow-sm ">
-              <CardHeader className="pb-4">
+            <Card className="border-0 shadow-sm gap-2">
+              <CardHeader>
                 <CardTitle className="text-lg font-medium text-indigo-900 flex items-center">
                   <UserCheck className="h-5 w-5 mr-2 text-indigo-600" />
                  Contact (Superviseur) Principal
                 </CardTitle>
-                
-                  <p className="text-xs text-gray-400 font-mono">
-                    {primary_person.person_code}
-                    </p>
                     
               </CardHeader>
               <CardContent className="space-y-4">
@@ -267,8 +258,8 @@ const InternshipAreaDetailPage = () => {
             </Card>
 
             {/* Liste des Contacts secondaires */}
-            <Card className="border-0 shadow-sm xl:col-span-2">
-              <CardHeader className="pb-4 flex flex-row items-center justify-between">
+            <Card className="border-0 shadow-sm xl:col-span-2 gap-2">
+              <CardHeader className=" flex flex-row items-center justify-between">
                 <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
                   <Users className="h-5 w-5 mr-2 text-gray-600" />
                   Contacts Associés
@@ -283,16 +274,15 @@ const InternshipAreaDetailPage = () => {
                         <p className="font-semibold text-sm text-gray-900">
                           {c.person.first_name} {c.person.last_name}
                         </p>
-                        <p className="text-xs text-gray-400 font-mono"> {c.person.person_code}</p>
-                        <p className="text-xs text-gray-500">{c.person.occupation}</p>
+                        <p className="text-sm text-gray-500">{c.person.occupation}</p>
                         <div className="flex flex-col gap-1 mt-2">
-                           <span className="text-xs flex items-center gap-2 text-gray-600">
+                           <span className="text-sm flex items-center gap-2 text-gray-600">
                              <Mail className="h-3 w-3" /> {c.person.email}
                            </span>
-                           <span className="text-xs flex items-center gap-2 text-gray-600">
+                           <span className="text-sm flex items-center gap-2 text-gray-600">
                              <MapPin className="h-3 w-3" /> {c.person.address}
                            </span>
-                           <span className="text-xs flex items-center gap-2 text-gray-600">
+                           <span className="text-sm flex items-center gap-2 text-gray-600">
                              <Phone className="h-3 w-3" /> {c.person.phone_number}
                            </span>
                            
@@ -327,96 +317,3 @@ const InternshipAreaDetailPage = () => {
 };
 
 export default InternshipAreaDetailPage;
-
-
-
-
-
-
-
-
-
-
-// "use client";
-
-// import React, { useEffect } from "react";
-// import { useParams } from "next/navigation";
-// import { useInternshipAreaDetails } from "@/hooks/feature/feedback/areas/useInternshipAreasData";
-// import { Building2, Loader2, ArrowLeft } from "lucide-react";
-// import { Button } from "@/components/ui/button";
-// import Link from "next/link";
-
-// export default function InternshipAreaDetailPage() {
-//   const params = useParams();
-//   const locationCode = params.areasId as string; // Assuming your folder is [id]
-
-//   const { data, isLoading, error } = useInternshipAreaDetails(locationCode);
-
-//   useEffect(() => {
-//     // data is usually an object for details, so we check if it exists
-//     if (data) {
-//       console.log("✅ API DATA RECEIVED:", data);
-//     }
-//   }, [data]);
-
-//   if (isLoading) {
-//     return (
-//       <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-//         <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-//         <p className="text-slate-500 font-medium">Chargement des détails...</p>
-//       </div>
-//     );
-//   }
-
-//   if (error) {
-//     return (
-//       <div className="p-8 text-center">
-//         <p className="text-red-500 font-semibold">{error}</p>
-//         <Link href="/internship-areas">
-//           <Button variant="link">Retour à la liste</Button>
-//         </Link>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="p-6 space-y-6 max-w-7xl mx-auto">
-//       {/* Header */}
-//       <div className="flex items-center justify-between border-b pb-4">
-//         <div className="flex items-center gap-3">
-//           <Link href="/internship-areas">
-//             <Button variant="ghost" size="icon">
-//               <ArrowLeft className="w-5 h-5" />
-//             </Button>
-//           </Link>
-//           <div>
-//             <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-//               <Building2 className="w-6 h-6 text-indigo-600" />
-//               Détails du Terrain de Stage
-//             </h1>
-//             <p className="text-slate-500 text-sm">Code: {locationCode}</p>
-//           </div>
-//         </div>
-//       </div>
-
-//       {/* RAW DATA DISPLAY (To help you build the interface) */}
-//       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-//         <div className="bg-white p-6 rounded-xl border shadow-sm">
-//           <h2 className="font-semibold mb-4 text-slate-800">Informations Générales</h2>
-//           {/* Once we know the interface, we'll replace this with real fields */}
-//           <pre className="bg-slate-50 p-4 rounded text-xs overflow-auto max-h-[400px]">
-//             {JSON.stringify(data, null, 2)}
-//           </pre>
-//         </div>
-        
-//         <div className="bg-white p-6 rounded-xl border shadow-sm flex flex-col items-center justify-center text-center">
-//              <p className="text-slate-400 italic">
-//                 Les widgets de statistiques et contacts s'afficheront ici une fois l'interface définie.
-//              </p>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-

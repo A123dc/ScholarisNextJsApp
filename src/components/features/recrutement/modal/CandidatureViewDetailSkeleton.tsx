@@ -1,40 +1,63 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import PageHeader from "@/layout/PageHeader";
 
 export default function CandidatureViewDetailSkeleton() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      <div className="p-2 sm:p-4 lg:p-6 max-w-7xl mx-auto animate-pulse space-y-6">
+    <div>
+      {/* Page Header Skeleton */}
+      <PageHeader 
+        title="Dossier du Candidat" 
+        description="Chargement..." 
+        backUrl="/dashboard/admin/recrutement/" 
+        backLabel="Retour"
+        loading={true}
+      />
 
-        {/* PAGE HEADER */}
-        <div className="h-10 w-1/3 bg-slate-200 rounded-lg" />
-
-        {/* MAIN HEADER CARD */}
-        <Card className="border-2 border-slate-200">
+      <div className="p-2 sm:p-4">
+        {/* Main Header Card */}
+        <Card className="bg-white mb-6 shadow-sm overflow-hidden">
           <CardContent className="pt-6">
-            <div className="flex flex-col lg:flex-row gap-6">
-              
-              {/* Avatar */}
-              <div className="w-24 h-24 rounded-full bg-slate-200" />
+            <div className="flex flex-col lg:flex-row items-start gap-6">
+              {/* Avatar Skeleton */}
+              <Skeleton className="w-24 h-24 rounded-full shadow-lg border-2 border-white" />
 
-              <div className="flex-1 space-y-4">
-                {/* Name */}
-                <div className="h-6 w-1/3 bg-slate-200 rounded-md" />
-
-                {/* Contact line */}
-                <div className="flex gap-3">
-                  <div className="h-4 w-32 bg-slate-200 rounded" />
-                  <div className="h-4 w-32 bg-slate-200 rounded" />
-                  <div className="h-4 w-20 bg-slate-200 rounded" />
+              <div className="flex-1 w-full">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+                  <div className="flex-1">
+                    {/* Name Skeleton */}
+                    <Skeleton className="h-8 w-64 mb-3" />
+                    
+                    {/* Contact Info Skeleton */}
+                    <div className="flex flex-wrap items-center gap-3 mt-1">
+                      <Skeleton className="h-5 w-48" />
+                      <Skeleton className="h-5 w-40" />
+                      <Skeleton className="h-5 w-24 rounded-full" />
+                    </div>
+                  </div>
+                  
+                  {/* Badge Skeleton */}
+                  <Skeleton className="h-8 w-36 rounded-2xl" />
                 </div>
 
-                {/* Stats */}
+                {/* StatCards Grid Skeleton */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {[...Array(4)].map((_, i) => (
-                    <div key={i} className="h-20 bg-slate-200 rounded-xl" />
+                    <Card key={i} className="bg-white/80 backdrop-blur-sm border border-slate-200">
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-3 justify-between">
+                          <Skeleton className="w-10 h-10 rounded-lg" />
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <Skeleton className="h-3 w-20" />
+                            <Skeleton className="h-4 w-24" />
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
                   ))}
                 </div>
               </div>
@@ -42,49 +65,71 @@ export default function CandidatureViewDetailSkeleton() {
           </CardContent>
         </Card>
 
-        {/* CONTENT GRID */}
+        {/* Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-          {/* LEFT COLUMN */}
+          {/* Left Column: Details & Tabs */}
           <div className="lg:col-span-2 space-y-6">
-            
-            {/* Tabs */}
-            <div className="flex gap-2">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-8 w-32 bg-slate-200 rounded-lg" />
-              ))}
+            {/* Tabs Skeleton */}
+            <div className="bg-white rounded-xl border border-slate-200 p-1.5 shadow-sm">
+              <div className="flex flex-nowrap space-x-1 overflow-x-auto">
+                {[...Array(4)].map((_, i) => (
+                  <Skeleton key={i} className="h-9 w-32 rounded-lg flex-shrink-0" />
+                ))}
+              </div>
             </div>
 
-            {/* Cards inside tab */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[...Array(4)].map((_, i) => (
-                <Card key={i}>
-                  <CardContent className="p-4 space-y-3">
-                    <div className="h-4 w-1/2 bg-slate-200 rounded" />
-                    <div className="h-3 w-1/3 bg-slate-200 rounded" />
-                    <div className="h-8 w-full bg-slate-200 rounded" />
-                  </CardContent>
-                </Card>
-              ))}
+            {/* Tab Content Skeleton */}
+            <div className="mt-4 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[...Array(4)].map((_, i) => (
+                  <Card key={i} className="bg-white/80 backdrop-blur-sm border border-slate-200">
+                    <CardContent className="p-4">
+                      <div className="flex items-center space-x-3 justify-between mb-3">
+                        <Skeleton className="w-10 h-10 rounded-lg" />
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <Skeleton className="h-3 w-24" />
+                          <Skeleton className="h-4 w-20" />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Skeleton className="h-3 w-full" />
+                        <div className="flex items-center justify-between">
+                          <Skeleton className="h-2 w-24" />
+                          <Skeleton className="h-7 w-7 rounded" />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* RIGHT COLUMN – ACTIONS */}
+          {/* Right Column: Actions Sidebar */}
           <div className="space-y-4">
-            <Card>
-              <CardHeader>
-                <div className="h-4 w-1/2 bg-slate-200 rounded" />
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="h-10 w-full bg-slate-200 rounded-lg" />
-                ))}
+            <Card className="bg-white shadow-sm">
+              <CardContent className="pt-6">
+                <div className="space-y-3">
+                  {/* Title Skeleton */}
+                  <div className="flex items-center gap-2 mb-4">
+                    <Skeleton className="w-5 h-5 rounded" />
+                    <Skeleton className="h-5 w-40" />
+                  </div>
 
-                <Separator />
+                  {/* Action Buttons Skeleton */}
+                  <Skeleton className="h-10 w-full rounded-lg" />
+                  <Skeleton className="h-10 w-full rounded-lg" />
+                  <Skeleton className="h-10 w-full rounded-lg" />
 
-                {[...Array(2)].map((_, i) => (
-                  <div key={i} className="h-9 w-full bg-slate-200 rounded-lg" />
-                ))}
+                  <Separator className="my-2" />
+
+                  {/* Communication Section */}
+                  <div className="space-y-2">
+                    <Skeleton className="h-3 w-32" />
+                    <Skeleton className="h-9 w-full rounded-lg" />
+                    <Skeleton className="h-9 w-full rounded-lg" />
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </div>

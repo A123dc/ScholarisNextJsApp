@@ -71,6 +71,14 @@ export interface IGetMessage {
     end_date: string,
   }
 
+  export interface IParamPaginationInternship {
+    search_term: string,
+    offset: number,
+    limit: number,
+    target_level_codes: string,
+    include_total: boolean,
+  }
+
 export interface IAdminGetPendingRequest {
   request_code: string;
   ticket_number: string;
@@ -104,4 +112,60 @@ export interface ICreateStaffLeaveRequest {
   start_date: string;
   end_date: string;
   reason: string;
+}
+
+export interface IUpdateStaffLeaveRequest {
+  type_code: "ANNUAL" | "SICK" | "UNPAID";
+  year_code: "ANNUAL" | "SICK" | "UNPAID";
+  start_date: string;
+  end_date: string;
+  reason: string;
+}
+
+// Leave Request Types
+export interface ILeaveRequestItem {
+  leave_code: string;
+  user_code: string;
+  type_code: "ANNUAL" | "SICK" | "UNPAID";
+  start_date: string;
+  end_date: string;
+  reason: string;
+  status_code: "SUBMITTED" | "APPROVED" | "REJECTED" | "CANCELLED" | string;
+  dept_comment: string | null;
+  hr_user_code: string | null;
+  hr_comment: string | null;
+  dept_user_code: string | null;
+  created_at: string;
+  updated_at: string;
+  handle_start_time: string | null;
+  handle_end_time: string | null;
+}
+
+export interface ILeaveRequestItems {
+  items: ILeaveRequestItem[];
+  total: number;
+}
+
+export interface ILeaveRequestResponse {
+  code: string;
+  error_code: string;
+  message: string;
+  exit: string;
+  body: {
+    items: ILeaveRequestItems;
+  };
+}
+
+// Response structure from API
+export interface ILeaveRequestApiResponse {
+  code: string;
+  error_code: string;
+  message: string;
+  exit: string;
+  body: {
+    items: {
+      items: ILeaveRequestItem[];
+      total: number;
+    };
+  };
 }

@@ -13,7 +13,7 @@ import {
 import { ResponsiveTable, TableColumn } from '@/components/tables/ResponsiveTable';
 import StatCard from '@/components/cards/StatCard';
 import ContentLayout from '@/layout/ContentLayout';
-import { staffGetRequestList, staffSendLeaveRequest } from '@/actions/requestSubmissionActions';
+import { staffMyGetRequestList, staffSendMyLeaveRequest } from '@/actions/requestSubmissionActions';
 import { ICreateStaffLeaveRequest, IParamPagination } from '@/types/requestType';
 import { showToast } from '@/components/ui/showToast';
 import { format } from 'date-fns';
@@ -100,7 +100,7 @@ export default function LeaveManagementPage() {
         end_date: "",
       };
 
-      const result = await staffGetRequestList(params);
+      const result = await staffMyGetRequestList(params);
       console.log('Leaved: ', result);
 
       if (result.code === "success" && result.data?.body) {
@@ -141,7 +141,7 @@ export default function LeaveManagementPage() {
 
   const handleNewRequest = async (data: ICreateStaffLeaveRequest) => {
     try {
-      const result = await staffSendLeaveRequest(data);
+      const result = await staffSendMyLeaveRequest(data);
 
       if (result.code === "success") {
         showToast({

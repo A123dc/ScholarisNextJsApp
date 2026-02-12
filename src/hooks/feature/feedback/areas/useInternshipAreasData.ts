@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { getInternshipAreasList } from "@/actions/internshipAreasAction";
+import { getInternshipAreasList } from "@/actions/internshipAction";
 import { IGetInternshipAreas } from "@/types/internshipAreaType";
 import { showToast } from "@/components/ui/showToast";
-import { getInternshipAreaDetails } from "@/actions/internshipAreasAction";
+import { getInternshipAreaDetails } from "@/actions/internshipAction";
 import { IInternshipAreaDetailBody } from "@/types/internshipAreaType";
 
 export function useInternshipAreaDetails(locationCode: string) {
@@ -91,12 +91,27 @@ export function useInternshipAreasData() {
     return fetchData();
   }, [fetchData]);
 
+  const refreshSilent = useCallback(async () => {
+    setError(null);
+    try {
+      const result = await getInternshipAreasList();
+      if (result.code === "success" && result.data?.body) {
+        const transformed = transformData(result.data.body);
+        setSites(transformed);
+      }
+    } catch (err) {
+      // Silent error - don't show to user
+      console.error("Silent refresh error:", err);
+    }
+  }, [transformData]);
+
   return {
     sites,
     setSites,
     isLoading,
     error,
     refresh,
+    refreshSilent,
   };
 }
 
