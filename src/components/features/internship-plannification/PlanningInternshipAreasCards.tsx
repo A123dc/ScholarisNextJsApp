@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Building2, Mail, MapPin, UserCheck } from "lucide-react";
 import { IAssignedLocation } from "@/types/plannificationInternshipAreasTypes";
@@ -41,58 +41,65 @@ export function PlanningInternshipAreasCard({
   const currentOccupancy = 0; 
   const progressValue = (currentOccupancy / (default_capacity || 1)) * 100;
 
-  return (
-    <Card
-      onClick={() => onSelect?.(data.internship_location_code)}
-      className={cn(
-        "shadow-md border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between",
-        isSelected ? "ring-2 ring-indigo-500 border-transparent bg-indigo-50/30" : "bg-white"
-      )}
-    >
-      <CardHeader className="pb-3 space-y-3">
-        {internshipTitle && (
-          <div className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest bg-indigo-50 w-fit px-2 py-0.5 rounded">
-            {internshipTitle}
-          </div>
-        )}
-        
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <CardTitle className="text-base font-bold text-blue-700 flex items-center gap-2 group-hover:text-blue-600 transition-colors">
-              <Building2 className="w-4 h-4" />
-              {location.name}
-            </CardTitle>
-            <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-              <Mail className="w-3 h-3" />
-              {location.emails || "Aucun email"}
-            </div>
-          </div>
+return (
+  <Card
+    // onClick={() => onSelect?.(data.internship_location_code)}
+    // className={cn(
+    //   "shadow-md border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all cursor-pointer group",
+    //   isSelected
+    //     ? "ring-2 ring-indigo-500 border-transparent bg-indigo-50/30"
+    //     : "bg-white"
+    // )}
+  >
+    <CardContent className="p-2 space-y-2">
+
+      {/* HEADER SECTION */}
+      <div className="flex items-start justify-between">
+
+        {/* LEFT SIDE */}
+        <div className="flex-1 min-w-0">
+          <h3 className="text-base font-bold text-blue-700 flex items-center gap-2 group-hover:text-blue-600 transition-colors">
+            <Building2 className="w-4 h-4" />
+            {location.name}
+          </h3>
+
+          {/* <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+            <Mail className="w-3 h-3" />
+            {location.emails || "Aucun email"}
+          </div> */}
         </div>
 
-        <div className="flex flex-wrap gap-2 items-center">
-            <span className="text-xs text-slate-500 font-medium">Évaluateur:</span>
-            <div className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-700">
-                <UserCheck className="w-3 h-3 mr-1" />
-                {/* Displaying resolved name instead of raw code */}
-                {displayEvaluatorName}
-            </div>
+        {/* RIGHT TOP - OCCUPANCY */}
+        <div className="text-xs font-semibold text-gray-500 whitespace-nowrap ml-3">
+          {currentOccupancy} / {default_capacity} places occupées
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-            <span className="truncate">{location.address}</span>
-        </div>
+      </div>
 
-        <div className="space-y-1.5 pt-2">
-          <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
-            <span>Capacité: {default_capacity}</span>
-            <span>{Math.round(progressValue)}%</span>
-          </div>
-          <Progress value={progressValue} className="h-1.5 bg-gray-100" />
+      {/* EVALUATOR */}
+      <div className="flex flex-wrap gap-2 items-center">
+        <span className="text-xs text-slate-500 font-medium">
+          Évaluateur:
+        </span>
+
+        <div className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-700">
+          <UserCheck className="w-3 h-3 mr-1" />
+          {displayEvaluatorName}
         </div>
-      </CardHeader>
-    </Card>
-  );
+      </div>
+
+      {/* ADDRESS */}
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+        <span className="truncate">{location.address}</span>
+      </div>
+
+    </CardContent>
+  </Card>
+);
+
+
+
 }
 
 

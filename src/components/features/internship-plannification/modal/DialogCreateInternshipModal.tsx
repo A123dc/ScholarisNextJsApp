@@ -191,13 +191,13 @@ export function DialogCreateInternshipModal({
             
             <section className="space-y-4">
               <h3 className="text-sm font-bold tracking-widest uppercase flex items-center gap-2">
-                <GraduationCap className="w-4 h-4" /> Contexte Académique
+              Contexte Académique
               </h3>
               
               <div className="grid grid-cols-1 gap-4">
                 {/* Curriculum Selection FIRST (since Title depends on it) */}
                 <div className="space-y-1.5">
-                  <Label>Curriculum *</Label>
+                  <Label>Curriculum <span className="text-red-500">*</span></Label>
                   <Controller
                     name="curriculum_code"
                     control={control}
@@ -208,7 +208,9 @@ export function DialogCreateInternshipModal({
                         value={field.value}
                         onChange={field.onChange}
                         placeholder="Sélectionner un curriculum..."
+                        className={!field.value ? "text-slate-500" : "text-foreground"}
                       />
+                      
                     )}
                   />
                   {errors.curriculum_code && (
@@ -219,7 +221,7 @@ export function DialogCreateInternshipModal({
                 {/* Title Selection SECOND (now a Combobox) */}
                 <div className="space-y-1.5">
                   <Label className="flex items-center gap-2">
-                    <Type className="w-4 h-4 text-slate-400" /> Titre du Stage *
+                   Titre du Stage <span className="text-red-500">*</span>
                   </Label>
                   <Controller
                     name="title"
@@ -233,6 +235,7 @@ export function DialogCreateInternshipModal({
                         disabled={!selectedCurriculum}
                         placeholder={selectedCurriculum ? "Sélectionner le titre (ex: Semestre 1)..." : "Sélectionnez d'abord un curriculum"}
                         emptyMessage="Aucun titre généré."
+                        className={!field.value ? "text-slate-500" : "text-foreground"}
                       />
                     )}
                   />
@@ -258,7 +261,6 @@ export function DialogCreateInternshipModal({
 
                 <div className="space-y-1.5">
                   <Label className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-slate-400" /> 
                     Unité d'Enseignement (Optionnel)
                     {isFetchingUE && <Loader2 className="w-3 h-3 animate-spin" />}
                   </Label>
@@ -278,6 +280,7 @@ export function DialogCreateInternshipModal({
                               ? "Sélectionner une UE..." 
                               : "Sélectionnez d'abord un curriculum"
                         }
+                        className={!field.value ? "text-slate-500" : "text-foreground"}
                         emptyMessage={isFetchingUE ? "Chargement..." : "Aucune unité d'enseignement trouvée."}
                       />
                     )}
@@ -286,7 +289,7 @@ export function DialogCreateInternshipModal({
 
                 <div className="space-y-1.5">
                     <Label className="flex items-center gap-2">
-                      <UserCheck className="w-4 h-4 text-slate-400" /> Évaluateur *
+                      Évaluateur <span className="text-red-500">*</span>
                     </Label>
                     <Controller
                       name="evaluator_code"
@@ -299,6 +302,7 @@ export function DialogCreateInternshipModal({
                           onChange={field.onChange}
                           placeholder="Chercher un enseignant..."
                           emptyMessage="Aucun enseignant trouvé."
+                          className={!field.value ? "text-slate-500" : "text-foreground"}
                         />
                       )}
                     />
@@ -312,12 +316,12 @@ export function DialogCreateInternshipModal({
             {/* Rest of the sections remain the same... */}
             <section className="space-y-4">
               <h3 className="text-sm font-bold tracking-widest uppercase flex items-center gap-2">
-                <ClipboardList className="w-4 h-4" /> Détails du Stage
+                Détails du Stage
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-1 gap-4 bg-slate-50 p-4 rounded-lg border">
                 <div className="space-y-1.5 col-span-1">
                   <Label className={errors.internship_type_code ? "text-destructive" : ""}>
-                    Type de Stage *
+                    Type de Stage <span className="text-red-500">*</span>
                   </Label>
                   <Controller
                     name="internship_type_code"
@@ -365,7 +369,7 @@ export function DialogCreateInternshipModal({
 
             <section className="space-y-4">
               <h3 className="text-sm font-bold tracking-widest uppercase flex items-center gap-2">
-                 <Target className="w-4 h-4" /> Objectifs & Compétences
+              Objectifs & Compétences
                </h3>
               <div className="grid grid-cols-1 gap-4">
                  <div className="space-y-1.5">
@@ -380,7 +384,7 @@ export function DialogCreateInternshipModal({
                 </div>
                  <div className="space-y-1.5">
                    <Label className="flex items-center gap-2">
-                     <Award className="w-4 h-4 text-slate-400" /> Compétences à acquérir
+                     Compétences à acquérir
                   </Label>
                   <Controller
                     name="skills_to_acquire"
@@ -395,7 +399,7 @@ export function DialogCreateInternshipModal({
 
              <section className="space-y-4">
                 <h3 className="text-sm font-bold tracking-widest uppercase flex items-center gap-2">
-                    <FileText className="w-4 h-4" /> Informations Complémentaires
+                   Informations Complémentaires
                 </h3>
                 <Controller
                     name="notes"

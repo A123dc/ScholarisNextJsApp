@@ -209,56 +209,59 @@ export function ManualAssignmentTab({
       {/* GRID COLUMNS */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
         {/* COL 1: STUDENTS */}
-        <ContentLayout
-          title="Étudiants"
-          icon={<Users className="w-5 h-5 text-blue-600" />}
-          actions={
-            <div className="flex items-center gap-2">
-              {/* Status Filter */}
-              <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="h-7 w-32 text-[10px] bg-white">
-                  <SelectValue placeholder="Statut" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">Tous les statuts</SelectItem>
-                  <SelectItem value="AFFECTE">Affectés</SelectItem>
-                  <SelectItem value="NON_AFFECTE">Non affectés</SelectItem>
-                </SelectContent>
-              </Select>
+      <ContentLayout
+  title="Étudiants"
+  icon={<Users className="w-5 h-5 text-blue-600" />}
+  // Ensure the action container takes full width on small screens
+  actions={
+    <div className="flex flex-col sm:flex-row items-center gap-2 w-full mt-2 md:mt-0">
+      {/* Status Filter - flex-1 makes it grow */}
+      <Select value={filterStatus} onValueChange={setFilterStatus}>
+        <SelectTrigger className="h-8 w-full sm:flex-1 text-[11px] bg-white">
+          <SelectValue placeholder="Statut" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="ALL">Tous les statuts</SelectItem>
+          <SelectItem value="AFFECTE">Affectés</SelectItem>
+          <SelectItem value="NON_AFFECTE">Non affectés</SelectItem>
+        </SelectContent>
+      </Select>
 
-              {/* Search Input */}
-              <div className="relative w-40">
-                <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
-                <Input
-                  placeholder="Rechercher..."
-                  value={searchStudent}
-                  onChange={(e) => setSearchStudent(e.target.value)}
-                  className="pl-7 h-7 text-[10px] bg-white"
-                />
-              </div>
-            </div>
-          }
-        >
-          <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
-            {!internship_code ? (
-              <EmptyState message="Veuillez sélectionner une session pour charger les candidats." />
-            ) : loadingCandidates ? (
-              <LoadingState color="text-blue-500" />
-            ) : filteredCandidates.length === 0 ? ( // Added check here
-              <EmptyState message={`Aucun étudiant ${filterStatus === "AFFECTE" ? "affecté" : filterStatus === "NON_AFFECTE" ? "non affecté" : ""} trouvé.`} />
-            ) : (
-              filteredCandidates.map((c) => (
-                <StudentCards
-                  key={c.student.user_code}
-                  candidate={c}
-                  allLocations={locations}
-                  isSelected={selectedStudents.includes(c.student.user_code)}
-                  onSelect={handleSelectStudent}
-                />
-              ))
-            )}
-          </div>
-        </ContentLayout>
+      {/* Search Input - flex-[2] makes it slightly wider than the select */}
+      <div className="relative w-full sm:flex-[2]">
+        <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+        <Input
+          placeholder="Rechercher un étudiant..."
+          value={searchStudent}
+          onChange={(e) => setSearchStudent(e.target.value)}
+          className="pl-8 h-8 text-[11px] bg-white w-full"
+        />
+      </div>
+    </div>
+  }
+>
+  <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2 mt-4 custom-scrollbar">
+    {!internship_code ? (
+      <EmptyState message="Veuillez sélectionner une session pour charger les candidats." />
+    ) : loadingCandidates ? (
+      <LoadingState color="text-blue-500" />
+    ) : filteredCandidates.length === 0 ? (
+      <EmptyState 
+        message={`Aucun étudiant ${filterStatus === "AFFECTE" ? "affecté" : filterStatus === "NON_AFFECTE" ? "non affecté" : ""} trouvé.`} 
+      />
+    ) : (
+      filteredCandidates.map((c) => (
+        <StudentCards
+          key={c.student.user_code}
+          candidate={c}
+          allLocations={locations}
+          isSelected={selectedStudents.includes(c.student.user_code)}
+          onSelect={handleSelectStudent}
+        />
+      ))
+    )}
+  </div>
+</ContentLayout>
 
         {/* COL 2: TERRAINS */}
         <ContentLayout

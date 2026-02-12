@@ -43,7 +43,8 @@ export default function InternshipConfigurationTab({
 // Modals States
   const [associateDialog, setAssociateDialog] = useState(false); 
   const [selectedInternshipCode, setSelectedInternshipCode] = useState<string>("");
-  const [verifiedLocationCode, setVerifiedLocationCode] = useState<string | null>(null);
+  const [selectedEvaluatorCode, setSelectedEvaluatorCode] = useState<string>("");
+  // const [verifiedLocationCode, setVerifiedLocationCode] = useState<string | null>(null);
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [selectedInternship, setSelectedInternship] = useState<PlannificationItem | null>(null);
@@ -199,14 +200,14 @@ const handleGenerateFeedback = async (formCode: string) => {
     return false;
   };
 
-  const handleVerifiedSuccess = (locationCode: string) => {
-    setVerifiedLocationCode(locationCode);
-    showToast({
-      variant: "success-solid",
-      message: "Validation terminée",
-      description: `Le terrain ${locationCode} est maintenant prêt pour l'assignation.`,
-    });
-  };
+  // const handleVerifiedSuccess = (locationCode: string) => {
+  //   setVerifiedLocationCode(locationCode);
+  //   showToast({
+  //     variant: "success-solid",
+  //     message: "Validation terminée",
+  //     description: `Le terrain ${locationCode} est maintenant prêt pour l'assignation.`,
+  //   });
+  // };
 const columns: TableColumn<PlannificationItem>[] = [
   {
     key: "internship.title",
@@ -218,7 +219,7 @@ const columns: TableColumn<PlannificationItem>[] = [
           {row.internship.title}
         </span>
         <span className="text-[11px] text-muted-foreground truncate">
-          {row.ue?.course_unit_name || "UE non définie"} • {row.ue?.course_unit_code}
+          {row.ue?.course_unit_name || "UE non définie"}
         </span>
       </div>
     ),
@@ -233,8 +234,8 @@ const columns: TableColumn<PlannificationItem>[] = [
           {row.curriculum?.curriculum_name || "N/A"}
         </div>
         <div className="flex items-center gap-1.5">
-          <Badge size="sm" variant="info" label={row.curriculum?.study_level || "N/A"} className="text-[10px] px-1 h-4" />
-          <Badge size="sm" variant="purple" label={InternshipTypeOptions.find(opt => opt.value === row.internship.internship_type_code)?.label || row.internship.internship_type_code} className="text-[10px] px-1 h-4" />
+          <Badge size="sm" variant="info" label={row.curriculum?.study_level || "N/A"}/>
+          <Badge size="sm" variant="purple" label={InternshipTypeOptions.find(opt => opt.value === row.internship.internship_type_code)?.label || row.internship.internship_type_code} />
         </div>
       </div>
     )
@@ -289,10 +290,13 @@ const columns: TableColumn<PlannificationItem>[] = [
             <Edit className="mr-2 h-3.5 w-3.5" /> <span className="text-sm">Modifier</span>
           </DropdownMenuItem>
           <DropdownMenuItem 
-             disabled={!verifiedLocationCode}
-             onClick={() => { if(verifiedLocationCode) { setSelectedInternshipCode(row.internship.internship_code); setAssociateDialog(true); }}}
-             className={!verifiedLocationCode ? "opacity-50" : "text-indigo-600"}
-          >
+  onClick={() => { 
+    setSelectedInternshipCode(row.internship.internship_code);
+    // Assuming 'row' contains the evaluator assigned during the 'Create' step
+    setSelectedEvaluatorCode(row.evaluator?.user_code || ""); 
+    setAssociateDialog(true); 
+  }}
+>
             <MapPin className="mr-2 h-3.5 w-3.5" /> <span className="text-sm">Assigner Terrain</span>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setFeedbackModal({ open: true, code: row.internship.internship_code, title: row.internship.title })}>
@@ -316,18 +320,18 @@ const columns: TableColumn<PlannificationItem>[] = [
       <ContentLayout
         title="Planification des Stages"
         description="Gérez les modèles et les périodes de stages académiques"
-        actions={
-          <div className="mt-4 md:mt-0">
-            <Button
-              size="lg"
-              className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
-              onClick={() => setVerifyModalOpen(true)} // Opens the verification modal
-            >
-              <CheckCircle2 className="h-4 w-4 mr-2" />
-              Vérifier Stage
-            </Button>
-          </div>
-        }
+        // actions={
+        //   <div className="mt-4 md:mt-0">
+        //     <Button
+        //       size="lg"
+        //       className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
+        //       onClick={() => setVerifyModalOpen(true)} // Opens the verification modal
+        //     >
+        //       <CheckCircle2 className="h-4 w-4 mr-2" />
+        //       Vérifier Stage
+        //     </Button>
+        //   </div>
+        // }
       >
         <ResponsiveTable<PlannificationItem>
           columns={columns}
@@ -354,11 +358,11 @@ const columns: TableColumn<PlannificationItem>[] = [
       </ContentLayout>
 
       {/* MODAL 1: VERIFICATION GATEKEEPER */}
-      <DialogVerifyLocationModal
+      {/* <DialogVerifyLocationModal
         isOpen={verifyModalOpen}
         onClose={() => setVerifyModalOpen(false)}
         onVerified={handleVerifiedSuccess}
-      />
+      /> */}
       {/* MODAL 2: ASSOCIATION (Only works if MODAL 1 finished) */}
       <DialogAssociateLocationModal
         isOpen={associateDialog}
@@ -366,7 +370,7 @@ const columns: TableColumn<PlannificationItem>[] = [
         onSave={handleAssociateLocation}
         internshipCode={selectedInternshipCode}
         // You can even pass the verifiedLocationCode here to auto-fill the form!
-        defaultLocationCode={verifiedLocationCode}
+        defaultEvaluatorCode={selectedEvaluatorCode}
       />
       <DialogUpdateInternshipPlanningModal
         isOpen={isUpdateModalOpen}

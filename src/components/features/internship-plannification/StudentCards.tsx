@@ -13,6 +13,7 @@ import {
   CheckCircle2, Calendar, ShieldCheck
 } from "lucide-react";
 import Badge from "@/components/custom-ui/Badge";
+import { Card, CardContent } from "@/components/ui/card";
 
 interface StudentCardProps {
   candidate: InternshipCandidate;
@@ -58,19 +59,21 @@ export const StudentCards: React.FC<StudentCardProps> = ({
   const yearLabel = academicYearObj?.year_code || enrollment.academic_year_code;
 
   return (
-    <div
-      className={cn(
-        "group flex flex-col gap-3 p-4 rounded-xl border transition-all duration-200 cursor-pointer shadow-sm relative overflow-hidden",
-        isSelected
-          ? "border-blue-500 bg-blue-50/60 ring-1 ring-blue-500/20"
-          : "border-gray-100 bg-white hover:border-blue-200 hover:shadow-md",
-        assigned && "opacity-90 bg-gray-50/80 cursor-default border-dashed"
-      )}
-      onClick={() => !assigned && onSelect(student.user_code)}
-    >
+  <Card
+    className={cn(
+      "group flex flex-col gap-3 p-4 rounded-xl transition-all duration-200 cursor-pointer shadow-sm relative overflow-hidden",
+      isSelected
+        ? "border-blue-500 bg-blue-50/60 ring-1 ring-blue-500/20"
+        : "border-gray-100 bg-white hover:border-blue-200 hover:shadow-md",
+      assigned && "opacity-90 bg-gray-50/80 cursor-default border-dashed"
+    )}
+    onClick={() => !assigned && onSelect(student.user_code)}
+  >
+    <CardContent className="p-0">
+
       <div className="flex items-start gap-4">
         <div className="flex flex-col items-center">
-          <Avatar className="h-14 w-14 border-2 border-white shadow-sm ring-1 ring-gray-100">
+          <Avatar className="h-10 w-10 border-2 border-white shadow-sm ring-1 ring-gray-100">
             <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${fullName}`} />
             <AvatarFallback className="bg-blue-100 text-blue-700 font-bold uppercase">
               {student.first_name[0]}{student.last_name[0]}
@@ -83,6 +86,7 @@ export const StudentCards: React.FC<StudentCardProps> = ({
             <h4 className="text-sm font-bold text-gray-900 truncate uppercase">
               {fullName}
             </h4>
+
             {assigned ? (
               <Badge
                 size="xs"
@@ -100,22 +104,11 @@ export const StudentCards: React.FC<StudentCardProps> = ({
           </div>
 
           <div className="grid grid-cols-1 gap-1.5 mt-2">
-            <div className="flex flex-wrap gap-2">
-              <Label className="text-[10px]"> Matricule:</Label>
-              <Badge
-                size="xs"
-                icon={Hash}
-                label={student.student_number}
-                variant="info"
-              />
-            </div>
-
             <div className="flex items-center gap-1.5 text-[11px] text-gray-600 font-medium">
               <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
               <span className="truncate">{curriculumName}</span>
             </div>
 
-            {/* UPDATED ASSIGNED LOCATION DISPLAY */}
             {assigned && (
               <Badge
                 variant="info"
@@ -125,17 +118,16 @@ export const StudentCards: React.FC<StudentCardProps> = ({
                 label={assignedLocationName || "Chargement du lieu..."}
               />
             )}
-
           </div>
         </div>
       </div>
 
-      <div className="pt-2 mt-1 border-t border-gray-100 flex items-center justify-between">
         <div className="flex items-center gap-3 text-[10px] text-gray-400">
           <div className="flex items-center gap-1">
             <Mail className="w-3 h-3" />
             <span className="truncate max-w-[120px]">{student.email}</span>
           </div>
+
           {student.phone_number && (
             <div className="flex items-center gap-1">
               <Phone className="w-3 h-3 text-emerald-400" />
@@ -143,7 +135,9 @@ export const StudentCards: React.FC<StudentCardProps> = ({
             </div>
           )}
         </div>
-      </div>
-    </div>
-  );
+
+    </CardContent>
+  </Card>
+);
+
 };

@@ -88,7 +88,7 @@ export default function InternshipPlanningManagement() {
       >
         <Button
           size="lg"
-          className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
+          variant="info"
           onClick={() => setCreateDialog(true)}
         >
           <Plus className="h-5 w-5" /> Nouveau Stage
@@ -123,11 +123,11 @@ export default function InternshipPlanningManagement() {
         </div>
 
         <Tabs defaultValue="configuration">
-          <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 shadow-sm h-auto w-full mb-2 grid grid-cols-3 gap-1">
+          <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 shadow-sm h-auto w-full mb-2 grid grid-cols-2 gap-1">
             {/* <TabsTrigger value="overview" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white"><BarChart3 className="w-4 h-4 mr-2" /> Vue d'ensemble</TabsTrigger> */}
             <TabsTrigger value="configuration" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white"><FileText className="w-4 h-4 mr-2" /> Configuration des stages</TabsTrigger>
             <TabsTrigger value="manual" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white"><Target className="w-4 h-4 mr-2" /> Affectation</TabsTrigger>
-            <TabsTrigger value="auto" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white"><Sparkles className="w-4 h-4 mr-2" /> Auto-assignation</TabsTrigger>
+            {/* <TabsTrigger value="auto" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white"><Sparkles className="w-4 h-4 mr-2" /> Auto-assignation</TabsTrigger> */}
             {/* <TabsTrigger value="list" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white"><FileText className="w-4 h-4 mr-2" /> Toutes les affectations</TabsTrigger> */}
           </TabsList>
 
