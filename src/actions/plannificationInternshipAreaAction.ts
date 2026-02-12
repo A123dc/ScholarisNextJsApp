@@ -7,7 +7,6 @@ import { IAssociateLocationToInternship, ICreateInternship,
     IFeedbackResponse, IGenerateFeedback, IUpdateInternshipPlanning, ICreateAffectation 
 } from "@/types/plannificationInternshipAreasTypes";
 
-// NEW ACTION
 
 export async function createInternship(internshipData: ICreateInternship) {
     console.log("--> createInternship", internshipData.title);
@@ -349,30 +348,29 @@ export async function CreateAffectationInternshipLocation(affectationData: ICrea
     }
 }
 
-//  OLD ACTION
-export async function getListAssignmentList() {
-    console.log('-->getListAssignmentList')
+
+//  STUDENT LOGIN ACTION
+export async function getStudentListInternships() {
+    console.log('-->getListInternships')
     try {
         const session = await verifySession();
         const token = session.accessToken;
         
-        const response = await axios.get(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/placements`, {
+        const response = await axios.get(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/my-internships/mine`, {
             headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
+ Authorization: `Bearer ${token}`,
+ },
         });
         
-        console.log('-->getListAssignmentList.result', response.data);
+        console.log('-->getListInternships.result', response.data);
         
         return {
             code: 'success',
             error: null,
-            // CHANGE: Access .body here so 'data' becomes the actual array
-            data: response.data.body || [] 
+            data: response.data.body
         }
     } catch (error: unknown) {
-        console.log('-->getListAssignmentList.error')
+        console.log('-->getListInternships.error')
         const errResult = actionErrorHandler(error);
         return errResult;
     }

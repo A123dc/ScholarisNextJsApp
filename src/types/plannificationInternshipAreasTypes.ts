@@ -1,126 +1,3 @@
-// MOCK INTERFACES
-export interface Student {
-  id: string;
-  name: string;
-  level: string;
-  email: string;
-  completedInternships: string[];
-  isAssigned: boolean;
-  gpa?: number;
-}
-export interface InternshipSite {
-  id: string;
-  name: string;
-  hospital: string;
-  specialty: string;
-  capacity: number;
-  currentOccupancy: number;
-  assignedStudents: string[];
-  supervisor: string;
-  location: string;
-}
-export interface Assignment {
-  id: string;
-  studentId: string;
-  studentName: string;
-  level: string;
-  internshipType: string;
-  siteId: string;
-  siteName: string;
-  startDate: string;
-  endDate: string;
-  status: "planned" | "ongoing" | "completed" | "validated";
-  evaluation?: number;
-}
-export interface TimelineBlock {
-  id: string;
-  level: string;
-  internshipType: string;
-  startMonth: number;
-  endMonth: number;
-  studentsCount: number;
-  sitesCount: number;
-  color: string;
-}
-
-
-
-
-
-// REAL INTERFACES
-
-// Get the student List in the Affectation tab 2.
-export interface ICurriculum {
-  curriculum_code: string;
-  curriculum_name: string;
-  program_code: string;
-  program_name: string;
-  study_level: string;
-}
-export interface IPlannificationStudent {
-  user_code: string;
-  student_number: string;
-
-  first_name: string;
-  last_name: string;
-  avatar_url: string | null;
-
-  email: string;
-  other_email: string;
-  phone_number: string;
-  other_phone: string;
-
-  date_of_birth: string;
-  place_of_birth: string;
-
-  marital_status_code: string | null;
-  ethnicity_code: string | null;
-
-  cni_number: string;
-  cni_issue_date: string;
-  cni_issue_location: string;
-
-  address_details: string;
-  city: string;
-  country: string;
-
-  curriculum_code: string;
-  cirriculum: ICurriculum;
-
-  status_code: string;
-
-  created_at: number;
-  updated_at: number;
-  last_login_at: number | null;
-}
-
-// Get the list of student affectation tab 4
-
-export interface IAffectationPlannificationInternshipArea {
-  created_at: string;
-  start_date: string;
-  end_date: string;
-  final_grade: number | null;
-
-  inscription_id: number;
-  ue_id: number;
-
-  location_id: string;
-  placement_id: string;
-  student_user_code: string;
-
-  status: string;
-}
-
-
-
-
-
-
-
-
-// NEW INTERFACES...
-
 // CREATE A SPECIFIC INSTERNSHIP
 export interface ICreateInternship {
     academic_year_code: string;
@@ -385,4 +262,60 @@ export interface ICreateAffectation {
     start_date: string;
     status: string;
     [property: string]: any;
+}
+
+
+//  STUDENT LOGIN GET AFFECTATION Table
+export interface InternshipDetails {
+  internship_code: string;
+  internship_type_code: string;
+  title: string;
+  objectives: string;
+  skills_to_acquire: string;
+  is_mandatory: number; 
+  notes: string;
+  evaluator_code: string | null;
+  course_unit_code: string;
+  curriculum_code: string;
+  academic_year_code: string;
+  start_date: string; // ISO Date string
+  end_date: string;   // ISO Date string
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CurriculumInfo {
+  curriculum_code: string;
+  curriculum_name: string;
+  study_level: string;
+  program_code: string;
+}
+export interface AcademicYearInfo {
+  academic_year_code: string;
+  label: string;
+  start_date: string;
+  end_date: string;
+}
+
+export interface CourseUnitInfo {
+  course_unit_code: string;
+  course_unit_name: string;
+}
+export interface InternshipStats {
+  locations_count: number;
+  placements_count: number;
+}
+export interface StudentInternshipItem {
+  internship: InternshipDetails;
+  curriculum: CurriculumInfo;
+  academic_year: AcademicYearInfo;
+  ue: CourseUnitInfo;
+  evaluator: any | null; 
+  stats: InternshipStats;
+}
+export interface InternshipApiResponse {
+  items: StudentInternshipItem[];
+  page: number;
+  page_size: number;
+  total: number;
 }

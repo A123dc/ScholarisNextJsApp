@@ -154,7 +154,7 @@ const InternshipPlanningDetailPage = () => {
                         icon={internship.is_mandatory === 1 ? AlertCircle : Info}
                     />
                 }
-                description={`Type: ${getInternshipTypeLabel(internship.internship_type_code)}`}
+                description={`Type: ${getInternshipTypeLabel(internship.internship_type_code)} | Réf: ${internship.internship_code}`}
             >
                 <div className="flex items-center gap-2">
                     {/* DROPDOWN ACTIONS */}
@@ -191,6 +191,7 @@ const InternshipPlanningDetailPage = () => {
                             </DropdownMenuLabel>
                         </DropdownMenuContent>
                     </DropdownMenu>
+
                 </div>
             </PageHeader>
             <div className="p-6 space-y-6">

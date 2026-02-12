@@ -2,15 +2,11 @@
 'use client';
 
 import { useState, useCallback, useEffect } from "react";
-import { getUserList } from "@/actions/programsAction";
-import { IPlannificationStudent, IAffectationPlannificationInternshipArea, IInternshipPlanningBody } from "@/types/plannificationInternshipAreasTypes";
-
-// NEW HOOK
-import { getListInternships, verifyPartnerLocation, getListAssignmentList, getInternshipAssignedLocations, 
-  getInternshipPlanningDetails, getListInternshipCandidates
+import { getListInternships, verifyPartnerLocation, getInternshipAssignedLocations, 
+  getInternshipPlanningDetails, getListInternshipCandidates, getStudentListInternships
 } from "@/actions/plannificationInternshipAreaAction";
 import { IVerifiedPartnerLocation, PlannificationItem, IAssignedLocation, InternshipCandidate, 
-  GetCandidatesResponse 
+  GetCandidatesResponse , IInternshipPlanningBody, StudentInternshipItem, InternshipApiResponse
 } from "@/types/plannificationInternshipAreasTypes";
 import { showToast } from "@/components/ui/showToast";
 
@@ -281,93 +277,51 @@ export function useInternshipCandidates(internshipCode: string) {
   };
 }
 
-// OLD HOOK
-export const useAssignmentData = () => {
-  const [assignments, setAssignments] = useState<IAffectationPlannificationInternshipArea[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+//  STUDENT LOGIN HOOKS:
+export const useStudentInternships = () => {
+  // We type the state as an array of StudentInternshipItem
+  const [data, setData] = useState<StudentInternshipItem[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchAssignments = useCallback(async () => {
-    setLoading(true);
+  const fetchInternships = useCallback(async () => {
+    setIsLoading(true);
     setError(null);
+
     try {
-      const result = await getListAssignmentList();
+      const result = await getStudentListInternships();
 
       if (result.code === "success") {
-        // Since we fixed the action, result.data is now the array
-        if (Array.isArray(result.data)) {
-          setAssignments(result.data);
-        } else {
-          setAssignments([]);
-        }
+        /**
+         * Since your action returns 'response.data.body' as 'data',
+         * and the body contains { items, page, total }, we cast it 
+         * to our InternshipApiResponse interface.
+         */
+        const responseData = result.data as InternshipApiResponse;
+        const items = responseData?.items || [];
+        
+        setData(items);
       } else {
-        setError(result.error || "Une erreur est survenue.");
+        // Handle custom error structure from actionErrorHandler
+        setError(result.error || "Une erreur est survenue lors de la récupération des stages.");
       }
     } catch (err) {
+      console.error("Hook Error:", err);
       setError("Erreur de connexion au serveur.");
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   }, []);
 
+  // Automatic fetch on mount
   useEffect(() => {
-    fetchAssignments();
-  }, [fetchAssignments]);
-
-  return { assignments, loading, error, refresh: fetchAssignments };
-};
-export type OperationResult<T = void> = {
-  success: boolean;
-  error?: string;
-  data?: T;
-};
-export function useStudentData() {
-  const [studentList, setStudentList] = useState<IPlannificationStudent[]>([]);
-  const [loadingStudents, setLoadingStudents] = useState<boolean>(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
-
-  /**
-   * Fetches the list of students from the worker endpoint
-   * and maps the response to the IPlannificationStudent interface.
-   */
-  const fetchStudents = useCallback(async (): Promise<OperationResult<IPlannificationStudent[]>> => {
-    setLoadingStudents(true);
-    setFetchError(null);
-
-    try {
-      const result = await getUserList();
-
-      if (result.code === "success") {
-        // The API typically returns the array inside a 'body' property
-        const data = (result.data?.body ?? []) as IPlannificationStudent[];
-        
-        setStudentList(data);
-        setLoadingStudents(false);
-        return { success: true, data };
-      } else {
-        const errorMsg = result.error ?? "Erreur lors du chargement des étudiants";
-        setFetchError(errorMsg);
-        setLoadingStudents(false);
-        return { success: false, error: errorMsg };
-      }
-    } catch (err) {
-      const msg = "Une erreur inattendue est survenue";
-      setFetchError(msg);
-      setLoadingStudents(false);
-      return { success: false, error: msg };
-    }
-  }, []);
-
-  const clearError = useCallback(() => {
-    setFetchError(null);
-  }, []);
+    fetchInternships();
+  }, [fetchInternships]);
 
   return {
-    studentList,
-    loadingStudents,
-    fetchError,
-    fetchStudents,
-    clearError,
+    internships: data, // Your list of StudentInternshipItem
+    isLoading,
+    error,
+    refresh: fetchInternships,
   };
-}
-
+};
