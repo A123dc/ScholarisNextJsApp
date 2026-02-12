@@ -348,7 +348,6 @@ export async function CreateAffectationInternshipLocation(affectationData: ICrea
     }
 }
 
-
 //  STUDENT LOGIN ACTION
 export async function getStudentListInternships() {
     console.log('-->getListInternships')
@@ -371,6 +370,33 @@ export async function getStudentListInternships() {
         }
     } catch (error: unknown) {
         console.log('-->getListInternships.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+// TEACHER LOGIN ACTION
+export async function getTeacherListInternships() {
+    console.log('-->getTeacherListInternships')
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+        
+        const response = await axios.get(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/my-internships/assigned`, {
+            headers: {
+ Authorization: `Bearer ${token}`,
+ },
+        });
+        
+        console.log('-->getTeacherListInternships.result', response.data);
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data.body
+        }
+    } catch (error: unknown) {
+        console.log('-->getTeacherListInternships.error')
         const errResult = actionErrorHandler(error);
         return errResult;
     }

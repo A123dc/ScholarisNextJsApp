@@ -3,10 +3,10 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { getListInternships, verifyPartnerLocation, getInternshipAssignedLocations, 
-  getInternshipPlanningDetails, getListInternshipCandidates, getStudentListInternships
+  getInternshipPlanningDetails, getListInternshipCandidates, getStudentListInternships, getTeacherListInternships
 } from "@/actions/plannificationInternshipAreaAction";
 import { IVerifiedPartnerLocation, PlannificationItem, IAssignedLocation, InternshipCandidate, 
-  GetCandidatesResponse , IInternshipPlanningBody, StudentInternshipItem, InternshipApiResponse
+  GetCandidatesResponse , IInternshipPlanningBody, StudentInternshipItem, InternshipApiResponse, ITeacherInternshipItem, ITeacherInternshipsResponse
 } from "@/types/plannificationInternshipAreasTypes";
 import { showToast } from "@/components/ui/showToast";
 
@@ -325,3 +325,52 @@ export const useStudentInternships = () => {
     refresh: fetchInternships,
   };
 };
+
+// TEACHER LOGIN HOOKS:
+export function useTeacherInternshipList() {
+  const [internships, setInternships] = useState<ITeacherInternshipItem[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchInternships = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const result = await getTeacherListInternships();
+
+      if (result.code === "success") {
+        const responseData = result.data as ITeacherInternshipsResponse;
+        setInternships(responseData.items || []);
+      } else {
+        const errorMessage = result.error || "Impossible de charger vos encadrements.";
+        setError(errorMessage);
+
+        showToast({
+          variant: "error-solid",
+          message: "Erreur",
+          description: errorMessage,
+          position: "top-center",
+        });
+      }
+    } catch (err: any) {
+      const msg = err.message || "Une erreur inattendue est survenue";
+      setError(msg);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+  
+  useEffect(() => {
+    fetchInternships();
+  }, [fetchInternships]);
+
+  return {
+    internships, 
+    isLoading,
+    error,
+    refresh: fetchInternships,
+  };
+}
+
+

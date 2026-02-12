@@ -20,6 +20,7 @@ import {
   ClipboardX,
   UserCheck,
   FileSpreadsheet,
+  Briefcase,
 } from 'lucide-react';
 import { useMemo } from "react";
 import { useUserStore } from "@/store/useAuthStore";
@@ -221,6 +222,12 @@ const navItems: NavItem[] = [
     icon: <ClipboardCheck className="w-5 h-5" />,
     name: "Gestion des notes",
     path: "/dashboard/teacher/grade-management",
+    authorizedRoles: ["TEACHER"],
+  },
+  {
+    icon: <Briefcase className="w-5 h-5" />,
+    name: "Mes Encadrements", // Or "Gestion des stages" 
+    path: "/dashboard/teacher/internship",
     authorizedRoles: ["TEACHER"],
   },
   {

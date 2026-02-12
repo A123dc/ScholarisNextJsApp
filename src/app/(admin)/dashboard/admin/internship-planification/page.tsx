@@ -54,14 +54,14 @@ export default function InternshipPlanningManagement() {
     verify("LOC_PARTNER_001");
   }, [verify]);
   // EFFECT B: Log the result when it arrives
-  useEffect(() => {
-    if (datav) {
-      console.log(" FRONTEND SITES DATA:", datav);
-    }
-    if (errorv) {
-      console.error(" FRONTEND ERROR:", errorv);
-    }
-  }, [datav, errorv]);
+  // useEffect(() => {
+  //   if (datav) {
+  //     console.log(" FRONTEND SITES DATA:", datav);
+  //   }
+  //   if (errorv) {
+  //     console.error(" FRONTEND ERROR:", errorv);
+  //   }
+  // }, [datav, errorv]);
 
   const handleSelectStudent = (id: string) => {
     setSelectedStudents((prev) =>

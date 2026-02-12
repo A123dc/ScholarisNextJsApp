@@ -319,3 +319,59 @@ export interface InternshipApiResponse {
   page_size: number;
   total: number;
 }
+
+//  TEACHER LOGIN GET AFFECTATION Table
+// 1. Core ITeacherInternship Details
+export interface ITeacherInternship {
+  internship_code: string;
+  internship_type_code: string;
+  title: string;
+  objectives: string;
+  skills_to_acquire: string;
+  is_mandatory?: number;
+  notes?: string;
+  evaluator_code?: string;
+  course_unit_code: string;
+  curriculum_code: string;
+  academic_year_code: string;
+  start_date: string;
+  end_date: string;
+  created_at?: string;
+  updated_at?: string;
+}
+export interface IAcademicYear {
+  academic_year_code: string;
+  label: string;
+  start_date: string;
+  end_date: string;
+}
+export interface ICurriculum {
+  curriculum_code: string;
+  curriculum_name: string;
+  study_level: string;
+  program_code: string;
+}
+export interface ICourseUnit {
+  course_unit_code: string;
+  course_unit_name: string;
+}
+export interface IInternshipStats {
+  locations_count: number;
+  placements_count: number;
+}
+// 3. The individual item structure
+export interface ITeacherInternshipItem {
+  academic_year: IAcademicYear;
+  curriculum: ICurriculum;
+  internship: IInternship;
+  ue: ICourseUnit;
+  stats: IInternshipStats;
+  evaluator: any | null; // Based on your console, this can be null
+}
+// 4. The main Response Body (the "Object" in your console)
+export interface ITeacherInternshipsResponse {
+  items: ITeacherInternshipItem[];
+  page: number;
+  page_size: number;
+  total: number;
+}

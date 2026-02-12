@@ -38,7 +38,7 @@ export default function StudentInternshipListSection({
           <span className="text-xs text-slate-500">{row.internship.internship_code}</span>
         </div>
       ),
-      priority: "high"
+      priority: "medium"
     },
     {
       key: "dates",
