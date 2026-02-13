@@ -10,7 +10,7 @@ export interface ICreateInternshipAreas {
     is_active: number;            // 1 for active, 0 for inactive
     // Nested object for supervisor/contact person details
     primary_person: PrimaryPerson; 
-    [property: string]: any;
+    
 }
 export interface PrimaryPerson {
     first_name: string;
@@ -19,7 +19,7 @@ export interface PrimaryPerson {
     phone_number: string;
     occupation: string;
     address: string;
-    [property: string]: any;
+    
 }
 
 
@@ -142,18 +142,8 @@ export interface IUpdatePrimaryPersonRequest {
 export interface IPerson extends IPersonPatch {
   person_code: string;
 }
-export interface IActionResponse<T = any> {
-  code: "success" | "error";
-  error: string | null;
-  data?: T;
-}
 
 //  Update existing primary person
 export interface ILinkExistingPersonRequest {
     person_code: string;
-}
-export interface IActionResponse<T = any> {
-    code: "success" | "error";
-    error: string | null;
-    data?: T;
 }

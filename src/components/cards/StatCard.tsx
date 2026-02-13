@@ -13,6 +13,7 @@ interface StatCardProps {
   compact?: boolean;
   children?: React.ReactNode;
   className?: string;
+  isLoading?: boolean;
 }
 
 // Type pour les styles
@@ -205,7 +206,49 @@ const getRandomVariant = (): StatCardVariant => {
   return variants[Math.floor(Math.random() * variants.length)];
 };
 
-export const StatCard: React.FC<StatCardProps> = ({
+// Skeleton pour le mode compact
+const CompactSkeleton: React.FC<{ variant: StatCardVariant; className?: string }> = ({ variant, className = '' }) => {
+  const compactStyles = compactVariantStyles[variant];
+  return (
+    <div className={`${compactStyles.bg} rounded-lg p-4 border ${compactStyles.border} ${className}`}>
+      <div className="flex items-center space-x-3 justify-between">
+        <div className={`w-10 h-10 ${compactStyles.iconBg} rounded-lg flex-shrink-0 animate-pulse`}>
+          <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-lg"></div>
+        </div>
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="h-3 bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 dark:from-gray-700 dark:via-gray-600 dark:to-gray-700 rounded w-20 animate-pulse"></div>
+          <div className="h-4 bg-gradient-to-r from-gray-300 via-gray-400 to-gray-300 dark:from-gray-600 dark:via-gray-500 dark:to-gray-600 rounded w-24 animate-pulse"></div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Skeleton pour le mode normal
+const NormalSkeleton: React.FC<{ variant: StatCardVariant; main: boolean; className?: string }> = ({ variant, main, className = '' }) => {
+  const styles = main ? variantStyles[variant].main : variantStyles[variant].secondary;
+  const circleSize = main ? 'w-32 h-32 -mr-16 -mt-16' : 'w-20 h-20 -mr-10 -mt-10';
+  
+  return (
+    <div className={`border-0 shadow-xl ${styles.bg} overflow-hidden relative ${!main ? 'group' : ''} ${className}`}>
+      <div className={`absolute top-0 right-0 ${circleSize} ${styles.circle} rounded-full z-0 animate-pulse`}>
+        <div className={`w-full h-full ${main ? 'bg-white/10' : 'bg-gray-200 dark:bg-gray-700'} rounded-full`}></div>
+      </div>
+      <div className="pb-3 relative z-10 px-6 pt-6">
+        <div className="flex items-center justify-between">
+          <div className={`h-4 bg-gradient-to-r ${main ? 'from-white/20 via-white/30 to-white/20' : 'from-gray-200 via-gray-300 to-gray-200 dark:from-gray-700 dark:via-gray-600 dark:to-gray-700'} rounded w-32 animate-pulse`}></div>
+          <div className={`w-5 h-5 ${main ? 'bg-white/20' : 'bg-gray-300 dark:bg-gray-600'} rounded animate-pulse`}></div>
+        </div>
+      </div>
+      <div className="relative z-10 px-6 pb-6">
+        <div className={`h-8 bg-gradient-to-r ${main ? 'from-white/20 via-white/30 to-white/20' : 'from-gray-300 via-gray-400 to-gray-300 dark:from-gray-600 dark:via-gray-500 dark:to-gray-600'} rounded w-24 mb-2 animate-pulse`}></div>
+        <div className={`h-4 bg-gradient-to-r ${main ? 'from-white/20 via-white/30 to-white/20' : 'from-gray-200 via-gray-300 to-gray-200 dark:from-gray-700 dark:via-gray-600 dark:to-gray-700'} rounded w-40 animate-pulse`}></div>
+      </div>
+    </div>
+  );
+};
+
+export const StatCard: React.FC<StatCardProps> = React.memo(({
   title,
   value,
   icon: Icon = TrendingUp,
@@ -214,8 +257,17 @@ export const StatCard: React.FC<StatCardProps> = ({
   compact = false,
   children,
   className = '',
+  isLoading = false,
 }) => {
   const selectedVariant = useMemo(() => variant ?? getRandomVariant(), [variant]);
+
+  // Afficher le skeleton si isLoading est true
+  if (isLoading) {
+    if (compact) {
+      return <CompactSkeleton variant={selectedVariant} className={className} />;
+    }
+    return <NormalSkeleton variant={selectedVariant} main={main} className={className} />;
+  }
 
   // Mode compact
   if (compact) {
@@ -247,7 +299,7 @@ export const StatCard: React.FC<StatCardProps> = ({
 
   return (
     <Card
-      className={`border-0 shadow-xl ${styles.bg} overflow-hidden relative ${
+      className={`border-0 shadow-lg ${styles.bg} overflow-hidden relative gap-2 ${
         !main ? 'group hover:shadow-2xl transition-shadow' : ''
       } ${className}`}
     >
@@ -277,6 +329,8 @@ export const StatCard: React.FC<StatCardProps> = ({
       </CardContent>
     </Card>
   );
-};
+});
+
+StatCard.displayName = 'StatCard';
 
 export default StatCard;

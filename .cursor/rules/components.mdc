@@ -1,0 +1,229 @@
+---
+description: "Règles pour les composants React - structure, organisation et patterns"
+globs: ["src/components/**/*.tsx", "src/app/**/*.tsx"]
+alwaysApply: false
+---
+
+# Composants React - Règles et Patterns
+
+## Organisation des Composants
+
+### Feature Components (`src/components/features/{feature}/`)
+Organisés par domaine métier. Chaque feature peut avoir:
+- Sous-dossier `modal/` pour les dialogs
+- Composants Card pour l'affichage
+- Composants Tab pour les vues multi-sections
+- Composants Calendar ou spécialisés
+
+### UI Components (`src/components/ui/`)
+- Primitives shadcn/ui (52+ composants)
+- Wrappers personnalisés: Combobox, DateTimePicker
+- Système de toast: `showToast()` utility
+
+### Layout Components (`src/components/layout/`)
+- `PageHeader` - En-têtes de page cohérents
+- `ContentLayout` - Sections de contenu en carte
+- `AppHeader` - En-tête principal avec sélecteur d'année
+- `AppSidebar` - Barre latérale de navigation
+
+## Pattern de Composant Standard
+
+```typescript
+"use client";
+
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { Button } from "@/components/ui/button";
+import { showToast } from "@/components/ui/showToast";
+
+interface MyComponentProps {
+  title: string;
+  onAction?: () => void;
+  data?: IDataType[];
+}
+
+export function MyComponent({ title, onAction, data = [] }: MyComponentProps) {
+  const [loading, setLoading] = useState(false);
+  const [items, setItems] = useState<IDataType[]>([]);
+
+  // Mémoisation des calculs coûteux
+  const processedData = useMemo(() => {
+    return data.filter(item => item.active);
+  }, [data]);
+
+  // Callbacks stables pour les enfants
+  const handleClick = useCallback(async () => {
+    setLoading(true);
+    try {
+      await someAction();
+      showToast({ variant: "success-solid", message: "Succès!" });
+      onAction?.();
+    } catch (error) {
+      showToast({ variant: "error-solid", message: "Erreur" });
+    } finally {
+      setLoading(false);
+    }
+  }, [onAction]);
+
+  useEffect(() => {
+    // Chargement initial
+    setItems(data);
+  }, [data]);
+
+  return (
+    <div className="space-y-4">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <Button onClick={handleClick} disabled={loading}>
+        {loading ? "Chargement..." : "Action"}
+      </Button>
+    </div>
+  );
+}
+```
+
+## Pattern PageHeader
+
+```typescript
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Users } from "lucide-react";
+
+<PageHeader
+  title="Gestion des Étudiants"
+  description="Liste et gestion des étudiants inscrits"
+  Icon={Users}
+  backUrl="/dashboard/admin"
+  status={{ label: "Actif", variant: "success" }}
+>
+  {/* Actions optionnelles */}
+  <Button onClick={handleAdd}>Ajouter</Button>
+</PageHeader>
+```
+
+## Pattern ContentLayout
+
+```typescript
+import { ContentLayout } from "@/components/layout/ContentLayout";
+import { Settings } from "lucide-react";
+
+<ContentLayout
+  title="Configuration"
+  icon={Settings}
+  description="Paramètres du système"
+  actions={<Button>Sauvegarder</Button>}
+>
+  {/* Contenu principal */}
+</ContentLayout>
+```
+
+## Pattern StatCard
+
+```typescript
+import { StatCard } from "@/components/cards/StatCard";
+import { Users } from "lucide-react";
+
+<StatCard
+  title="Total Étudiants"
+  value="1,234"
+  icon={<Users className="h-4 w-4" />}
+  trend="+12%"
+  trendDirection="up"
+  description="vs mois dernier"
+/>
+```
+
+## Pattern Card Standard
+
+```typescript
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+
+<Card>
+  <CardHeader>
+    <CardTitle>Titre</CardTitle>
+    <CardDescription>Description</CardDescription>
+  </CardHeader>
+  <CardContent>
+    {/* Contenu principal */}
+  </CardContent>
+  <CardFooter>
+    {/* Actions optionnelles */}
+  </CardFooter>
+</Card>
+```
+
+## Toast Notifications
+
+```typescript
+import { showToast } from "@/components/ui/showToast";
+
+// Succès
+showToast({
+  variant: "success-solid",
+  message: "Opération réussie",
+  description: "Détails optionnels",
+  position: "top-center"
+});
+
+// Erreur
+showToast({
+  variant: "error-solid",
+  message: "Une erreur est survenue",
+  description: result.error
+});
+
+// Info
+showToast({
+  variant: "info-solid",
+  message: "Information"
+});
+
+// Warning
+showToast({
+  variant: "warning-solid",
+  message: "Attention"
+});
+```
+
+**Variants disponibles**: `success-solid`, `error-solid`, `info-solid`, `warning-solid`, `default-solid`
+
+**Positions**: `top-center`, `top-right`, `bottom-center`, `bottom-right`
+
+## Skeletons pour Loading
+
+```typescript
+import { BoxedSkeleton } from "@/components/Skeletons/BoxedSkeleton";
+import { CalendarSkeleton } from "@/components/Skeletons/CalendarSkeleton";
+import { ChartSkeleton } from "@/components/Skeletons/ChartSkeleton";
+
+// Utilisation conditionnelle
+{loading ? <BoxedSkeleton /> : <Content />}
+```
+
+## Règles de Performance
+
+1. **useMemo** pour les calculs coûteux (listes filtrées, colonnes de tableau)
+2. **useCallback** pour les fonctions passées aux enfants
+3. **Éviter les re-fetches** inutiles - utiliser les hooks personnalisés pour le cache
+4. **Charger les données seulement quand les modals s'ouvrent**
+5. **Implémenter la pagination** pour les grands jeux de données
+6. **Skeletons** pendant les états de chargement
+
+## Règles de Style
+
+- Tailwind utility classes avec système de couleurs sémantique
+- **Couleurs de statut**:
+  - `bg-green-*` pour succès
+  - `bg-red-*` pour erreur
+  - `bg-blue-*` pour info
+  - `bg-yellow-*` pour warning
+- **Fonds mutés**: `bg-muted` pour champs disabled/read-only
+- **Dark mode**: Supporté via toggle de thème
+- **Responsive**: Design mobile-first
+
+## Règles Obligatoires
+
+1. **Toujours** ajouter `"use client"` pour les composants avec état ou hooks
+2. **Toujours** utiliser des interfaces TypeScript pour les props
+3. **Toujours** utiliser des exports nommés (pas de default export)
+4. **Toujours** gérer les états de chargement
+5. **Toujours** utiliser les toasts pour le feedback utilisateur
+6. **Jamais** utiliser d'emojis sauf demande explicite
+7. **Préférer** éditer les fichiers existants plutôt que créer de nouveaux

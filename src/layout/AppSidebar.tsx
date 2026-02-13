@@ -15,12 +15,16 @@ import {
   MessageSquare,
   CalendarCheck,
   ClipboardCheck,
-  FileText,
   UserCircle,
   ClipboardX,
   UserCheck,
   FileSpreadsheet,
+  Inbox,
   Briefcase,
+  UserPlus,
+  BarChart3,
+  Clock,
+  FileText,
 } from 'lucide-react';
 import { useMemo } from "react";
 import { useUserStore } from "@/store/useAuthStore";
@@ -45,14 +49,30 @@ const navItems: NavItem[] = [
     ],
   },
   {
-    icon: <LayoutDashboard className="w-5 h-5" />,
-    name: "Requetes (AGENT ADMINISTRATIF)",
-    path: "/dashboard/admin/requests",
+    icon: <FileText className="w-5 h-5" />,
+    name: "Requêtes",
     authorizedRoles: [
       "ADMIN_SUPER",
       "ADMIN_ACADEMIC",
+      "ADMIN_HR",
+    ],
+    subItems: [
+      {
+        name: "Vacances (RH)",
+        path: "/dashboard/admin/vacancy",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+      },
+      {
+        name: "Requêtes (AGENT ADMINISTRATIF)",
+        path: "/dashboard/admin/requests",
+        authorizedRoles: [
+          "ADMIN_SUPER",
+          "ADMIN_ACADEMIC",
+        ],
+      },
     ],
   },
+  /*
   {
     icon: <LayoutDashboard className="w-5 h-5" />,
     name: "Requetes dashboard (SUPERVISEUR)",
@@ -62,40 +82,47 @@ const navItems: NavItem[] = [
       "ADMIN_ACADEMIC",
     ],
   },
+  */
   {
-    icon: <LayoutDashboard className="w-5 h-5" />,
-    name: "Terrains (Cordinator stage)",
-    path: "/dashboard/admin/areas",
+    icon: <GraduationCap className="w-5 h-5" />,
+    name: "Stage",
     authorizedRoles: [
       "ADMIN_SUPER",
       "ADMIN_ACADEMIC",
     ],
-  },
-  {
-    icon: <LayoutDashboard className="w-5 h-5" />,
-    name: "Plannification (Cordinator stage)",
-    path: "/dashboard/admin/internship-planification",
-    authorizedRoles: [
-      "ADMIN_SUPER",
-      "ADMIN_ACADEMIC",
-    ],
-  },
-  {
-    icon: <LayoutDashboard className="w-5 h-5" />,
-    name: "Evaluation de stage (Cordinator stage)",
-    path: "/dashboard/admin/internship-evaluation",
-    authorizedRoles: [
-      "ADMIN_SUPER",
-      "ADMIN_ACADEMIC",
-    ],
-  },
-  {
-    icon: <LayoutDashboard className="w-5 h-5" />,
-    name: "Configuration de stage (Cordinator stage)",
-    path: "/dashboard/admin/internship-configuration",
-    authorizedRoles: [
-      "ADMIN_SUPER",
-      "ADMIN_ACADEMIC",
+    subItems: [
+      {
+        name: "Terrains",
+        path: "/dashboard/admin/areas",
+        authorizedRoles: [
+          "ADMIN_SUPER",
+          "ADMIN_ACADEMIC",
+        ],
+      },
+      {
+        name: "Planification",
+        path: "/dashboard/admin/internship-planification",
+        authorizedRoles: [
+          "ADMIN_SUPER",
+          "ADMIN_ACADEMIC",
+        ],
+      },
+      {
+        name: "Evaluation de stage",
+        path: "/dashboard/admin/internship-evaluation",
+        authorizedRoles: [
+          "ADMIN_SUPER",
+          "ADMIN_ACADEMIC",
+        ],
+      },
+      {
+        name: "Configuration de stage",
+        path: "/dashboard/admin/internship-configuration",
+        authorizedRoles: [
+          "ADMIN_SUPER",
+          "ADMIN_ACADEMIC",
+        ],
+      },
     ],
   },
   {
@@ -107,7 +134,7 @@ const navItems: NavItem[] = [
     ],
   },
   {
-    icon: <LayoutDashboard className="w-5 h-5" />,
+    icon: <Briefcase className="w-5 h-5" />,
     name: "Stages",
     path: "/dashboard/student/internship",
     authorizedRoles: [
@@ -115,7 +142,7 @@ const navItems: NavItem[] = [
     ],
   },
   {
-    icon: <LayoutDashboard className="w-5 h-5" />,
+    icon: <Inbox className="w-5 h-5" />,
     name: "Requetes",
     path: "/dashboard/student/requests",
     authorizedRoles: [
@@ -131,27 +158,15 @@ const navItems: NavItem[] = [
     ],
   },
   {
-    icon: <FileText className="w-5 h-5" />,
+    icon: <UserPlus className="w-5 h-5" />,
     name: "Recrutement (RH)",
     path: "/dashboard/admin/recrutement",
     authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
   },
   {
-    icon: <FileText className="w-5 h-5" />,
+    icon: <BarChart3 className="w-5 h-5" />,
     name: "Dashboard (Chef RH)",
     path: "/dashboard/admin/teacher-hours",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
-  },
-  {
-    icon: <FileText className="w-5 h-5" />,
-    name: "Vancance (RH)",
-    path: "/dashboard/admin/vancancy",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
-  },
-  {
-    icon: <FileText className="w-5 h-5" />,
-    name: "Dashboard (COM RH)",
-    path: "/dashboard/admin/evaluation",
     authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
   },
   {
@@ -185,7 +200,7 @@ const navItems: NavItem[] = [
     authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "DEPT_HEAD"],
   },
   {
-    icon: <FileText className="w-5 h-5" />,
+    icon: <MessageSquare className="w-5 h-5" />,
     name: "Feedback",
     path: "/dashboard/student/feedback",
     authorizedRoles: ["STUDENT"],
@@ -231,7 +246,7 @@ const navItems: NavItem[] = [
     authorizedRoles: ["TEACHER"],
   },
   {
-    icon: <ClipboardCheck className="w-5 h-5" />,
+    icon: <Clock className="w-5 h-5" />,
     name: "Mes heures",
     path: "/dashboard/teacher/hours",
     authorizedRoles: ["TEACHER"],

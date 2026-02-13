@@ -23,10 +23,10 @@ import { IAddContactPayload, IAddExistingContact, IGetInternshipAreas, IUpdateIn
 import { DialogUpdateInternshipAreasModal } from "./modals/DialogUpdateInternshipAreasModal";
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import { DialogAddContactModal } from "./modals/DialogAddContactModal";
-import { addExistingInternshipContact, addInternshipContact } from "@/actions/internshipAreasAction";
+import { addExistingInternshipContact, addInternshipContact } from "@/actions/internshipAction";
 import { showToast } from "@/components/ui/showToast";
 import { DialogAddExistingContactModal } from "./modals/DialogAddExistingContactModal";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@bprogress/next/app"; 
 
 interface InternshipAreasTabProps {
   sites: IGetInternshipAreas[];

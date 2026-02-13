@@ -1,29 +1,39 @@
-/* eslint-disable react/no-unescaped-entities */
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import Badge from '@/components/custom-ui/Badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Eye, MoreHorizontal, Users, Clock, ClipboardCheck, UserPlus, RefreshCcw, Loader2 } from 'lucide-react'; 
+import { Eye, MoreHorizontal, Users, Clock, ClipboardCheck, UserPlus, RefreshCcw } from 'lucide-react'; 
 import { ResponsiveTable, TableColumn } from '@/components/tables/ResponsiveTable';
 import { ConfirmActionDialog } from '@/components/ConfirmActionDialog';
 import { Avatar } from '@/components/custom-ui/Avatar';
 import ContentLayout from '@/layout/ContentLayout';
-import { useCandidateListData } from '@/hooks/recrutement/useCandidateData';
 // Added UpdateApplicationStatePayload to imports
 import { ICandidatureItem, ReviewTeacherApplicationPayload, UpdateApplicationStatePayload } from '@/types/candidateTypes';
-import { useRouter } from 'next/navigation';
+import { useRouter } from "@bprogress/next/app"; 
 // Added updateApplicationState to imports
 import { reviewTeacherApplication, convertTeacherApplication, updateTeacherApplicationState } from '@/actions/candidateAction'; 
 import { showToast } from '@/components/ui/showToast';
 import DialogCreateReview from './modal/DialogCreateReview';
-import DialogUpdateAppState from './modal/DialogUpdateAppState'; // Import the new modal
+import DialogUpdateAppState from './modal/DialogUpdateAppState';
+import { applicationStatusConfig } from '@/config/recruitmentConfig';
 
-const ApplicationJobTab: React.FC<{ applicationStatusConfig: any }> = ({ applicationStatusConfig }) => {
+interface ApplicationTabProps {
+  candidates: ICandidatureItem[];
+  loading: boolean;
+  error: string | null;
+  refresh: () => void;
+}
+
+const ApplicationJobTab: React.FC<ApplicationTabProps> = ({
+  candidates,
+  loading,
+  error,
+  refresh,
+}) => {
   const router = useRouter();
-  const { candidates, loading, error, refresh } = useCandidateListData();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedApplication, setSelectedApplication] = useState<ICandidatureItem | null>(null);
@@ -33,13 +43,13 @@ const ApplicationJobTab: React.FC<{ applicationStatusConfig: any }> = ({ applica
   const [isConvertOpen, setIsConvertOpen] = useState(false);
   const [isUpdateStatusOpen, setIsUpdateStatusOpen] = useState(false); // New state for Status Update
 
-  const handleOpenApplicationDetail = (app: ICandidatureItem) => {
+  const handleOpenApplicationDetail = useCallback((app: ICandidatureItem) => {
     if (!app.application_code) {
       showToast({ variant: "error-solid", message: "Code de candidature manquant." });
       return;
     }
     router.push(`/dashboard/admin/recrutement/candidate/${app.application_code}`);
-  };
+  }, [router]);
 
   // --- Handlers ---
 
@@ -73,7 +83,7 @@ const ApplicationJobTab: React.FC<{ applicationStatusConfig: any }> = ({ applica
       } else {
         showToast({ variant: 'error', message: 'Erreur', description: result.error || "Échec de la mise à jour." });
       }
-    } catch (err) {
+    } catch {
       showToast({ variant: 'error', message: 'Erreur technique' });
     }
   };
@@ -89,7 +99,7 @@ const ApplicationJobTab: React.FC<{ applicationStatusConfig: any }> = ({ applica
       } else {
         showToast({ variant: 'error', message: 'Erreur', description: result.error || "Une erreur est survenue." });
       }
-    } catch (err) {
+    } catch {
       showToast({ variant: 'error', message: 'Erreur technique' });
     }
   };
@@ -106,7 +116,7 @@ const ApplicationJobTab: React.FC<{ applicationStatusConfig: any }> = ({ applica
       } else {
         showToast({ variant: 'error', message: 'Erreur', description: result.error || "La conversion a échoué." });
       }
-    } catch (err) {
+    } catch {
       showToast({ variant: 'error', message: 'Erreur technique' });
     } finally {
       setIsSubmitting(false);
@@ -148,7 +158,8 @@ const ApplicationJobTab: React.FC<{ applicationStatusConfig: any }> = ({ applica
       key: 'application_status_code',
       label: 'Statut',
       render: (_, app) => {
-        const config = applicationStatusConfig[app.application_status_code] || { label: app.application_status_code, icon: Clock };
+        const statusCode = app.application_status_code as unknown as keyof typeof applicationStatusConfig;
+        const config = applicationStatusConfig[statusCode] || { label: app.application_status_code, icon: Clock };
         return (
           <Badge 
             size="sm"
@@ -241,26 +252,19 @@ const ApplicationJobTab: React.FC<{ applicationStatusConfig: any }> = ({ applica
       align: 'right',
       priority: "high"
     },
-  ], [applicationStatusConfig]);
+  ], [handleOpenApplicationDetail]);
 
-  if (loading) {
-    return (
-    <div className="flex justify-center items-center h-40">
-      <Loader2 className="w-6 h-6 animate-spin text-blue-500 mr-2" />
-      Chargement des candidatures...
-    </div>
-    );
-  }
   if (error) return <div className="p-12 text-center text-red-500">{error}</div>;
 
   return (
     <>
       <ContentLayout title='Candidatures' description='Gérez et évaluez les candidats'>
-        {candidates.length > 0 ? (
+        {candidates.length > 0 || loading ? (
           <ResponsiveTable
             data={candidates}
             columns={columns}
             searchKey={["applicant_last_name", "applicant_first_name", "applicant_email"]}
+            isLoading={loading}
           />
         ) : (
           <Card>

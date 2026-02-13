@@ -1,34 +1,39 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import Badge from '@/components/custom-ui/Badge';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Plus, Eye, MoreHorizontal, Edit, Trash2, Archive, Send, Users, Briefcase, XCircle, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Plus, Eye, MoreHorizontal, Edit, Trash2, Archive, Users, Briefcase, RefreshCw } from 'lucide-react';
 import { ResponsiveTable, TableColumn } from '@/components/tables/ResponsiveTable';
 import { ConfirmActionDialog } from '@/components/ConfirmActionDialog';
 import DialogCreateJob from './modal/DialogCreateJob';
 import ContentLayout from '@/layout/ContentLayout';
 import { showToast } from '@/components/ui/showToast';
-import { useRouter } from 'next/navigation'; 
+import { useRouter } from "@bprogress/next/app";  
 // Importez votre action de mise à jour si elle n'est pas déjà dans createJobOffer
 import { createJobOffer, deleteJobOffers, updateJobOffer, CloseJobOffer } from '@/actions/recruitmentAction'; 
 import { IJobOfferCreate, IGetJobOffer, IUpdateJobOfferBody, ICloseOfferConfirmation } from '@/types/recrutementTypes'; 
-import { useJobOffersList } from '@/hooks/recrutement/useRrutementData';
 import DialogUpdateJob from './modal/DialogUpdateJob';
 
 export type JobStatus = 'draft' | 'published' | 'expired' | string;
 
-const OffersJobTab: React.FC = () => {
-    const router = useRouter(); // Initialize router
-    const { 
-        jobs,         
-        loading, 
-        error, 
-        refresh 
-    } = useJobOffersList(); 
+interface JobOffersTabProps {
+    jobs: IGetJobOffer[];
+    loading: boolean;
+    error: string | null;
+    refresh: () => void;
+}
 
-    // Les données de la table viennent maintenant du hook, typées comme Item[]
+const OffersJobTab: React.FC<JobOffersTabProps> = ({
+    jobs,
+    loading,
+    error,
+    refresh,
+}) => {
+    const router = useRouter(); // Initialize router
+
+    // Les données de la table viennent maintenant des props
     const jobData: IGetJobOffer[] = jobs;
 
     useEffect(() => {
@@ -47,7 +52,6 @@ const OffersJobTab: React.FC = () => {
     // Ancien état pour la modale de création
     const [isFormOpen, setIsFormOpen] = useState(false); 
     
-    const [isDetailOpen, setIsDetailOpen] = useState(false);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [processingAction, setProcessingAction] = useState(false);
     
@@ -56,7 +60,7 @@ const OffersJobTab: React.FC = () => {
     const [actionType, setActionType] = useState<'publish' | 'archive' | 'delete' | null>(null);
 
     // This handler is for redirection only
-   const handleOpenJobDetail = (job: IGetJobOffer) => { 
+   const handleOpenJobDetail = useCallback((job: IGetJobOffer) => { 
         if (!job.offer_code) {
             showToast({ 
                 variant: "error-solid", 
@@ -65,7 +69,7 @@ const OffersJobTab: React.FC = () => {
             return;
         }
         router.push(`/dashboard/admin/recrutement/${job.offer_code}`);
-    };
+    }, [router]);
 
     const handleCreateNewJob = () => {
         setSelectedJob(null);
@@ -74,53 +78,53 @@ const OffersJobTab: React.FC = () => {
     };
 
     // CORRECTION MAJEURE: Mise à jour pour utiliser isUpdateFormOpen
-const handleEditJob = (job: IGetJobOffer) => { 
-    // Assurez-vous que job.offer_code existe avant de continuer
-    if (!job.offer_code) {
-        showToast({ variant: "error-solid", message: "Impossible d'éditer: Code d'offre manquant.", position: 'top-center' });
-        return;
+    const handleEditJob = useCallback((job: IGetJobOffer) => { 
+        // Assurez-vous que job.offer_code existe avant de continuer
+        if (!job.offer_code) {
+            showToast({ variant: "error-solid", message: "Impossible d'éditer: Code d'offre manquant.", position: 'top-center' });
+            return;
+        }
+
+        // const requiredDocsArray = job.required_document_codes
+        //     ? job.required_document_codes.split(',').map(s => s.trim()).filter(s => s.length > 0)
+        //     : [];
+            
+        let requiredDocsArray: string[] = [];
+
+    if (Array.isArray(job.required_document_codes)) {
+        requiredDocsArray = job.required_document_codes;
+    } else if (typeof job.required_document_codes === 'string') {
+        try {
+            const parsed = JSON.parse(job.required_document_codes);
+            requiredDocsArray = Array.isArray(parsed)
+                ? parsed
+                : job.required_document_codes.split(',').map(s => s.trim());
+        } catch {
+            requiredDocsArray = job.required_document_codes
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+        }
     }
 
-    // const requiredDocsArray = job.required_document_codes
-    //     ? job.required_document_codes.split(',').map(s => s.trim()).filter(s => s.length > 0)
-    //     : [];
-        
-    let requiredDocsArray: string[] = [];
-
-if (Array.isArray(job.required_document_codes)) {
-    requiredDocsArray = job.required_document_codes;
-} else if (typeof job.required_document_codes === 'string') {
-    try {
-        const parsed = JSON.parse(job.required_document_codes);
-        requiredDocsArray = Array.isArray(parsed)
-            ? parsed
-            : job.required_document_codes.split(',').map(s => s.trim());
-    } catch {
-        requiredDocsArray = job.required_document_codes
-            .split(',')
-            .map(s => s.trim())
-            .filter(Boolean);
-    }
-}
-
-    //  CORRECTION: Créer explicitement l'objet avec le type IUpdateJobOfferBody
-    // et s'assurer que offer_code est inclus.
-    // On prend les propriétés dont on est sûr qu'elles sont nécessaires pour la mise à jour.
-    const jobForEdit: IUpdateJobOfferBody = {
-        offer_code: job.offer_code, // <-- C'EST LA PROPRIÉTÉ MANQUANTE QUI CAUSAIT L'ERREUR
-        contract_type_code: job.contract_type_code,
-        deadline: job.deadline,
-        job_description: job.job_description,
-        job_title: job.job_title,
-        offer_status: job.offer_status,
-        remuneration: job.remuneration,
-        requirements: job.requirements,
-        required_document_codes: requiredDocsArray,
-        // Ajoutez d'autres champs de IUpdateJobOfferBody si Item les contient et qu'ils sont nécessaires
-    };
-    setSelectedJob(jobForEdit); 
-    setIsUpdateFormOpen(true); 
-};
+        //  CORRECTION: Créer explicitement l'objet avec le type IUpdateJobOfferBody
+        // et s'assurer que offer_code est inclus.
+        // On prend les propriétés dont on est sûr qu'elles sont nécessaires pour la mise à jour.
+        const jobForEdit: IUpdateJobOfferBody = {
+            offer_code: job.offer_code, // <-- C'EST LA PROPRIÉTÉ MANQUANTE QUI CAUSAIT L'ERREUR
+            contract_type_code: job.contract_type_code,
+            deadline: job.deadline,
+            job_description: job.job_description,
+            job_title: job.job_title,
+            offer_status: job.offer_status,
+            remuneration: job.remuneration,
+            requirements: job.requirements,
+            required_document_codes: requiredDocsArray,
+            // Ajoutez d'autres champs de IUpdateJobOfferBody si Item les contient et qu'ils sont nécessaires
+        };
+        setSelectedJob(jobForEdit); 
+        setIsUpdateFormOpen(true); 
+    }, []);
 
     // LOGIQUE DE SAUVEGARDE DE CRÉATION (reste inchangée)
     const handleSaveJob = async (data: IJobOfferCreate) => {
@@ -216,7 +220,7 @@ if (Array.isArray(job.required_document_codes)) {
             return true;
         } 
         else {
-            let rawError = result.error;
+            const rawError = result.error;
             let errorMsg: string;
 
             if (typeof rawError === 'string') {
@@ -240,11 +244,11 @@ if (Array.isArray(job.required_document_codes)) {
 
 
     // La fonction confirmAction (publish/archive/delete) reste inchangée...
-    const handleAction = (job: IGetJobOffer, action: 'publish' | 'archive' | 'delete') => {
+    const handleAction = useCallback((job: IGetJobOffer, action: 'publish' | 'archive' | 'delete') => {
         setSelectedJob(job as unknown as IJobOfferCreate); 
         setActionType(action);
         setIsConfirmOpen(true);
-    };
+    }, []);
 
     const confirmAction = async () => {
         if (!selectedJob || !actionType) return;
@@ -390,28 +394,23 @@ if (Array.isArray(job.required_document_codes)) {
                 )  
         },
         {
-        key: 'applications_total', 
-        label: 'Candidats',
-        render: (_, job) => (
-            <div className="flex items-center gap-1.5 text-blue-600 font-medium">
-                <Users className="w-4 h-4" />
-                {job.applications_total || 0} 
-            </div>
-        ),
-        priority:"medium"
-    },
+            key: 'applications_total', 
+            label: 'Candidats',
+            render: (_, job) => (
+                <div className="flex items-center gap-1.5 text-blue-600 font-medium">
+                    <Users className="w-4 h-4" />
+                    {job.applications_total || 0} 
+                </div>
+            ),
+            priority:"medium"
+        },
         {
             key: 'deadline',
             label: 'Date limite',
             render: (_, job) => {
                 const deadlineDate = new Date(job.deadline);
                 const isValidDate = !isNaN(deadlineDate.getTime());
-                // const isExpired = isValidDate && deadlineDate < new Date();
                 return (
-                    // <div className={`text-sm ${isExpired ? 'text-red-500 font-semibold' : 'text-slate-600'}`}>
-                    //     {isValidDate ? deadlineDate.toLocaleDateString('fr-FR') : 'N/A'}
-                    //     {isExpired && <span className="ml-1 text-xs"> (Expirée)</span>}
-                    // </div>
                      <div>
                         {isValidDate ? deadlineDate.toLocaleDateString('fr-FR') : 'N/A'}
                     </div>
@@ -437,18 +436,12 @@ if (Array.isArray(job.required_document_codes)) {
                         <DropdownMenuItem onClick={() => handleEditJob(job)} className="flex items-center gap-2">
                             <Edit className="w-4 h-4" /> Modifier
                         </DropdownMenuItem>
-                        {/* <DropdownMenuSeparator /> */}
-                        {/* {job.offer_status !== 'published' && (
-                            <DropdownMenuItem onClick={() => handleAction(job, 'publish')} className="flex items-center gap-2 text-green-600">
-                                <Send className="w-4 h-4" /> Publier l'offre
-                            </DropdownMenuItem>
-                        )} */}
                        {(job.offer_status?.toLowerCase() === 'published' || job.offer_status?.toLowerCase() === 'active') && (
                             <DropdownMenuItem 
                                 onClick={() => handleAction(job, 'archive')} 
                                 className="flex items-center gap-2 text-yellow-600"
                             >
-                                <Archive className="w-4 h-4" /> Archiver / Expirer
+                                <Archive className="w-4 h-4" /> Fermer(Expirer)+
                             </DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
@@ -462,45 +455,38 @@ if (Array.isArray(job.required_document_codes)) {
             ),
             priority:"high"
         },
-    ], []);
+    ], [handleOpenJobDetail, handleEditJob, handleAction]);
     
-    if (loading && jobData.length === 0) {
-        return (
-            <div className="flex justify-center items-center h-40">
-                <Loader2 className="w-6 h-6 animate-spin text-blue-500 mr-2" />
-                Chargement des offres d'emploi...
-            </div>
-        );
-    }
-     if (error) return <div className="p-12 text-center text-red-500">{error}</div>;
+    if (error) return <div className="p-12 text-center text-red-500">{error}</div>;
 
     return (
         <>
-            <div className="flex justify-end mb-4 gap-2">
-                <Button onClick={refresh} variant="outline" className="gap-2">
-                    <RefreshCw className="w-4 h-4" />
-                    Actualiser
-                </Button>
-                <Button onClick={handleCreateNewJob} className="bg-blue-600 hover:bg-blue-700 gap-2">
-                    <Plus className="w-4 h-4" />
-                    Créer une offre d'emploi
-                </Button>
-            </div>
-
-
             <ContentLayout 
                 title="Offres d'emploi"
                 description='Gérez vos postes ouverts et suivez leur performance'
+                actions={
+                    <div className="flex justify-end mb-4 gap-2">
+                        <Button onClick={refresh} variant="outline" className="gap-2">
+                            <RefreshCw className="w-4 h-4" />
+                            Actualiser
+                        </Button>
+                        <Button onClick={handleCreateNewJob} className="bg-blue-600 hover:bg-blue-700 gap-2">
+                            <Plus className="w-4 h-4" />
+                            Créer une offre d&apos;emploi
+                        </Button>
+                    </div>
+                }
             >
                 {jobData.length === 0 && !loading ? (
                     <div className="p-8 text-center border-2 border-dashed border-gray-300 rounded-lg">
-                        <p className="text-gray-500">Aucune offre d'emploi trouvée. Créez votre première offre !</p>
+                        <p className="text-gray-500">Aucune offre d&apos;emploi trouvée. Créez votre première offre !</p>
                     </div>
                 ) : (
                     <ResponsiveTable
                         data={jobData}
                         columns={columns}
-                        searchKey={["job_title", "contract_type_code"]} 
+                        searchKey={["job_title", "contract_type_code"]}
+                        isLoading={loading}
                     />
                 )}
             </ContentLayout>
@@ -512,13 +498,12 @@ if (Array.isArray(job.required_document_codes)) {
                 onSave={handleSaveJob}
             />
             
-            {/* 2. Dialog pour la MISE À JOUR (utilise le NOUVEL état isUpdateFormOpen et handleUpdateJob) */}
             {selectedJob && isUpdateFormOpen && 'offer_code' in selectedJob && (
                 <DialogUpdateJob
                     open={isUpdateFormOpen}
                     onOpenChange={setIsUpdateFormOpen}
                     jobToUpdate={selectedJob as IUpdateJobOfferBody} 
-                    onSave={handleUpdateJob}
+                    onSave={handleUpdateJob}   
                 />
             )}
             
@@ -527,8 +512,8 @@ if (Array.isArray(job.required_document_codes)) {
                 onOpenChange={setIsConfirmOpen}
                 onConfirm={confirmAction}
                 title="Confirmer l'action"
-                description={`Êtes-vous sûr de vouloir ${actionType === 'delete' ? 'supprimer' : actionType === 'publish' ? 'publier' : 'archiver'} l'offre "${(selectedJob as IJobOfferCreate)?.job_title}" ? Cette opération est irréversible.`}
-                confirmLabel={actionType === 'delete' ? "Supprimer définitivement" : actionType === 'publish' ? "Publier l'offre" : "Archiver l'offre"}
+                description={`Êtes-vous sûr de vouloir ${actionType === 'delete' ? 'supprimer' : actionType === 'publish' ? 'publier' : 'fermer'} l'offre "${(selectedJob as IJobOfferCreate)?.job_title}" ? Cette opération est irréversible.`}
+                confirmLabel={actionType === 'delete' ? "Supprimer définitivement" : actionType === 'publish' ? "Publier l'offre" : "Fermer l'offre"}
                 cancelLabel="Annuler"
                 variant={actionType === 'delete' ? "danger" : actionType === 'publish' ? "success" : "warning"}
                 loading={processingAction}

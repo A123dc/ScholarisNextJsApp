@@ -1,4 +1,3 @@
-/* eslint-disable react/no-unescaped-entities */
 "use client";
 
 import React, { useEffect, useState } from 'react';
@@ -60,7 +59,7 @@ const DialogUpdateAppState: React.FC<DialogUpdateAppStateProps> = ({
         }
     }, [open, application]);
 
-    const updateField = (field: keyof UpdateApplicationStatePayload, value: any) => {
+    const updateField = (field: keyof UpdateApplicationStatePayload, value: UpdateApplicationStatePayload[keyof UpdateApplicationStatePayload]) => {
         setFormErrors(prev => ({ ...prev, [field]: undefined }));
         setFormData(prev => ({ ...prev, [field]: value }));
     };
@@ -69,7 +68,7 @@ const DialogUpdateAppState: React.FC<DialogUpdateAppStateProps> = ({
         if (e) e.preventDefault();
 
         // Validation
-        const errors: any = {};
+        const errors: { reason?: string; note?: string } = {};
         if (!formData.reason || formData.reason.trim().length < 3) {
             errors.reason = "Un motif est requis pour documenter cette décision.";
         }

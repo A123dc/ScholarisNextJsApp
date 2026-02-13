@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function actionErrorHandler(error: unknown) {
-  const _error = error as any;
-  console.log("-->actionErrorHandler.error", _error.response?.data?.body?.fieldErrors);
+  console.log('-->actionErrorHandler.error', error)
     let isRedirect = false;
     interface AxiosError {
       code?: string;

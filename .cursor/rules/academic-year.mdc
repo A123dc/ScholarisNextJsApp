@@ -1,0 +1,257 @@
+---
+description: "Règles critiques pour l'année académique - filtre global et dépendances"
+alwaysApply: true
+---
+
+# Année Académique - Pattern Critique
+
+## Importance
+
+L'année académique est le **filtre global le plus important** de l'application Scholaris. Presque toutes les requêtes de données en dépendent.
+
+## Store: useAcademicYearStore
+
+Emplacement: `src/store/useAcademicYearStore.ts`
+
+### État
+```typescript
+interface AcademicYearState {
+  academicYears: IGetAcademicYears[];
+  selectedAcademicYear: IGetAcademicYears | null;
+  loading: boolean;
+  error: string | null;
+
+  // Actions
+  setAcademicYears: (years: IGetAcademicYears[]) => void;
+  setSelectedAcademicYear: (year: IGetAcademicYears) => void;
+  fetchAcademicYears: () => Promise<void>;
+  getCurrentAcademicYear: () => IGetAcademicYears | undefined;
+  resetAcademicYears: () => void;
+}
+```
+
+### Statuts d'Année Académique
+
+```typescript
+type AcademicYearStatus = 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED';
+
+// PLANNED - Année future planifiée (pas encore commencée)
+// IN_PROGRESS - Année active en cours (UNE SEULE à la fois)
+// COMPLETED - Année passée terminée
+```
+
+### Méthode Critique: getCurrentAcademicYear
+
+```typescript
+// Retourne l'année avec status_code === 'IN_PROGRESS'
+const currentYear = useAcademicYearStore.getState().getCurrentAcademicYear();
+```
+
+## Pattern d'Utilisation
+
+### Dans un Composant
+
+```typescript
+"use client";
+
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
+
+export function MyComponent() {
+  // Sélection de l'état
+  const selectedYear = useAcademicYearStore((state) => state.selectedAcademicYear);
+  const academicYears = useAcademicYearStore((state) => state.academicYears);
+  const loading = useAcademicYearStore((state) => state.loading);
+
+  // Action de sélection
+  const setSelectedYear = useAcademicYearStore((state) => state.setSelectedAcademicYear);
+
+  // Effet de chargement des données quand l'année change
+  useEffect(() => {
+    if (selectedYear?.academic_year_code) {
+      fetchData(selectedYear.academic_year_code);
+    }
+  }, [selectedYear?.academic_year_code]);
+
+  // ...
+}
+```
+
+### Dans un Hook Personnalisé
+
+```typescript
+export const useFeatureData = ({ curriculumCode }: Props) => {
+  const selectedYear = useAcademicYearStore((s) => s.selectedAcademicYear);
+
+  const fetchData = useCallback(async () => {
+    // TOUJOURS vérifier que l'année est sélectionnée
+    if (!curriculumCode || !selectedYear?.academic_year_code) {
+      return;
+    }
+
+    const result = await getData({
+      curriculum_code: curriculumCode,
+      academic_year_code: selectedYear.academic_year_code, // OBLIGATOIRE
+    });
+
+    // ...
+  }, [curriculumCode, selectedYear?.academic_year_code]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]); // Re-fetch quand l'année change
+
+  // ...
+};
+```
+
+### Dans une Server Action
+
+```typescript
+export async function getSchedules(params: {
+  curriculum_code: string;
+  academic_year_code: string; // REQUIS
+}) {
+  // academic_year_code est obligatoire pour la plupart des requêtes
+  // ...
+}
+```
+
+## Données Dépendantes de l'Année Académique
+
+### TOUJOURS filtrer par année académique
+
+- ✅ Planifications de cours (schedules)
+- ✅ Sessions d'enseignement
+- ✅ Notes et évaluations
+- ✅ Inscriptions annuelles
+- ✅ Absences et présences
+- ✅ Examens et configurations d'examen
+- ✅ Feedback par période
+
+### Ne dépend PAS de l'année académique
+
+- ❌ Utilisateurs (profils permanents)
+- ❌ Programmes et curriculums (structure permanente)
+- ❌ Salles de classe (ressources permanentes)
+- ❌ Enseignants (profils permanents)
+- ❌ UEs (définitions permanentes)
+
+## Sélecteur d'Année dans l'UI
+
+Le sélecteur d'année académique se trouve dans `AppHeader`:
+
+```typescript
+// src/components/layout/AppHeader.tsx
+import { AcademicYearSelector } from "@/components/layout/AcademicYearSelector";
+
+<AcademicYearSelector />
+```
+
+### Comportement
+1. Affiche toutes les années disponibles
+2. L'année `IN_PROGRESS` est sélectionnée par défaut
+3. Le changement met à jour `selectedAcademicYear` dans le store
+4. Toutes les pages/composants réagissent au changement
+
+## Pattern de Re-fetch sur Changement
+
+```typescript
+const selectedYear = useAcademicYearStore((s) => s.selectedAcademicYear);
+const [data, setData] = useState([]);
+
+// Re-fetch automatique quand l'année change
+useEffect(() => {
+  const fetchData = async () => {
+    if (!selectedYear?.academic_year_code) return;
+
+    const result = await getData({
+      academic_year_code: selectedYear.academic_year_code
+    });
+
+    if (result.code === 'success') {
+      setData(result.data);
+    }
+  };
+
+  fetchData();
+}, [selectedYear?.academic_year_code]); // Dépendance critique
+```
+
+## Composant AcademicYearChangeHandler
+
+Pour les changements globaux qui nécessitent une action spéciale:
+
+```typescript
+// src/layout/AcademicYearChangeHandler.tsx
+// Écoute les changements d'année et déclenche des actions globales
+```
+
+## Règles Obligatoires
+
+1. **TOUJOURS** inclure `academic_year_code` dans les requêtes de données temporelles
+2. **TOUJOURS** vérifier `selectedYear?.academic_year_code` avant de fetch
+3. **TOUJOURS** ajouter `selectedYear?.academic_year_code` aux dépendances useEffect
+4. **TOUJOURS** refetch les données quand l'année change
+5. **JAMAIS** hardcoder une année académique
+6. **JAMAIS** oublier de filtrer les données par année
+
+## Exemple Complet: Page avec Filtrage
+
+```typescript
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
+import { getSchedules } from "@/actions/planificationAction";
+
+export default function PlanificationPage() {
+  const selectedYear = useAcademicYearStore((s) => s.selectedAcademicYear);
+  const [selectedCurriculum, setSelectedCurriculum] = useState("");
+  const [schedules, setSchedules] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const fetchSchedules = useCallback(async () => {
+    // Vérification des prérequis
+    if (!selectedCurriculum || !selectedYear?.academic_year_code) {
+      setSchedules([]);
+      return;
+    }
+
+    setLoading(true);
+
+    const result = await getSchedules({
+      curriculum_code: selectedCurriculum,
+      academic_year_code: selectedYear.academic_year_code, // CRITIQUE
+    });
+
+    if (result.code === 'success') {
+      setSchedules(result.data || []);
+    }
+
+    setLoading(false);
+  }, [selectedCurriculum, selectedYear?.academic_year_code]);
+
+  // Re-fetch quand curriculum OU année change
+  useEffect(() => {
+    fetchSchedules();
+  }, [fetchSchedules]);
+
+  // UI avec sélecteur de curriculum...
+}
+```
+
+## Erreur Commune à Éviter
+
+```typescript
+// INCORRECT - Oublie l'année académique
+const result = await getSchedules({
+  curriculum_code: selectedCurriculum,
+  // Manque academic_year_code!
+});
+
+// CORRECT
+const result = await getSchedules({
+  curriculum_code: selectedCurriculum,
+  academic_year_code: selectedYear.academic_year_code,
+});
+```

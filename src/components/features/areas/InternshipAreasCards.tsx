@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { IGetInternshipAreas } from "@/types/internshipAreaType";
 import { cn } from "@/lib/utils";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@bprogress/next/app"; 
 
 interface InternshipAreaCardProps {
   site: IGetInternshipAreas;
@@ -31,7 +31,6 @@ interface InternshipAreaCardProps {
 export function InternshipAreaCard({
   site,
   onEditClick,
-  onViewAssignments,
   onDeleteClick,
   onContactClick,
   onExistingContactClick,
@@ -44,11 +43,11 @@ export function InternshipAreaCard({
 
   return (
     <Card className="shadow-md border-slate-200 dark:border-slate-800 hover:shadow-xl transition-all duration-300 group flex flex-col overflow-hidden h-full">
-      <CardHeader className="p-5 pb-3 space-y-4">
+      <CardHeader className="pb-3 space-y-4">
         {/* Top Row: Title and Actions */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
-            <CardTitle className="text-lg font-bold text-indigo-700 dark:text-indigo-400 flex items-center gap-2 group-hover:text-indigo-600 transition-colors">
+            <CardTitle className="text-lg font-bold  dark:text-indigo-400 flex items-center gap-2 group-hover:text-indigo-600 transition-colors">
               <Building2 className="w-5 h-5 shrink-0" />
               <span className="truncate">{location.location_name}</span>
             </CardTitle>
@@ -110,14 +109,14 @@ export function InternshipAreaCard({
                 {isActive ? "Actif" : "Inactif"}
             </div>
           
-          <div className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800">
+          <div className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-indigo-50  border border-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800">
             <Users className="w-3 h-3 mr-1" />
             {location.default_capacity} Places
           </div>
         </div>
       </CardHeader>
 
-      <CardContent className="p-5 pt-0 flex-1 flex flex-col space-y-3">
+      <CardContent className="pt-0 flex-1 flex flex-col space-y-3">
         {/* Supervisor Info (Primary Person) */}
         <div className="space-y-2 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
@@ -225,7 +224,7 @@ export function InternshipAreaCard({
 //         {/* Top Row: Title and Actions */}
 //         <div className="flex items-start justify-between gap-2">
 //           <div className="flex-1 min-w-0">
-//             <CardTitle className="text-lg font-bold text-indigo-700 dark:text-indigo-400 flex items-center gap-2 group-hover:text-indigo-600 transition-colors">
+//             <CardTitle className="text-lg font-bold  dark:text-indigo-400 flex items-center gap-2 group-hover:text-indigo-600 transition-colors">
 //               <Building2 className="w-5 h-5 shrink-0" />
 //               <span className="truncate">{site.location_name}</span>
 //             </CardTitle>
@@ -286,7 +285,7 @@ export function InternshipAreaCard({
 //                 {isActive ? "Actif" : "Inactif"}
 //             </div>
           
-//           <div className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800">
+//           <div className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-indigo-50  border border-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800">
 //             <Users className="w-3 h-3 mr-1" />
 //             {site.default_capacity}Places
 //           </div>

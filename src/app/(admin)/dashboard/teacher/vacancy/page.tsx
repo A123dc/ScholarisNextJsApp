@@ -1,735 +1,297 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import React, { useState, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Avatar } from '@/components/custom-ui/Avatar';
 import PageHeader from '@/layout/PageHeader';
-import { Progress } from '@/components/ui/progress';
-import { Separator } from '@/components/ui/separator';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
+import { DialogCreateLeaveRequest } from '@/components/features/vacancy/modal/DialogCreateLeaveRequest';
 import { 
-  Calendar, Clock, CheckCircle2, XCircle, AlertCircle,
-  Plus, Trash2, FileText, Filter, Download, TrendingUp,
-  Plane, Umbrella, Baby, GraduationCap, Heart, Home,
-  Eye, Edit, Search, ChevronRight, CalendarDays, User
+  Calendar, Clock, CheckCircle2, XCircle,
+  Plus, FileText, Eye,
+  Plane, Heart, CalendarDays, MoreHorizontal
 } from 'lucide-react';
 import { ResponsiveTable, TableColumn } from '@/components/tables/ResponsiveTable';
 import StatCard from '@/components/cards/StatCard';
+import ContentLayout from '@/layout/ContentLayout';
+import { staffMyGetRequestList, staffSendMyLeaveRequest } from '@/actions/requestSubmissionActions';
+import { ICreateStaffLeaveRequest, IParamPagination } from '@/types/requestType';
+import { showToast } from '@/components/ui/showToast';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useRouter } from '@bprogress/next/app';
 
 // Types
-type LeaveStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
-type LeaveType = 'annual' | 'sick' | 'maternity' | 'paternity' | 'unpaid' | 'training';
-
-interface Leave {
-  id: string;
-  type: LeaveType;
-  startDate: string;
-  endDate: string;
-  days: number;
-  status: LeaveStatus;
+interface IStaffLeaveRequest {
+  leave_code: string;
+  type_code: "ANNUAL" | "SICK" | "UNPAID";
+  start_date: string;
+  end_date: string;
   reason: string;
-  submittedAt: string;
-  reviewedAt?: string;
-  reviewedBy?: string;
+  status_code: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+  created_at: string;
+  updated_at: string;
+  reviewed_at?: string;
+  reviewed_by?: string;
   comment?: string;
-  documents?: Array<{ name: string; url: string }>;
 }
 
-interface LeaveBalance {
-  annual: { total: number; used: number; remaining: number };
-  sick: { total: number; used: number; remaining: number };
-  training: { total: number; used: number; remaining: number };
-}
 
-// Mock Data
-const mockLeaveBalance: LeaveBalance = {
-  annual: { total: 30, used: 12, remaining: 18 },
-  sick: { total: 15, used: 3, remaining: 12 },
-  training: { total: 10, used: 5, remaining: 5 },
-};
-
-const mockLeaves: Leave[] = [
-  {
-    id: '1',
-    type: 'annual',
-    startDate: '2025-12-20',
-    endDate: '2025-12-31',
-    days: 12,
-    status: 'approved',
-    reason: 'Congés de fin d\'année pour repos familial',
-    submittedAt: '2025-11-10T09:00:00',
-    reviewedAt: '2025-11-12T14:30:00',
-    reviewedBy: 'Dr. Jean Mbarga',
-    comment: 'Demande approuvée. Bon repos!',
-  },
-  {
-    id: '2',
-    type: 'sick',
-    startDate: '2025-10-15',
-    endDate: '2025-10-17',
-    days: 3,
-    status: 'approved',
-    reason: 'Grippe sévère avec certificat médical',
-    submittedAt: '2025-10-15T08:30:00',
-    reviewedAt: '2025-10-15T10:00:00',
-    reviewedBy: 'Dr. Jean Mbarga',
-    documents: [{ name: 'certificat_medical.pdf', url: '#' }],
-  },
-  {
-    id: '3',
-    type: 'training',
-    startDate: '2025-09-05',
-    endDate: '2025-09-09',
-    days: 5,
-    status: 'approved',
-    reason: 'Formation continue en pédagogie médicale',
-    submittedAt: '2025-08-20T11:00:00',
-    reviewedAt: '2025-08-22T16:00:00',
-    reviewedBy: 'Dr. Jean Mbarga',
-  },
-  {
-    id: '4',
-    type: 'annual',
-    startDate: '2025-11-25',
-    endDate: '2025-11-27',
-    days: 3,
-    status: 'pending',
-    reason: 'Court séjour familial',
-    submittedAt: '2025-11-20T10:00:00',
-  },
-  {
-    id: '5',
-    type: 'annual',
-    startDate: '2025-07-10',
-    endDate: '2025-07-15',
-    days: 6,
-    status: 'rejected',
-    reason: 'Vacances d\'été',
-    submittedAt: '2025-06-15T09:00:00',
-    reviewedAt: '2025-06-17T11:00:00',
-    reviewedBy: 'Dr. Jean Mbarga',
-    comment: 'Période de forte activité. Veuillez choisir une autre date.',
-  },
-];
-
-const statusConfig = {
-  pending: { 
+const statusConfig: Record<string, { label: string; color: string; icon: React.ComponentType<{ className?: string }> }> = {
+  PENDING: { 
     label: 'En attente', 
-    color: 'bg-amber-100 text-amber-800 border-amber-200', 
+    color: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700', 
     icon: Clock 
   },
-  approved: { 
+  APPROVED: { 
     label: 'Approuvé', 
-    color: 'bg-green-100 text-green-800 border-green-200', 
+    color: 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700', 
     icon: CheckCircle2 
   },
-  rejected: { 
+  REJECTED: { 
     label: 'Rejeté', 
-    color: 'bg-red-100 text-red-800 border-red-200', 
+    color: 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700', 
     icon: XCircle 
   },
-  cancelled: { 
+  CANCELLED: { 
     label: 'Annulé', 
-    color: 'bg-gray-100 text-gray-800 border-gray-200', 
+    color: 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600', 
     icon: XCircle 
   },
 };
 
-const leaveTypeConfig = {
-  annual: { 
+const leaveTypeConfig: Record<string, { label: string; color: string; icon: React.ComponentType<{ className?: string }> }> = {
+  ANNUAL: { 
     label: 'Congé annuel', 
     color: 'bg-blue-100 text-blue-800', 
     icon: Plane 
   },
-  sick: { 
+  SICK: { 
     label: 'Congé maladie', 
     color: 'bg-red-100 text-red-800', 
     icon: Heart 
   },
-  maternity: { 
-    label: 'Congé maternité', 
-    color: 'bg-pink-100 text-pink-800', 
-    icon: Baby 
-  },
-  paternity: { 
-    label: 'Congé paternité', 
-    color: 'bg-indigo-100 text-indigo-800', 
-    icon: Home 
-  },
-  unpaid: { 
+  UNPAID: { 
     label: 'Congé sans solde', 
     color: 'bg-gray-100 text-gray-800', 
-    icon: Umbrella 
-  },
-  training: { 
-    label: 'Formation', 
-    color: 'bg-purple-100 text-purple-800', 
-    icon: GraduationCap 
+    icon: FileText 
   },
 };
 
-// Balance Card Component
-const BalanceCard: React.FC<{ 
-  title: string; 
-  icon: any; 
-  total: number; 
-  used: number; 
-  remaining: number;
-  color: string;
-}> = ({ title, icon: Icon, total, used, remaining, color }) => {
-  const percentage = (used / total) * 100;
-    
-  return (
-    <Card className="border-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
-      <div className={`absolute inset-0 ${color} opacity-5`} />
-      <CardContent className="pt-6 relative">
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex-1">
-            <p className="text-sm font-medium text-muted-foreground mb-1 uppercase tracking-wide">{title}</p>
-            <div className="flex items-baseline gap-2">
-              <p className="text-4xl font-bold">{remaining}</p>
-              <span className="text-sm text-muted-foreground">/ {total} jours</span>
-            </div>
-          </div>
-          <div className={`p-3 ${color} rounded-xl shadow-lg`}>
-            <Icon className="w-6 h-6 text-white" />
-          </div>
-        </div>
-        
-        <div className="space-y-2">
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>Utilisés: {used}j</span>
-            <span>{Math.round(percentage)}%</span>
-          </div>
-          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-            <div 
-              className={`h-full ${color} transition-all duration-500`}
-              style={{ width: `${percentage}%` }}
-            />
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-};
 
-// Leave Request Dialog
-const LeaveRequestDialog: React.FC<{ 
-  open: boolean; 
-  onOpenChange: (open: boolean) => void;
-  onSubmit: (data: any) => void;
-}> = ({ open, onOpenChange, onSubmit }) => {
-  
-  const [formData, setFormData] = useState({
-    type: 'annual' as LeaveType,
-    startDate: '',
-    endDate: '',
-    reason: '',
-  });
-
-  const calculateDays = () => {
-    if (!formData.startDate || !formData.endDate) return 0;
-    const start = new Date(formData.startDate);
-    const end = new Date(formData.endDate);
-    const diffTime = Math.abs(end.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-    return diffDays;
-  };
-
-  const days = calculateDays();
-
-  const handleSubmit = () => {
-    onSubmit({ ...formData, days });
-    onOpenChange(false);
-    setFormData({ type: 'annual', startDate: '', endDate: '', reason: '' });
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
-        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
-          <div className="flex items-center gap-3">
-                <Plus className="w-5 h-5 text-blue-600" />
-                <div className="flex flex-col">
-                  <DialogTitle className="text-left text-2xl font-bold text-slate-900">
-                   Nouvelle demande de congé
-                  </DialogTitle>
-                </div>
-            </div>
-        </DialogHeader>
-
-       <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
-        <form  className="space-y-4">
-          {/* Type Selection */}
-          <div className="space-y-3">
-            <Label>Type de congé *</Label>
-            <div className="grid grid-cols-2 gap-3">
-              {Object.entries(leaveTypeConfig).map(([key, config]) => {
-                const Icon = config.icon;
-                return (
-                  <Button
-                    key={key}
-                    type="button"
-                    variant={formData.type === key ? 'default' : 'outline'}
-                    className={`h-auto py-4 flex-col gap-2 ${formData.type === key ? 'bg-blue-600' : 'hover:border-blue-400'}`}
-                    onClick={() => setFormData({ ...formData, type: key as LeaveType })}
-                  >
-                    <Icon className="w-5 h-5" />
-                    <span className="text-xs font-semibold">{config.label}</span>
-                  </Button>
-                );
-              })}
-            </div>
-          </div>
-
-          <Separator />
-
-          {/* Date Range */}
-          <div className="grid grid-cols-1 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="startDate">Date de début *</Label>
-              <Input
-                id="startDate"
-                type="date"
-                value={formData.startDate}
-                onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="w-full"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="endDate">Date de fin *</Label>
-              <Input
-                id="endDate"
-                type="date"
-                value={formData.endDate}
-                onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                className="w-full"
-                min={formData.startDate}
-              />
-            </div>
-          </div>
-
-          {days > 0 && (
-            <div className="p-4 bg-blue-50 border-2 border-blue-200 rounded-xl">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-blue-900">Durée totale</span>
-                <span className="text-2xl font-bold text-blue-600">{days} jour{days > 1 ? 's' : ''}</span>
-              </div>
-            </div>
-          )}
-
-          {/* Reason */}
-          <div className="space-y-2">
-            <Label htmlFor="reason">Motif de la demande *</Label>
-            <Textarea
-              id="reason"
-              rows={4}
-              placeholder="Expliquez brièvement la raison de votre demande..."
-              value={formData.reason}
-              onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              className="resize-none"
-            />
-          </div>
-
-          {/* Document Upload */}
-          <div className="space-y-2">
-            <Label>Documents justificatifs (optionnel)</Label>
-            <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-blue-400 transition-colors cursor-pointer">
-              <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground">Cliquez pour ajouter des fichiers</p>
-              <p className="text-xs text-muted-foreground mt-1">PDF, JPG, PNG (Max 5MB)</p>
-            </div>
-          </div>
-        </form>
-        </div>
-
-        <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
-          <div className="flex items-center space-x-3 justify-end">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
-            {/* --- Bouton fixe pour la création --- */}
-            <Button
-              type="button"
-              onClick={handleSubmit}
-              disabled={!formData.startDate || !formData.endDate || !formData.reason}
-              variant="info"
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
-            >
-             <Plus className="w-4 h-4" />
-              Soumettre la demande
-            </Button>
-          </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-};
-
-// Leave Detail Dialog
-const LeaveDetailDialog: React.FC<{ 
-  open: boolean; 
-  onOpenChange: (open: boolean) => void;
-  leave: Leave | null;
-  onCancel: (id: string) => void;
-}> = ({ open, onOpenChange, leave, onCancel }) => {
-  
-  if (!leave) return null;
-
-  const statusInfo = statusConfig[leave.status];
-  const StatusIcon = statusInfo.icon;
-  const typeInfo = leaveTypeConfig[leave.type];
-  const TypeIcon = typeInfo.icon;
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
-        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
-          <div className="flex items-center gap-3">
-                <Eye className="w-5 h-5 text-blue-600" />
-                <div className="flex flex-col">
-                  <DialogTitle className="text-left text-2xl font-bold text-slate-900">
-                    Détails de la demande
-                  </DialogTitle>
-                </div>
-            </div>
-        </DialogHeader>
-
-       <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
-        <form className="space-y-6">
-          {/* Status Header */}
-          <div className="flex items-center justify-between p-4 bg-gradient-to-r from-slate-50 to-blue-50 rounded-2xl border-2 border-blue-200">
-            <div className="flex items-center gap-3">
-              <div className={`p-3 ${typeInfo.color} rounded-xl`}>
-                <TypeIcon className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="font-semibold">{typeInfo.label}</p>
-                <p className="text-sm text-muted-foreground">{leave.days} jour{leave.days > 1 ? 's' : ''}</p>
-              </div>
-            </div>
-            <Badge className={`${statusInfo.color} border px-3 py-1.5 text-sm`}>
-              <StatusIcon className="w-4 h-4 mr-1.5" />
-              {statusInfo.label}
-            </Badge>
-          </div>
-
-          {/* Date Range */}
-          <Card className="border-2">
-            <CardContent className="pt-6">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-xs text-muted-foreground uppercase tracking-wide mb-2 block">Date de début</Label>
-                  <p className="text-lg font-bold">
-                    {new Date(leave.startDate).toLocaleDateString('fr-FR', { 
-                      weekday: 'long', 
-                      day: 'numeric', 
-                      month: 'long', 
-                      year: 'numeric' 
-                    })}
-                  </p>
-                </div>
-                <div>
-                  <Label className="text-xs text-muted-foreground uppercase tracking-wide mb-2 block">Date de fin</Label>
-                  <p className="text-lg font-bold">
-                    {new Date(leave.endDate).toLocaleDateString('fr-FR', { 
-                      weekday: 'long', 
-                      day: 'numeric', 
-                      month: 'long', 
-                      year: 'numeric' 
-                    })}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Reason */}
-          <div className="space-y-2">
-            <Label className="text-xs text-muted-foreground uppercase tracking-wide">Motif</Label>
-            <p className="text-base leading-relaxed">{leave.reason}</p>
-          </div>
-
-          {/* Documents */}
-          {leave.documents && leave.documents.length > 0 && (
-            <div className="space-y-3">
-              <Label className="text-xs text-muted-foreground uppercase tracking-wide">Documents joints</Label>
-              {leave.documents.map((doc, idx) => (
-                <div key={idx} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border-2 border-slate-200">
-                  <div className="flex items-center gap-3">
-                    <FileText className="w-5 h-5 text-blue-600" />
-                    <span className="text-sm font-medium">{doc.name}</span>
-                  </div>
-                  <Button variant="outline" size="sm" className="gap-2">
-                    <Download className="w-4 h-4" />
-                    Télécharger
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <Separator />
-
-          {/* Review Info */}
-          {leave.reviewedAt && (
-            <div className={`p-4 rounded-xl border-2 ${
-              leave.status === 'approved' ? 'bg-green-50 border-green-200' :
-              leave.status === 'rejected' ? 'bg-red-50 border-red-200' :
-              'bg-gray-50 border-gray-200'
-            }`}>
-              <div className="flex items-start gap-3 mb-3">
-                <Avatar fallback={leave.reviewedBy || 'RH'} size="sm" variant="info" />
-                <div className="flex-1">
-                  <p className="font-semibold text-sm">{leave.reviewedBy}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {new Date(leave.reviewedAt).toLocaleDateString('fr-FR', { 
-                      day: 'numeric', 
-                      month: 'long', 
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
-                  </p>
-                </div>
-              </div>
-              {leave.comment && (
-                <p className="text-sm leading-relaxed">{leave.comment}</p>
-              )}
-            </div>
-          )}
-
-          {/* Timeline */}
-          <div className="space-y-3">
-            <Label className="text-xs text-muted-foreground uppercase tracking-wide">Historique</Label>
-            <div className="space-y-3">
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center shrink-0">
-                  <Clock className="w-4 h-4 text-blue-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium">Demande soumise</p>
-                  <p className="text-xs text-muted-foreground">
-                    {new Date(leave.submittedAt).toLocaleString('fr-FR', { 
-                      day: 'numeric', 
-                      month: 'long', 
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
-                  </p>
-                </div>
-              </div>
-              {leave.reviewedAt && (
-                <div className="flex items-start gap-3">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                    leave.status === 'approved' ? 'bg-green-100' : 'bg-red-100'
-                  }`}>
-                    <StatusIcon className={`w-4 h-4 ${
-                      leave.status === 'approved' ? 'text-green-600' : 'text-red-600'
-                    }`} />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">
-                      {leave.status === 'approved' ? 'Demande approuvée' : 'Demande rejetée'}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(leave.reviewedAt).toLocaleString('fr-FR', { 
-                        day: 'numeric', 
-                        month: 'long', 
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-       </form>
-        </div>
-
-
-        <Separator />
-         <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
-          <div className="flex items-center space-x-3 justify-end">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>Fermer</Button>
-            {leave.status === 'pending' && (
-              <Button 
-                variant="destructive" 
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
-                onClick={() => {
-                  onCancel(leave.id);
-                  onOpenChange(false);
-                }}
-              >
-                <Trash2 className="w-4 h-4" />
-                Annuler la demande
-              </Button>
-            )}
-          </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-};
 
 // Main Component
 export default function LeaveManagementPage() {
-  const [leaves, setLeaves] = useState<Leave[]>(mockLeaves);
-  const [balance] = useState<LeaveBalance>(mockLeaveBalance);
+  const [leaves, setLeaves] = useState<IStaffLeaveRequest[]>([]);
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
   const [showRequestDialog, setShowRequestDialog] = useState(false);
-  const [showDetailDialog, setShowDetailDialog] = useState(false);
-  const [selectedLeave, setSelectedLeave] = useState<Leave | null>(null);
 
-  const stats = useMemo(() => ({
-    pending: leaves.filter(l => l.status === 'pending').length,
-    approved: leaves.filter(l => l.status === 'approved').length,
-    rejected: leaves.filter(l => l.status === 'rejected').length,
-    total: leaves.length,
-  }), [leaves]);
+  // Load leave requests
+  const loadLeaves = useCallback(async () => {
+    try {
+      setLoading(true);
+      const params: IParamPagination = {
+        status: "",
+        offset: 0,
+        query: "",
+        limit: 100,
+        start_date: "",
+        end_date: "",
+      };
 
-  const handleNewRequest = (data: any) => {
-    const newLeave: Leave = {
-      id: String(leaves.length + 1),
-      ...data,
-      status: 'pending',
-      submittedAt: new Date().toISOString(),
-    };
-    setLeaves([newLeave, ...leaves]);
-  };
+      const result = await staffMyGetRequestList(params);
+      console.log('Leaved: ', result);
 
-  const handleCancelRequest = (id: string) => {
-    setLeaves(leaves.map(l => l.id === id ? { ...l, status: 'cancelled' as LeaveStatus } : l));
-  };
-
-  const tableColumns: TableColumn<Leave>[] = [
-    {
-      key: 'type',
-      label: 'Type',
-      priority: 'medium',
-      render: (val) => {
-        const config = leaveTypeConfig[val as LeaveType];
-        const Icon = config.icon;
-        return (
-          <Badge className={`${config.color} border gap-1.5`}>
-            <Icon className="w-3.5 h-3.5" />
-            {config.label}
-          </Badge>
-        );
+      if (result.code === "success" && result.data?.body) {
+        setLeaves(result.data.body.items);
+      } else {
+        showToast({
+          variant: "error-solid",
+          message: "Erreur",
+          description: result.error || "Impossible de charger les demandes de congé",
+          position: "top-center",
+        });
       }
-    },
-    {
-      key: 'startDate',
-      label: 'Date de début',
-      priority: 'medium',
-      render: (val) => (
-        <div>
-          <p className="font-medium text-sm">
-            {new Date(val).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {new Date(val).toLocaleDateString('fr-FR', { weekday: 'long' })}
-          </p>
-        </div>
-      )
-    },
-    {
-      key: 'endDate',
-      label: 'Date de fin',
-      priority: 'medium',
-      render: (val) => (
-        <div>
-          <p className="font-medium text-sm">
-            {new Date(val).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {new Date(val).toLocaleDateString('fr-FR', { weekday: 'long' })}
-          </p>
-        </div>
-      )
-    },
-    {
-      key: 'days',
-      label: 'Durée',
-      priority: 'medium',
-      render: (val) => (
-        <div className="text-center">
-          <p className="text-2xl font-bold text-blue-600">{val}</p>
-          <p className="text-xs text-muted-foreground">jour{val > 1 ? 's' : ''}</p>
-        </div>
-      )
-    },
-    {
-      key: 'status',
-      label: 'Statut',
-      priority: 'low',
-      render: (val) => {
-        const config = statusConfig[val as LeaveStatus];
-        const Icon = config.icon;
-        return (
-          <Badge className={`${config.color} border`}>
-            <Icon className="w-3 h-3 mr-1" />
-            {config.label}
-          </Badge>
-        );
-      }
-    },
-    {
-      key: 'submittedAt',
-      label: 'Soumis le',
-      priority: 'medium',
-      render: (val) => (
-        <span className="text-sm">
-          {new Date(val).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}
-        </span>
-      )
-    },
-    {
-      key: 'id',
-      label: 'Actions',
-      priority: 'high',
-      render: (val, row) => (
-        <div className="flex gap-2">
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={() => {
-              setSelectedLeave(row);
-              setShowDetailDialog(true);
-            }}
-          >
-            <Eye className="w-4 h-4" />
-          </Button>
-          {row.status === 'pending' && (
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={() => handleCancelRequest(row.id)}
-              className="text-red-600 hover:text-red-700 hover:border-red-300"
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
-          )}
-        </div>
-      )
+    } catch (error) {
+      console.error("Error loading leaves:", error);
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: "Une erreur s'est produite lors du chargement des demandes",
+        position: "top-center",
+      });
+    } finally {
+      setLoading(false);
     }
-  ];
+  }, []);
+
+  useEffect(() => {
+    loadLeaves();
+  }, [loadLeaves]);
+
+  const stats = useMemo(() => {
+    return {
+      pending: leaves.filter((l) => l.status_code === "PENDING").length,
+      approved: leaves.filter((l) => l.status_code === "APPROVED").length,
+      rejected: leaves.filter((l) => l.status_code === "REJECTED").length,
+      total: leaves.length,
+    };
+  }, [leaves]);
+
+  const handleNewRequest = async (data: ICreateStaffLeaveRequest) => {
+    try {
+      const result = await staffSendMyLeaveRequest(data);
+
+      if (result.code === "success") {
+        showToast({
+          variant: "success-solid",
+          message: "Demande créée",
+          description: "Votre demande de congé a été soumise avec succès",
+          position: "top-center",
+        });
+        await loadLeaves();
+      } else {
+        showToast({
+          variant: "error-solid",
+          message: "Erreur",
+          description: result.error || "Impossible de créer la demande",
+          position: "top-center",
+        });
+      }
+    } catch (error) {
+      console.error("Error creating leave request:", error);
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: "Une erreur s'est produite lors de la création de la demande",
+        position: "top-center",
+      });
+    }
+  };
+
+  // Format date helper
+  const formatDate = (dateString: string) => {
+    try {
+      return format(new Date(dateString), "dd MMM yyyy", { locale: fr });
+    } catch {
+      return dateString;
+    }
+  };
+  const handleViewDetails = (request: IStaffLeaveRequest) => {
+    router.push(`/dashboard/teacher/vacancy/${request.leave_code}`);
+  };
+
+  const tableColumns: TableColumn<IStaffLeaveRequest>[] = useMemo(
+    () => {
+
+      return [
+      {
+        key: "type_code",
+        label: "Type",
+        priority: "medium",
+        render: (val) => {
+          const config = leaveTypeConfig[val as string] || leaveTypeConfig.ANNUAL;
+          const Icon = config.icon;
+          return (
+            <Badge className={`${config.color} border gap-1.5`}>
+              <Icon className="w-3.5 h-3.5" />
+              {config.label}
+            </Badge>
+          );
+        },
+      },
+      {
+        key: "start_date",
+        label: "Date de début",
+        priority: "medium",
+        render: (val) => (
+          <div>
+            <p className="font-medium text-sm">{formatDate(val as string)}</p>
+            <p className="text-xs text-muted-foreground">
+              {format(new Date(val as string), "EEEE", { locale: fr })}
+            </p>
+          </div>
+        ),
+      },
+      {
+        key: "end_date",
+        label: "Date de fin",
+        priority: "medium",
+        render: (val) => (
+          <div>
+            <p className="font-medium text-sm">{formatDate(val as string)}</p>
+            <p className="text-xs text-muted-foreground">
+              {format(new Date(val as string), "EEEE", { locale: fr })}
+            </p>
+          </div>
+        ),
+      },
+      {
+        key: "status_code",
+        label: "Statut",
+        priority: "high",
+        render: (val) => {
+          const config = statusConfig[val as string] || statusConfig.PENDING;
+          const Icon = config.icon;
+          return (
+            <Badge className={`${config.color} border`}>
+              <Icon className="w-3 h-3 mr-1" />
+              {config.label}
+            </Badge>
+          );
+        },
+      },
+      {
+        key: "created_at",
+        label: "Soumis le",
+        priority: "medium",
+        render: (val) => (
+          <span className="text-sm">{formatDate(val as string)}</span>
+        ),
+      },
+      
+    {
+      key: "actions",
+      label: "Actions",
+      priority: "high",
+      render: (_, row) => (
+        <div onClick={(e) => e.stopPropagation()}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-8 w-8 p-0">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+              <DropdownMenuItem
+                onClick={() => handleViewDetails(row)}
+              >
+                <Eye className="mr-2 h-4 w-4" />
+                Voir détails
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      ),
+    }
+    ];
+    },
+    [router]
+  );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      <PageHeader 
-        title="Gestion des Congés" 
+    <div>
+      <PageHeader
+        title="Gestion des Congés"
         description="Consultez votre solde et gérez vos demandes de congé"
+        Icon={Calendar}
       >
-        <Button 
-          size="sm" 
+        <Button
+          size="sm"
           className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600"
           onClick={() => setShowRequestDialog(true)}
         >
@@ -738,129 +300,85 @@ export default function LeaveManagementPage() {
         </Button>
       </PageHeader>
 
-      <div className="p-2 sm:p-4 lg:p-6 space-y-6">
-         {/* Balance Cards (Using StatCard with main=true and relevant data props) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="p-4 space-y-4 lg:space-y-6 lg:p-6">
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <StatCard
-            title="Congés annuels"
-            icon={Plane}
-            value={balance.annual.remaining}
-            variant="info"
+            title="En attente"
+            icon={Clock}
+            value={stats.pending}
+            variant="warning"
             compact
           />
           <StatCard
-            title="Congés maladie"
-            icon={Heart}
-            value={balance.sick.remaining}
+            title="Approuvées"
+            value={stats.approved}
+            icon={CheckCircle2}
+            variant="success"
+            compact
+          />
+          <StatCard
+            title="Rejetées"
+            value={stats.rejected}
+            icon={XCircle}
             variant="danger"
             compact
           />
           <StatCard
-            title="Formation"
-            icon={GraduationCap}
-            value={balance.training.remaining}
-            variant="purple"
+            title="Total"
+            value={stats.total}
+            icon={CalendarDays}
+            variant="info"
             compact
           />
-        </div>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-         <StatCard
-          title="En attente"
-          icon={Clock}
-          value={stats.pending}
-          variant="warning"
-          compact
-         />
-          <StatCard 
-            title="Approuvées" 
-            value={stats.approved} 
-            icon={CheckCircle2} 
-            variant="success" 
-            compact
-          />
-          <StatCard 
-            title="Rejetées" 
-            value={stats.rejected} 
-            icon={XCircle} 
-            variant="danger" 
-            compact
-          />
-          <StatCard 
-            title="Total" 
-            value={stats.total} 
-            icon={CalendarDays} 
-            variant="info" 
-            compact
-          />
-         
-          
         </div>
 
         {/* Main Table */}
-        <Card className="border-2 shadow-xl">
-          <CardHeader className="bg-gradient-to-r from-slate-50 to-gray-50 border-b">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="flex items-center gap-2">
-                  <Calendar className="w-5 h-5 text-blue-600" />
-                  Historique des demandes
-                </CardTitle>
-                <CardDescription className="mt-1">
-                  {stats.total} demande{stats.total > 1 ? 's' : ''} au total
-                </CardDescription>
-              </div>
-              <Button variant="outline" size="sm" className="gap-2">
-                <Download className="w-4 h-4" />
-                Exporter
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <ResponsiveTable
-              columns={tableColumns}
-              data={leaves}
-              searchKey={['reason', 'type']}
-              paginate={10}
-              filters={[
-                {
-                  key: 'status',
-                  values: [
-                    { label: 'En attente', value: 'pending' },
-                    { label: 'Approuvé', value: 'approved' },
-                    { label: 'Rejeté', value: 'rejected' },
-                    { label: 'Annulé', value: 'cancelled' },
-                  ]
-                },
-                {
-                  key: 'type',
-                  values: [
-                    { label: 'Congé annuel', value: 'annual' },
-                    { label: 'Congé maladie', value: 'sick' },
-                    { label: 'Formation', value: 'training' },
-                    { label: 'Congé maternité', value: 'maternity' },
-                    { label: 'Congé paternité', value: 'paternity' },
-                    { label: 'Sans solde', value: 'unpaid' },
-                  ]
-                }
-              ]}
-            />
-          </CardContent>
-        </Card>
+        <ContentLayout
+          title="Historique des demandes"
+          description={`${stats.total} demande${stats.total > 1 ? "s" : ""} au total`}
+          icon={<Calendar className="w-5 h-5 text-blue-600" />}
+        >
+          <ResponsiveTable
+            columns={tableColumns}
+            data={leaves}
+            searchKey={["reason", "type_code"]}
+            paginate={10}
+            isLoading={loading}
+            locale="fr"
+            keyField="leave_code"
+            filters={[
+              {
+                key: "status_code",
+                values: [
+                  { label: "En attente", value: "PENDING" },
+                  { label: "Approuvé", value: "APPROVED" },
+                  { label: "Rejeté", value: "REJECTED" },
+                  { label: "Annulé", value: "CANCELLED" },
+                ],
+              },
+              {
+                key: "type_code",
+                values: [
+                  { label: "Congé annuel", value: "ANNUAL" },
+                  { label: "Congé maladie", value: "SICK" },
+                  { label: "Sans solde", value: "UNPAID" },
+                ],
+              },
+            ]}
+          />
+        </ContentLayout>
       </div>
 
-      <LeaveRequestDialog
+      <DialogCreateLeaveRequest
         open={showRequestDialog}
-        onOpenChange={setShowRequestDialog}
+        onOpenChange={(open) => {
+          if (!open) {
+            setShowRequestDialog(false);
+          }
+        }}
+        leave={null}
         onSubmit={handleNewRequest}
-      />
-
-      <LeaveDetailDialog
-        open={showDetailDialog}
-        onOpenChange={setShowDetailDialog}
-        leave={selectedLeave}
-        onCancel={handleCancelRequest}
       />
     </div>
   );

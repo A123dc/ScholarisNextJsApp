@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from "@bprogress/next/app"; 
 import { useEnrollmentHistory } from './useEnrollmentHistory';
 import { createNewAnnualEnrollment, getStudentDetails } from '@/actions/studentAction';
 import { showToast } from '@/components/ui/showToast';

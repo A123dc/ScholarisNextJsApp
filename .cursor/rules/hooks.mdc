@@ -1,0 +1,356 @@
+---
+description: "Règles pour les custom hooks - feature hooks et hooks utilitaires"
+globs: ["src/hooks/**/*.ts", "src/hooks/**/*.tsx"]
+alwaysApply: false
+---
+
+# Custom Hooks - Règles et Patterns
+
+## Organisation
+
+- **Feature hooks**: `src/hooks/feature/{feature-name}/use[Feature]Data.ts`
+- **General hooks**: `src/hooks/use[Name].ts`
+
+## Feature Hooks Existants
+
+1. **attendance/** - `useAbsenceData.ts`, `useAbsenceManagement.ts`
+2. **classroom/** - `useClassroomData.ts`
+3. **cours/** - `useCoursData.ts`, `useTeacherCoursData.ts`
+4. **exam/** - `useEvaluationData.ts`
+5. **feedback/** - `useFeedbackAnswer.ts`, `useFeedbackCampaigns.ts`, `useFeedbackForms.ts`
+6. **financial/** - `useFinancialData.ts`
+7. **grades/** - `useGradesData.ts`
+8. **planification/** - `useAcademicYearSchedules.ts`, `useAcademicYears.ts`, `useEvaluations.ts`
+9. **programs/** - `useProgramData.ts`
+10. **student-my-absences/** - `useStudentMyAbsenceData.ts`
+11. **students/** - `useEnrollmentHistory.ts`, `useStudentDetailsData.ts`
+12. **teachers/** - `useTeacherData.ts`
+13. **users/** - `usePermissionData.ts`, `useUserData.ts`
+14. **websitepage/** - `useContactsForm.ts`, `useFaq.ts`
+
+## Pattern Standard de Feature Hook
+
+```typescript
+import { useState, useCallback, useEffect } from "react";
+import { showToast } from "@/components/ui/showToast";
+import {
+  getData,
+  createData,
+  updateData,
+  deleteData
+} from "@/actions/dataAction";
+
+interface UseFeatureDataProps {
+  curriculumCode?: string;
+  academicYearCode?: string;
+}
+
+interface UseFeatureDataReturn {
+  // État
+  data: IDataType[];
+  loading: boolean;
+  error: string | null;
+
+  // Actions
+  fetchData: () => Promise<void>;
+  handleCreate: (data: ICreateData) => Promise<boolean>;
+  handleUpdate: (data: IUpdateData) => Promise<boolean>;
+  handleDelete: (code: string) => Promise<boolean>;
+  refresh: () => Promise<void>;
+}
+
+export const useFeatureData = ({
+  curriculumCode,
+  academicYearCode
+}: UseFeatureDataProps): UseFeatureDataReturn => {
+  // État
+  const [data, setData] = useState<IDataType[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch data
+  const fetchData = useCallback(async () => {
+    if (!curriculumCode || !academicYearCode) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const result = await getData({
+        curriculum_code: curriculumCode,
+        academic_year_code: academicYearCode
+      });
+
+      if (result.code === 'success') {
+        setData(result.data.body || []);
+      } else {
+        showToast({
+          variant: 'error-solid',
+          message: result.error || 'Erreur de chargement'
+        });
+        setError(result.code);
+      }
+    } catch (err: any) {
+      setError(err.message);
+      showToast({ variant: 'error-solid', message: err.message });
+    } finally {
+      setLoading(false);
+    }
+  }, [curriculumCode, academicYearCode]);
+
+  // Create
+  const handleCreate = useCallback(async (createData: ICreateData): Promise<boolean> => {
+    try {
+      const result = await createData(createData);
+
+      if (result.code === 'success') {
+        showToast({ variant: 'success-solid', message: 'Créé avec succès!' });
+        await fetchData(); // Refresh
+        return true;
+      } else {
+        showToast({ variant: 'error-solid', message: result.error });
+        return false;
+      }
+    } catch (err: any) {
+      showToast({ variant: 'error-solid', message: err.message });
+      return false;
+    }
+  }, [fetchData]);
+
+  // Update
+  const handleUpdate = useCallback(async (updateData: IUpdateData): Promise<boolean> => {
+    try {
+      const result = await updateData(updateData);
+
+      if (result.code === 'success') {
+        showToast({ variant: 'success-solid', message: 'Mis à jour!' });
+        await fetchData();
+        return true;
+      } else {
+        showToast({ variant: 'error-solid', message: result.error });
+        return false;
+      }
+    } catch (err: any) {
+      showToast({ variant: 'error-solid', message: err.message });
+      return false;
+    }
+  }, [fetchData]);
+
+  // Delete
+  const handleDelete = useCallback(async (code: string): Promise<boolean> => {
+    try {
+      const result = await deleteData(code);
+
+      if (result.code === 'success') {
+        showToast({ variant: 'success-solid', message: 'Supprimé!' });
+        await fetchData();
+        return true;
+      } else {
+        showToast({ variant: 'error-solid', message: result.error });
+        return false;
+      }
+    } catch (err: any) {
+      showToast({ variant: 'error-solid', message: err.message });
+      return false;
+    }
+  }, [fetchData]);
+
+  // Refresh alias
+  const refresh = useCallback(async () => {
+    await fetchData();
+  }, [fetchData]);
+
+  // Chargement initial
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return {
+    data,
+    loading,
+    error,
+    fetchData,
+    handleCreate,
+    handleUpdate,
+    handleDelete,
+    refresh
+  };
+};
+```
+
+## Hooks Utilitaires Standards
+
+### useModal
+```typescript
+import { useState, useCallback } from "react";
+
+export const useModal = (initialState = false) => {
+  const [isOpen, setIsOpen] = useState(initialState);
+
+  const open = useCallback(() => setIsOpen(true), []);
+  const close = useCallback(() => setIsOpen(false), []);
+  const toggle = useCallback(() => setIsOpen(prev => !prev), []);
+
+  return { isOpen, open, close, toggle, setIsOpen };
+};
+
+// Utilisation
+const { isOpen, open, close } = useModal();
+```
+
+### useGoBack
+```typescript
+import { useRouter } from "@bprogress/next/app"; 
+import { useCallback } from "react";
+
+export const useGoBack = (fallbackUrl = "/") => {
+  const router = useRouter();
+
+  const goBack = useCallback(() => {
+    if (window.history.length > 1) {
+      router.back();
+    } else {
+      router.push(fallbackUrl);
+    }
+  }, [router, fallbackUrl]);
+
+  return goBack;
+};
+```
+
+### use-mobile
+```typescript
+import { useState, useEffect } from "react";
+
+const MOBILE_BREAKPOINT = 768;
+
+export function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  return isMobile;
+}
+```
+
+### use-media-query
+```typescript
+import { useState, useEffect } from "react";
+
+export function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const updateMatches = () => setMatches(media.matches);
+
+    updateMatches();
+    media.addEventListener("change", updateMatches);
+    return () => media.removeEventListener("change", updateMatches);
+  }, [query]);
+
+  return matches;
+}
+```
+
+## Pattern avec TanStack Query
+
+```typescript
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+export const useFeatureDataQuery = (params: IParams) => {
+  const queryClient = useQueryClient();
+
+  // Query pour fetch
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: ['feature', params.curriculumCode, params.academicYearCode],
+    queryFn: () => getData(params),
+    enabled: !!params.curriculumCode && !!params.academicYearCode,
+  });
+
+  // Mutation pour create
+  const createMutation = useMutation({
+    mutationFn: createData,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['feature'] });
+      showToast({ variant: 'success-solid', message: 'Créé!' });
+    },
+    onError: (error: any) => {
+      showToast({ variant: 'error-solid', message: error.message });
+    },
+  });
+
+  return {
+    data: data?.data?.body || [],
+    loading: isLoading,
+    error: error?.message || null,
+    refetch,
+    create: createMutation.mutate,
+    isCreating: createMutation.isPending,
+  };
+};
+```
+
+## Règles Obligatoires
+
+1. **Toujours** définir une interface de retour claire
+2. **Toujours** gérer les états loading et error
+3. **Toujours** utiliser useCallback pour les fonctions retournées
+4. **Toujours** intégrer les toasts pour le feedback utilisateur
+5. **Toujours** retourner un booléen depuis les actions CRUD
+6. **Toujours** refresh les données après une mutation réussie
+7. **Toujours** vérifier les dépendances avant de fetch (curriculum, year)
+8. **Jamais** dupliquer la logique qui existe déjà dans un hook
+
+## Pattern d'Utilisation dans les Composants
+
+```typescript
+"use client";
+
+import { useFeatureData } from "@/hooks/feature/feature/useFeatureData";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
+
+export function FeaturePage() {
+  const [selectedCurriculum, setSelectedCurriculum] = useState("");
+  const selectedYear = useAcademicYearStore((s) => s.selectedAcademicYear);
+
+  const {
+    data,
+    loading,
+    error,
+    handleCreate,
+    handleUpdate,
+    handleDelete,
+    refresh
+  } = useFeatureData({
+    curriculumCode: selectedCurriculum,
+    academicYearCode: selectedYear?.academic_year_code
+  });
+
+  const onSubmit = async (formData: ICreateData) => {
+    const success = await handleCreate(formData);
+    if (success) {
+      closeModal();
+    }
+  };
+
+  // ...
+}
+```
+
+## Bonnes Pratiques
+
+- Créer un hook quand la logique est réutilisée dans plusieurs composants
+- Créer un hook pour les features complexes avec état multiple
+- Garder les hooks focalisés sur une responsabilité
+- Documenter le format de retour avec TypeScript
+- Utiliser les stores Zustand pour l'état vraiment global
+- Utiliser les hooks pour l'état de feature/page local

@@ -25,7 +25,8 @@ interface DialogUpdateInternshipAreasModalProps {
   isOpen: boolean;
   onClose: () => void;
   site: IGetInternshipAreas | null;
-  onUpdate: (data: IUpdateInternshipAreas, id: string) => void;
+  onUpdate: (data: IUpdateInternshipAreas) => Promise<void>;
+  isUpdating?: boolean;
 }
 
 export function DialogUpdateInternshipAreasModal({
@@ -33,6 +34,7 @@ export function DialogUpdateInternshipAreasModal({
   onClose,
   site,
   onUpdate,
+  isUpdating = false,
 }: DialogUpdateInternshipAreasModalProps) {
   
   const {
@@ -50,6 +52,7 @@ export function DialogUpdateInternshipAreasModal({
       availability: "",
       address: "",
       primary_person: {
+        person_code: "",
         first_name: "",
         last_name: "",
         email: "",
@@ -71,27 +74,46 @@ export function DialogUpdateInternshipAreasModal({
         notes: site.location.notes,
         availability: site.location.availability || "",
         address: site.location.address,
-        primary_person: {
-          person_code: site.primary_person.person_code,
-          first_name: site.primary_person.first_name,
-          last_name: site.primary_person.last_name,
-          email: site.primary_person.email,
-          phone_number: site.primary_person.phone_number,
-          occupation: site.primary_person.occupation,
-          address: site.primary_person.address,
+        primary_person: site.primary_person ? {
+          person_code: site.primary_person.person_code || "",
+          first_name: site.primary_person.first_name || "",
+          last_name: site.primary_person.last_name || "",
+          email: site.primary_person.email || "",
+          phone_number: site.primary_person.phone_number || "",
+          occupation: site.primary_person.occupation || "",
+          address: site.primary_person.address || "",
+        } : {
+          person_code: "",
+          first_name: "",
+          last_name: "",
+          email: "",
+          phone_number: "",
+          occupation: "",
+          address: "",
         }
       });
     }
   }, [site, isOpen, reset]);
 
-  const onSubmit = (data: IUpdateInternshipAreas) => {
+  const onSubmit = async (data: IUpdateInternshipAreas) => {
     if (!site) return;
-    // We pass the payload and the identifier (location_code) to the update action
-    onUpdate(data, site.location.location_code);
+    // S'assurer que primary_person est inclus avec toutes ses données
+    const updateData: IUpdateInternshipAreas = {
+      ...data,
+      primary_person: data.primary_person ? {
+        ...data.primary_person,
+        person_code: data.primary_person.person_code || site.primary_person?.person_code || "",
+      } : undefined,
+    };
+    await onUpdate(updateData);
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      if (!open && !isUpdating && !isSubmitting) {
+        onClose();
+      }
+    }}>
       <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 overflow-hidden flex flex-col">
         <DialogHeader className="p-6 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
           <DialogTitle className="text-2xl font-bold text-slate-900">
@@ -166,6 +188,12 @@ export function DialogUpdateInternshipAreasModal({
                 <User className="w-4 h-4" /> Superviseur
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-1 gap-4 bg-slate-50 p-4 rounded-lg border">
+                {/* Champ caché pour préserver person_code */}
+                <Controller 
+                  name="primary_person.person_code" 
+                  control={control} 
+                  render={({ field }) => <input type="hidden" {...field} />} 
+                />
                 <div className="space-y-1.5">
                   <Label>Prénom</Label>
                   <Controller name="primary_person.first_name" control={control} render={({ field }) => <Input {...field} />} />
@@ -244,16 +272,20 @@ export function DialogUpdateInternshipAreasModal({
         </div>
 
         <DialogFooter className="p-6 border-t bg-slate-50 gap-3">
-          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
+          <Button 
+            variant="outline" 
+            onClick={onClose} 
+            disabled={isSubmitting || isUpdating}
+          >
             Annuler
           </Button>
           <Button 
             type="submit" 
             form="update-internship-form" 
-            disabled={isSubmitting} 
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
-              >
-            {isSubmitting ? "Mise à jour..." : "Enregistrer les modifications"}
+            disabled={isSubmitting || isUpdating} 
+            className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
+          >
+            {(isSubmitting || isUpdating) ? "Mise à jour en cours..." : "Enregistrer les modifications"}
           </Button>
         </DialogFooter>
       </DialogContent>

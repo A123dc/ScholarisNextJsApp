@@ -26,6 +26,187 @@ import BoxedSkeleton from "@/components/Skeletons/BoxedSkeleton";
 export default function StudentInternshipPage() {
   const params = useParams();
   const internshipCode = params.internshipId as string;
+import { cn } from "@/lib/utils";
+import { useRouter } from "@bprogress/next/app"; 
+
+// ============================================================================
+// TYPES
+// ============================================================================
+
+type ActType = "observation" | "participation" | "supervised" | "autonomous";
+
+interface Entry {
+  id: string;
+  date: string;
+  type: ActType;
+  description: string;
+  competencies: string[];
+  supervisor: string;
+  patientCount?: number;
+  createdAt: string;
+}
+
+interface Internship {
+  id: string;
+  name: string;
+  site: string;
+  startDate: string;
+  endDate: string;
+}
+
+// ============================================================================
+// MOCK DATA
+// ============================================================================
+
+const INTERNSHIP: Internship = {
+  id: "2",
+  name: "Stage de Pédiatrie Générale",
+  site: "Hôpital Général de Douala - Service de Pédiatrie",
+  startDate: "2024-11-15",
+  endDate: "2025-01-10",
+};
+
+const INITIAL_ENTRIES: Entry[] = [
+  {
+    id: "1",
+    date: "2024-12-04",
+    type: "autonomous",
+    description:
+      "Pose de voie veineuse périphérique chez un enfant de 3 ans présentant une déshydratation sévère. Succès au premier essai avec calibre 24G.",
+    competencies: ["Soins infirmiers", "Pédiatrie", "Gestes techniques"],
+    supervisor: "Dr. Paul Kamga",
+    patientCount: 1,
+    createdAt: "2024-12-04T14:30:00",
+  },
+  {
+    id: "2",
+    date: "2024-12-04",
+    type: "supervised",
+    description:
+      "Examen clinique complet d'un nourrisson de 6 mois avec fièvre. Auscultation cardio-pulmonaire, palpation abdominale, examen ORL sous supervision.",
+    competencies: ["Examen clinique", "Pédiatrie", "Diagnostic"],
+    supervisor: "Dr. Paul Kamga",
+    patientCount: 1,
+    createdAt: "2024-12-04T10:15:00",
+  },
+  {
+    id: "3",
+    date: "2024-12-03",
+    type: "participation",
+    description:
+      "Participation à une consultation de suivi vaccinal. Observation du calendrier vaccinal camerounais et des techniques d'injection intramusculaire.",
+    competencies: ["Prévention", "Vaccination", "Pédiatrie"],
+    supervisor: "Inf. Marie Ngo",
+    patientCount: 8,
+    createdAt: "2024-12-03T16:45:00",
+  },
+  {
+    id: "4",
+    date: "2024-12-03",
+    type: "observation",
+    description:
+      "Observation d'une ponction lombaire sur un enfant de 2 ans suspect de méningite. Discussion sur les indications, contre-indications et technique.",
+    competencies: ["Gestes techniques", "Urgences", "Pédiatrie"],
+    supervisor: "Dr. Paul Kamga",
+    patientCount: 1,
+    createdAt: "2024-12-03T09:00:00",
+  },
+  {
+    id: "5",
+    date: "2024-12-02",
+    type: "autonomous",
+    description:
+      "Réalisation d'une oxygénothérapie au masque facial chez un enfant en détresse respiratoire. Surveillance des paramètres vitaux et adaptation du débit.",
+    competencies: ["Soins d'urgence", "Surveillance", "Pédiatrie"],
+    supervisor: "Dr. Paul Kamga",
+    patientCount: 1,
+    createdAt: "2024-12-02T11:20:00",
+  },
+];
+
+const COMPETENCIES_POOL = [
+  "Soins infirmiers",
+  "Pédiatrie",
+  "Gestes techniques",
+  "Examen clinique",
+  "Diagnostic",
+  "Prévention",
+  "Vaccination",
+  "Urgences",
+  "Soins d'urgence",
+  "Surveillance",
+  "Communication",
+  "Éducation thérapeutique",
+  "Anatomie",
+  "Pharmacologie",
+];
+
+// ============================================================================
+// HELPER FUNCTIONS
+// ============================================================================
+
+const getActTypeConfig = (type: ActType) => {
+  switch (type) {
+    case "observation":
+      return {
+        label: "Observation",
+        icon: Eye,
+        color: "text-gray-600 dark:text-gray-400",
+        bg: "bg-gray-100 dark:bg-gray-800",
+        badge: "bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300",
+      };
+    case "participation":
+      return {
+        label: "Participation",
+        icon: Users,
+        color: "text-blue-600 dark:text-blue-400",
+        bg: "bg-blue-100 dark:bg-blue-900/30",
+        badge:
+          "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300",
+      };
+    case "supervised":
+      return {
+        label: "Réalisation supervisée",
+        icon: Stethoscope,
+        color: "text-indigo-600 dark:text-indigo-400",
+        bg: "bg-indigo-100 dark:bg-indigo-900/30",
+        badge:
+          "bg-indigo-100 text-indigo-700 border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-300",
+      };
+    case "autonomous":
+      return {
+        label: "Réalisation autonome",
+        icon: CheckCircle,
+        color: "text-green-600 dark:text-green-400",
+        bg: "bg-green-100 dark:bg-green-900/30",
+        badge:
+          "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300",
+      };
+  }
+};
+
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+};
+
+const formatShortDate = (dateString: string) => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "short",
+  });
+};
+
+// ============================================================================
+// COMPOSANT PRINCIPAL
+// ============================================================================
+
+export default function InternshipLogbook() {
   const router = useRouter();
    const handleBack = () => {
     router.push('/dashboard/admin/users');

@@ -1,24 +1,23 @@
 'use client'
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, Plus } from "lucide-react";
 import { Absence } from "@/types/studentmyabsencesTypes";
 import MyAbsencesListSection from "@/components/features/student-my-absences/MyAbsencesListSection";
 import DialogMyAbsencesViewDetail from "@/components/features/student-my-absences/modal/DialogMyAbsencesViewDetail";
 import DialogCreateSubmitJustification from "@/components/features/student-my-absences/modal/DialogCreateSubmitJustification";
-import { useStudentAbsenceData } from "@/hooks/feature/student-my-absences/useStudentMyAbsenceData";
+import { useStudentAbsenceDataQuery } from "@/hooks/feature/student-my-absences/useStudentMyAbsenceDataQuery";
+import { PageSuspense, TableSuspense } from "@/components/common/PageSuspense";
 import PageHeader from "@/layout/PageHeader";
 
-
-export default function MyAbsencesPage() {
-  const { absences, loading, refetch } = useStudentAbsenceData();
+// Composant qui utilise le hook TanStack Query
+function MyAbsencesContent() {
+  const { data: absences = [], isLoading: loading, error, refetch } = useStudentAbsenceDataQuery();
   const [selectedAbsence, setSelectedAbsence] = useState<Absence | null>(null);
   const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
   const [isSubmitJustificationOpen, setIsSubmitJustificationOpen] = useState(false);
   const [selectedAbsences, setSelectedAbsences] = useState<number[]>([]);
-
-
 
   const handleViewDetails = (absence: Absence) => {
     setSelectedAbsence(absence);
@@ -42,40 +41,30 @@ export default function MyAbsencesPage() {
     await refetch();
   };
 
+  if (error) {
+    return (
+      <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+        <p className="text-red-800">Erreur: {error.message}</p>
+      </div>
+    );
+  }
+
   return (
     <>
-      {/* Header */}
-      <PageHeader
-        title="Mes Absences"
-        description="Tableau de bord d&apos;assiduité et gestion de vos justificatifs"
-      >
-        <div className="flex items-center space-x-3 w-full">
-          <Button
-            variant="outline"
-            onClick={async () => {
-              await refetch();
-            }}
-            disabled={loading} className="flex-1"
-          >
-            <RefreshCw
-              className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`}
-            />
-            {loading ? "Actualisation..." : "Actualiser"}
-          </Button>
-
-          <Button onClick={handleSubmitJustification} variant={"info"} className="flex-1">
-            <Plus className="h-4 w-4 mr-2" />
-            Soumettre un justificatif
-          </Button>
-        </div>
-      </PageHeader>
+      {/* Header Actions */}
+      <div className="px-2 md:px-6 pb-4">
+        <Button onClick={handleSubmitJustification} variant={"info"} className="w-full sm:w-auto">
+          <Plus className="h-4 w-4 mr-2" />
+          Soumettre un justificatif
+        </Button>
+      </div>
 
       {/* MyAbsencesListprops */}
       <MyAbsencesListSection
         filteredAbsences={absences}
         handleViewDetails={handleViewDetails}
         handleSubmitJustification={handleSubmitJustification}
-        loading = {loading}
+        loading={loading}
       />
 
       {/* ViewDetailprops */}
@@ -95,6 +84,36 @@ export default function MyAbsencesPage() {
         handleAbsenceSelection={handleAbsenceSelection}
         onJustificationSubmitted={handleJustificationSuccess}
       />
+    </>
+  );
+}
+
+export default function MyAbsencesPage() {
+  return (
+    <>
+      {/* Header */}
+      <PageHeader
+        title="Mes Absences"
+        description="Tableau de bord d&apos;assiduité et gestion de vos justificatifs"
+      >
+        <div className="flex items-center space-x-3 w-full">
+          <Button
+            variant="outline"
+            onClick={() => {
+              // Le refetch sera géré par TanStack Query automatiquement via le cache
+              window.location.reload();
+            }}
+            className="flex-1"
+          >
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Actualiser
+          </Button>
+        </div>
+      </PageHeader>
+
+      <PageSuspense fallback={<TableSuspense />}>
+        <MyAbsencesContent />
+      </PageSuspense>
     </>
   );
 }

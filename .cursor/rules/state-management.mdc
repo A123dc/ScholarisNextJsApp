@@ -1,0 +1,193 @@
+---
+description: "Règles pour la gestion d'état avec Zustand - stores globaux et persistance"
+globs: ["src/store/**/*.ts"]
+alwaysApply: false
+---
+
+# State Management avec Zustand - Règles et Patterns
+
+## Convention Principale
+
+État global géré avec Zustand stores dans `src/store/` avec persistance localStorage.
+
+## Pattern Standard de Store
+
+```typescript
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+
+interface StoreState {
+  // État
+  data: any[];
+  loading: boolean;
+  error: string | null;
+
+  // Actions
+  setData: (data: any[]) => void;
+  fetchData: () => Promise<void>;
+  resetData: () => void;
+}
+
+export const useExampleStore = create<StoreState>()(
+  persist(
+    (set, get) => ({
+      // État initial
+      data: [],
+      loading: false,
+      error: null,
+
+      // Actions
+      setData: (data) => set({ data }),
+
+      fetchData: async () => {
+        set({ loading: true, error: null });
+        try {
+          const result = await someAction();
+          if (result.code === "success") {
+            set({ data: result.data, loading: false });
+          } else {
+            set({ error: result.error, loading: false });
+          }
+        } catch (err: any) {
+          set({ error: err.message, loading: false });
+        }
+      },
+
+      resetData: () => set({ data: [], error: null }),
+    }),
+    {
+      name: "storage-key", // Clé unique pour localStorage
+      storage: createJSONStorage(() => localStorage),
+    }
+  )
+);
+```
+
+## Stores Principaux du Projet
+
+### 1. useAuthStore (useUserStore)
+- Stocke la session utilisateur et infos détaillées
+- Gère l'état d'hydratation
+- Persiste dans localStorage
+
+### 2. useAcademicYearStore (CRITIQUE)
+- Stocke toutes les années académiques
+- Gère l'année académique sélectionnée (filtre global)
+- `getCurrentAcademicYear()` retourne l'année avec `status_code === "IN_PROGRESS"`
+- **La plupart des requêtes de données en dépendent**
+- Persiste dans localStorage
+
+### 3. useFactorizedProgramStore (programStore)
+- Récupère et groupe les curriculums par programme
+- Retourne une structure hiérarchique de programmes
+- Persiste dans localStorage
+
+### 4. useTeacherStore
+- Gestion de la liste des enseignants
+- Opérations fetch et refresh
+
+### 5. useClassroomStore
+- Gestion de la liste des salles/ressources
+- Opérations fetch et refresh
+
+### 6. studentStore
+- Gestion des données étudiants
+
+## Pattern d'Actions Standard
+
+```typescript
+// SET - Mise à jour directe de l'état
+setData: (data) => set({ data })
+
+// FETCH - Récupération asynchrone avec gestion loading/error
+fetchData: async () => {
+  set({ loading: true, error: null });
+  try {
+    const result = await action();
+    if (result.code === "success") {
+      set({ data: result.data, loading: false });
+    } else {
+      set({ error: result.error, loading: false });
+    }
+  } catch (err) {
+    set({ error: err.message, loading: false });
+  }
+}
+
+// RESET - Réinitialisation de l'état
+resetData: () => set({ data: [], error: null })
+
+// UPDATE - Mise à jour partielle
+updateItem: (id, updates) => set(state => ({
+  data: state.data.map(item =>
+    item.id === id ? { ...item, ...updates } : item
+  )
+}))
+
+// ADD - Ajout d'un élément
+addItem: (item) => set(state => ({
+  data: [...state.data, item]
+}))
+```
+
+## Règles Obligatoires
+
+1. **Toujours** utiliser le middleware `persist` pour les données fréquemment accédées
+2. **Toujours** gérer les états `loading` et `error`
+3. **Toujours** utiliser une clé unique pour le storage
+4. **Toujours** vérifier `result.code === 'success'` avant d'utiliser les données
+5. **Toujours** prévoir une action `reset` pour nettoyer l'état
+
+## Pattern d'Utilisation dans les Composants
+
+```typescript
+"use client";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
+
+export function MyComponent() {
+  // Sélection d'état spécifique (évite re-renders inutiles)
+  const academicYears = useAcademicYearStore((state) => state.academicYears);
+  const selectedYear = useAcademicYearStore((state) => state.selectedAcademicYear);
+  const loading = useAcademicYearStore((state) => state.loading);
+
+  // Actions
+  const fetchYears = useAcademicYearStore((state) => state.fetchAcademicYears);
+  const setSelectedYear = useAcademicYearStore((state) => state.setSelectedAcademicYear);
+
+  useEffect(() => {
+    fetchYears();
+  }, []);
+
+  // ...
+}
+```
+
+## Année Académique - Pattern Critique
+
+```typescript
+// Obtenir l'année en cours (status IN_PROGRESS)
+const currentYear = useAcademicYearStore.getState().getCurrentAcademicYear();
+
+// Obtenir l'année sélectionnée par l'utilisateur
+const selectedYear = useAcademicYearStore((state) => state.selectedAcademicYear);
+
+// IMPORTANT: Toujours filtrer par année académique pour:
+// - Planifications
+// - Notes
+// - Inscriptions
+// - Sessions de cours
+// - Évaluations
+```
+
+## États des Années Académiques
+
+- `PLANNED` - Année future planifiée
+- `IN_PROGRESS` - Année active en cours
+- `COMPLETED` - Année passée terminée
+
+## Points d'Attention
+
+- Ne jamais oublier de filtrer par année académique pour les données temporelles
+- Utiliser `useAcademicYearStore.getCurrentAcademicYear()` pour l'année courante
+- Refetch les données quand l'année académique change
+- Utiliser des sélecteurs spécifiques pour éviter les re-renders inutiles

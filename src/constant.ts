@@ -501,30 +501,17 @@ export enum Specialty {
   EMERGENCY = "Urgences",
 }
 
-export enum Level{
-  LEVEL_1 = "Niveau 1",
-  LEVEL_2= "Niveau 2",
-  LEVEL_3= "Niveau 3",
-  LEVEL_4= "Niveau 4",
-  LEVEL_5= "Niveau 5",
-
-}
-export enum Month{
-  JANUARY = "January",
-  FEBRUARY = "February",
-  MARCH = "March",
-  APRIL = "April",
-  MAY = "May",
-  JUNE = "June",
-  JULY = "July",
-  AUGUST = "August",
-  SEPTEMBER = "September",
-  OCTOBER = "October",
-  NOVEMBER = "November",
-  DECEMBER = "December",
-
+export enum REQUEST_TYPES {
+  TRANSCRIPT = "Transcript Request",
+  ENROLLMENT_CERT = "Enrollment Certificate",
+  ID_UPDATE = "ID / Profile Update",
+  ADMIN_DOC = "Administrative Document",
+  SCHOLARSHIP_ATTESTATION = "Scholarship Attestation",
+  FINANCE_PAYMENT_ISSUE = "Finance Payment Issue",
+  TECH_ACCESS_ISSUE = "Technical Access Issue",
 }
 
+export type request_status = "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "RESOLVED" | "REJECTED";
 export enum RelationshipType {
   EMERGENCY_CONTACT = "EMERGENCY_CONTACT",
   GUARDIAN = "GUARDIAN",

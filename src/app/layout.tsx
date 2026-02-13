@@ -10,6 +10,7 @@ import BarProvider from "@/context/BarContext";
 import ToastProvider from '@/components/ui/ToastProvider';
 import AcademicYearChangeOverlay from '@/components/layout/AcademicYearChangeOverlay';
 import AcademicYearChangeHandler from '@/components/layout/AcademicYearChangeHandler';
+import { QueryProvider } from '@/lib/react-query/QueryProvider';
 
 const SpaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -84,16 +85,18 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${SpaceGrotesk.className} dark:bg-gray-900 bg-gray-50`}>
-      <BarProvider>
-        <ThemeProvider>
-          <ToastProvider>
-            <SidebarProvider>{children}</SidebarProvider>
-          </ToastProvider>
-        </ThemeProvider>
-        <Toaster />
-      </BarProvider>
-      <AcademicYearChangeOverlay />
-      <AcademicYearChangeHandler />
+      <QueryProvider>
+        <BarProvider>
+          <ThemeProvider>
+            <ToastProvider>
+              <SidebarProvider>{children}</SidebarProvider>
+            </ToastProvider>
+          </ThemeProvider>
+          <Toaster />
+        </BarProvider>
+        <AcademicYearChangeOverlay />
+        <AcademicYearChangeHandler />
+      </QueryProvider>
       </body>
     </html>
   );

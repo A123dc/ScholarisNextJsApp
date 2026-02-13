@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, CheckCircle, Info, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle, Info, XCircle, Loader2 } from "lucide-react";
 
 type ActionVariant = "danger" | "warning" | "info" | "success";
 
@@ -111,7 +111,14 @@ export function ConfirmActionDialog({
             disabled={loading}
             className="min-w-[120px]"
           >
-            {loading ? loadingText : confirmLabel}
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                {loadingText}
+              </>
+            ) : (
+              confirmLabel
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>
