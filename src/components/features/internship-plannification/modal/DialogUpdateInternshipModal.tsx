@@ -156,7 +156,7 @@ export function DialogUpdateInternshipPlanningModal({
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
                 <div className="space-y-1.5 md:col-span-1">
-                  <Label>Titre du Stage *</Label>
+                  <Label>Titre du Stage </Label>
                   <Controller
                     name="title"
                     control={control}
@@ -166,7 +166,7 @@ export function DialogUpdateInternshipPlanningModal({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>Curriculum *</Label>
+                  <Label>Curriculum</Label>
                   <Controller
                     name="curriculum_code"
                     control={control}
@@ -205,7 +205,7 @@ export function DialogUpdateInternshipPlanningModal({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>Évaluateur / Enseignant *</Label>
+                  <Label>Évaluateur / Enseignant </Label>
                   <Controller
                     name="evaluator_code"
                     control={control}
@@ -222,7 +222,7 @@ export function DialogUpdateInternshipPlanningModal({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>Type de Stage *</Label>
+                  <Label>Type de Stage </Label>
                   <Controller
                     name="internship_type_code"
                     control={control}
