@@ -13,6 +13,8 @@ import CurrentStudentsList from "@/components/features/financial/CurrentStudents
 import ProgramsTabContent, { FinancialDataWrapper } from "@/components/features/financial/ProgramsTabContent"
 import {  IListStudent } from "@/types/staffType"
 import { getUserList } from "@/actions/programsAction"
+import { getStudentEnrollmentReports } from "@/actions/dashboardAction"
+import { useAcademicYearStore } from "@/store/useAcademicYearStore"
 
 export default function GestionScolaritePage() {
   const [selectedCurriculum, setSelectedCurriculum] = useState<string>("")
@@ -23,10 +25,12 @@ export default function GestionScolaritePage() {
 
   const { factorizedPrograms } = useFactorizedProgramStore()
   const { getCurriculumFinancialsInfo, finData, loadingFinData, recordDeposite } = useFinancialData()
+    const {  selectedAcademicYear } = useAcademicYearStore();
 
   useEffect(() => {
     if(selectedCurriculum) {
       getCurriculumFinancialsInfo(selectedCurriculum)
+      getReportInfo()
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCurriculum])
@@ -39,6 +43,14 @@ export default function GestionScolaritePage() {
     [finData]
   )
 
+  const getReportInfo = async () => {
+    console.log('Test', selectedCurriculum)
+    console.log('Test2', selectedAcademicYear)
+    if(selectedCurriculum && selectedAcademicYear){
+      const result = await getStudentEnrollmentReports(selectedCurriculum, selectedAcademicYear);
+      console.log('result', result)
+    }
+  }
   const handleRecordDeposit = async (deposit: IRecordDeposit) => {
     console.log("-->deposit", deposit)
     const result = await recordDeposite(deposit);

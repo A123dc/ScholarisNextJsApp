@@ -62,6 +62,31 @@ export async function financialDataFromManagementDashboard() {
   }
 }
 
+export async function getStudentEnrollmentReports(curriculum_code: string, academic_year_code: string) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.get(
+      `${process.env.DASHBOARD_WORKER_ENDPOINT}/api/reports/enrollments/students?curriculum_code=${curriculum_code}&academic_year_code=${academic_year_code}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return {
+      code: "success",
+      error: null,
+      data: response,
+    };
+  } catch (error: unknown) {
+    console.log("-->dashboardAction.getStudentEnrollmentReports.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
 export async function academicDataFromManagementDashboard() {
   try {
     const session = await verifySession();
