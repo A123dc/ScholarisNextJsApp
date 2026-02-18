@@ -22,9 +22,7 @@ import {
   BarChart3,
   TrendingUp,
   TrendingDown,
-  Clock,
   AlertTriangle,
-  CheckCircle2,
   Users,
   FileDown,
   Calendar as CalendarIcon,
@@ -339,7 +337,7 @@ export default function SupervisorDashboard() {
                 Tableau de Bord Superviseur
               </h1>
               <p className="text-gray-600 dark:text-gray-400 mt-2">
-                Vue d'ensemble des performances et statistiques
+                Vue d&apos;ensemble des performances et statistiques
               </p>
             </div>
 
@@ -382,7 +380,7 @@ export default function SupervisorDashboard() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="today">Aujourd'hui</SelectItem>
+                      <SelectItem value="today">Aujourd&apos;hui</SelectItem>
                       <SelectItem value="7j">7 derniers jours</SelectItem>
                       <SelectItem value="30j">30 derniers jours</SelectItem>
                       <SelectItem value="custom">Personnalisé</SelectItem>

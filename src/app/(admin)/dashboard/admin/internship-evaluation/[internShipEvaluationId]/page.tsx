@@ -397,7 +397,7 @@ export default function EvaluationDetailPage() {
             <div>
               <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
                 <Star className="w-5 h-5 text-amber-500" />
-                Critères d'Évaluation
+                Critères d&apos;Évaluation
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {evaluation.supervisorEvaluation.criteria.map((criterion, index) => (
@@ -479,7 +479,7 @@ export default function EvaluationDetailPage() {
                 <AlertCircle className="h-4 w-4 text-indigo-600" />
                 <AlertDescription className="text-sm text-indigo-800 dark:text-indigo-200">
                   La validation du stage créera automatiquement une note dans le module
-                  académique et notifiera l'étudiant par email.
+                  académique et notifiera l&apos;étudiant par email.
                 </AlertDescription>
               </Alert>
 
@@ -627,7 +627,7 @@ export default function EvaluationDetailPage() {
               Confirmer la Validation
             </DialogTitle>
             <DialogDescription>
-              Cette action est définitive et créera la note de l'étudiant
+              Cette action est définitive et créera la note de l&apos;étudiant
             </DialogDescription>
           </DialogHeader>
 
@@ -639,7 +639,7 @@ export default function EvaluationDetailPage() {
                 <ul className="list-disc list-inside mt-2 space-y-1">
                   <li>Créer la note dans le module académique</li>
                   <li>Marquer le stage comme validé</li>
-                  <li>Notifier l'étudiant par email</li>
+                  <li>Notifier l&apos;étudiant par email</li>
                 </ul>
               </AlertDescription>
             </Alert>

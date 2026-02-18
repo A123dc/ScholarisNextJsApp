@@ -3,8 +3,9 @@
 import { verifySession } from "@/lib/session";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
-import { IAssociateLocationToInternship, ICreateInternship, 
-    IFeedbackResponse, IGenerateFeedback, IUpdateInternshipPlanning, ICreateAffectation 
+import {
+    IAssociateLocationToInternship, ICreateInternship,
+    IFeedbackResponse, IGenerateFeedback, IUpdateInternshipPlanning, ICreateAffectation
 } from "@/types/plannificationInternshipAreasTypes";
 
 
@@ -30,7 +31,7 @@ export async function createInternship(internshipData: ICreateInternship) {
         return {
             code: "success",
             error: null,
-            data: response.data, 
+            data: response.data,
         };
     } catch (error: unknown) {
         console.error("--> createInternship.error", error);
@@ -42,7 +43,7 @@ export async function createInternship(internshipData: ICreateInternship) {
 export async function associateLocationToInternship(data: IAssociateLocationToInternship) {
     const { internship_code, ...body } = data;
     console.log("--> associateLocationToInternship", internship_code);
-    
+
     try {
         const session = await verifySession();
         const token = session.accessToken;
@@ -77,20 +78,20 @@ export async function getListInternships() {
     try {
         const session = await verifySession();
         const token = session.accessToken;
-        
+
         const response = await axios.get(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships`, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             },
         });
-        
+
         console.log('-->getListInternships.result', response.data);
-        
+
         return {
             code: 'success',
             error: null,
-            data: response.data.body || [] 
+            data: response.data.body || []
         }
     } catch (error: unknown) {
         console.log('-->getListInternships.error')
@@ -104,20 +105,20 @@ export async function verifyPartnerLocation(location_code: string) {
     try {
         const session = await verifySession();
         const token = session.accessToken;
-        
+
         const response = await axios.get(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/partner-locations/${encodeURIComponent(location_code)}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             },
         });
-        
+
         console.log('-->verifyPartnerLocation.result', response.data);
-        
+
         return {
             code: 'success',
             error: null,
-            data: response.data.body || [] 
+            data: response.data.body || []
         }
     } catch (error: unknown) {
         console.log('-->verifyPartnerLocation.error')
@@ -133,7 +134,7 @@ export async function getInternshipPlanningDetails(internship_code: string) {
         const token = session.accessToken;
 
         const response = await axios.get(
-            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}`, 
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -154,71 +155,87 @@ export async function getInternshipPlanningDetails(internship_code: string) {
         return actionErrorHandler(error);
     }
 }
-
 export async function updateInternshipPlanning(
-  internshipCode: string,
-  data: IUpdateInternshipPlanning
+    internshipCode: string,
+    data: IUpdateInternshipPlanning
 ) {
-  try {
-    const session = await verifySession();
-    const token = session.accessToken;
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
 
-    if (!token) {
-      throw new Error("Session expirée ou non autorisée.");
+        if (!token) {
+            throw new Error("Session expirée ou non autorisée.");
+        }
+
+        // 1. Construct and clean payload
+        const payload = { ...data };
+
+        // 2. IMPORTANT: Convert empty strings to null for Foreign Keys
+        // SQLite requires NULL instead of "" for FK constraints to pass when optional.
+        const relationalFields = ["course_unit_code", "evaluator_code", "curriculum_code"];
+
+        Object.keys(payload).forEach((key) => {
+            // If the value is an empty string and it's a relational field, set to null
+            if (relationalFields.includes(key) && payload[key] === "") {
+                payload[key] = null;
+            }
+
+            // Remove undefined to keep payload clean
+            if (payload[key] === undefined) {
+                delete payload[key];
+            }
+        });
+
+        const url = `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internshipCode}`;
+
+        console.log("--- STARTING UPDATE REQUEST ---");
+        console.log("PAYLOAD:", JSON.stringify(payload, null, 2));
+
+        const response = await axios.put(url, payload, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+            },
+        });
+
+        return { code: "success", error: null, data: response.data };
+    } catch (error: unknown) {
+        let errorMessage = "Erreur de mise à jour.";
+        let errorData = null;
+
+        if (axios.isAxiosError(error)) {
+            // TypeScript sait maintenant que 'error' est de type AxiosError
+            errorData = error.response?.data;
+            errorMessage = errorData?.message || error.message;
+            console.error("--> UPDATE_PLANNING_ERROR (Axios):", errorData || error.message);
+        } else if (error instanceof Error) {
+            // Pour les erreurs JS classiques (Network error, syntax, etc.)
+            errorMessage = error.message;
+            console.error("--> UPDATE_PLANNING_ERROR (Native):", error.message);
+        } else {
+            console.error("--> UPDATE_PLANNING_ERROR (Unknown):", error);
+        }
+
+        return {
+            code: "error",
+            error: errorMessage,
+        };
     }
-
-    // Construct the payload. We spread the data to allow the [property: string]: any
-    const payload = { ...data };
-
-    // Clean up undefined values to avoid sending empty fields to the API
-    Object.keys(payload).forEach((key) => {
-      if (payload[key] === undefined) {
-        delete payload[key];
-      }
-    });
-
-    const url = `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internshipCode}`;
-
-    console.log("--- STARTING UPDATE REQUEST ---");
-    console.log("URL:", url);
-    console.log("PAYLOAD:", JSON.stringify(payload, null, 2));
-
-    const response = await axios.put(url, payload, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
-
-    return {
-      code: "success",
-      error: null,
-      data: response.data,
-    };
-  } catch (error: any) {
-    const errorData = error.response?.data;
-    console.error("--> UPDATE_PLANNING_ERROR:", errorData || error.message);
-
-    return {
-      code: "error",
-      error: errorData?.message || "Une erreur est survenue lors de la mise à jour de la planification.",
-    };
-  }
 }
 
-export async function deleteInternshipPlanning (internship_code: string) {
+export async function deleteInternshipPlanning(internship_code: string) {
     console.log('-->deleteInternshipPlanning', internship_code)
     try {
         const session = await verifySession();
-        
+
         const token = session.accessToken;
-        
+
         const response = await axios.delete(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
         });
-        
+
         return {
             code: 'success',
             error: null,
@@ -237,10 +254,11 @@ export async function generateInternshipFeedback({ internship_code, form_code }:
 
         // URL without the query parameter
         const url = `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}/feedback/generate`;
-
-        const response = await axios.post(
+        // On utilise IFeedbackResponse pour le type de la donnée de retour (R)
+        // et IGenerateFeedback pour le type de la donnée envoyée (D)
+        const response = await axios.post<IFeedbackResponse>(
             url,
-            { form_code: form_code }, // Pass it here as a JSON object
+            { form_code: form_code } as IGenerateFeedback, // Optionnel : typer le corps de la requête
             {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -248,6 +266,9 @@ export async function generateInternshipFeedback({ internship_code, form_code }:
                 },
             }
         );
+
+        // Maintenant, response.data est typé :
+        console.log(response.data.message); // TypeScript reconnaît 'message'
 
         return {
             code: "success",
@@ -280,7 +301,7 @@ export async function getInternshipAssignedLocations(internship_code: string) {
             code: 'success',
             error: null,
             // Assuming your backend follows the common structure: { body: [...] }
-            data: response.data.body 
+            data: response.data.body
         };
     } catch (error: unknown) {
         console.error('--> getInternshipAssignedLocations.error:', error);
@@ -288,14 +309,14 @@ export async function getInternshipAssignedLocations(internship_code: string) {
     }
 }
 
-export async function getListInternshipCandidates(internship_code: string){
+export async function getListInternshipCandidates(internship_code: string) {
     console.log('--> getListInternshipCandidates for:', internship_code);
     try {
         const session = await verifySession();
         const token = session.accessToken;
 
         const response = await axios.get(
-            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}/candidates`, 
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}/candidates`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -326,7 +347,7 @@ export async function CreateAffectationInternshipLocation(affectationData: ICrea
 
         const response = await axios.post(
             `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/placements`,
-          affectationData,
+            affectationData,
             {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -335,11 +356,11 @@ export async function CreateAffectationInternshipLocation(affectationData: ICrea
             }
         );
 
-      console.log("--> createInternshipPlacement.success ID:", response.data?.id);
+        console.log("--> createInternshipPlacement.success ID:", response.data?.id);
         return {
             code: "success",
             error: null,
-            data: response.data, 
+            data: response.data,
         };
     } catch (error: unknown) {
         console.error("--> CreateAffectationInternshipLocation.error", error);
@@ -354,15 +375,15 @@ export async function getStudentListInternships() {
     try {
         const session = await verifySession();
         const token = session.accessToken;
-        
+
         const response = await axios.get(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/my-internships/mine`, {
             headers: {
- Authorization: `Bearer ${token}`,
- },
+                Authorization: `Bearer ${token}`,
+            },
         });
-        
+
         console.log('-->getListInternships.result', response.data);
-        
+
         return {
             code: 'success',
             error: null,
@@ -381,15 +402,15 @@ export async function getTeacherListInternships() {
     try {
         const session = await verifySession();
         const token = session.accessToken;
-        
+
         const response = await axios.get(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/my-internships/assigned`, {
             headers: {
- Authorization: `Bearer ${token}`,
- },
+                Authorization: `Bearer ${token}`,
+            },
         });
-        
+
         console.log('-->getTeacherListInternships.result', response.data);
-        
+
         return {
             code: 'success',
             error: null,

@@ -3,10 +3,7 @@
 import { verifySession } from "@/lib/session";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
-import { ICloseOfferConfirmation, IJobOfferCreate, RecruitmentResponse } from "@/types/recrutementTypes";
-import { ApidogModel, GetJobOffersListResult, IUpdateJobOfferBody, IUpdateJobOfferResponse } from "@/types/recrutementTypes"; 
-import { ICandidatureResponse, ICandidatureItem, ReviewTeacherApplicationPayload, TeacherApplicationDetail,ConvertTeacherApplicationPayload, ConvertToTeacherResponse, UpdateApplicationStatePayload} from "@/types/candidateTypes";
-
+import { ICandidatureResponse, ReviewTeacherApplicationPayload, TeacherApplicationDetail,ConvertTeacherApplicationPayload, UpdateApplicationStatePayload} from "@/types/candidateTypes";
 
 export type GetCandidateListResult = {
   code: "success";

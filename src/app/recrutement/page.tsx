@@ -43,7 +43,7 @@ const Recruitment: React.FC = () => {
                 Postes Ouverts
               </h2>
               <p className="text-gray-600">
-                Rejoignez une équipe dynamique et contribuez à l'excellence académique.
+                Rejoignez une équipe dynamique et contribuez à l&apos;excellence académique.
               </p>
             </div>
 

@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Users, Search } from "lucide-react";
+import { Users} from "lucide-react";
 import { IAddExistingContact } from "@/types/internshipAreaType";
 import { RelationshipLabels, RelationshipType } from "@/constant";
 import { Input } from "@/components/ui/input";

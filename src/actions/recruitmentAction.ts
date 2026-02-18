@@ -4,7 +4,7 @@ import { verifySession } from "@/lib/session";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
 import { ICloseOfferConfirmation, IJobOfferCreate, RecruitmentResponse } from "@/types/recrutementTypes";
-import { ApidogModel, GetJobOffersListResult, IUpdateJobOfferBody, IUpdateJobOfferResponse } from "@/types/recrutementTypes"; 
+import { ApidogModel, GetJobOffersListResult, IUpdateJobOfferBody} from "@/types/recrutementTypes"; 
 
 
 export async function deleteJobOffers( offer_code: string) {
@@ -177,16 +177,26 @@ export async function getRecrutementDetail(offer_code: string) {
       data: response.data, // This matches RecruitmentResponse structure
     };
     
-  } catch (error: any) {
+  } catch (error: unknown) {
+  // On utilise axios.isAxiosError pour "réveiller" le typage d'Axios
+  if (axios.isAxiosError(error)) {
     console.error('--> getRecrutementDetail.error:', error.response?.data || error.message);
-    
-    const errResult = actionErrorHandler(error);
-    return {
-      code: 'error',
-      error: errResult,
-      data: null,
-    };
+  } else if (error instanceof Error) {
+    console.error('--> getRecrutementDetail.error:', error.message);
+  } else {
+    console.error('--> getRecrutementDetail.error: An unknown error occurred');
   }
+
+  // actionErrorHandler doit également accepter le type 'unknown' 
+  // ou vous pouvez forcer le cast ici si nécessaire
+  const errResult = actionErrorHandler(error as any); 
+
+  return {
+    code: 'error',
+    error: errResult,
+    data: null,
+  };
+}
 }
 
 export async function CloseJobOffer(payload: ICloseOfferConfirmation) {

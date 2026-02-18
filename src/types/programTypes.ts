@@ -23,7 +23,8 @@ export interface PublishFinalResultsPayload {
     academic_year_code: string;
     curriculum_code: string;
     verdicts: Verdict[];
-    [property: string]: any; 
+    // [property: string]: any; 
+    [property: string]: unknown;
 }
 
 

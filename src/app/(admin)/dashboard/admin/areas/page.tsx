@@ -153,7 +153,7 @@ export default function InternshipSitesManagement() {
   };
 
         return (
-    <div className="min-h-screen">
+    <>
       <PageHeader title="Gestion des Terrains" description="Suivi des sites de stage" Icon={Building2}>
         <Button size="lg" className="gap-2 w-full sm:w-auto" variant="info" onClick={() => setCreateDialog(true)}>
           <Plus className="h-5 w-5" /> Nouveau terrain

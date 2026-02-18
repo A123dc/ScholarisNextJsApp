@@ -19,9 +19,8 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-import { 
-  UserPlus, Mail, Phone, MapPin, 
-  Briefcase, Users, User 
+import {  Mail, Phone, MapPin, 
+  Briefcase, Users
 } from "lucide-react";
 import { IAddContactPayload } from "@/types/internshipAreaType";
 import { RelationshipLabels, RelationshipType } from "@/constant";

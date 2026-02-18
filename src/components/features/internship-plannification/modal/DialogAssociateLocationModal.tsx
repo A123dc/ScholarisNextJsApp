@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Combobox } from "@/components/ui/Combobox";
-import { MapPin, UserCheck, Users, Loader2 } from "lucide-react";
+import { MapPin, Loader2 } from "lucide-react";
 
 import { IAssociateLocationToInternship } from "@/types/plannificationInternshipAreasTypes";
 import { useInternshipAreasData } from "@/hooks/feature/feedback/areas/useInternshipAreasData";
@@ -117,7 +117,7 @@ export function DialogAssociateLocationModal({
             {/* Location Selection */}
             <div className="space-y-1.5">
               <Label className={errors.location_code ? "text-destructive" : ""}>
-                Terrain de Stage *
+                Terrain de Stage <span className="text-red-500">*</span>
               </Label>
               <Controller
                 name="location_code"
@@ -146,7 +146,7 @@ export function DialogAssociateLocationModal({
             {/* Capacity */}
             <div className="space-y-1.5">
               <Label className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-slate-400" /> Capacité d'accueil *
+               Capacité d&apos;accueil<span className="text-red-500">*</span>
               </Label>
               <Controller
                 name="default_capacity"
@@ -172,7 +172,7 @@ export function DialogAssociateLocationModal({
              {/* Evaluator Selection */}
             <div className="space-y-1.5">
               <Label className={`flex items-center gap-2 ${errors.evaluator_code ? "text-destructive" : ""}`}>
-                <UserCheck className="w-4 h-4 text-slate-400" /> Évaluateur Local *
+                Évaluateur Local<span className="text-red-500">*</span>
               </Label>
               <Controller
                 name="evaluator_code"

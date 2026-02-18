@@ -13,8 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { 
-  Phone, User, Mail, Briefcase, MapPin, 
-  UserCircle2, ShieldCheck 
+  Phone, Mail, Briefcase, MapPin,  ShieldCheck 
 } from "lucide-react";
 
 import { IUpdatePrimaryPersonRequest, IPersonPatch } from "@/types/internshipAreaType";

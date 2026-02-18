@@ -108,7 +108,6 @@ export interface ILocationDetails {
   created_at: string;
   primary_person_code: string;
 }
-
 export interface IContactLink {
   entity_contact_code: string;
   relationship_type_code: string;
