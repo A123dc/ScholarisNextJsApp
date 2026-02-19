@@ -279,7 +279,6 @@ export function useInternshipCandidates(internshipCode: string) {
 
 //  STUDENT LOGIN HOOKS:
 export const useStudentInternships = () => {
-  // We type the state as an array of StudentInternshipItem
   const [data, setData] = useState<StudentInternshipItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -292,38 +291,34 @@ export const useStudentInternships = () => {
       const result = await getStudentListInternships();
 
       if (result.code === "success") {
-        /**
-         * Since your action returns 'response.data.body' as 'data',
-         * and the body contains { items, page, total }, we cast it 
-         * to our InternshipApiResponse interface.
-         */
-        const responseData = result.data as InternshipApiResponse;
-        const items = responseData?.items || [];
-        
-        setData(items);
+        const rawData = result.data;
+
+        // FIXED LOGIC: Detect if result.data is the list wrapper or the object itself
+        if (rawData && rawData.items) {
+          // It's a paginated response
+          setData(rawData.items);
+        } else if (rawData && rawData.internship) {
+          // It's a single object (like in your console logs)
+          setData([rawData]); 
+        } else {
+          setData([]);
+        }
       } else {
-        // Handle custom error structure from actionErrorHandler
-        setError(result.error || "Une erreur est survenue lors de la récupération des stages.");
+        setError(result.error || "Erreur de récupération.");
       }
     } catch (err) {
       console.error("Hook Error:", err);
-      setError("Erreur de connexion au serveur.");
+      setError("Erreur de connexion.");
     } finally {
       setIsLoading(false);
     }
   }, []);
 
-  // Automatic fetch on mount
   useEffect(() => {
     fetchInternships();
   }, [fetchInternships]);
 
-  return {
-    internships: data, // Your list of StudentInternshipItem
-    isLoading,
-    error,
-    refresh: fetchInternships,
-  };
+  return { internships: data, isLoading, error, refresh: fetchInternships };
 };
 
 // TEACHER LOGIN HOOKS:

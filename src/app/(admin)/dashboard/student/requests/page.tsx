@@ -77,7 +77,7 @@ export default function StudentRequests() {
       {
         key: "subject",
         label: "Titre",
-        priority: "high",
+        priority: "medium",
         render: (value, row) => (
           <div>
             <div className="font-semibold text-gray-900 dark:text-gray-100">
@@ -92,7 +92,7 @@ export default function StudentRequests() {
       {
         key: "status_code",
         label: "Statut",
-        priority: "high",
+        priority: "low",
         render: (value) => {
           return (
             <Badge
@@ -133,11 +133,13 @@ export default function StudentRequests() {
               <Edit className="mr-2 h-4 w-4" /> Modifier
             </DropdownMenuItem>
 
-            <DropdownMenuSeparator />
+            {/* <DropdownMenuSeparator /> */}
 
             <DropdownMenuItem onClick={() => {handleViewDetails(row)}}>
               <Eye className="mr-2 h-4 w-4" /> Details
             </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
 
             <DropdownMenuItem>
               <Trash2 className="mr-2 h-4 w-4" /> Supprimer
@@ -151,7 +153,7 @@ export default function StudentRequests() {
   );
 
   return (
-    <div>
+    <>
       <PageHeader
         title="Mes Requêtes"
         description="Gérez vos demandes et suivez leur progression"
@@ -167,7 +169,8 @@ export default function StudentRequests() {
         </Button>
       </PageHeader>
 
-      <div className="p-6 space-y-4">
+      <div className="p-2">
+         <div className="p-2 md:p-4 space-y-6">
         {/* Stats Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           <StatCard
@@ -175,6 +178,7 @@ export default function StudentRequests() {
             value={stats.total}
             icon={MessageSquare}
             variant="info"
+            compact
           >
 
           </StatCard>
@@ -184,6 +188,7 @@ export default function StudentRequests() {
             value={stats.inProgress}
             icon={Clock}
             variant="warning"
+            compact
           >
 
           </StatCard>
@@ -193,6 +198,7 @@ export default function StudentRequests() {
             value={stats.inProgress}
             icon={AlertCircle}
             variant="info"
+            compact
           >
 
           </StatCard>
@@ -202,6 +208,7 @@ export default function StudentRequests() {
             value={stats.resolved}
             icon={CheckCircle2}
             variant="success"
+            compact
           >
 
           </StatCard>
@@ -250,8 +257,10 @@ export default function StudentRequests() {
               ]}
               isLoading={loading}
             />
+            
         </ContentLayout>
-      </div>
+        </div>
+     </div>
 
       {/* Dialog Création de requête */}
       <DialogCreateRequest
@@ -259,6 +268,6 @@ export default function StudentRequests() {
         onOpenChange={setCreateDialog}
         onSubmit={handleSubmitRequest}
       />
-    </div>
+    </>
   );
 }

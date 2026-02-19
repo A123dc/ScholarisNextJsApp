@@ -176,6 +176,19 @@ export interface IInternship {
   created_at: string;
   updated_at: string;
 }
+export interface IAssignment {
+  availability: string;
+  start_date: string;
+  end_date: string;
+  placement_date: string;
+  status: "PLANNED" | "ACTIVE" | "COMPLETED" | "CANCELLED";
+  internship_location_code: string;
+  internship_placement_code: string;
+  partner_location_code: string;
+  location_name: string;
+  location_address: string;
+  final_notes: string | null;
+}
 export interface ICurriculum {
   curriculum_code: string;
   curriculum_name: string;
@@ -206,6 +219,7 @@ export interface IInternshipPlanningBody {
   internship: IInternship;
   curriculum: ICurriculum;
   academic_year: IAcademicYear;
+  assignment: IAssignment[];
   ue: ICourseUnit;
   evaluator: IEvaluator;
   stats: IInternshipStats;
@@ -279,11 +293,32 @@ export interface InternshipDetails {
   curriculum_code: string;
   academic_year_code: string;
   start_date: string; // ISO Date string
-  end_date: string;   // ISO Date string
+  end_date: string;   
   created_at: string;
   updated_at: string;
-}
 
+
+  status?: string;
+}
+export interface IAssignment {
+  availability: string;
+  start_date: string;
+  end_date: string;
+  placement_date: string;
+  status: "PLANNED" | "ACTIVE" | "COMPLETED" | "CANCELLED";
+  internship_location_code: string;
+  internship_placement_code: string;
+  partner_location_code: string;
+  location_name: string;
+  location_address: string;
+  final_notes: string | null;
+}
+export interface IEvaluator {
+  user_code: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+}
 export interface CurriculumInfo {
   curriculum_code: string;
   curriculum_name: string;
@@ -296,7 +331,6 @@ export interface AcademicYearInfo {
   start_date: string;
   end_date: string;
 }
-
 export interface CourseUnitInfo {
   course_unit_code: string;
   course_unit_name: string;

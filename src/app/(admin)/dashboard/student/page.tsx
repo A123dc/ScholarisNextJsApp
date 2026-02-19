@@ -315,7 +315,7 @@ const StudentProfileDashboard: React.FC = () => {
         description={`${studentProfile.personal.studentId} • ${studentProfile.academic.program}`}
         status={<Badge size='sm' value={studentProfile.academic.status} label={studentProfile.academic.status} icon={CheckCircle} />}
       >
-        <div className="flex items-center space-x-3 justify-between">
+        {/* <div className="flex items-center space-x-3 justify-between">
           <Button variant="outline" size="sm">
             <Edit3 className="w-4 h-4 mr-2" />
             Modifier
@@ -324,12 +324,13 @@ const StudentProfileDashboard: React.FC = () => {
             <Download className="w-4 h-4 mr-2" />
             Certificat
           </Button>
-        </div>
+        </div> */}
       </PageHeader> 
 
-      <div className="p-4 md:p-6">
+      <div className="p-2">
+        <div className="p-2 md:p-4">
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard 
             title='Crédits Validés' 
             value={`${studentProfile.academics.completedCredits}/${studentProfile.academics.totalCredits}`} 
@@ -444,15 +445,6 @@ const StudentProfileDashboard: React.FC = () => {
                       <span className="text-xs text-gray-500">
                         Échéance: {new Date(studentProfile.financial.nextPaymentDue).toLocaleDateString('fr-FR')}
                       </span>
-
-                      {/* Pay button */}
-                      <Button
-                        size="sm"
-                        variant="info"
-                        className="mt-2 sm:mt-0"
-                      >
-                        Payer maintenant
-                      </Button>
                     </div>
                   </StatCard>
                 </div>
@@ -757,7 +749,7 @@ const StudentProfileDashboard: React.FC = () => {
           </TabsContent>
         </Tabs>
       </div>
-
+</div>
       {/* Styles CSS pour FullCalendar */}
       <style jsx global>{`
         .fullcalendar-wrapper {

@@ -2,7 +2,7 @@
 'use client'
 
 import React, { useState, useMemo } from 'react'
-import { Clock, AlertCircle, Sparkles, Grid3x3, List, MoreHorizontal } from 'lucide-react'
+import { Clock, AlertCircle, Sparkles, Grid3x3, List, MoreHorizontal, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -14,12 +14,13 @@ import { transformUIAnswerToAPI } from '@/lib/feedbackTransformers'
 import { StudentFeedbackCampaignCard } from '@/components/features/student-feedback/StudentFeedbackCampaignCard'
 import { DialogStudentFeedback } from '@/components/features/student-feedback/DialogStudentFeedback'
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
+import StatCard from '@/components/cards/StatCard'
 
 type ViewMode = 'card' | 'table'
 
 export default function StudentFeedback() {
   const { campaigns, loading, loadFeedbackForm, submitFeedback } = useFeedbackAnswer()
-  
+
   const [selectedCampaign, setSelectedCampaign] = useState<UIStudentCampaign | null>(null)
   const [feedbackForm, setFeedbackForm] = useState<any>(null)
   const [showFeedbackDialog, setShowFeedbackDialog] = useState(false)
@@ -145,114 +146,120 @@ export default function StudentFeedback() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50">
-      {/* ... PageHeader remains unchanged ... */}
+    <>
+      {/* Header Section */}
       <PageHeader
         title="Mes Évaluations"
         description="Partagez votre expérience d'apprentissage"
         Icon={Sparkles}
-      >
-        <div className="flex items-center space-x-4 w-full sm:w-auto justify-between sm:justify-end">
-          <div className="flex items-center space-x-3 justify-between">
-            <div className="text-center">
-              <p className="text-xs font-medium text-slate-600">En attente</p>
-              <p className="text-2xl font-bold text-blue-600">{pendingCampaigns.length}</p>
-            </div>
-            <div className="w-px h-10 bg-slate-200"></div>
-            <div className="text-center">
-              <p className="text-xs font-medium text-slate-600">Complétés</p>
-              <p className="text-2xl font-bold text-green-600">{completedCount}</p>
-            </div>
-          </div>
-        </div>
-      </PageHeader>
+      />
 
-      <ContentLayout
-        title={`${activeCampaigns.length} évaluation${activeCampaigns.length > 1 ? 's' : ''} disponible${activeCampaigns.length > 1 ? 's' : ''}`}
-        description={`${pendingCampaigns.length} en attente • ${completedCount} complété${completedCount > 1 ? 's' : ''}`}
-        actions={
-          <div className="hidden md:flex items-center justify-between mb-6">
-            <div className="flex items-center space-x-2 bg-white border border-slate-200 rounded-lg p-1">
-              <button
-                onClick={() => setViewMode('card')}
-                className={`px-4 py-2 rounded-md transition-all duration-200 flex items-center space-x-2 ${
-                  viewMode === 'card'
-                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/30'
-                    : 'text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                <Grid3x3 className="w-4 h-4" />
-                <span className="text-sm font-medium">Cartes</span>
-              </button>
-              <button
-                onClick={() => setViewMode('table')}
-                className={`px-4 py-2 rounded-md transition-all duration-200 flex items-center space-x-2 ${
-                  viewMode === 'table'
-                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/30'
-                    : 'text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                <List className="w-4 h-4" />
-                <span className="text-sm font-medium">Tableau</span>
-              </button>
-            </div>
+      {/* Main Wrapper with requested padding */}
+      <div className="p-2">
+        <div className="p-2 md:p-4 space-y-6">
+          <div className="grid grid-cols-2 lg:grid-cols-2 gap-3 md:gap-4">
+            <StatCard
+              title="En attente"
+              value={pendingCampaigns.length}
+              icon={Clock}
+              variant="info"
+              compact
+            />
+
+            <StatCard
+              title="Complétés"
+              value={completedCount}
+              icon={CheckCircle2}
+              variant="success"
+              compact
+            />
           </div>
-        }
-        className='p-3 md:p-6'
-      >
-        {loading ? (
-          <div className="text-center py-12">
-            <p className="text-slate-600">Chargement des évaluations...</p>
-          </div>
-        ) : (
-          <>
-            {viewMode === 'card' && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                   {paginatedCampaigns.map((campaign) => (
-                    <StudentFeedbackCampaignCard
-                      key={campaign.id}
-                      campaign={campaign}
-                      onStart={handleStartFeedback}
+
+          {/* Content Section */}
+          <ContentLayout
+            title={`${activeCampaigns.length} évaluation${activeCampaigns.length > 1 ? 's' : ''} disponible${activeCampaigns.length > 1 ? 's' : ''}`}
+            description={`${pendingCampaigns.length} en attente • ${completedCount} complété${completedCount > 1 ? 's' : ''}`}
+            actions={
+              <div className="hidden md:flex items-center justify-between mb-4">
+                <div className="flex items-center space-x-2 bg-white border border-slate-200 rounded-lg p-1">
+                  <button
+                    onClick={() => setViewMode('card')}
+                    className={`px-4 py-2 rounded-md transition-all duration-200 flex items-center space-x-2 ${viewMode === 'card'
+                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/30'
+                        : 'text-slate-600 hover:bg-slate-50'
+                      }`}
+                  >
+                    <Grid3x3 className="w-4 h-4" />
+                    <span className="text-sm font-medium">Cartes</span>
+                  </button>
+                  <button
+                    onClick={() => setViewMode('table')}
+                    className={`px-4 py-2 rounded-md transition-all duration-200 flex items-center space-x-2 ${viewMode === 'table'
+                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/30'
+                        : 'text-slate-600 hover:bg-slate-50'
+                      }`}
+                  >
+                    <List className="w-4 h-4" />
+                    <span className="text-sm font-medium">Tableau</span>
+                  </button>
+                </div>
+              </div>
+            }
+          >
+            {loading ? (
+              <div className="text-center py-12">
+                <p className="text-slate-600">Chargement des évaluations...</p>
+              </div>
+            ) : (
+              <>
+                {viewMode === 'card' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    {paginatedCampaigns.map((campaign) => (
+                      <StudentFeedbackCampaignCard
+                        key={campaign.id}
+                        campaign={campaign}
+                        onStart={handleStartFeedback}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {viewMode === 'table' && (
+                  <div className="mt-4">
+                    <ResponsiveTable<UIStudentCampaign>
+                      columns={columns}
+                      data={activeCampaigns}
+                      searchKey={["campaignTitle", "formTitle"]}
+                      paginate={10}
+                      isLoading={loading}
+                      filters={[
+                        {
+                          key: 'hasResponded',
+                          values: [
+                            { value: 'false', label: 'En attente' },
+                            { value: 'true', label: 'Complété' }
+                          ]
+                        }
+                      ]}
                     />
-                  ))}
-                </div>
-            )}
+                  </div>
+                )}
 
-            {viewMode === 'table' && (
-              <div className="mt-4">
-                <ResponsiveTable<UIStudentCampaign>
-                  columns={columns}
-                  data={activeCampaigns}
-                  searchKey={["campaignTitle", "formTitle"]}
-                  paginate={10} 
-                  isLoading={loading}
-                  filters={[
-                     {
-                       key: 'hasResponded',
-                       values: [
-                         { value: 'false', label: 'En attente' },
-                         { value: 'true', label: 'Complété' }
-                       ]
-                     }
-                  ]}
-                />
-              </div>
+                {/* Empty State */}
+                {activeCampaigns.length === 0 && (
+                  <div className="text-center py-20">
+                    <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                      <AlertCircle className="w-10 h-10 text-slate-400" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-slate-900 mb-2">Aucune évaluation disponible</h3>
+                    <p className="text-slate-500">Revenez plus tard pour de nouvelles évaluations</p>
+                  </div>
+                )}
+              </>
             )}
-
-
-            {/* Empty State */}
-            {activeCampaigns.length === 0 && (
-              <div className="text-center py-20">
-                <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <AlertCircle className="w-10 h-10 text-slate-400" />
-                </div>
-                <h3 className="text-2xl font-bold text-slate-900 mb-2">Aucune évaluation disponible</h3>
-                <p className="text-slate-500">Revenez plus tard pour de nouvelles évaluations</p>
-              </div>
-            )}
-          </>
-        )}
-      </ContentLayout>
+          </ContentLayout>
+        </div>
+      </div>
 
       <DialogStudentFeedback
         open={showFeedbackDialog}
@@ -261,6 +268,6 @@ export default function StudentFeedback() {
         feedbackForm={feedbackForm}
         onSubmit={handleSubmitFeedback}
       />
-    </div>
+    </>
   )
 }

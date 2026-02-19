@@ -125,10 +125,10 @@ export default function ReleveNotesPage() {
         </Button>
       </PageHeader>
 
-      <div className="p-4 md:p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+       <div className="p-2">
+        <div className="p-2 md:p-4 space-y-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList
                 className="bg-white w-full grid h-auto p-1 rounded-xl border border-slate-200 gap-1 shadow-sm mb-2 overflow-x-auto"
@@ -198,7 +198,7 @@ export default function ReleveNotesPage() {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
+          <div>
             <SidebarInfo
               reportData={reportData}
               user={user}

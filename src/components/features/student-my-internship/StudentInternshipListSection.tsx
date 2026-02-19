@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Eye, MapPin, MoreHorizontal } from "lucide-react";
+import { Eye, MoreHorizontal, Calendar, BookOpen, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Badge from "@/components/custom-ui/Badge";
 import {
@@ -14,46 +14,77 @@ import {
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
 import { useRouter } from "next/navigation";
+import { InternshipTypeOptions } from "@/constant";
+import { StudentInternshipItem } from "@/types/plannificationInternshipAreasTypes";
 
 interface StudentInternshipListSectionProps {
-  internships: any[];
+  internships: StudentInternshipItem[];
   isLoading: boolean;
-  onViewDetails: (row: any) => void;
 }
 
 export default function StudentInternshipListSection({
   internships,
   isLoading,
-  onViewDetails,
 }: StudentInternshipListSectionProps) {
-    const router = useRouter();
-    
-  const columns: TableColumn<any>[] = [
+  const router = useRouter();
+
+  const columns: TableColumn<StudentInternshipItem>[] = [
     {
-      key: "title",
-      label: "Stage",
+      key: "internship.title",
+      label: "Stage & UE",
+      priority: "medium",
       render: (_, row) => (
         <div className="flex flex-col">
-          <span className="font-medium">{row.internship.title}</span>
-          {/* <span className="text-xs text-slate-500">{row.internship.internship_code}</span> */}
+          <span className="leading-relaxed font-medium mb-1">
+            {row.internship.title}
+          </span>
+
+          <span className="truncate text-sm">
+            {row.ue?.course_unit_name || "UE non définie"}
+          </span>
         </div>
       ),
-      priority: "medium"
+    },
+    {
+      key: "curriculum.curriculum_name",
+      label: "Formation",
+      priority: "medium",
+      render: (_, row) => (
+        <div className="hidden md:flex flex-col gap-1">
+          <div className="leading-tight">
+            {row.curriculum?.curriculum_name || "N/A"}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Badge
+              size="sm"
+              variant="purple"
+              label={InternshipTypeOptions.find(opt => opt.value === row.internship.internship_type_code)?.label || row.internship.internship_type_code}
+            />
+          </div>
+        </div>
+      ),
     },
     {
       key: "dates",
       label: "Période",
+      priority: "medium",
       render: (_, row) => (
-        <div className="text-sm">
-          <div className="text-slate-600 text-sm uppercase">du {new Date(row.internship.start_date).toLocaleDateString("fr-FR")}</div>
-          <div className="text-slate-600 text-sm uppercase">au {new Date(row.internship.end_date).toLocaleDateString("fr-FR")}</div>
+        <div className="whitespace-nowrap">
+          <div className="flex items-center gap-1">
+            <span className=" text-slate-600 text-sm">Du</span>
+            {new Date(row.internship.start_date).toLocaleDateString()}
+          </div>
+          <div className="flex items-center gap-1">
+            <span className=" text-slate-600 text-sm">Au</span>
+            {new Date(row.internship.end_date).toLocaleDateString()}
+          </div>
         </div>
       ),
-      priority: "medium"
     },
     {
-      key: "is_mandatory",
-      label: "Type",
+      key: "internship.is_mandatory",
+      label: "Statut",
+      priority: "low",
       render: (_, row) => (
         <Badge
           size="sm"
@@ -61,11 +92,11 @@ export default function StudentInternshipListSection({
           label={row.internship.is_mandatory === 1 ? "Obligatoire" : "Optionnel"}
         />
       ),
-      priority: "low"
     },
     {
       key: "actions",
       label: "Actions",
+      priority: "high",
       render: (_, row) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -75,30 +106,35 @@ export default function StudentInternshipListSection({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Options</DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => router.push(`/dashboard/student/internship/${row.internship.internship_code}`)}>
+            <DropdownMenuItem
+              onClick={() => router.push(`/dashboard/student/internship/${row.internship.internship_code}`)}
+            >
               <Eye className="mr-2 h-4 w-4" /> Détails
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ),
-      priority: "high"
-    }
+    },
   ];
 
   return (
-     <div className="p-2 md:p-4 lg:p-6">
-        <ContentLayout
-        title={"Historique des Stages"}
-        description="Consultez la liste de vos stages et vos affectations"
+    <div className="p-2">
+      <ContentLayout
+        title="Historique des Stages"
+        description="Consultez la liste de vos stages, formations et unités d'enseignement"
       >
-      <ResponsiveTable
-        columns={columns}
-        data={internships || []}
-        searchKey={["internship.title", "internship.internship_code"]}
-        isLoading={isLoading}
-        paginate={10}
-        locale="fr"
-      />
+        <ResponsiveTable<StudentInternshipItem>
+          columns={columns}
+          data={internships || []}
+          searchKey={[
+            "internship.title",
+            "curriculum.curriculum_name",
+            "ue.course_unit_name"
+          ]}
+          isLoading={isLoading}
+          paginate={10}
+          locale="fr"
+        />
       </ContentLayout>
     </div>
   );
