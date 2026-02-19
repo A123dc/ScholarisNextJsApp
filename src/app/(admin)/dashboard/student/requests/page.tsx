@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { useRouter } from "@bprogress/next/app"; 
+import { useRouter } from "@bprogress/next/app";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +25,8 @@ import ContentLayout from "@/layout/ContentLayout";
 import StatCard from "@/components/cards/StatCard";
 import Badge from "@/components/custom-ui/Badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DialogUpdateRequest } from "@/components/features/requests/DialogUpdateRequest";
+import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 
 const requestTypeLabels: Record<string, string> = {
   DOCUMENT_REQUEST: "Demande de document",
@@ -51,8 +53,24 @@ const formatDate = (dateString: string) => {
 
 export default function StudentRequests() {
   const router = useRouter();
-  const { requests, loading, handleSubmitRequest } = useStudentRequestsData();
+  const { requests, loading, handleSubmitRequest, handleUpdateRequest, handleDeleteRequest } = useStudentRequestsData();
+
   const [createDialog, setCreateDialog] = useState(false);
+  const [updateDialog, setUpdateDialog] = useState(false);
+  const [deleteDialog, setDeleteDialog] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const [selectedRequest, setSelectedRequest] = useState<IStudentRequest | null>(null);
+
+  const openUpdateModal = (request: IStudentRequest) => {
+    setSelectedRequest(request);
+    setUpdateDialog(true);
+  };
+
+  const openDeleteModal = (request: IStudentRequest) => {
+    setSelectedRequest(request);
+    setDeleteDialog(true);
+  };
 
   const stats = useMemo(() => {
     return {
@@ -71,6 +89,19 @@ export default function StudentRequests() {
     },
     [router]
   );
+
+  const onConfirmDelete = async () => {
+    if (!selectedRequest) return;
+
+    setIsDeleting(true);
+    const success = await handleDeleteRequest(selectedRequest.request_code);
+    setIsDeleting(false);
+
+    if (success) {
+      setDeleteDialog(false);
+      setSelectedRequest(null);
+    }
+  };
 
   const columns: TableColumn<IStudentRequest>[] = useMemo(
     () => [
@@ -119,33 +150,38 @@ export default function StudentRequests() {
         priority: "high",
         render: (_, row) => (
           <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-8 w-8 p-0">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
-            <DropdownMenuItem
-              onClick={() => {}}
-            >
-              <Edit className="mr-2 h-4 w-4" /> Modifier
-            </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => openUpdateModal(row)}>
+                <Edit className="mr-2 h-4 w-4" /> Modifier
+              </DropdownMenuItem>
 
-            {/* <DropdownMenuSeparator /> */}
+              {/* <DropdownMenuSeparator /> */}
 
-            <DropdownMenuItem onClick={() => {handleViewDetails(row)}}>
-              <Eye className="mr-2 h-4 w-4" /> Details
-            </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { handleViewDetails(row) }}>
+                <Eye className="mr-2 h-4 w-4" /> Details
+              </DropdownMenuItem>
 
               <DropdownMenuSeparator />
 
-            <DropdownMenuItem>
-              <Trash2 className="mr-2 h-4 w-4" /> Supprimer
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              {row.status_code === "SUBMITTED" && (
+                <>
+                  <DropdownMenuItem
+                    onClick={() => openDeleteModal(row)}
+                    className="text-red-600 focus:text-red-600 focus:bg-red-50"
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" /> Supprimer
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         ),
       },
     ],
@@ -170,65 +206,65 @@ export default function StudentRequests() {
       </PageHeader>
 
       <div className="p-2">
-         <div className="p-2 md:p-4 space-y-6">
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-          <StatCard
-            title="Total"
-            value={stats.total}
-            icon={MessageSquare}
-            variant="info"
-            compact
+        <div className="p-2 md:p-4 space-y-6">
+          {/* Stats Cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            <StatCard
+              title="Total"
+              value={stats.total}
+              icon={MessageSquare}
+              variant="info"
+              compact
+            >
+
+            </StatCard>
+
+            <StatCard
+              title="En attente"
+              value={stats.inProgress}
+              icon={Clock}
+              variant="warning"
+              compact
+            >
+
+            </StatCard>
+
+            <StatCard
+              title="En cours"
+              value={stats.inProgress}
+              icon={AlertCircle}
+              variant="info"
+              compact
+            >
+
+            </StatCard>
+
+            <StatCard
+              title="Résolues"
+              value={stats.resolved}
+              icon={CheckCircle2}
+              variant="success"
+              compact
+            >
+
+            </StatCard>
+          </div>
+
+          {/* Info message pour requêtes en attente */}
+          {stats.inProgress > 0 && (
+            <Alert className="border-blue-200 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-800">
+              <AlertCircle className="h-5 w-5 text-blue-600" />
+              <AlertDescription className="text-blue-800 dark:text-blue-200 font-medium">
+                Vous avez {stats.inProgress} requête(s) en attente de traitement
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {/* Tableau des requêtes */}
+          <ContentLayout
+            title="Historique de mes requêtes"
+            description="Consultez et suivez l'état de vos demandes"
           >
-
-          </StatCard>
-
-          <StatCard
-            title="En attente"
-            value={stats.inProgress}
-            icon={Clock}
-            variant="warning"
-            compact
-          >
-
-          </StatCard>
-
-          <StatCard
-            title="En cours"
-            value={stats.inProgress}
-            icon={AlertCircle}
-            variant="info"
-            compact
-          >
-
-          </StatCard>
-
-          <StatCard
-            title="Résolues"
-            value={stats.resolved}
-            icon={CheckCircle2}
-            variant="success"
-            compact
-          >
-
-          </StatCard>
-        </div>
-
-        {/* Info message pour requêtes en attente */}
-        {stats.inProgress > 0 && (
-          <Alert className="border-blue-200 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-800">
-            <AlertCircle className="h-5 w-5 text-blue-600" />
-            <AlertDescription className="text-blue-800 dark:text-blue-200 font-medium">
-              Vous avez {stats.inProgress} requête(s) en attente de traitement
-            </AlertDescription>
-          </Alert>
-        )}
-
-        {/* Tableau des requêtes */}
-        <ContentLayout
-          title="Historique de mes requêtes"
-          description="Consultez et suivez l'état de vos demandes"
-        >
 
             <ResponsiveTable
               columns={columns}
@@ -257,16 +293,43 @@ export default function StudentRequests() {
               ]}
               isLoading={loading}
             />
-            
-        </ContentLayout>
+
+          </ContentLayout>
         </div>
-     </div>
+      </div>
 
       {/* Dialog Création de requête */}
       <DialogCreateRequest
         open={createDialog}
         onOpenChange={setCreateDialog}
         onSubmit={handleSubmitRequest}
+      />
+
+      <DialogUpdateRequest
+        open={updateDialog}
+        onOpenChange={setUpdateDialog}
+        initialData={selectedRequest ? {
+          request_code: selectedRequest.request_code,
+          subject: selectedRequest.subject,
+          type_code: selectedRequest.type_code,
+          initial_message: selectedRequest.details,
+          attachments: []
+        } : null}
+        onSubmit={handleUpdateRequest}
+      />
+
+      {/* 6. Add the ConfirmActionDialog */}
+      <ConfirmActionDialog
+        open={deleteDialog}
+        onOpenChange={setDeleteDialog}
+        onConfirm={onConfirmDelete}
+        title="Supprimer la requête"
+        description={`Êtes-vous sûr de vouloir supprimer la requête "${selectedRequest?.subject}" ? Cette action est irréversible.`}
+        confirmLabel="Supprimer"
+        cancelLabel="Annuler"
+        variant="danger" // Danger variant for deletion
+        loading={isDeleting}
+        loadingText="Suppression..."
       />
     </>
   );

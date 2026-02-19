@@ -5,7 +5,7 @@ import { CreateApplicantRequest, Document } from "@/types/requestSubmissionTypes
 import { uploadFile } from "@/lib/fileUpload";
 import { getExtension } from "@/lib/utils";
 import { verifySession } from "@/lib/session";
-import { IEnrichRequestType, ISubmitRequestType, Attachment, IParamPagination, ICreateStaffLeaveRequest, IUpdateStaffLeaveRequest } from "@/types/requestType";
+import { IEnrichRequestType, ISubmitRequestType, Attachment, IParamPagination, ICreateStaffLeaveRequest, IUpdateStaffLeaveRequest, IUpdateRequest } from "@/types/requestType";
 
 export async function uploadRequestAttachments(files: File[], student_number: string) {
     try {
@@ -349,6 +349,69 @@ export async function studentSubmitRequest(payload: ISubmitRequestType) {
       const errResult = actionErrorHandler(error);
       return errResult;
     }
+}
+
+export async function studentUpdateRequest(requestCode: string, payload: IUpdateRequest) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const requestData = {
+      type_code: payload.type_code,
+      subject: payload.subject,
+      details: payload.initial_message,
+      attachments: payload.attachments
+    };
+
+    const response = await axios.put(
+      `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/${requestCode}/details`,
+      requestData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    console.log('-->studentUpdateRequest.result', response.data);
+
+    return {
+      code: "success" as const,
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.error("-->requestSubmissionActions.studentUpdateRequest.error", error);
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+export async function studentDeleteRequest(requestCode: string) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.delete(
+      `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/${requestCode}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    return {
+      code: "success" as const,
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.error("-->studentDeleteRequest.error", error);
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
 }
 
 export async function studentGetListOfRequest() {

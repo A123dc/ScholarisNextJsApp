@@ -1,15 +1,28 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+//  CREATE REQUEST
 export interface ISubmitRequestType {
     attachments: Attachment[];
     initial_message: string;
     subject: string;
     type_code: string;
 }
-
 export interface Attachment {
     file_name?: string;
     file_url?: string;
 }
+
+//  UPDATE REQUEST
+export interface IUpdateRequest {
+    attachments: Attachment[];
+    initial_message: string;
+    subject: string;
+    type_code: string;
+}
+export interface Attachment {
+    file_name?: string;
+    file_url?: string;
+}
+
 
 export interface IEnrichRequestType {
     content: string;

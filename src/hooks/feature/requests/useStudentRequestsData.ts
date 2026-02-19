@@ -2,10 +2,12 @@
 import { useState, useCallback, useEffect } from "react";
 import { showToast } from "@/components/ui/showToast";
 import {
+  studentDeleteRequest,
   studentGetListOfRequest,
   studentSubmitRequest,
+  studentUpdateRequest,
 } from "@/actions/requestSubmissionActions";
-import { ISubmitRequestType } from "@/types/requestType";
+import { ISubmitRequestType, IUpdateRequest } from "@/types/requestType";
 import { REQUEST_TYPES, request_status } from "@/constant";
 
 export interface IStudentRequest {
@@ -37,6 +39,8 @@ interface UseStudentRequestsDataReturn {
   error: string | null;
   fetchRequests: () => Promise<void>;
   handleSubmitRequest: (data: ISubmitRequestType) => Promise<boolean>;
+  handleUpdateRequest: (requestCode: string, data: IUpdateRequest) => Promise<boolean>;
+  handleDeleteRequest: (requestCode: string) => Promise<boolean>;
   refresh: () => Promise<void>;
 }
 
@@ -76,7 +80,7 @@ export const useStudentRequestsData = (): UseStudentRequestsDataReturn => {
 
         const result = await studentSubmitRequest(data);
         console.log('-->handleSubmitRequest.result', result);
-        
+
         if (result.code === "success") {
           showToast({
             variant: "success-solid",
@@ -88,6 +92,60 @@ export const useStudentRequestsData = (): UseStudentRequestsDataReturn => {
           showToast({
             variant: "error-solid",
             message: result.error || "Erreur lors de la création",
+          });
+          return false;
+        }
+      } catch (err: any) {
+        showToast({ variant: "error-solid", message: err.message });
+        return false;
+      }
+    },
+    [fetchRequests]
+  );
+
+  const handleUpdateRequest = useCallback(
+    async (requestCode: string, data: IUpdateRequest): Promise<boolean> => {
+      try {
+        const result = await studentUpdateRequest(requestCode, data);
+
+        if (result.code === "success") {
+          showToast({
+            variant: "success-solid",
+            message: "Requête mise à jour avec succès!",
+          });
+          await fetchRequests(); // Refresh the table
+          return true;
+        } else {
+          showToast({
+            variant: "error-solid",
+            message: result.error || "Erreur lors de la mise à jour",
+          });
+          return false;
+        }
+      } catch (err: any) {
+        showToast({ variant: "error-solid", message: err.message });
+        return false;
+      }
+    },
+    [fetchRequests]
+  );
+
+  const handleDeleteRequest = useCallback(
+    async (requestCode: string): Promise<boolean> => {
+      try {
+        const result = await studentDeleteRequest(requestCode);
+        
+        if (result.code === "success") {
+          showToast({
+            variant: "success-solid",
+            message: "Requête supprimée avec succès",
+          });
+          await fetchRequests(); // Refresh table
+          return true;
+        } else {
+          showToast({
+            variant: "error-solid",
+            message: result.error || "Erreur lors de la suppression",
           });
           return false;
         }
@@ -113,6 +171,8 @@ export const useStudentRequestsData = (): UseStudentRequestsDataReturn => {
     error,
     fetchRequests,
     handleSubmitRequest,
+    handleUpdateRequest,
+    handleDeleteRequest,
     refresh,
   };
 };

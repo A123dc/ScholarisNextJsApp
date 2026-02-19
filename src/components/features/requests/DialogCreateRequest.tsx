@@ -98,7 +98,7 @@ export function DialogCreateRequest({
           <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto space-y-5">
           <div className="space-y-2">
             <Label htmlFor="subject" className="text-sm font-semibold">
-              Titre de la requête *
+              Titre de la requête <span className="text-red-500">*</span>
             </Label>
             <Controller
               name="subject"
@@ -121,7 +121,7 @@ export function DialogCreateRequest({
 
           <div className="space-y-2">
             <Label htmlFor="type_code" className="text-sm font-semibold">
-              Catégorie *
+              Catégorie <span className="text-red-500">*</span>
             </Label>
             <Controller
               name="type_code"
@@ -149,7 +149,7 @@ export function DialogCreateRequest({
 
           <div className="space-y-2">
             <Label htmlFor="initial_message" className="text-sm font-semibold">
-              Description détaillée *
+              Description détaillée <span className="text-red-500">*</span>
             </Label>
             <Controller
               name="initial_message"
