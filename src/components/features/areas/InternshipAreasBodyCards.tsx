@@ -5,12 +5,12 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IAddContactPayload, IAddExistingContact, IGetInternshipAreas, IUpdateInternshipAreas } from "@/types/internshipAreaType";
 import { DialogUpdateInternshipAreasModal } from "./modals/DialogUpdateInternshipAreasModal";
-import { InternshipAreaCard } from "./InternshipAreasCards";
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import { showToast } from "@/components/ui/showToast";
 import { addExistingInternshipContact, addInternshipContact } from "@/actions/internshipAction";
 import { DialogAddContactModal } from "./modals/DialogAddContactModal";
 import { DialogAddExistingContactModal } from "./modals/DialogAddExistingContactModal";
+import { InternshipAreaCard } from "./InternshipAreasCards";
 
 interface InternshipAreasCardsProps {
   sites: IGetInternshipAreas[];

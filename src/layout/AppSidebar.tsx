@@ -19,8 +19,8 @@ import {
   ClipboardX,
   UserCheck,
   FileSpreadsheet,
-  Inbox,
   Briefcase,
+  Inbox,
   UserPlus,
   BarChart3,
   Clock,
@@ -240,9 +240,21 @@ const navItems: NavItem[] = [
     authorizedRoles: ["TEACHER"],
   },
   {
+    icon: <Briefcase className="w-5 h-5" />,
+    name: "Mes Encadrements", // Or "Gestion des stages" 
+    path: "/dashboard/teacher/internship",
+    authorizedRoles: ["TEACHER"],
+  },
+  {
     icon: <Clock className="w-5 h-5" />,
     name: "Mes heures",
     path: "/dashboard/teacher/hours",
+    authorizedRoles: ["TEACHER"],
+  },
+  {
+    icon: <Briefcase className="w-5 h-5" />,
+    name: "Mes Encadrements", // Or "Gestion des stages" 
+    path: "/dashboard/teacher/internship",
     authorizedRoles: ["TEACHER"],
   },
   {

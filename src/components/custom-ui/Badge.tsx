@@ -2,7 +2,7 @@ import React from 'react';
 import { LucideIcon } from 'lucide-react';
 
 export type BadgeVariant = 'success' | 'danger' | 'warning' | 'info' | 'neutral' | 'purple' | 'yellow';
-type BadgeSize = 'sm' | 'md' | 'lg';
+type BadgeSize = 'xs' |'sm' | 'md' | 'lg';
 
 interface BadgeProps {
   variant?: BadgeVariant;
@@ -149,6 +149,13 @@ const Badge: React.FC<BadgeProps> = ({
     };
 
     const sizeStyles: Record<BadgeSize, SizeStyle> = {
+        xs: {
+            padding: 'px-2 py-1',
+            valueSize: 'text-xs',
+            labelSize: 'text-xs',
+            iconSize: 12,
+            gap: 'gap-1',
+        },
         sm: {
             padding: 'px-2 py-1',
             valueSize: 'text-sm',

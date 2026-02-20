@@ -81,7 +81,7 @@ const CurrentStudents = ({
         <div className="text-sm text-muted-foreground">{row.cirriculum.study_level}</div>
       </div>
     ),
-    priority:"medium"
+    // priority:"medium"
   },
     {
       key: "status_code", 
@@ -89,7 +89,7 @@ const CurrentStudents = ({
       priority: 'low', render: (_, row) => (
       <Badge size="sm" value={row.status_code} label={row.status_code} />
     ), 
-    priority:"low"
+    // priority:"low"
     },
     { 
       key: "financial_status", 
@@ -125,7 +125,7 @@ const CurrentStudents = ({
         </DropdownMenuContent>
       </DropdownMenu>
     ),
-    priority:"high"
+    // priority:"high"
   },
   ];
 
