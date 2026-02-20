@@ -6,7 +6,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { 
   TrendingUp, 
@@ -514,7 +513,7 @@ const taskValue = `${urgentTasks}/${pendingTasks}`;
               >
                   <div className="space-y-4">
                       <p className="text-sm text-gray-500">
-                          Ont dépassé le seuil d'absences autorisées
+                          Ont dépassé le seuil d&apos;absences autorisées
                       </p>
                       <Card></Card>
                    <Dialog open={showAtRiskStudents} onOpenChange={setShowAtRiskStudents}>

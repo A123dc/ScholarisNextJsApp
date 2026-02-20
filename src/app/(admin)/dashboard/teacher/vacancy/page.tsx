@@ -178,9 +178,12 @@ export default function LeaveManagementPage() {
       return dateString;
     }
   };
-  const handleViewDetails = (request: IStaffLeaveRequest) => {
-    router.push(`/dashboard/teacher/vacancy/${request.leave_code}`);
-  };
+  // const handleViewDetails = (request: IStaffLeaveRequest) => {
+  //   router.push(`/dashboard/teacher/vacancy/${request.leave_code}`);
+  // };
+  const handleViewDetails = useCallback((request: IStaffLeaveRequest) => {
+  router.push(`/dashboard/teacher/vacancy/${request.leave_code}`);
+}, [router]);
 
   const tableColumns: TableColumn<IStaffLeaveRequest>[] = useMemo(
     () => {
@@ -280,7 +283,7 @@ export default function LeaveManagementPage() {
     }
     ];
     },
-    [router]
+    [router, handleViewDetails]
   );
 
   return (

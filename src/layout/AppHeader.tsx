@@ -43,7 +43,7 @@ const AppHeader: React.FC = () => {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full bg-blue-600 border-b border-blue-500 dark:border-blue-700 dark:bg-blue-800">
       <div className="flex flex-col items-center justify-between grow lg:flex-row lg:px-6">
-        <div className="flex items-center justify-between w-full gap-2 px-3 py-3 border-b border-blue-500 dark:border-blue-700 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4">
+        <div className="flex items-center justify-between w-full gap-2 px-3 py-1.5 border-b border-blue-500 dark:border-blue-700 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4">
           <button
             className="items-center justify-center w-10 h-10 text-white/80 border-blue-500 rounded-lg hover:bg-blue-700 hover:text-white dark:border-blue-600 lg:flex dark:text-blue-100 dark:hover:bg-blue-700 lg:h-11 lg:w-11 lg:border"
             onClick={handleToggle}

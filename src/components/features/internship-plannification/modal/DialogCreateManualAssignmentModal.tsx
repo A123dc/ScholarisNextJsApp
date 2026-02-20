@@ -4,7 +4,7 @@ import React from "react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { 
-  UserPlus, Calendar as CalendarIcon, AlertCircle, CheckCircle2 
+ Calendar as CalendarIcon, AlertCircle, CheckCircle2 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,6 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
@@ -189,7 +188,7 @@ export function DialogCreateManualAssignmentModal({
               className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
             >
               <CheckCircle2 className="w-4 h-4 mr-2"  />
-              Confirmer l'affectation
+              Confirmer l&apos;affectation
             </Button>
           </div>
         </DialogFooter>

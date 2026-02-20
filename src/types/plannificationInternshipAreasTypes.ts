@@ -22,7 +22,7 @@ export interface IUpdateInternshipPlanning {
   is_mandatory?: number;
   notes?: string;
   evaluator_code?: string;
-  course_unit_code?: string;
+  course_unit_code?: string | null;
   curriculum_code?: string;
   academic_year_code?: string;
   start_date?: string;
@@ -256,7 +256,7 @@ export interface GetCandidatesResponse {
 export interface ICreateAffectation {
     end_date: string;
     enrollment_code: string;
-    final_notes: null;
+    final_notes: string | null;
     internship_location_code: string;
     placement_date: string;
     start_date: string;

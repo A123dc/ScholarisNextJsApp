@@ -2,8 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  Users, Building2, Search, Loader2, FilterIcon,
-  GraduationCap, Briefcase, MapPin, Info,
+  Users, Building2, Search, Loader2,
+  GraduationCap, Briefcase,
   Plus
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,7 @@ import { showToast } from "@/components/ui/showToast";
 import { DialogCreateAffectationModal } from "./modal/DialogCreateAffectationModal";
 import { CreateAffectationInternshipLocation } from "@/actions/plannificationInternshipAreaAction";
 import { ICreateAffectation } from "@/types/plannificationInternshipAreasTypes";
+import CompactContentLayout from "@/layout/CompactContentLayout";
 
 interface ManualAssignmentTabProps {
   selectedStudents: string[];
@@ -44,7 +45,6 @@ export function ManualAssignmentTab({
   searchStudent,
   setSearchStudent,
   filterSpecialty,
-  setFilterSpecialty,
   handleSelectStudent,
   internship_code,
   setInternshipCode,
@@ -52,7 +52,7 @@ export function ManualAssignmentTab({
   setActiveCurriculum,
 }: ManualAssignmentTabProps) {
 
-  const { factorizedPrograms, fetchPrograms } = useFactorizedProgramStore();
+  const { factorizedPrograms, fetchPrograms, loading: loadingPrograms } = useFactorizedProgramStore();
   const { data: allInternships } = useInternships();
   const { locations, loading: loadingSites } = useInternshipLocations(internship_code);
   const { candidates, isLoading: loadingCandidates, refresh } = useInternshipCandidates(internship_code);
@@ -147,7 +147,7 @@ export function ManualAssignmentTab({
   }, [locations, filterSpecialty]);
 
   const EmptyState = ({ message }: { message: string }) => (
-    <div className="py-20 text-center text-[11px] text-muted-foreground italic bg-gray-50/50 rounded-xl border border-dashed">{message}</div>
+    <div className="py-20 text-center text-sm text-muted-foreground italic bg-gray-50/50 rounded-xl border border-dashed">{message}</div>
   );
 
   const LoadingState = ({ color }: { color: string }) => (
@@ -155,68 +155,87 @@ export function ManualAssignmentTab({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <ContentLayout
         title="Configuration de l'Affectation"
-        icon={<FilterIcon className="h-5 w-5 text-blue-600" />}
+        actions={
+          <Button
+            disabled={!internship_code || selectedStudents.length === 0}
+            onClick={() => setIsModalOpen(true)}
+            variant="info"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Affectation
+          </Button>
+        }
+        className="p-0"
       >
-        <div className="flex flex-col md:flex-row md:items-end gap-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-[11px] font-bold text-gray-500 uppercase">
-                <GraduationCap className="w-3 h-3 text-blue-500" /> Choisir le Curriculum
-              </div>
-              <Combobox
-                options={curriculumOptions}
-                value={activeCurriculum}
-                onChange={(val) => {
-                  setActiveCurriculum(val);
-                  setInternshipCode("");
-                }}
-                placeholder="Sélectionner un curriculum..."
-                className="bg-white border-blue-100 shadow-sm"
-              />
-            </div>
+        {/* Adjusted padding: p-2 for mobile, md:p-4 for larger screens */}
+        <div className="p-2 md:p-4">
+          <div className="flex flex-col md:flex-row md:items-end gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
 
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-[11px] font-bold text-gray-500 uppercase">
-                <Briefcase className="w-3 h-3 text-indigo-500" /> Session de Stage
+              {/* 1. Curriculum Selection */}
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 font-medium">
+                  <GraduationCap className="w-4 h-4 text-blue-500" /> Choisir le Curriculum
+                </div>
+                <Combobox
+                  options={curriculumOptions}
+                  value={activeCurriculum}
+                  isLoading={loadingPrograms}
+                  onChange={(val) => {
+                    setActiveCurriculum(val);
+                    setInternshipCode("");
+                  }}
+                  placeholder="Sélectionner un curriculum..."
+                />
               </div>
-              <Combobox
-                options={internshipOptions}
-                value={internship_code}
-                onChange={setInternshipCode}
-                disabled={!activeCurriculum}
-                placeholder={activeCurriculum ? "Choisir une session..." : "Sélectionnez d'abord un curriculum"}
-                className="bg-white border-indigo-100 shadow-sm"
-              />
+
+              {/* 2. Session de Stage (Deactivated until activeCurriculum exists) */}
+              <div
+                className={`space-y-2 transition-all duration-300 ${!activeCurriculum
+                  ? "opacity-40 pointer-events-none grayscale-[50%]"
+                  : "opacity-100 pointer-events-auto"
+                  }`}
+              >
+                <div className="flex items-center gap-2 font-medium">
+                  <Briefcase className={`w-4 h-4 ${!activeCurriculum ? "text-slate-400" : "text-indigo-500"}`} />
+                  Session de Stage
+                </div>
+                <Combobox
+                  options={internshipOptions}
+                  value={internship_code}
+                  onChange={setInternshipCode}
+                  disabled={!activeCurriculum}
+                  placeholder={
+                    activeCurriculum
+                      ? "Choisir une session..."
+                      : "Veuillez d'abord choisir un curriculum"
+                  }
+                />
+              </div>
+
             </div>
           </div>
         </div>
       </ContentLayout>
 
-      <div className="flex justify-end -mt-4 mb-2">
-        <Button
-          disabled={!internship_code || selectedStudents.length !== 1}
-          onClick={() => setIsModalOpen(true)}
-          className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30 whitespace-nowrap"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Affectation Manuelle
-        </Button>
-      </div>
-
       {/* GRID COLUMNS */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
         {/* COL 1: STUDENTS */}
-        <ContentLayout
+        <CompactContentLayout
           title="Étudiants"
           icon={<Users className="w-5 h-5 text-blue-600" />}
+          /* Actions container mapping to the 'actions' prop */
           actions={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-center gap-2 w-full max-w-md">
               {/* Status Filter */}
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="h-7 w-32 text-[10px] bg-white">
+                {/* Applied h-9 (standard height), text-sm, and sm:w-48 
+          to match the input container 
+      */}
+                <SelectTrigger className="h-9 w-full sm:w-48 bg-white">
                   <SelectValue placeholder="Statut" />
                 </SelectTrigger>
                 <SelectContent>
@@ -227,25 +246,36 @@ export function ManualAssignmentTab({
               </Select>
 
               {/* Search Input */}
-              <div className="relative w-40">
-                <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
+              <div className="relative w-full sm:w-64">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="Rechercher..."
+                  placeholder="Rechercher un étudiant..."
                   value={searchStudent}
                   onChange={(e) => setSearchStudent(e.target.value)}
-                  className="pl-7 h-7 text-[10px] bg-white"
+                  /* Changed h-8 to h-9 and text-[11px] to text-sm 
+                     to match the Select component 
+                  */
+                  className="pl-9 h-9 bg-white w-full"
                 />
               </div>
             </div>
           }
         >
+          {/* Children area with scroll logic */}
           <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
             {!internship_code ? (
               <EmptyState message="Veuillez sélectionner une session pour charger les candidats." />
             ) : loadingCandidates ? (
               <LoadingState color="text-blue-500" />
-            ) : filteredCandidates.length === 0 ? ( // Added check here
-              <EmptyState message={`Aucun étudiant ${filterStatus === "AFFECTE" ? "affecté" : filterStatus === "NON_AFFECTE" ? "non affecté" : ""} trouvé.`} />
+            ) : filteredCandidates.length === 0 ? (
+              <EmptyState
+                message={`Aucun étudiant ${filterStatus === "AFFECTE"
+                  ? "affecté"
+                  : filterStatus === "NON_AFFECTE"
+                    ? "non affecté"
+                    : ""
+                  } trouvé.`}
+              />
             ) : (
               filteredCandidates.map((c) => (
                 <StudentCards
@@ -258,19 +288,20 @@ export function ManualAssignmentTab({
               ))
             )}
           </div>
-        </ContentLayout>
-
+        </CompactContentLayout>
         {/* COL 2: TERRAINS */}
-        <ContentLayout
+        <CompactContentLayout
           title="Terrains d'affectation"
           icon={<Building2 className="w-5 h-5 text-indigo-600" />}
+          // Optional: you can add a description or actions here if needed
+          contentClassName="p-0"
         >
-          <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1 custom-scrollbar">
+          <div className="space-y-3 max-h-[600px] overflow-y-auto p-3 custom-scrollbar">
             {!internship_code ? (
               <EmptyState message="Veuillez sélectionner une session pour charger les terrains." />
             ) : loadingSites ? (
               <LoadingState color="text-indigo-500" />
-            ) : localFilteredSites.length === 0 ? ( // Added check here
+            ) : localFilteredSites.length === 0 ? (
               <EmptyState message="Aucun terrain d'affectation trouvé." />
             ) : (
               localFilteredSites.map((site) => (
@@ -284,7 +315,7 @@ export function ManualAssignmentTab({
               ))
             )}
           </div>
-        </ContentLayout>
+        </CompactContentLayout>
       </div>
 
       {isModalOpen && selectedStudentData && (

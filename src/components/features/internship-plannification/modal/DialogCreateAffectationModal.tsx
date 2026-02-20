@@ -14,11 +14,9 @@ import { Label } from "@/components/ui/label";
 import { Combobox, Option } from "@/components/ui/Combobox";
 import {
     MapPin,
-    Calendar,
     UserCircle,
     Info,
     Loader2,
-    CheckCircle2,
     ClipboardList
 } from "lucide-react";
 
@@ -108,7 +106,7 @@ export function DialogCreateAffectationModal({
                         Affectation Manuelle
                     </DialogTitle>
                     <p className="text-sm text-slate-500">
-                        Assigner un terrain de stage à l'étudiant.
+                        Assigner un terrain de stage à l&apos;étudiant.
                     </p>
                 </DialogHeader>
 
@@ -127,7 +125,7 @@ export function DialogCreateAffectationModal({
                         {/* Location Selection */}
                         <div className="space-y-2">
                             <Label className="flex items-center gap-2">
-                                <MapPin className="w-4 h-4 text-slate-400" /> Terrain de stage *
+                                <MapPin className="w-4 h-4 text-slate-400" /> Terrain de stage <span className="text-red-500">*</span>
                             </Label>
                             <Controller
                                 name="internship_location_code"
@@ -153,7 +151,7 @@ export function DialogCreateAffectationModal({
 
                         <section className="space-y-4">
                             <h3 className="text-sm font-bold tracking-widest uppercase flex items-center gap-2">
-                                <ClipboardList className="w-4 h-4" /> Date d'affectation/ Stage
+                                <ClipboardList className="w-4 h-4" /> Date d&apos;affectation/ Stage
                             </h3>
                             <div className="grid grid-cols-1 md:grid-cols-1 gap-4 bg-slate-50 p-4 rounded-lg border">
                                 <div className="space-y-1.5 col-span-1">
@@ -235,7 +233,7 @@ export function DialogCreateAffectationModal({
                                                 />
                                                 {errors.end_date && (
                                                     <p className="text-[10px] text-destructive font-bold bg-destructive/10 p-1 rounded">
-                                                    ⚠️ {errors.end_date.message}
+                                                    {errors.end_date.message}
                                                     </p>
                                                 )}
                                             </div>

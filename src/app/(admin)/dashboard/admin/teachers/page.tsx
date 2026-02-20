@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsContents, TabsList, TabsTrigger } from '@/components/animate-ui/components/animate/tabs'
 import {
@@ -14,7 +14,7 @@ import TeacherTab from "@/components/features/teachers/TeacherTab";
 import ApplicantTab from "@/components/features/teachers/ApplicationsTab";
 import { useTeacherDataQuery } from "@/hooks/feature/teachers/useTeacherDataQuery";
 import { useInvalidateTeachers } from "@/hooks/feature/teachers/useTeacherDataQuery";
-import { PageSuspense, TableSuspense } from "@/components/common/PageSuspense";
+import { PageSuspense} from "@/components/common/PageSuspense";
 import PageHeader from "@/layout/PageHeader";
 import { TeacherTabSkeleton } from "@/components/features/teachers/skeleton/TeacherTabSkeleton";
 

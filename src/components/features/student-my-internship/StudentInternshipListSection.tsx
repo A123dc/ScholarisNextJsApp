@@ -34,8 +34,8 @@ export default function StudentInternshipListSection({
       label: "Stage",
       render: (_, row) => (
         <div className="flex flex-col">
-          <span className="font-bold text-slate-700">{row.internship.title}</span>
-          <span className="text-xs text-slate-500">{row.internship.internship_code}</span>
+          <span className="font-medium">{row.internship.title}</span>
+          {/* <span className="text-xs text-slate-500">{row.internship.internship_code}</span> */}
         </div>
       ),
       priority: "medium"
@@ -45,8 +45,8 @@ export default function StudentInternshipListSection({
       label: "Période",
       render: (_, row) => (
         <div className="text-sm">
-          <div>Du {new Date(row.internship.start_date).toLocaleDateString("fr-FR")}</div>
-          <div className="text-slate-400 text-xs">Au {new Date(row.internship.end_date).toLocaleDateString("fr-FR")}</div>
+          <div className="text-slate-600 text-sm uppercase">du {new Date(row.internship.start_date).toLocaleDateString("fr-FR")}</div>
+          <div className="text-slate-600 text-sm uppercase">au {new Date(row.internship.end_date).toLocaleDateString("fr-FR")}</div>
         </div>
       ),
       priority: "medium"

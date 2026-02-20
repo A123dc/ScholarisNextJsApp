@@ -9,7 +9,7 @@ import { useTeacherInternshipList } from "@/hooks/feature/plannification-area/us
 
 export default function TeacherInternshipPage() {
   // Use the new hook here
-  const { internships, isLoading, error } = useTeacherInternshipList();
+  const { internships, isLoading} = useTeacherInternshipList();
 
   // Calculate quick stats for the header
   const totalStudents = internships.reduce((acc, item) => acc + item.stats.placements_count, 0);

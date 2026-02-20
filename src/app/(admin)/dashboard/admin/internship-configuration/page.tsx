@@ -70,7 +70,7 @@ import { cn } from "@/lib/utils";
 import { InternshipFormsTabContent } from "@/components/features/internship-configuration/InternshipFormsTabContent";
 import PageHeader from "@/layout/PageHeader";
 import { StatCard } from "@/components/cards/StatCard";
-import { DialogCreateInternshipForm } from "@/components/features/internship-configuration/modal/DialogCreateInternshipForm";
+import { DialogCreateIntenshipForm } from "@/components/features/internship-configuration/modal/DialogCreateInternshipForm";
 import { getInternshipFormList } from "@/actions/internshipAction";
 import { IGetFeedbackForm, IAddQuestionsToForm } from "@/types/feedbackTypes";
 import { createFeedbackForm } from "@/actions/feedbackAction";
@@ -1122,7 +1122,7 @@ export default function InternshipConfiguration() {
         </Dialog>
 
         {/* Dialog: Create/Edit Internship Form */}
-        <DialogCreateInternshipForm
+        <DialogCreateIntenshipForm
           open={formDialogOpen}
           onOpenChange={(open) => {
             setFormDialogOpen(open);

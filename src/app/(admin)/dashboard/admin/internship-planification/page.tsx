@@ -1,31 +1,25 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Calendar, CheckCircle2, Building2, Target, FileText, Clock, Users, BarChart3, Sparkles, Plus, MapPin } from "lucide-react";
-import { addDays } from "date-fns";
-import { DateRange } from "react-day-picker";
+import { Calendar, Target, FileText, Sparkles, Plus} from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
 import { Button } from "@/components/ui/button";
-import { ICreateInternship, IAssociateLocationToInternship } from "@/types/plannificationInternshipAreasTypes";
-import { Level, Specialty, Month } from "@/constant";
-
+import { ICreateInternship} from "@/types/plannificationInternshipAreasTypes";
+// import { Level, Specialty, Month } from "@/constant";
 import { showToast } from "@/components/ui/showToast";
 // import PlannificationInternshipAreasOverviewTab from "@/components/features/internship-plannification/OverviewTab";
 import { ManualAssignmentTab } from "@/components/features/internship-plannification/ManualAssignmentTab";
 import PageHeader from "@/layout/PageHeader";
 import StatCard from "@/components/cards/StatCard";
-import { IGetInternshipAreas } from "@/types/internshipAreaType";
-import { associateLocationToInternship, createInternship } from "@/actions/plannificationInternshipAreaAction";
+import { createInternship } from "@/actions/plannificationInternshipAreaAction";
 import { DialogCreateInternshipModal } from "@/components/features/internship-plannification/modal/DialogCreateInternshipModal";
-import { DialogAssociateLocationModal } from "@/components/features/internship-plannification/modal/DialogAssociateLocationModal";
 import InternshipConfigurationTab from "@/components/features/internship-plannification/InternshipConfigurationTab";
 import { useInternships, useVerifyPartnerLocation } from "@/hooks/feature/plannification-area/useplanningInternshipArea";
 
 export default function InternshipPlanningManagement() {
   // NEW CREATE INTERNSHIP STATE
-  const { data, loading, error, refresh } = useInternships();
-  const { verify, datav, loadingv, errorv } = useVerifyPartnerLocation();
+  const { data, loading, refresh } = useInternships();
+  const { verify} = useVerifyPartnerLocation();
   const [createDialog, setCreateDialog] = useState(false);
   const [activeInternshipCode, setActiveInternshipCode] = useState<string>("");
   const [activeCurriculum, setActiveCurriculum] = useState<string>("");
@@ -87,15 +81,14 @@ export default function InternshipPlanningManagement() {
         Icon={Calendar}
       >
         <Button
-          size="lg"
-          className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
+          variant="info"
           onClick={() => setCreateDialog(true)}
         >
-          <Plus className="h-5 w-5" /> Nouveau Stage
+          <Plus /> Nouveau Stage
         </Button>
       </PageHeader>
 
-      <div className="space-y-6 p-2 md:px-4">
+      <div className="space-y-4 p-2 md:px-4">
         {/* Stats */}
         {/* Statistics Bar */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -123,11 +116,13 @@ export default function InternshipPlanningManagement() {
         </div>
 
         <Tabs defaultValue="configuration">
-          <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 shadow-sm h-auto w-full mb-2 grid grid-cols-3 gap-1">
+          <TabsList className="bg-white rounded-xl border border-slate-200 inline-flex space-x-1 shadow-sm h-auto w-full mb-2 overflow-x-auto">
             {/* <TabsTrigger value="overview" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white"><BarChart3 className="w-4 h-4 mr-2" /> Vue d'ensemble</TabsTrigger> */}
-            <TabsTrigger value="configuration" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white"><FileText className="w-4 h-4 mr-2" /> Configuration des stages</TabsTrigger>
-            <TabsTrigger value="manual" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white"><Target className="w-4 h-4 mr-2" /> Affectation</TabsTrigger>
-            <TabsTrigger value="auto" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white"><Sparkles className="w-4 h-4 mr-2" /> Auto-assignation</TabsTrigger>
+            <TabsTrigger value="configuration" className="px-3 sm:px-6 py-1.5 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base whitespace-nowrap data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              ><FileText className="w-4 h-4 mr-2" /> Configuration des stages</TabsTrigger>
+            <TabsTrigger value="manual"className="px-3 sm:px-6 py-1.5 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base whitespace-nowrap data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              ><Target className="w-4 h-4 mr-2" /> Affectation</TabsTrigger>
+            {/* <TabsTrigger value="auto" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white"><Sparkles className="w-4 h-4 mr-2" /> Auto-assignation</TabsTrigger> */}
             {/* <TabsTrigger value="list" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white"><FileText className="w-4 h-4 mr-2" /> Toutes les affectations</TabsTrigger> */}
           </TabsList>
 

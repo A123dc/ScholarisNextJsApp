@@ -11,7 +11,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Edit, Eye, Download, Plus, CheckCircle2, MapPin, FileText, Trash2 } from "lucide-react";
+import { MoreHorizontal, Edit, Eye, MapPin, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
@@ -21,7 +21,6 @@ import { InternshipTypeOptions } from "@/constant";
 import { DialogAssociateLocationModal } from "./modal/DialogAssociateLocationModal";
 import { associateLocationToInternship, updateInternshipPlanning, deleteInternshipPlanning, generateInternshipFeedback } from "@/actions/plannificationInternshipAreaAction";
 import { showToast } from "@/components/ui/showToast";
-import { DialogVerifyLocationModal } from "./modal/DialogVerifyLocationModal";
 import { DialogUpdateInternshipPlanningModal } from "./modal/DialogUpdateInternshipModal";
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import { useFeedbackForms } from "@/hooks/feature/feedback/useFeedbackForms";
@@ -31,23 +30,24 @@ import { DialogGenerateFeedbackModal } from "./modal/DialogGenerateFeedbackModal
 type InternshipConfigurationTabProps = {
   internships: PlannificationItem[];
   loading: boolean;
-  refresh: () => void; 
+  refresh: () => void;
 };
 
 export default function InternshipConfigurationTab({
   internships = [],
   loading,
-  refresh, 
+  refresh,
 }: InternshipConfigurationTabProps) {
   const router = useRouter();
-// Modals States
-  const [associateDialog, setAssociateDialog] = useState(false); 
+  // Modals States
+  const [associateDialog, setAssociateDialog] = useState(false);
   const [selectedInternshipCode, setSelectedInternshipCode] = useState<string>("");
-  const [verifiedLocationCode, setVerifiedLocationCode] = useState<string | null>(null);
-  const [verifyModalOpen, setVerifyModalOpen] = useState(false);
+  const [selectedEvaluatorCode, setSelectedEvaluatorCode] = useState<string>("");
+  // const [verifiedLocationCode, setVerifiedLocationCode] = useState<string | null>(null);
+  // const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [selectedInternship, setSelectedInternship] = useState<PlannificationItem | null>(null);
-  
+
   // Delete States
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -56,29 +56,29 @@ export default function InternshipConfigurationTab({
   // Feedback Generation States
   const [isFeedbackLoading, setIsFeedbackLoading] = useState(false);
   const [feedbackModal, setFeedbackModal] = useState({ open: false, code: "", title: "" });
-const { formsList, loading: loadingTemplates } = useFeedbackForms();
-const [selectedFormCode, setSelectedFormCode] = useState<string>("");
+  // const { formsList, loading: loadingTemplates } = useFeedbackForms();
+  // const [selectedFormCode, setSelectedFormCode] = useState<string>("");
   // 2. Update the handle function to send the form code
-const handleGenerateFeedback = async (formCode: string) => {
+  const handleGenerateFeedback = async (formCode: string) => {
     setIsFeedbackLoading(true);
-    const result = await generateInternshipFeedback({ 
-        internship_code: feedbackModal.code, 
-        form_code: formCode 
+    const result = await generateInternshipFeedback({
+      internship_code: feedbackModal.code,
+      form_code: formCode
     });
 
     if (result.code === "success") {
-        showToast({ variant: "success-solid", message: "Génération réussie" });
-        setFeedbackModal({ ...feedbackModal, open: false });
+      showToast({ variant: "success-solid", message: "Génération réussie" });
+      setFeedbackModal({ ...feedbackModal, open: false });
     } else {
-        // Show the actual error message from the backend (the D1 error)
-        showToast({ 
-            variant: "error-solid", 
-            message: "Erreur de génération", 
-            description:"Le serveur n'a pas pu générer les formulaires."
-        });
+      // Show the actual error message from the backend (the D1 error)
+      showToast({
+        variant: "error-solid",
+        message: "Erreur de génération",
+        description: "Le serveur n'a pas pu générer les formulaires."
+      });
     }
     setIsFeedbackLoading(false);
-};
+  };
   const handleDeleteConfirm = async () => {
     if (!internshipToDelete) return;
 
@@ -178,9 +178,6 @@ const handleGenerateFeedback = async (formCode: string) => {
       }));
   }, [internships]);
 
-  const handleViewDetails = (id: string) =>
-    router.push(`/dashboard/admin/internships/planning/${id}`);
-
   const handleAssociateLocation = async (data: IAssociateLocationToInternship) => {
     const result = await associateLocationToInternship(data);
     if (result.code === "success") {
@@ -191,7 +188,7 @@ const handleGenerateFeedback = async (formCode: string) => {
         position: 'top-center'
       });
 
-      setAssociateDialog(false); 
+      setAssociateDialog(false);
 
       refresh()
       return true;
@@ -199,135 +196,138 @@ const handleGenerateFeedback = async (formCode: string) => {
     return false;
   };
 
-  const handleVerifiedSuccess = (locationCode: string) => {
-    setVerifiedLocationCode(locationCode);
-    showToast({
-      variant: "success-solid",
-      message: "Validation terminée",
-      description: `Le terrain ${locationCode} est maintenant prêt pour l'assignation.`,
-    });
-  };
-const columns: TableColumn<PlannificationItem>[] = [
-  {
-    key: "internship.title",
-    label: "Stage & UE",
-    priority: 'medium',
-    render: (_, row) => (
-      <div className="flex flex-col min-w-[180px]">
-        <span className="font-semibold text-gray-900 leading-none mb-1">
-          {row.internship.title}
-        </span>
-        <span className="text-[11px] text-muted-foreground truncate">
-          {row.ue?.course_unit_name || "UE non définie"} • {row.ue?.course_unit_code}
-        </span>
-      </div>
-    ),
-  },
-  {
-    key: "curriculum.curriculum_name",
-    label: "Formation",
-    priority: 'medium',
-    render: (_, row) => (
-      <div className="flex flex-col gap-1">
-        <div className="text-xs font-medium text-gray-700 leading-tight max-w-[150px]">
-          {row.curriculum?.curriculum_name || "N/A"}
+  // const handleVerifiedSuccess = (locationCode: string) => {
+  //   setVerifiedLocationCode(locationCode);
+  //   showToast({
+  //     variant: "success-solid",
+  //     message: "Validation terminée",
+  //     description: `Le terrain ${locationCode} est maintenant prêt pour l'assignation.`,
+  //   });
+  // };
+  const columns: TableColumn<PlannificationItem>[] = [
+    {
+      key: "internship.title",
+      label: "Stage & UE",
+      priority: 'medium',
+      render: (_, row) => (
+        <div className="flex flex-col">
+          <span className="leading-relaxed font-medium mb-1">
+            {row.internship.title}
+          </span>
+
+          <span className="truncate text-sm">
+            {row.ue?.course_unit_name || "UE non définie"}
+          </span>
         </div>
-        <div className="flex items-center gap-1.5">
-          <Badge size="sm" variant="info" label={row.curriculum?.study_level || "N/A"} className="text-[10px] px-1 h-4" />
-          <Badge size="sm" variant="purple" label={InternshipTypeOptions.find(opt => opt.value === row.internship.internship_type_code)?.label || row.internship.internship_type_code} className="text-[10px] px-1 h-4" />
+      ),
+    },
+    {
+      key: "curriculum.curriculum_name",
+      label: "Formation",
+      priority: 'medium',
+      render: (_, row) => (
+        <div className="flex flex-col gap-1">
+          <div className="leading-tight max-w-[150px]">
+            {row.curriculum?.curriculum_name || "N/A"}
+          </div>
+          <div className="flex items-center gap-1.5">
+            {/* <Badge size="sm" variant="info" label={row.curriculum?.study_level || "N/A"}/> */}
+            <Badge size="sm" variant="purple" label={InternshipTypeOptions.find(opt => opt.value === row.internship.internship_type_code)?.label || row.internship.internship_type_code} />
+          </div>
         </div>
-      </div>
-    )
-  },
-  {
-    key: "internship.start_date",
-    label: "Période",
-    priority: 'medium',
-    render: (_, row) => (
-      <div className="text-[11px] font-medium text-gray-600 whitespace-nowrap">
-        <div className="flex items-center gap-1">
-          <span className="text-[9px] text-gray-400 uppercase">Du</span>
-          {new Date(row.internship.start_date).toLocaleDateString()}
+      )
+    },
+    {
+      key: "internship.start_date",
+      label: "Période",
+      priority: 'medium',
+      render: (_, row) => (
+        <div className="whitespace-nowrap">
+          <div className="flex items-center gap-1">
+            <span className=" text-slate-600 uppercase text-sm">Du</span>
+            {new Date(row.internship.start_date).toLocaleDateString()}
+          </div>
+          <div className="flex items-center gap-1">
+            <span className=" text-slate-600 uppercase text-sm">Au</span>
+            {new Date(row.internship.end_date).toLocaleDateString()}
+          </div>
         </div>
-        <div className="flex items-center gap-1">
-          <span className="text-[9px] text-gray-400 uppercase">Au</span>
-          {new Date(row.internship.end_date).toLocaleDateString()}
-        </div>
-      </div>
-    )
-  },
-  {
-    key: "internship.is_mandatory",
-    label: "Statut",
-    priority: 'low',
-    render: (_, row) => (
-      <Badge
-        size="sm"
-        variant={row.internship.is_mandatory === 1 ? "danger" : "neutral"}
-        label={row.internship.is_mandatory === 1 ? "Obligatoire" : "Optionnel"}
-        className="text-[10px]"
-      />
-    )
-  },
-  {
-    key: "actions",
-    label: "Actions",
-    priority: 'high',
-    render: (_, row) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-7 w-7 p-0 hover:bg-gray-100">
-            <MoreHorizontal className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-[180px]">
-          <DropdownMenuLabel className="text-xs">Options</DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => router.push(`/dashboard/admin/internship-planification/${row.internship.internship_code}`)}>
-            <Eye className="mr-2 h-3.5 w-3.5" /> <span className="text-sm">Détails</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => { setSelectedInternship(row); setIsUpdateModalOpen(true); }}>
-            <Edit className="mr-2 h-3.5 w-3.5" /> <span className="text-sm">Modifier</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem 
-             disabled={!verifiedLocationCode}
-             onClick={() => { if(verifiedLocationCode) { setSelectedInternshipCode(row.internship.internship_code); setAssociateDialog(true); }}}
-             className={!verifiedLocationCode ? "opacity-50" : "text-indigo-600"}
-          >
-            <MapPin className="mr-2 h-3.5 w-3.5" /> <span className="text-sm">Assigner Terrain</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setFeedbackModal({ open: true, code: row.internship.internship_code, title: row.internship.title })}>
-            <FileText className="mr-2 h-3.5 w-3.5 text-green-600" /> <span className="text-sm">Feedback</span>
-          </DropdownMenuItem>
-          <Separator className="my-1" />
-          <DropdownMenuItem 
-             className="text-red-600 focus:text-red-600 focus:bg-red-50"
-             onClick={() => { setInternshipToDelete(row); setIsDeleteDialogOpen(true); }}
-          >
-            <Trash2 className="mr-2 h-3.5 w-3.5" /> <span className="text-sm">Supprimer</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    )
-  }
-];
+      )
+    },
+    {
+      key: "internship.is_mandatory",
+      label: "Statut",
+      priority: 'low',
+      render: (_, row) => (
+        <Badge
+          size="sm"
+          variant={row.internship.is_mandatory === 1 ? "danger" : "neutral"}
+          label={row.internship.is_mandatory === 1 ? "Obligatoire" : "Optionnel"}
+        />
+      )
+    },
+    {
+      key: "actions",
+      label: "Actions",
+      priority: 'high',
+      render: (_, row) => (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-7 w-7 p-0 hover:bg-gray-100">
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-[180px]">
+            <DropdownMenuLabel className="text-sm">Options</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => router.push(`/dashboard/admin/internship-planification/${row.internship.internship_code}`)}>
+              <Eye className="mr-2 h-3.5 w-3.5" /> <span>Détails</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => { setSelectedInternship(row); setIsUpdateModalOpen(true); }}>
+              <Edit className="mr-2 h-3.5 w-3.5" /> <span>Modifier</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                setSelectedInternshipCode(row.internship.internship_code);
+                // Assuming 'row' contains the evaluator assigned during the 'Create' step
+                setSelectedEvaluatorCode(row.internship.evaluator_code || "");
+                setAssociateDialog(true);
+              }}
+            >
+              <MapPin className="mr-2 h-3.5 w-3.5" /> <span className="text-sm">Assigner Terrain</span>
+            </DropdownMenuItem>
+            {/* <DropdownMenuItem onClick={() => setFeedbackModal({ open: true, code: row.internship.internship_code, title: row.internship.title })}>
+              <FileText className="mr-2 h-3.5 w-3.5 text-green-600" /> <span className="text-sm">Feedback</span>
+            </DropdownMenuItem> */}
+            <Separator className="my-1" />
+            <DropdownMenuItem
+              className="text-red-600 focus:text-red-600 focus:bg-red-50"
+              onClick={() => { setInternshipToDelete(row); setIsDeleteDialogOpen(true); }}
+            >
+              <Trash2 className="mr-2 h-3.5 w-3.5" /> <span className="text-sm">Supprimer</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )
+    }
+  ];
 
   return (
     <>
       <ContentLayout
         title="Planification des Stages"
         description="Gérez les modèles et les périodes de stages académiques"
-        actions={
-          <div className="mt-4 md:mt-0">
-            <Button
-              size="lg"
-              className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
-              onClick={() => setVerifyModalOpen(true)} // Opens the verification modal
-            >
-              <CheckCircle2 className="h-4 w-4 mr-2" />
-              Vérifier Stage
-            </Button>
-          </div>
-        }
+      // actions={
+      //   <div className="mt-4 md:mt-0">
+      //     <Button
+      //       size="lg"
+      //       className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
+      //       onClick={() => setVerifyModalOpen(true)} // Opens the verification modal
+      //     >
+      //       <CheckCircle2 className="h-4 w-4 mr-2" />
+      //       Vérifier Stage
+      //     </Button>
+      //   </div>
+      // }
       >
         <ResponsiveTable<PlannificationItem>
           columns={columns}
@@ -354,11 +354,11 @@ const columns: TableColumn<PlannificationItem>[] = [
       </ContentLayout>
 
       {/* MODAL 1: VERIFICATION GATEKEEPER */}
-      <DialogVerifyLocationModal
+      {/* <DialogVerifyLocationModal
         isOpen={verifyModalOpen}
         onClose={() => setVerifyModalOpen(false)}
         onVerified={handleVerifiedSuccess}
-      />
+      /> */}
       {/* MODAL 2: ASSOCIATION (Only works if MODAL 1 finished) */}
       <DialogAssociateLocationModal
         isOpen={associateDialog}
@@ -366,7 +366,7 @@ const columns: TableColumn<PlannificationItem>[] = [
         onSave={handleAssociateLocation}
         internshipCode={selectedInternshipCode}
         // You can even pass the verifiedLocationCode here to auto-fill the form!
-        defaultLocationCode={verifiedLocationCode}
+        defaultEvaluatorCode={selectedEvaluatorCode}
       />
       <DialogUpdateInternshipPlanningModal
         isOpen={isUpdateModalOpen}
@@ -388,14 +388,14 @@ const columns: TableColumn<PlannificationItem>[] = [
         loading={isDeleting}
         loadingText="Suppression..."
       />
-     {/* Replace the old feedback ConfirmActionDialog with this: */}
-<DialogGenerateFeedbackModal
-  isOpen={feedbackModal.open}
-  onClose={() => setFeedbackModal({ ...feedbackModal, open: false })}
-  onConfirm={handleGenerateFeedback}
-  internshipTitle={feedbackModal.title}
-  loading={isFeedbackLoading}
-/>
+      {/* Replace the old feedback ConfirmActionDialog with this: */}
+      <DialogGenerateFeedbackModal
+        isOpen={feedbackModal.open}
+        onClose={() => setFeedbackModal({ ...feedbackModal, open: false })}
+        onConfirm={handleGenerateFeedback}
+        internshipTitle={feedbackModal.title}
+        loading={isFeedbackLoading}
+      />
     </>
   );
 }

@@ -654,24 +654,24 @@ const StudentProfileDashboard: React.FC = () => {
                       <div className="text-sm text-gray-600">Solde restant</div>
                     </div> */}
                     <StatCard
-                      title=""
+                      title="Frais totaux"
                       value={formatCurrency(studentProfile.financial.totalFees)}
                       variant="info"
-                      children="Frais totaux"
+                      // children="Frais totaux"
                       compact
                     />
                     <StatCard
-                      title=""
+                      title="Montant payé"
                       value={formatCurrency(studentProfile.financial.paidAmount)}
                       variant="success"
-                      children="Montant payé"
+                      // children="Montant payé"
                       compact
                     />
                     <StatCard
-                      title=""
+                      title="Solde restant"
                       value={formatCurrency(studentProfile.financial.remainingBalance)}
                       variant="danger"
-                      children="Solde restant"
+                      // children="Solde restant"
                       compact
                     />
                   </div>

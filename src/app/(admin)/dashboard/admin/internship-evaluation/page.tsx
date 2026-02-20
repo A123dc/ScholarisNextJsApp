@@ -34,7 +34,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
@@ -45,24 +44,20 @@ import {
   CheckCircle2,
   Mail,
   Eye,
-  Download,
   FileSpreadsheet,
   MoreHorizontal,
   Send,
   Star,
-  TrendingUp,
   User,
   Calendar,
   Building2,
-  Filter,
   Search,
   FileText,
-  XCircle,
   AlertTriangle,
 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
-import { format, differenceInDays } from "date-fns";
+import { format} from "date-fns";
 import { fr } from "date-fns/locale";
 
 // ============================================================================
@@ -461,7 +456,7 @@ export default function EvaluationManagement() {
                 <>
                   <DropdownMenuItem onClick={() => handleViewEvaluation(row)}>
                     <Eye className="mr-2 h-4 w-4" />
-                    Voir l'évaluation
+                    Voir l&apos;évaluation
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => {
@@ -865,7 +860,7 @@ export default function EvaluationManagement() {
                 Relancer le Maître de Stage
               </DialogTitle>
               <DialogDescription>
-                Envoi d'un email de relance avec le lien d'évaluation
+                Envoi d&apos;un email de relance avec le lien d&apos;évaluation
               </DialogDescription>
             </DialogHeader>
 
@@ -878,7 +873,7 @@ export default function EvaluationManagement() {
                     <span className="font-semibold">
                       {selectedEvaluation.supervisorName}
                     </span>{" "}
-                    avec un lien direct vers le formulaire d'évaluation.
+                    avec un lien direct vers le formulaire d&apos;évaluation.
                   </AlertDescription>
                 </Alert>
 
@@ -962,7 +957,7 @@ export default function EvaluationManagement() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <CheckCircle2 className="w-6 h-6 text-green-600" />
-                Valider l'Évaluation
+                Valider l&apos;Évaluation
               </DialogTitle>
               <DialogDescription>
                 Confirmer la validation de cette évaluation
@@ -974,8 +969,8 @@ export default function EvaluationManagement() {
                 <Alert className="border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800">
                   <CheckCircle2 className="h-4 w-4 text-green-600" />
                   <AlertDescription className="text-sm text-green-800 dark:text-green-200">
-                    Cette action validera définitivement l'évaluation et notifiera
-                    l'étudiant.
+                    Cette action validera définitivement l&apos;évaluation et notifiera
+                    l&apos;étudiant.
                   </AlertDescription>
                 </Alert>
 
@@ -1045,7 +1040,7 @@ export default function EvaluationManagement() {
                 className="bg-green-600 hover:bg-green-700 w-full sm:w-auto"
               >
                 <CheckCircle2 className="w-4 h-4 mr-2" />
-                Valider l'évaluation
+                Valider l&apos;évaluation
               </Button>
             </DialogFooter>
           </DialogContent>

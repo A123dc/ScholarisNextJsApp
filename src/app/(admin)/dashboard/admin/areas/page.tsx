@@ -152,7 +152,7 @@ export default function InternshipSitesManagement() {
     }
   };
 
-  return (
+        return (
     <>
       <PageHeader title="Gestion des Terrains" description="Suivi des sites de stage" Icon={Building2}>
         <Button size="lg" className="gap-2 w-full sm:w-auto" variant="info" onClick={() => setCreateDialog(true)}>
@@ -160,7 +160,8 @@ export default function InternshipSitesManagement() {
               </Button>
       </PageHeader>
 
-      <div className="space-y-6 p-2 md:px-4">
+      <div className="mx-auto p-4 md:p-6 space-y-6">
+        {/* Stats Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
           <StatCard title="Total" value={stats.total} icon={Building2} variant="info" compact />
           <StatCard title="Actifs" value={stats.active} icon={Stethoscope} variant="success" compact />
