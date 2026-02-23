@@ -381,7 +381,7 @@ export async function adminGetPendingRequestList() {
         const session = await verifySession();
         const token = session.accessToken;
         const response = await axios.get(
-            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/queue`,
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/search`,
             {
                 headers: {
                   Authorization: `Bearer ${token}`,
@@ -461,7 +461,7 @@ export async function genericComment(code: string, parent_level_code: string, pa
       const token = session.accessToken;
   
       const response = await axios.post(
-        `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/conversations/comments/channels/${code}/messages`,
+        `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/conversations/comments/channels/${code}/messages`,
         { ...payload },
         {
           headers: {
@@ -611,7 +611,7 @@ export async function adminStudentPendingRequests(params: IParamPagination) {
         const session = await verifySession();
         const token = session.accessToken;
         const response = await axios.get(
-            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/queue`,
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/search`,
             {
                 headers: {
                 Authorization: `Bearer ${token}`,

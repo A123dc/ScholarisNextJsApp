@@ -274,8 +274,8 @@ export async function generateInternshipFeedback({ internship_code, form_code }:
             code: "success",
             data: response.data as IFeedbackResponse,
         };
-    } catch (error: any) {
-        console.error("--> Backend Message:", error.response?.data);
+    } catch (error: unknown) {
+        console.error("--> Backend Message:", error);
         return actionErrorHandler(error);
     }
 }

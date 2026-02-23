@@ -214,8 +214,7 @@ export default function RequestDetailPage() {
     <div>
       <PageHeader
         title={request.subject}
-        // description={`Requête ${request.ticket_number || request.request_code}`}
-        backUrl="/dashboard/student/requests"
+        backUrl="/dashboard/admin/requests"
         Icon={MessageSquare}
         status={
           <Badge size="sm" value={request.status_code} label={request.status_code} icon={CheckCircle} />

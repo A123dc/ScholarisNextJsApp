@@ -70,7 +70,7 @@ export function PendingLeaveCard({ leave, onApprove, onReject, onView }: Pending
   const typeStyle = typeConfig[leave.type_code as keyof typeof typeConfig] || typeConfig.ANNUAL;
 
   return (
-    <Card className="group border-2 hover:border-blue-400 hover:shadow-xl transition-all duration-300 py-0">
+    <Card className="group border hover:shadow-xl transition-all duration-75 py-0">
       <CardContent className="p-5">
         {/* Header */}
         <div className="flex items-start justify-between mb-4">

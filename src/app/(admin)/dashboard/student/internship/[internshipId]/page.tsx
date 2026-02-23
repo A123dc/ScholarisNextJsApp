@@ -1,22 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Target,
   BookOpen,
-  MapPin,
-  GraduationCap,
-  AlertCircle,
-  Loader2,
   Briefcase,
-  UserCheck,
-  Sparkles,
-  Calendar,
   ArrowLeft
 } from "lucide-react";
 
 import PageHeader from "@/layout/PageHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Badge from "@/components/custom-ui/Badge";
 import { useParams } from "next/navigation";
@@ -31,13 +23,7 @@ const StudentInternshipDetailPage = () => {
     const router = useRouter();
     const internshipCode = params.internshipId as string;
 
-    const { data, isLoading, error, refresh } = useInternshipPlanningDetails(internshipCode);
-    // const { locations, loading: loadingLocations } = useInternshipLocations(internshipCode);
-
-    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
-    const [verifyModalOpen, setVerifyModalOpen] = useState(false);
-    const [associateDialog, setAssociateDialog] = useState(false);
-    const [verifiedLocationCode, setVerifiedLocationCode] = useState<string | null>(null);
+    const { data, isLoading, error } = useInternshipPlanningDetails(internshipCode);
 
     // const handleUpdateSubmit = async (formData: IUpdateInternshipPlanning, code: string) => {
     //     try {
@@ -82,7 +68,7 @@ const StudentInternshipDetailPage = () => {
         );
     }
 
-    const { internship, evaluator, ue, curriculum, academic_year, stats } = data;
+    const { internship, evaluator, ue, curriculum, stats } = data;
     const duration = Math.ceil((new Date(internship.end_date).getTime() - new Date(internship.start_date).getTime()) / (1000 * 60 * 60 * 24)) + " jours";
 
     return (

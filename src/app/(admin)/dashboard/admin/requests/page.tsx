@@ -230,9 +230,9 @@ export default function AdminRequestsManagement() {
         start_date: "",
         end_date: "",
       });
-
+      console.log('-->loadRequests.result', result)
       if (result.code === "success" && result.data?.body) {
-        setRequests(result.data.body);
+        setRequests(result.data.body.items);
       } else {
         showToast({
           variant: "error-solid",

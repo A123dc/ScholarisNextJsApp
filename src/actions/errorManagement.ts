@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 export function actionErrorHandler(error: unknown) {
   console.log('-->actionErrorHandler.error', error)
     let isRedirect = false;
