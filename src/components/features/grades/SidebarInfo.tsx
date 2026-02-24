@@ -16,7 +16,7 @@ interface SidebarInfoProps {
 }
 
 
-export function SidebarInfo({ reportData, user, activeTab, setActiveTab, getDecisionStyle }: SidebarInfoProps) {
+export function SidebarInfo({ reportData, user, activeTab, setActiveTab }: SidebarInfoProps) {
     const { factorizedPrograms } = useFactorizedProgramStore();
     const curriculumList = factorizedPrograms.flatMap((fp) => fp.curriculums);
     return (

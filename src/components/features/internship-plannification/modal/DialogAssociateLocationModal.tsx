@@ -74,7 +74,7 @@ export function DialogAssociateLocationModal({
         default_capacity: preSelectedSite?.location.default_capacity || 1,
       });
     }
-  }, [isOpen, internshipCode, defaultLocationCode, reset, sites]);
+  }, [isOpen, internshipCode, defaultEvaluatorCode, defaultLocationCode, reset, sites]);
 
   // Transform sites for Combobox
   const locationOptions = useMemo(() => {

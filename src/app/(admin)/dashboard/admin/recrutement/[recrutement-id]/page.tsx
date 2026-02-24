@@ -38,7 +38,7 @@ export default function ApplicationDetailPage() {
   const offerCode = params?.['recrutement-id'] as string;
   console.log("Page: Extracted offerCode:", offerCode);
   // Use the Hook (replaces all local fetch logic)
-  const { data, loading, error, refetch } = useCandidateData(offerCode);
+  const { data, loading, error } = useCandidateData(offerCode);
 
   // Handle Loading State
   if (loading) {

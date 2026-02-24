@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import { useRouter } from "@bprogress/next/app";
 import {
-    BookOpen, Users,
-    Briefcase, Target,
-    ClipboardSignature,
+    Users,
+    Briefcase, Target
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,15 +19,13 @@ import CompactContentLayout from '@/layout/CompactContentLayout';
 import InfoCard from '@/layout/InfoCard';
 import { InternshipTypeOptions } from '@/constant';
 import { StudentListSection } from '@/components/features/teacher-my-internship/StudentListSection';
-import { generatesInternshipFeedback } from '@/actions/plannificationInternshipAreaAction';
-import { showToast } from '@/components/ui/showToast';
 
 const InternshipTeacherDetailPage = () => {
     const params = useParams();
     const router = useRouter();
     const internshipCode = params.internshipId as string;
 
-    const { data, isLoading, error, refresh } = useInternshipPlanningDetails(internshipCode);
+    const { data, isLoading, error } = useInternshipPlanningDetails(internshipCode);
     const { candidates, isLoading: loadingCandidates, refresh: refreshCandidates } = useInternshipCandidates(internshipCode);
     // const [isInitializing, setIsInitializing] = useState(false);
 
