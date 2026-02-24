@@ -120,7 +120,7 @@ const Page = () => {
     }, [getEvaluationInfo, selectedExam]);
 
     return (
-        <div className="space-y-6">
+        <>
             <PageHeader
                 title='Saisie des Notes'
                 description='Interface de gestion des évaluations'
@@ -175,7 +175,7 @@ const Page = () => {
                     ) : null
                 )}
             </div>
-        </div>
+        </>
     );
 };
 

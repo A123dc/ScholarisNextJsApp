@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client'
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { useRouter } from "@bprogress/next/app";
 import {
@@ -42,6 +42,8 @@ import { getTeacherSchedule } from "@/actions/planificationAction";
 import { IGetSchedule, IGetStudentAttendence } from "@/types/planificationType";
 import { useUserStore } from "@/store/useAuthStore";
 import { getSessionAttendees, recordAbsences, terminateSession } from "@/actions/attendeesAction";
+import { useFactorizedProgramStore } from "@/store/programStore";
+import { useTeacherStore } from "@/store/useTeacherStore";
 
 // Composant de chargement
 const LoadingCard = () => (
@@ -93,12 +95,33 @@ export default function SessionDetailPage() {
   const router = useRouter();
   const sessionId = params.sessionId as string;
   
+  const { factorizedPrograms } = useFactorizedProgramStore();
+  const { user } = useUserStore();
+
   const [studentList, setStudentList] = useState<IGetStudentAttendence[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isTerminatingSession, setIsTerminatingSession] = useState(false);
+  const [isAttendanceSaved, setIsAttendanceSaved] = useState(false);
   const [teacherSessions, setTeacherSessions] = useState<IGetSchedule | undefined>(undefined);
-  const {user} = useUserStore();
+  
+
+  const courseUnitTitle = useMemo(() => {
+    if (!teacherSessions?.course_unit_code) return "N/A";
+    
+    // Search through programs and curriculums to find the UE
+    for (const p of factorizedPrograms) {
+      for (const curr of p.curriculums) {
+        // Based on your store types, we look for the title matching the code
+        // Note: If you have a specific UE store/list, it's faster. 
+        // Here we browse the factorized structure.
+        if (curr.program_code === teacherSessions.course_unit_code) {
+             return curr.program.program_name;
+        }
+      }
+    }
+    return teacherSessions.course_unit_code; // Fallback to code if name not found
+  }, [factorizedPrograms, teacherSessions]);
 
   const getTeacherSessions = useCallback(async () => {
     if (user) {
@@ -174,7 +197,8 @@ export default function SessionDetailPage() {
           description: "La présence des étudiants a été enregistrée avec succès.",
           position: 'top-center',
         });
-        await terminateSession(sessionId, "COMPLETED");
+        // await terminateSession(sessionId, "COMPLETED");
+        setIsAttendanceSaved(true);
       } else {
         showToast({
           variant: "error-solid",
@@ -206,6 +230,8 @@ export default function SessionDetailPage() {
         description: "Session de cours terminée avec succès.",
         position: 'top-center',
       });
+      // 
+      await getTeacherSessions();
     } else {
       showToast({
         variant: "error-solid",
@@ -239,6 +265,8 @@ export default function SessionDetailPage() {
   const attendanceRate = totalCount > 0 ? Math.round((presentCount / totalCount) * 100) : 0;
   const hasStudents = studentList.length > 0;
 
+  // 
+  const isSessionClosed = teacherSessions?.status_code === "TERMINATED";
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       {/* Header */}
@@ -261,7 +289,7 @@ export default function SessionDetailPage() {
                       {teacherSessions.session_title}
                     </h1>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-sm text-gray-600">{teacherSessions.session_code}</span>
+                      {/* <span className="text-sm text-gray-600">{teacherSessions.session_code}</span> */}
                       <Badge className={getStatusColor(teacherSessions.status_code)}>
                         {teacherSessions.status_code}
                       </Badge>
@@ -272,7 +300,9 @@ export default function SessionDetailPage() {
               <div>
                 <Button
                   onClick={handleTerminateSession}
-                  disabled={isTerminatingSession || teacherSessions?.status_code === "TERMINATED"}
+                  // disabled={isTerminatingSession || teacherSessions?.status_code === "TERMINATED"}
+                  // size="sm"
+                  disabled={isTerminatingSession || isSessionClosed || !isAttendanceSaved}
                   size="sm"
                   className="bg-blue-600 hover:bg-blue-700 text-white"
                 >
@@ -309,19 +339,19 @@ export default function SessionDetailPage() {
               <CardContent className="space-y-4">
                 {teacherSessions && (
                   <>
-                    <div className="flex items-start gap-3">
+                    {/* <div className="flex items-start gap-3">
                       <Hash className="h-4 w-4 text-gray-500 mt-0.5" />
                       <div>
                         <p className="text-sm font-medium text-gray-900">Code Session</p>
                         <p className="text-sm text-gray-600 font-mono">{teacherSessions.session_code}</p>
                       </div>
-                    </div>
+                    </div> */}
                     
                     <div className="flex items-start gap-3">
                       <BookOpen className="h-4 w-4 text-gray-500 mt-0.5" />
                       <div>
                         <p className="text-sm font-medium text-gray-900">Unité d'enseignement</p>
-                        <p className="text-sm text-gray-600 font-mono">{teacherSessions.course_unit_code}</p>
+                        <p className="text-sm text-gray-600 font-mono">{courseUnitTitle}</p>
                       </div>
                     </div>
 
@@ -339,7 +369,7 @@ export default function SessionDetailPage() {
                       <Building className="h-4 w-4 text-gray-500 mt-0.5" />
                       <div>
                         <p className="text-sm font-medium text-gray-900">Ressource</p>
-                        <p className="text-sm text-gray-600 font-mono">{teacherSessions.resource_code}</p>
+                        <p className="text-sm text-gray-600 font-mono">{teacherSessions.resource_name || teacherSessions.resource_code}</p>
                       </div>
                     </div>
 
@@ -347,7 +377,8 @@ export default function SessionDetailPage() {
                       <User className="h-4 w-4 text-gray-500 mt-0.5" />
                       <div>
                         <p className="text-sm font-medium text-gray-900">Enseignant</p>
-                        <p className="text-sm text-gray-600 font-mono">{teacherSessions.teacher_user_code}</p>
+                        <p className="text-sm text-gray-600 font-mono">{teacherSessions.teacher_first_name} {teacherSessions.teacher_last_name?.toUpperCase()}
+                        </p>
                       </div>
                     </div>
 
@@ -426,7 +457,9 @@ export default function SessionDetailPage() {
                       </Button>
                       <Button
                         onClick={handleSaveAttendance}
-                        disabled={isSaving || teacherSessions?.status_code === "TERMINATED"}
+                        // disabled={isSaving || teacherSessions?.status_code === "TERMINATED"}
+                        // size="sm"
+                        disabled={isSaving || isSessionClosed || isAttendanceSaved}
                         size="sm"
                         className="bg-blue-600 hover:bg-blue-700 text-white"
                       >

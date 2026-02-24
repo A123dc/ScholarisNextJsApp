@@ -259,12 +259,6 @@ const navItems: NavItem[] = [
     authorizedRoles: ["TEACHER"],
   },
   {
-    icon: <Briefcase className="w-5 h-5" />,
-    name: "Mes Encadrements", // Or "Gestion des stages" 
-    path: "/dashboard/teacher/internship",
-    authorizedRoles: ["TEACHER"],
-  },
-  {
     icon: <Award className="w-5 h-5" />,
     name: "Gestion des notes",
     path: "/dashboard/admin/grade-management",
