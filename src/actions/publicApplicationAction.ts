@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use server'
 
 import axios from "axios";
@@ -22,7 +23,6 @@ export async function CreateJobApplication(formData: FormData) {
             if (file) {
                 // Sanitize email for the path
                 const identifier = applicationData.applicant_email.replace(/[^a-zA-Z0-9]/g, "_");
-                const extension = file.name.split('.').pop();
 
                 const safeFileName = file.name.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9._-]/g, '');
                 

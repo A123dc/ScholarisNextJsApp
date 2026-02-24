@@ -139,7 +139,7 @@ export default function CoursePlanningTab() {
         <ContentLayout
           title="Calendrier de plannification"
         >
-          <div className="text-gray-700 bg-white p-4 sm:p-6 rounded-lg shadow">
+          <div className="text-gray-700 bg-white p-2 sm:p-4 rounded-lg shadow">
             <div>
               <div className="flex flex-col mb-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -9,7 +9,6 @@ import {
   Mail, MapPin, CheckCircle2, UserCog, Phone,
   Trash2,
   Plus,
-  UserCheck
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -25,7 +24,7 @@ interface InternshipAreasTableViewProps {
   sites: IGetInternshipAreas[];
   onEdit: (site: IGetInternshipAreas) => void;
   onView: (site: IGetInternshipAreas) => void;
-  onDelete: (id: string) => Promise<void>;
+  onDelete: (site: IGetInternshipAreas) => void;
   onAddContact: (site: IGetInternshipAreas) => void;
   onAddExistingContact: (site: IGetInternshipAreas) => void;
   isLoading?: boolean;
@@ -36,7 +35,6 @@ export function InternshipAreasTableView({
   onEdit,
   onDelete,
   onAddContact,
-  onAddExistingContact,
   isLoading = false,
 }: InternshipAreasTableViewProps) {
   const router = useRouter();
@@ -46,7 +44,7 @@ export function InternshipAreasTableView({
   };
 
   const handleDeleteClick = (site: IGetInternshipAreas) => {
-    onDelete(site.location.location_code);
+    onDelete(site);
   };
 
   const tableColumns: TableColumn<IGetInternshipAreas>[] = [
@@ -55,12 +53,12 @@ export function InternshipAreasTableView({
       label: "Terrain de Stage",
       priority: "high",
       render: (_, row: IGetInternshipAreas) => (
-        <div className="flex flex-col gap-1 py-1">
-          <div className="font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-1">
+        <div className="flex flex-col gap-0">
+          <div className="font-medium text-sm text-gray-900 dark:text-gray-100 flex items-center gap-1">
             <Building2 className="w-3.5 h-3.5" />
             {row.location.location_name}
           </div>
-          <div className="text-sm flex items-center gap-1 text-muted-foreground">
+          <div className="text-xs flex items-center gap-1 text-muted-foreground">
             <MapPin className="w-3 h-3" />
             {row.location.address}
           </div>
@@ -80,13 +78,13 @@ export function InternshipAreasTableView({
               : "Non assigné"}
           </div>
           {row.primary_person?.email && (
-            <div className="text-sm text-muted-foreground flex items-center gap-1">
+            <div className="text-xs text-muted-foreground flex items-center gap-1">
               <Mail className="w-3 h-3" />
               {row.primary_person.email}
             </div>
           )}
           {row.primary_person?.phone_number && (
-            <div className="text-sm flex items-center gap-1 text-muted-foreground">
+            <div className="text-xs flex items-center gap-1 text-muted-foreground">
               <Phone className="w-3 h-3" /> {row.primary_person.phone_number}
             </div>
           )}
@@ -103,7 +101,7 @@ export function InternshipAreasTableView({
             variant={"info"}
             value="SUCCESS"
             label={`${row.location.default_capacity} Étudiants`}
-            size="sm"
+            size="xs"
           />
         </div>
       ),
@@ -116,7 +114,7 @@ export function InternshipAreasTableView({
         const activeState = Number(row.location.is_active);
         return (
           <Badge
-            size="sm"
+            size="xs"
             variant={activeState === 1 ? "success" : "warning"}
             label={activeState === 1 ? "Actif" : "Inactif"}
             icon={activeState === 1 ? CheckCircle2 : null}
@@ -149,9 +147,6 @@ export function InternshipAreasTableView({
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onAddContact(row)}>
               <Plus className="mr-2 h-4 w-4" /> Ajouter un contact
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onAddExistingContact(row)}>
-              <UserCheck className="mr-2 h-4 w-4" /> Ajouter contact Existant
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem

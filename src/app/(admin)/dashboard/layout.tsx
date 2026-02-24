@@ -55,8 +55,8 @@ export default function AdminLayout({
           <AppHeader />
 
           {/* Contenu avec marge dynamique */}
-          <main className={`transition-all duration-300 ease-in-out pt-20 ${mainContentMargin}`}>
-            <div className="mx-auto pt-2">
+          <main className={`transition-all duration-300 ease-in-out pt-20 min-w-0 overflow-x-hidden ${mainContentMargin}`}>
+            <div className="mx-auto pt-2 min-w-0">
               {children}
             </div>
           </main>

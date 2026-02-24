@@ -271,9 +271,10 @@ const EnrollmentRequests = ({
           paginate={15}
           filters={[
             {
-              key: 'cirriculum.curriculum_code',
-              values: curriculumFilterOptions
-            }
+              key: "cirriculum.curriculum_code",
+              label: "Curriculum",
+              values: curriculumFilterOptions,
+            },
           ]}
         />
       </ContentLayout>

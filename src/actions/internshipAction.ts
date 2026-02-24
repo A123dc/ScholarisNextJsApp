@@ -3,7 +3,7 @@
 import { verifySession } from "@/lib/session";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
-import { IAddContactPayload, IAddExistingContact, ICreateInternshipAreas, ILinkExistingPersonRequest, IUpdateInternshipAreas, IUpdatePrimaryPersonRequest } from "@/types/internshipAreaType";
+import { IAddContactPayload, IAddExistingContact, ICreateInternshipAreas, ICreateInternshipType, ILinkExistingPersonRequest, IUpdateInternshipAreas, IUpdatePrimaryPersonRequest } from "@/types/internshipAreaType";
 import { IParamPaginationInternship } from "@/types/requestType";
 
 export async function updateInternshipSites(areas: IUpdateInternshipAreas, id: string) {
@@ -327,5 +327,95 @@ export async function getInternshipFormList(params: IParamPaginationInternship) 
   } catch (error: unknown) {
     console.error('-->getFeedbackForms.error', error);
     return actionErrorHandler(error);
+  }
+}
+
+/* INTERNSHIP TYPES */
+export async function createInternshipType(internshipData: ICreateInternshipType) {
+  try {
+      const session = await verifySession();
+      const token = session.accessToken;
+
+      const response = await axios.post(
+          `${process.env.CURRICULUM_WORKER_ENDPOINT}/api/utilities/internship-types`,
+          internshipData,
+          {
+              headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+              },
+          }
+      );
+
+      console.log("--> createInternshipType.result.id", response.data?.id);
+
+      return {
+          code: "success",
+          error: null,
+          data: response.data, 
+      };
+  } catch (error: unknown) {
+      console.log("--> createInternshipType.error");
+      const errResult = actionErrorHandler(error);
+      return errResult
+  }
+}
+
+export async function getInternshipTypeList() {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+    const response = await axios.get(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/utilities/internship-types`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return {
+      code: 'success',
+      error: null,
+      data: response.data
+    }
+  } catch (error: unknown) {
+    console.log("--> getInternshipTypeList.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+export async function updateInternshipType(title: string, type_code: string) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+    const response = await axios.put(
+      `${process.env.CURRICULUM_WORKER_ENDPOINT}/api/utilities/internship-types/${type_code}`,
+      { title },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("--> updateInternshipType.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+export async function deleteInternshipType(type_code: string) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+    const response = await axios.delete(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/utilities/internship-types/${type_code}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return {
+      code: 'success',
+      error: null,
+      data: response.data
+    }
+  } catch (error: unknown) {
+    console.log("--> deleteInternshipType.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
   }
 }

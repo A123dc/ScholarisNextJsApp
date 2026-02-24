@@ -21,6 +21,7 @@ import { addExistingInternshipContact, addInternshipContact } from "@/actions/in
 import { DialogAddContactModal } from "@/components/features/areas/modals/DialogAddContactModal";
 import { DialogAddExistingContactModal } from "@/components/features/areas/modals/DialogAddExistingContactModal";
 import { DialogUpdateInternshipAreasModal } from "@/components/features/areas/modals/DialogUpdateInternshipAreasModal";
+import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 
 export default function InternshipSitesManagement() {
   const { sites, setSites, isLoading, refresh, refreshSilent } = useInternshipAreasData();
@@ -36,6 +37,9 @@ export default function InternshipSitesManagement() {
   const [isAddContactModalOpen, setIsAddContactModalOpen] = useState(false);
   const [isAddExistingContactModalOpen, setIsAddExistingContactModalOpen] = useState(false);
   const [selectedPerson, setSelectedPerson] = useState<{person_code: string, name: string} | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [siteToDelete, setSiteToDelete] = useState<IGetInternshipAreas | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Stats Logic (Nested properties)
   const stats = useMemo(() => {
@@ -82,14 +86,14 @@ export default function InternshipSitesManagement() {
     setIsUpdating(true);
     try {
       const result = await updateInternshipSites(data, id);
-  if (result.code === "success") {
+      if (result.code === "success") {
         showToast({ variant: "success-solid", message: 'Mis à jour', description: 'Le terrain a été modifié.', position: 'top-center' });
         // Refresh silencieux sans afficher le loading
         await refreshSilent();
         setIsUpdating(false);
         return true;
       } else {
-    showToast({
+        showToast({
           variant: "error-solid", 
           message: 'Erreur', 
           description: result.error || 'Impossible de mettre à jour le terrain.', 
@@ -114,7 +118,11 @@ export default function InternshipSitesManagement() {
     const result = await deleteInternshipSie(id);
     if (result.code === 'success') {
       showToast({ variant: "success-solid", message: 'Supprimé', description: "Terrain supprimé.", position: 'top-center' });
-      refresh();
+      await refresh();
+      setDeleteDialogOpen(false);
+      setSiteToDelete(null);
+    } else {
+      showToast({ variant: "error-solid", message: 'Erreur', description: result.error || "Impossible de supprimer le terrain.", position: 'top-center' });
     }
   };
 
@@ -155,7 +163,7 @@ export default function InternshipSitesManagement() {
         return (
     <>
       <PageHeader title="Gestion des Terrains" description="Suivi des sites de stage" Icon={Building2}>
-        <Button size="lg" className="gap-2 w-full sm:w-auto" variant="info" onClick={() => setCreateDialog(true)}>
+        <Button variant="info" onClick={() => setCreateDialog(true)}>
           <Plus className="h-5 w-5" /> Nouveau terrain
               </Button>
       </PageHeader>
@@ -172,7 +180,6 @@ export default function InternshipSitesManagement() {
         <ContentLayout
           title="Terrains de Stage"
           description="Gérez et visualisez tous les terrains de stage"
-          icon={<Building2 className="h-6 w-6 text-gray-600" />}
           actions={
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-2 border rounded-lg p-1 bg-white">
@@ -214,7 +221,10 @@ export default function InternshipSitesManagement() {
                 setIsUpdateModalOpen(true);
               }}
               onView={(site) => console.log("Viewing site:", site)}
-              onDelete={handleDeleteInternshipArea}
+              onDelete={(site) => {
+                setSiteToDelete(site);
+                setDeleteDialogOpen(true);
+              }}
               onAddContact={(site) => {
                 setSelectedSite(site);
                 setIsAddContactModalOpen(true);
@@ -281,6 +291,34 @@ export default function InternshipSitesManagement() {
           locationName={selectedSite?.location.location_name || ""}
           personCode={selectedPerson?.person_code || ""}
           onSave={handleAddExistingContactSave}
+        />
+
+        <ConfirmActionDialog
+          open={deleteDialogOpen}
+          onOpenChange={(open) => {
+            if (!isDeleting) {
+              setDeleteDialogOpen(open);
+              if (!open) setSiteToDelete(null);
+            }
+          }}
+          onConfirm={async () => {
+            if (siteToDelete) {
+              setIsDeleting(true);
+              await handleDeleteInternshipArea(siteToDelete.location.location_code);
+              setIsDeleting(false);
+            }
+          }}
+          title="Supprimer le terrain de stage"
+          description={
+            siteToDelete
+              ? `Êtes-vous sûr de vouloir supprimer "${siteToDelete.location.location_name}" ? Cette action est irréversible.`
+              : ""
+          }
+          confirmLabel="Supprimer"
+          cancelLabel="Annuler"
+          variant="danger"
+          loading={isDeleting}
+          loadingText="Suppression..."
         />
       </div>
     </>

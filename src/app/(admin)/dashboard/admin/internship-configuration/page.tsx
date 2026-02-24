@@ -1,15 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -18,34 +10,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
 import {
   Settings,
-  Plus,
-  Edit,
-  Copy,
   Trash2,
-  MoreHorizontal,
   FileText,
   Star,
   Hash,
@@ -53,41 +25,26 @@ import {
   CheckSquare,
   Type,
   Eye,
-  Save,
-  X,
   AlertCircle,
   BookOpen,
-  Calendar,
-  Target,
-  Award,
-  Zap,
-  Users,
   ClipboardList,
 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { showToast } from "@/components/ui/showToast";
 import { cn } from "@/lib/utils";
 import { InternshipFormsTabContent } from "@/components/features/internship-configuration/InternshipFormsTabContent";
+import { InternshipTypeTab } from "@/components/features/internship-configuration/InternshipTypeTab";
 import PageHeader from "@/layout/PageHeader";
 import { StatCard } from "@/components/cards/StatCard";
 import { DialogCreateIntenshipForm } from "@/components/features/internship-configuration/modal/DialogCreateInternshipForm";
-import { getInternshipFormList } from "@/actions/internshipAction";
-import { IGetFeedbackForm, IAddQuestionsToForm } from "@/types/feedbackTypes";
+import { getInternshipFormList, getInternshipTypeList } from "@/actions/internshipAction";
+import type { IGetInternshipEvaluationForm, IGetInternshipType } from "@/types/internshipAreaType";
+import { IAddQuestionsToForm } from "@/types/feedbackTypes";
 import { createFeedbackForm } from "@/actions/feedbackAction";
 
 // ============================================================================
 // TYPES
 // ============================================================================
-
-interface InternshipType {
-  id: string;
-  name: string;
-  levels: string[];
-  duration: number;
-  objectives: string;
-  skills: string[];
-  associatedCourse: string;
-}
 
 interface FormComponent {
   id: string;
@@ -99,80 +56,6 @@ interface FormComponent {
   minValue?: number;
   maxValue?: number;
 }
-
-interface EvaluationForm {
-  id: string;
-  name: string;
-  description?: string;
-  internshipTypeId: string;
-  internshipTypeName: string;
-  isDefault?: boolean;
-  components: FormComponent[];
-  createdAt: string;
-}
-
-// ============================================================================
-// MOCK DATA
-// ============================================================================
-
-const INTERNSHIP_TYPES: InternshipType[] = [
-  {
-    id: "1",
-    name: "Stage de Cardiologie",
-    levels: ["Année 3", "Année 4"],
-    duration: 8,
-    objectives:
-      "Acquérir les compétences fondamentales en cardiologie clinique et interventionnelle. Développer une expertise dans le diagnostic et la prise en charge des pathologies cardiovasculaires.",
-    skills: [
-      "Diagnostic cardiovasculaire",
-      "Interprétation ECG",
-      "Échographie cardiaque",
-      "Cathétérisme",
-      "Réanimation cardiaque",
-    ],
-    associatedCourse: "UE-CARD-301",
-  },
-  {
-    id: "2",
-    name: "Stage de Pédiatrie",
-    levels: ["Année 2", "Année 3"],
-    duration: 6,
-    objectives:
-      "Développer les compétences en soins pédiatriques généraux et spécialisés. Maîtriser les spécificités de la prise en charge de l'enfant.",
-    skills: [
-      "Examen clinique pédiatrique",
-      "Vaccination",
-      "Prise en charge néonatale",
-      "Communication enfant/parent",
-    ],
-    associatedCourse: "UE-PED-201",
-  },
-  {
-    id: "3",
-    name: "Stage de Chirurgie Générale",
-    levels: ["Année 3", "Année 4"],
-    duration: 10,
-    objectives:
-      "Maîtriser les techniques chirurgicales de base et développer les compétences en assistance opératoire.",
-    skills: [
-      "Techniques de suture",
-      "Asepsie chirurgicale",
-      "Assistance opératoire",
-      "Gestion post-opératoire",
-    ],
-    associatedCourse: "UE-CHIR-301",
-  },
-];
-
-const LEVELS = ["Année 1", "Année 2", "Année 3", "Année 4"];
-const COURSES = [
-  { id: "UE-CARD-301", name: "Cardiologie Clinique" },
-  { id: "UE-PED-201", name: "Pédiatrie Générale" },
-  { id: "UE-CHIR-301", name: "Chirurgie Générale" },
-  { id: "UE-MED-201", name: "Médecine Interne" },
-  { id: "UE-GYNE-301", name: "Gynécologie-Obstétrique" },
-  { id: "UE-URG-201", name: "Médecine d'Urgence" },
-];
 
 const COMPONENT_TYPES = [
   {
@@ -217,47 +100,54 @@ const COMPONENT_TYPES = [
 // ============================================================================
 
 export default function InternshipConfiguration() {
-  // États Tab 1
-  const [internshipTypes, setInternshipTypes] =
-    useState<InternshipType[]>(INTERNSHIP_TYPES);
-  const [typeDialog, setTypeDialog] = useState(false);
-  const [editingType, setEditingType] = useState<InternshipType | null>(null);
-  const [deleteTypeDialog, setDeleteTypeDialog] = useState(false);
-  const [typeToDelete, setTypeToDelete] = useState<InternshipType | null>(null);
+  // États Tab 1 (types de stages)
+  const [internshipTypes, setInternshipTypes] = useState<IGetInternshipType[]>([]);
+  const [loadingTypes, setLoadingTypes] = useState(true);
 
   // États Tab 2
   const [evaluationForms, setEvaluationForms] =
-    useState<EvaluationForm[]>([]);
+    useState<IGetInternshipEvaluationForm[]>([]);
   const [formsLoading, setFormsLoading] = useState(true);
   const [formDialogOpen, setFormDialogOpen] = useState(false);
-  const [editingForm, setEditingForm] = useState<EvaluationForm | null>(null);
+  const [editingForm, setEditingForm] = useState<IGetInternshipEvaluationForm | null>(null);
   const [previewDialog, setPreviewDialog] = useState(false);
-  const [previewForm, setPreviewForm] = useState<EvaluationForm | null>(null);
+  const [previewForm, setPreviewForm] = useState<IGetInternshipEvaluationForm | null>(null);
   const [deleteFormDialog, setDeleteFormDialog] = useState(false);
-  const [formToDelete, setFormToDelete] = useState<EvaluationForm | null>(null);
-
-  // États formulaire type
-  const [typeForm, setTypeForm] = useState({
-    name: "",
-    levels: [] as string[],
-    duration: 6,
-    objectives: "",
-    skills: [] as string[],
-    associatedCourse: "",
-  });
-  const [skillInput, setSkillInput] = useState("");
-
+  const [formToDelete, setFormToDelete] = useState<IGetInternshipEvaluationForm | null>(null);
 
   // Stats
   const stats = {
     totalTypes: internshipTypes.length,
     totalForms: evaluationForms.length,
-    avgDuration: Math.round(
-      internshipTypes.reduce((acc, t) => acc + t.duration, 0) /
-        internshipTypes.length || 0
-    ),
-    totalLevels: new Set(internshipTypes.flatMap((t) => t.levels)).size,
+    avgDuration: 0,
+    totalLevels: 0,
   };
+
+  // ============================================================================
+  // LOAD INTERNSHIP TYPES FROM API
+  // ============================================================================
+
+  const loadInternshipTypes = useCallback(async () => {
+    setLoadingTypes(true);
+    const result = await getInternshipTypeList();
+    setLoadingTypes(false);
+    if (result.code === "success" && result.data != null) {
+      const raw = (result.data as { body?: IGetInternshipType[] }).body ?? result.data;
+      const list = Array.isArray(raw) ? raw : (raw as { data?: IGetInternshipType[] })?.data ?? [];
+      setInternshipTypes(list);
+    } else if (result.code !== "success") {
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: result.error ?? "Impossible de charger les types de stage",
+        position: "top-center",
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    loadInternshipTypes();
+  }, [loadInternshipTypes]);
 
   // ============================================================================
   // LOAD FORMS FROM API
@@ -270,35 +160,26 @@ export default function InternshipConfiguration() {
         search_term: "",
         offset: 0,
         limit: 100,
-        target_level_codes: "INTERNSHIP,INTERNSHIPS",
+        target_level_codes: "INTERNSHIPS",
         include_total: true,
       });
+      console.log("-->result", result)
 
       if (result.code === "success" && result.data) {
         // Map API response to EvaluationForm format
         // Handle both possible response structures: body.forms or direct array
-        const apiForms: IGetFeedbackForm[] = 
+        const apiForms: IGetInternshipEvaluationForm[] = 
           result.data.body?.forms || 
           result.data.body || 
           result.data?.forms || 
           [];
         
         // Filter for internship forms and map to EvaluationForm
-        const mappedForms: EvaluationForm[] = apiForms
+        const mappedForms: IGetInternshipEvaluationForm[] = apiForms
           .filter((form) => 
             form.target_level_code === "INTERNSHIP" || 
             form.target_level_code === "INTERNSHIPS"
-          )
-          .map((form) => ({
-            id: form.form_code,
-            name: form.title,
-            description: form.description || "",
-            internshipTypeId: "", // No longer used
-            internshipTypeName: "", // No longer used
-            isDefault: form.is_default || false,
-            components: [], // Questions will be loaded separately if needed
-            createdAt: form.created_at,
-          }));
+          );
 
         setEvaluationForms(mappedForms);
       } else {
@@ -328,125 +209,10 @@ export default function InternshipConfiguration() {
   }, [loadEvaluationForms]);
 
   // ============================================================================
-  // HANDLERS TAB 1
-  // ============================================================================
-
-  const handleOpenTypeDialog = (type?: InternshipType) => {
-    if (type) {
-      setEditingType(type);
-      setTypeForm({
-        name: type.name,
-        levels: type.levels,
-        duration: type.duration,
-        objectives: type.objectives,
-        skills: type.skills,
-        associatedCourse: type.associatedCourse,
-      });
-    } else {
-      setEditingType(null);
-      setTypeForm({
-        name: "",
-        levels: [],
-        duration: 6,
-        objectives: "",
-        skills: [],
-        associatedCourse: "",
-      });
-    }
-    setTypeDialog(true);
-  };
-
-  const handleSaveType = () => {
-    if (!typeForm.name || typeForm.levels.length === 0) {
-      showToast({
-        variant: "error",
-        message: "Champs manquants",
-        description: "Veuillez remplir tous les champs obligatoires",
-        position: "top-center",
-      });
-      return;
-    }
-
-    if (editingType) {
-      setInternshipTypes((prev) =>
-        prev.map((t) =>
-          t.id === editingType.id ? { ...t, ...typeForm } : t
-        )
-      );
-      showToast({
-        variant: "success-solid",
-        message: "Type modifié",
-        description: `${typeForm.name} a été mis à jour avec succès`,
-        position: "top-center",
-      });
-    } else {
-      const newType: InternshipType = {
-        id: String(Date.now()),
-        ...typeForm,
-      };
-      setInternshipTypes([...internshipTypes, newType]);
-      showToast({
-        variant: "success-solid",
-        message: "Type créé",
-        description: `${typeForm.name} a été créé avec succès`,
-        position: "top-center",
-      });
-    }
-
-    setTypeDialog(false);
-    setEditingType(null);
-  };
-
-  const handleAddSkill = () => {
-    if (skillInput.trim()) {
-      setTypeForm({
-        ...typeForm,
-        skills: [...typeForm.skills, skillInput.trim()],
-      });
-      setSkillInput("");
-    }
-  };
-
-  const handleRemoveSkill = (skill: string) => {
-    setTypeForm({
-      ...typeForm,
-      skills: typeForm.skills.filter((s) => s !== skill),
-    });
-  };
-
-  const handleDuplicateType = (type: InternshipType) => {
-    const duplicate: InternshipType = {
-      ...type,
-      id: String(Date.now()),
-      name: `${type.name} (Copie)`,
-    };
-    setInternshipTypes([...internshipTypes, duplicate]);
-    showToast({
-      variant: "success",
-      message: "Type dupliqué",
-      description: `${type.name} a été dupliqué avec succès`,
-      position: "top-center",
-    });
-  };
-
-  const handleDeleteType = () => {
-    if (!typeToDelete) return;
-    setInternshipTypes((prev) => prev.filter((t) => t.id !== typeToDelete.id));
-    showToast({
-      variant: "error",
-      message: "Type supprimé",
-      description: `${typeToDelete.name} a été supprimé`,
-      position: "top-center",
-    });
-    setDeleteTypeDialog(false);
-    setTypeToDelete(null);
-  };
-
-  // ============================================================================
   // HANDLERS TAB 2
   // ============================================================================
 
-  const handleOpenFormBuilder = (form?: EvaluationForm) => {
+  const handleOpenFormBuilder = (form?: IGetInternshipEvaluationForm) => {
     setEditingForm(form || null);
     setFormDialogOpen(true);
   };
@@ -462,15 +228,12 @@ export default function InternshipConfiguration() {
       // TODO: Implémenter la mise à jour du formulaire
       setEvaluationForms((prev) =>
         prev.map((f) =>
-          f.id === editingForm.id
+          f.form_code === editingForm.form_code
             ? {
                 ...f,
-                name,
+                title: name,
                 description,
-                internshipTypeId: f.internshipTypeId, // Keep existing value
-                internshipTypeName: f.internshipTypeName, // Keep existing value
-                isDefault,
-                components,
+                is_default: isDefault ? 1 : 0,
               }
             : f
         )
@@ -561,12 +324,12 @@ export default function InternshipConfiguration() {
     }
   };
 
-  const handlePreviewForm = (form: EvaluationForm) => {
+  const handlePreviewForm = (form: IGetInternshipEvaluationForm) => {
     setPreviewForm(form);
     setPreviewDialog(true);
   };
 
-  const handleDeleteForm = (form: EvaluationForm) => {
+  const handleDeleteForm = (form: IGetInternshipEvaluationForm) => {
     setFormToDelete(form);
     setDeleteFormDialog(true);
   };
@@ -574,11 +337,11 @@ export default function InternshipConfiguration() {
   const handleConfirmDeleteForm = async () => {
     if (!formToDelete) return;
     // TODO: Call API to delete form
-    setEvaluationForms((prev) => prev.filter((f) => f.id !== formToDelete.id));
+    setEvaluationForms((prev) => prev.filter((f) => f.form_code !== formToDelete.form_code));
     showToast({
       variant: "error",
       message: "Formulaire supprimé",
-      description: `${formToDelete.name} a été supprimé`,
+      description: `${formToDelete.title} a été supprimé`,
       position: "top-center",
     });
     setDeleteFormDialog(false);
@@ -587,136 +350,21 @@ export default function InternshipConfiguration() {
     await loadEvaluationForms();
   };
 
-  const handleDuplicateForm = (form: EvaluationForm) => {
-    const duplicate: EvaluationForm = {
+  const handleDuplicateForm = (form: IGetInternshipEvaluationForm) => {
+    const duplicate: IGetInternshipEvaluationForm = {
       ...form,
-      id: String(Date.now()),
-      name: `${form.name} (Copie)`,
-      createdAt: new Date().toISOString(),
+      form_code: String(Date.now()),
+      title: `${form.title} (Copie)`,
+      created_at: new Date().toISOString(),
     };
     setEvaluationForms([...evaluationForms, duplicate]);
     showToast({
       variant: "success",
       message: "Formulaire dupliqué",
-      description: `${form.name} a été dupliqué avec succès`,
+      description: `${form.title} a été dupliqué avec succès`,
       position: "top-center",
     });
   };
-
-  // ============================================================================
-  // COLONNES TABLEAU
-  // ============================================================================
-
-  const typeColumns: TableColumn<InternshipType>[] = [
-    {
-      key: "name",
-      label: "Nom du Stage",
-      priority: "high",
-      render: (value) => (
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center flex-shrink-0">
-            <BookOpen className="w-5 h-5 text-white" />
-          </div>
-          <span className="font-semibold text-gray-900 dark:text-gray-100">
-            {value}
-          </span>
-        </div>
-      ),
-    },
-    {
-      key: "levels",
-      label: "Niveaux",
-      priority: "high",
-      render: (_, row) => (
-        <div className="flex flex-wrap gap-1">
-          {row.levels.map((level) => (
-            <Badge
-              key={level}
-              className="bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 font-medium"
-            >
-              {level}
-            </Badge>
-          ))}
-        </div>
-      ),
-    },
-    {
-      key: "duration",
-      label: "Durée",
-      priority: "medium",
-      render: (value) => (
-        <div className="flex items-center gap-2 text-gray-900 dark:text-gray-100">
-          <Calendar className="w-4 h-4 text-indigo-500" />
-          <span className="font-semibold">{value}</span>
-          <span className="text-sm text-gray-500">
-            semaine{value > 1 ? "s" : ""}
-          </span>
-        </div>
-      ),
-    },
-    {
-      key: "skills",
-      label: "Compétences",
-      priority: "low",
-      render: (_, row) => (
-        <div className="flex items-center gap-2">
-          <Target className="w-4 h-4 text-purple-500" />
-          <span className="text-sm text-gray-600 dark:text-gray-400">
-            {row.skills.length} compétence{row.skills.length > 1 ? "s" : ""}
-          </span>
-        </div>
-      ),
-    },
-    {
-      key: "associatedCourse",
-      label: "UE associée",
-      priority: "medium",
-      render: (value) => (
-        <Badge className="bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 font-medium">
-          <Award className="w-3 h-3 mr-1" />
-          {value}
-        </Badge>
-      ),
-    },
-    {
-      key: "actions",
-      label: "Actions",
-      priority: "high",
-      render: (_, row) => (
-        <div onClick={(e) => e.stopPropagation()}>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Actions</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => handleOpenTypeDialog(row)}>
-                <Edit className="mr-2 h-4 w-4" />
-                Éditer
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleDuplicateType(row)}>
-                <Copy className="mr-2 h-4 w-4" />
-                Dupliquer
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => {
-                  setTypeToDelete(row);
-                  setDeleteTypeDialog(true);
-                }}
-                className="text-red-600"
-              >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Supprimer
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      ),
-    },
-  ];
 
   // ============================================================================
   // RENDER
@@ -732,7 +380,7 @@ export default function InternshipConfiguration() {
       
       <div className="p-2 md:p-4 gap-0">
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
+        <div className="grid grid-cols-2 gap-4 mb-3">
           <StatCard
             title="Types de Stages"
             value={stats.totalTypes}
@@ -747,32 +395,11 @@ export default function InternshipConfiguration() {
             variant="purple"
             compact
           />
-          <StatCard
-            title="Durée Moyenne"
-            value={`${stats.avgDuration} sem.`}
-            icon={Calendar}
-            variant="info"
-            compact
-          />
-          <StatCard
-            title="Niveaux Couverts"
-            value={stats.totalLevels}
-            icon={Users}
-            variant="success"
-            compact
-          />
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="types" className="w-full gap-3">
+        <Tabs defaultValue="forms" className="w-full gap-3">
           <TabsList className="bg-white rounded-xl border border-slate-200 p-1 shadow-sm h-auto w-full grid grid-cols-2 gap-1">
-            <TabsTrigger value="types" className="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 flex items-center justify-center">
-              <BookOpen className="w-4 h-4" />
-              Types de Stages
-              <Badge className="ml-2 bg-blue-100 text-blue-700 border-blue-200">
-                {stats.totalTypes}
-              </Badge>
-            </TabsTrigger>
             <TabsTrigger value="forms" className="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 flex items-center justify-center">
               <FileText className="w-4 h-4" />
               Fiches d&apos;Évaluation
@@ -780,43 +407,22 @@ export default function InternshipConfiguration() {
                 {stats.totalForms}
               </Badge>
             </TabsTrigger>
+            <TabsTrigger value="types" className="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 flex items-center justify-center">
+              <BookOpen className="w-4 h-4" />
+              Types de Stages
+              <Badge className="ml-2 bg-blue-100 text-blue-700 border-blue-200">
+                {stats.totalTypes}
+              </Badge>
+            </TabsTrigger>
           </TabsList>
 
           {/* TAB 1: Types de Stages */}
           <TabsContent value="types" className="space-y-3">
-            <div className="flex justify-end">
-              <Button
-                onClick={() => handleOpenTypeDialog()}
-                size="lg"
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all"
-              >
-                <Plus className="w-5 h-5 mr-2" />
-                Nouveau type de stage
-              </Button>
-            </div>
-
-            <Card className="shadow-xl border-gray-200 dark:border-gray-700">
-              <CardHeader className="border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-blue-50/30 dark:from-gray-900 dark:to-blue-900/10">
-                <CardTitle className="flex items-center gap-2 text-xl">
-                  <BookOpen className="w-6 h-6 text-blue-600" />
-                  Types de Stages Configurés
-                </CardTitle>
-                <CardDescription className="text-base">
-                  {internshipTypes.length} type(s) de stage disponible(s) pour
-                  l&apos;affectation
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-0">
-                <ResponsiveTable
-                  columns={typeColumns}
-                  data={internshipTypes}
-                  searchKey={["name", "objectives"]}
-                  paginate={10}
-                  locale="fr"
-                  keyField="id"
-                />
-              </CardContent>
-            </Card>
+            <InternshipTypeTab
+                types={internshipTypes}
+                isLoading={loadingTypes}
+                onRefresh={loadInternshipTypes}
+              />
           </TabsContent>
 
           {/* TAB 2: Fiches d'Évaluation */}
@@ -832,294 +438,6 @@ export default function InternshipConfiguration() {
             />
           </TabsContent>
         </Tabs>
-
-        {/* MODALES - Suite dans le prochain message car limite atteinte */}
-        {/* Modal: Type de Stage */}
-        <Dialog open={typeDialog} onOpenChange={setTypeDialog}>
-          <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-2xl">
-                {editingType ? (
-                  <>
-                    <Edit className="w-7 h-7 text-blue-600" />
-                    Modifier le Type de Stage
-                  </>
-                ) : (
-                  <>
-                    <Plus className="w-7 h-7 text-blue-600" />
-                    Nouveau Type de Stage
-                  </>
-                )}
-              </DialogTitle>
-              <DialogDescription className="text-base">
-                Configurez les paramètres du type de stage
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-6 py-4">
-              <Card className="border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/20">
-                <CardContent className="p-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="typeName" className="text-base font-semibold">
-                      Nom du type de stage *
-                    </Label>
-                    <Input
-                      id="typeName"
-                      placeholder="Ex: Stage de Cardiologie Clinique"
-                      value={typeForm.name}
-                      onChange={(e) =>
-                        setTypeForm({ ...typeForm, name: e.target.value })
-                      }
-                      className="h-12 text-base"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <Users className="w-5 h-5 text-blue-600" />
-                      Niveaux concernés *
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 gap-3">
-                      {LEVELS.map((level) => (
-                        <div
-                          key={level}
-                          className={cn(
-                            "flex items-center space-x-3 p-3 rounded-lg border-2 cursor-pointer transition-all",
-                            typeForm.levels.includes(level)
-                              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                              : "border-gray-200 dark:border-gray-700 hover:border-gray-300"
-                          )}
-                          onClick={() => {
-                            if (typeForm.levels.includes(level)) {
-                              setTypeForm({
-                                ...typeForm,
-                                levels: typeForm.levels.filter((l) => l !== level),
-                              });
-                            } else {
-                              setTypeForm({
-                                ...typeForm,
-                                levels: [...typeForm.levels, level],
-                              });
-                            }
-                          }}
-                        >
-                          <input
-                            type="checkbox"
-                            id={level}
-                            checked={typeForm.levels.includes(level)}
-                            onChange={() => {}}
-                            className="w-5 h-5 rounded"
-                          />
-                          <label
-                            htmlFor={level}
-                            className="text-sm font-medium cursor-pointer flex-1"
-                          >
-                            {level}
-                          </label>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <Calendar className="w-5 h-5 text-indigo-600" />
-                      Durée & UE
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="duration" className="text-sm font-semibold">
-                        Durée standard (semaines) *
-                      </Label>
-                      <Input
-                        id="duration"
-                        type="number"
-                        min="1"
-                        max="52"
-                        value={typeForm.duration}
-                        onChange={(e) =>
-                          setTypeForm({
-                            ...typeForm,
-                            duration: parseInt(e.target.value) || 6,
-                          })
-                        }
-                        className="h-11"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="course" className="text-sm font-semibold">
-                        UE associée
-                      </Label>
-                      <Select
-                        value={typeForm.associatedCourse}
-                        onValueChange={(value) =>
-                          setTypeForm({ ...typeForm, associatedCourse: value })
-                        }
-                      >
-                        <SelectTrigger id="course" className="h-11">
-                          <SelectValue placeholder="Sélectionnez une UE" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {COURSES.map((course) => (
-                            <SelectItem key={course.id} value={course.id}>
-                              <div className="flex flex-col">
-                                <span className="font-medium">{course.id}</span>
-                                <span className="text-xs text-gray-500">
-                                  {course.name}
-                                </span>
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Target className="w-5 h-5 text-purple-600" />
-                    Objectifs pédagogiques
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <Textarea
-                    id="objectives"
-                    placeholder="Décrivez les objectifs d'apprentissage de ce stage..."
-                    value={typeForm.objectives}
-                    onChange={(e) =>
-                      setTypeForm({ ...typeForm, objectives: e.target.value })
-                    }
-                    rows={5}
-                    className="resize-none"
-                  />
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Zap className="w-5 h-5 text-amber-600" />
-                    Compétences visées
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Ajouter une compétence..."
-                      value={skillInput}
-                      onChange={(e) => setSkillInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleAddSkill();
-                        }
-                      }}
-                      className="h-10"
-                    />
-                    <Button
-                      type="button"
-                      onClick={handleAddSkill}
-                      disabled={!skillInput.trim()}
-                      className="bg-amber-600 hover:bg-amber-700"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </Button>
-                  </div>
-
-                  {typeForm.skills.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {typeForm.skills.map((skill) => (
-                        <Badge
-                          key={skill}
-                          className="bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 px-3 py-1.5 text-sm font-medium"
-                        >
-                          {skill}
-                          <button
-                            onClick={() => handleRemoveSkill(skill)}
-                            className="ml-2 hover:text-amber-900"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-
-            <Separator />
-
-            <DialogFooter className="gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setTypeDialog(false)}
-                className="w-full sm:w-auto"
-                size="lg"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={handleSaveType}
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 w-full sm:w-auto"
-                size="lg"
-              >
-                <Save className="w-5 h-5 mr-2" />
-                Enregistrer le type
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        {/* Modal: Supprimer Type */}
-        <Dialog open={deleteTypeDialog} onOpenChange={setDeleteTypeDialog}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl">
-                <AlertCircle className="w-6 h-6 text-red-600" />
-                Supprimer le Type de Stage
-              </DialogTitle>
-            </DialogHeader>
-            <Alert className="border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800">
-              <AlertDescription className="text-red-800 dark:text-red-200">
-                <p className="font-semibold mb-2">Action irréversible</p>
-                Le type{" "}
-                <span className="font-bold">{typeToDelete?.name}</span> sera
-                définitivement supprimé. Cette action ne peut pas être annulée.
-              </AlertDescription>
-            </Alert>
-            <DialogFooter className="gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setDeleteTypeDialog(false)}
-                size="lg"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={handleDeleteType}
-                className="bg-red-600 hover:bg-red-700"
-                size="lg"
-              >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Supprimer définitivement
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
 
         {/* Dialog: Create/Edit Internship Form */}
         <DialogCreateIntenshipForm
@@ -1143,12 +461,12 @@ export default function InternshipConfiguration() {
                 Aperçu du Formulaire
               </DialogTitle>
               <DialogDescription className="text-base">
-                {previewForm?.name} - {previewForm?.internshipTypeName}
+                {previewForm?.title} - {previewForm?.target_level_code ?? ""}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-6 py-4">
-              {previewForm?.components.map((component) => {
+              {((previewForm as IGetInternshipEvaluationForm & { components?: FormComponent[] })?.components ?? []).map((component) => {
                 const componentType = COMPONENT_TYPES.find(
                   (t) => t.type === component.type
                 );
@@ -1264,7 +582,7 @@ export default function InternshipConfiguration() {
               <AlertDescription className="text-red-800 dark:text-red-200">
                 <p className="font-semibold mb-2">Action irréversible</p>
                 Le formulaire{" "}
-                <span className="font-bold">{formToDelete?.name}</span> sera
+                <span className="font-bold">{formToDelete?.title}</span> sera
                 définitivement supprimé. Cette action ne peut pas être annulée.
               </AlertDescription>
             </Alert>

@@ -25,7 +25,7 @@ import { showToast } from '@/components/ui/showToast';
 import { differenceInDays } from 'date-fns';
 import { PendingLeaveCard, TransformedLeaveRequest } from '@/components/features/vacancy/Cards/PendingLeaveCard';
 import { PendingLeaveCardSkeleton } from '@/components/features/vacancy/skeleton/PendingLeaveCardSkeleton';
-import GenericModal from '@/components/modal/GenericModal';
+import { DialogConfirmLeaveAction } from '@/components/features/vacancy/modal/DialogConfirmLeaveAction';
 import { useRouter } from "@bprogress/next/app"; 
 
 
@@ -34,6 +34,9 @@ const typeConfig = {
   'SICK': { label: 'Congé maladie', color: '#ef4444', bgClass: 'bg-red-50', textClass: 'text-red-700', borderClass: 'border-red-200' },
   'UNPAID': { label: 'Congé sans solde', color: '#8b5cf6', bgClass: 'bg-purple-50', textClass: 'text-purple-700', borderClass: 'border-purple-200' },
 };
+
+const EVENT_COLORS = ['#3b82f6', '#ef4444', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#84cc16', '#6366f1', '#14b8a6'];
+const getRandomEventColor = () => EVENT_COLORS[Math.floor(Math.random() * EVENT_COLORS.length)];
 
 // Helper function to transform API data to component format
 const transformLeaveRequest = (item: ILeaveRequestItem): TransformedLeaveRequest => {
@@ -86,15 +89,18 @@ export default function LeaveManagementPage() {
   console.log('-->Pending Leaves:', pendingLeaves);
 
   const calendarEvents = useMemo(() => {
-    return leaves.map((leave: TransformedLeaveRequest) => ({
-      id: leave.leave_code,
-      title: `${leave.teacherName.split(' ').pop()} - ${leave.type}`,
-      start: leave.startDate,
-      end: new Date(new Date(leave.endDate).setDate(new Date(leave.endDate).getDate() + 1)).toISOString().split('T')[0],
-      backgroundColor: typeConfig[leave.type_code as keyof typeof typeConfig]?.color || '#3b82f6',
-      borderColor: typeConfig[leave.type_code as keyof typeof typeConfig]?.color || '#3b82f6',
-      extendedProps: leave
-    }));
+    return leaves.map((leave: TransformedLeaveRequest) => {
+      const color = getRandomEventColor();
+      return {
+        id: leave.leave_code,
+        title: `${leave.teacherName.split(' ').pop()} - ${leave.type}`,
+        start: leave.startDate,
+        end: new Date(new Date(leave.endDate).setDate(new Date(leave.endDate).getDate() + 1)).toISOString().split('T')[0],
+        backgroundColor: color,
+        borderColor: color,
+        extendedProps: leave
+      };
+    });
   }, [leaves]);
 
   const handleEventClick = (info: any) => {
@@ -129,10 +135,14 @@ export default function LeaveManagementPage() {
       setShowApproveConfirm(false);
       setPendingAction(null);
     } catch (error: any) {
+      let description = 'Impossible d\'approuver la demande.';
+      if(error.code === '403') {
+        description = 'Vous n\'avez pas les permissions pour approuver cette demande.';
+      }
       showToast({
         variant: 'error-solid',
         message: 'Erreur',
-        description: error.message || 'Impossible d\'approuver la demande.',
+        description,
         position: 'top-center',
       });
     }
@@ -155,10 +165,14 @@ export default function LeaveManagementPage() {
       setShowRejectConfirm(false);
       setPendingAction(null);
     } catch (error: any) {
+      let description = 'Impossible d\'approuver la demande.';
+      if(error.code === '403') {
+        description = 'Vous n\'avez pas les permissions pour rejeter cette demande.';
+      }
       showToast({
         variant: 'error-solid',
         message: 'Erreur',
-        description: error.message || 'Impossible de rejeter la demande.',
+        description,
         position: 'top-center',
       });
     }
@@ -176,9 +190,9 @@ export default function LeaveManagementPage() {
       >
       </PageHeader>
 
-      <div className="p-2 sm:p-4 lg:p-4 space-y-2">
+      <div className="p-2 sm:p-4 xl:p-6 space-y-2">
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
           <StatCard
             title="En attente"
             value={stats.pending}
@@ -202,13 +216,7 @@ export default function LeaveManagementPage() {
             variant="danger" 
             compact
           />
-          <StatCard
-            title="Total"
-            value={stats.total}
-            icon={TrendingUp}
-            variant="info" 
-            compact
-          />
+          
         </div>
         <Tabs defaultValue="calendar" className="gap-0">
 
@@ -228,8 +236,8 @@ export default function LeaveManagementPage() {
 
           <TabsContent value="calendar" className="space-y-4">
             {/* Calendar */}
-            <Card className="border-2 shadow-lg">
-              <CardContent className="pt-6">
+            <Card className="border-2 shadow-lg py-0">
+              <CardContent className="p-0 md:px-0">
                 <div className="relative min-h-[500px]">
                   {isLoading && (
                     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center space-y-4 bg-white/80 backdrop-blur-sm rounded-md">
@@ -240,6 +248,7 @@ export default function LeaveManagementPage() {
                   <style>
                     {`
                       .fc {
+                        padding: 0;
                         --fc-border-color: #e2e8f0;
                         --fc-button-bg-color: #3b82f6;
                         --fc-button-border-color: #3b82f6;
@@ -354,105 +363,29 @@ export default function LeaveManagementPage() {
         </Tabs>
       </div>
 
-      {/* Modal de confirmation pour l'approbation */}
-      <GenericModal
+      <DialogConfirmLeaveAction
         open={showApproveConfirm}
-        onOpenChange={(open) => {
-          setShowApproveConfirm(open);
-          if (!open) {
-            setPendingAction(null);
-          }
-        }}
-        title="Confirmer l'approbation"
-        description={
-          pendingAction
-            ? `Êtes-vous sûr de vouloir approuver la demande de congé de ${pendingAction.leave.teacherName} ?`
-            : ""
-        }
-        enableComment={true}
-        commentLabel="Commentaire"
-        commentPlaceholder="Ajoutez un commentaire (optionnel)..."
-        commentRequired={false}
-        onCancel={() => {
+        onClose={() => {
           setShowApproveConfirm(false);
           setPendingAction(null);
         }}
+        actionType="approve"
+        pendingAction={pendingAction}
         onConfirm={handleApproveConfirm}
-        confirmText={
-          approveMutation.isPending ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Traitement...
-            </>
-          ) : (
-            <>
-              <CheckCircle2 className="w-4 h-4 mr-2" />
-              Approuver
-            </>
-          )
-        }
-        cancelText="Annuler"
-        size="max-w-lg"
-        confirmButtonClassName="bg-green-600 hover:bg-green-700"
-      >
-        {pendingAction && (
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p><strong>Type:</strong> {pendingAction.leave.type}</p>
-            <p><strong>Période:</strong> {new Date(pendingAction.leave.startDate).toLocaleDateString('fr-FR')} - {new Date(pendingAction.leave.endDate).toLocaleDateString('fr-FR')}</p>
-            <p><strong>Durée:</strong> {pendingAction.leave.days} jours</p>
-          </div>
-        )}
-      </GenericModal>
+        isSubmitting={approveMutation.isPending}
+      />
 
-      {/* Modal de confirmation pour le rejet */}
-      <GenericModal
+      <DialogConfirmLeaveAction
         open={showRejectConfirm}
-        onOpenChange={(open) => {
-          setShowRejectConfirm(open);
-          if (!open) {
-            setPendingAction(null);
-          }
-        }}
-        title="Confirmer le rejet"
-        description={
-          pendingAction
-            ? `Êtes-vous sûr de vouloir rejeter la demande de congé de ${pendingAction.leave.teacherName} ?`
-            : ""
-        }
-        enableComment={true}
-        commentLabel="Motif du refus"
-        commentPlaceholder="Ajoutez un motif de refus (optionnel)..."
-        commentRequired={false}
-        onCancel={() => {
+        onClose={() => {
           setShowRejectConfirm(false);
           setPendingAction(null);
         }}
+        actionType="reject"
+        pendingAction={pendingAction}
         onConfirm={handleRejectConfirm}
-        confirmText={
-          rejectMutation.isPending ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Traitement...
-            </>
-          ) : (
-            <>
-              <XCircle className="w-4 h-4 mr-2" />
-              Rejeter
-            </>
-          )
-        }
-        cancelText="Annuler"
-        size="max-w-lg"
-        confirmButtonClassName="bg-red-600 hover:bg-red-700"
-      >
-        {pendingAction && (
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p><strong>Type:</strong> {pendingAction.leave.type}</p>
-            <p><strong>Période:</strong> {new Date(pendingAction.leave.startDate).toLocaleDateString('fr-FR')} - {new Date(pendingAction.leave.endDate).toLocaleDateString('fr-FR')}</p>
-            <p><strong>Durée:</strong> {pendingAction.leave.days} jours</p>
-          </div>
-        )}
-      </GenericModal>
+        isSubmitting={rejectMutation.isPending}
+      />
     </div>
   );
 }

@@ -97,12 +97,12 @@ export function DialogCreateInternshipAreasModal({
             
              {/* 1. Identification & Capacity */}
            <section className="space-y-4">
-               <h3 className="text-sm font-bold tracking-widest text-indigo-600 uppercase flex items-center gap-2">
+               <h3 className="text-sm font-bold tracking-widest text-gray-800 uppercase flex items-center gap-2">
                  <Building2 className="w-4 h-4" /> Information de Base
                </h3>
               <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
                  <div className="space-y-1.5 md:col-span-1">
-                   <Label>Nom du terrain / Lieu *</Label>
+                   <Label>Nom du terrain / Lieu <span className="text-red-500">*</span></Label>
                    <Controller
                     name="location_name"
                     control={control}
@@ -113,7 +113,7 @@ export function DialogCreateInternshipAreasModal({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>Capacité d&apos;accueil *</Label>
+                  <Label>Capacité d&apos;accueil <span className="text-red-500">*</span></Label>
                   <div className="relative">
                     <Users className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <Controller
@@ -132,12 +132,12 @@ export function DialogCreateInternshipAreasModal({
 
             {/* 2. Communication & Address */}
             <section className="space-y-4">
-              <h3 className="text-sm font-bold tracking-widest text-indigo-600 uppercase flex items-center gap-2">
+              <h3 className="text-sm font-bold tracking-widest text-gray-800 uppercase flex items-center gap-2">
                 <MapIcon className="w-4 h-4" /> Localisation & Contact
               </h3>
               <div className="grid grid-cols-1 gap-4">
                 <div className="space-y-1.5">
-                  <Label>Emails institutionnels *</Label>
+                  <Label>Emails institutionnels <span className="text-red-500">*</span></Label>
                    <Controller
                     name="emails"
                     control={control}
@@ -147,7 +147,7 @@ export function DialogCreateInternshipAreasModal({
                   {errors.emails && <p className="text-red-500 text-xs">{errors.emails.message}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Adresse physique complète *</Label>
+                  <Label>Adresse physique complète <span className="text-red-500">*</span></Label>
                   <Controller
                     name="address"
                     control={control}
@@ -161,12 +161,12 @@ export function DialogCreateInternshipAreasModal({
 
             {/* 3. Primary Person (Supervisor) */}
             <section className="space-y-4">
-              <h3 className="text-sm font-bold tracking-widest text-indigo-600 uppercase flex items-center gap-2">
+              <h3 className="text-sm font-bold tracking-widest text-gray-800 uppercase flex items-center gap-2">
                 <User className="w-4 h-4" /> Contact (Superviseur) Principal
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-1 gap-4 bg-slate-50 p-4 rounded-lg border">
                 <div className="space-y-1.5">
-                  <Label>Prénom *</Label>
+                  <Label>Prénom <span className="text-red-500">*</span></Label>
                   <Controller
                     name="primary_person.first_name"
                     control={control}
@@ -176,7 +176,7 @@ export function DialogCreateInternshipAreasModal({
                   {errors.primary_person?.first_name && <p className="text-red-500 text-xs">{errors.primary_person.first_name.message}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Nom *</Label>
+                  <Label>Nom <span className="text-red-500">*</span></Label>
                   <Controller
                     name="primary_person.last_name"
                     control={control}
@@ -186,7 +186,7 @@ export function DialogCreateInternshipAreasModal({
                   {errors.primary_person?.last_name && <p className="text-red-500 text-xs">{errors.primary_person.last_name.message}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Poste / Titre *</Label>
+                  <Label>Poste / Titre <span className="text-red-500">*</span></Label>
                   <div className="relative">
                     <Briefcase className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <Controller
@@ -199,7 +199,7 @@ export function DialogCreateInternshipAreasModal({
                   {errors.primary_person?.occupation && <p className="text-red-500 text-xs">{errors.primary_person.occupation.message}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Téléphone Direct *</Label>
+                  <Label>Téléphone Direct <span className="text-red-500">*</span></Label>
                    <div className="relative">
                     <Phone className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                    <Controller
@@ -212,7 +212,7 @@ export function DialogCreateInternshipAreasModal({
                   {errors.primary_person?.phone_number && <p className="text-red-500 text-xs">{errors.primary_person.phone_number.message}</p>}
                 </div>
                 <div className="space-y-1.5 md:col-span-1">
-                  <Label>Email Direct *</Label>
+                  <Label>Email Direct <span className="text-red-500">*</span></Label>
                   <Controller
                     name="primary_person.email"
                     control={control}
@@ -222,7 +222,7 @@ export function DialogCreateInternshipAreasModal({
                   {errors.primary_person?.email && <p className="text-red-500 text-xs">{errors.primary_person.email.message}</p>}
                 </div>
                 <div className="space-y-1.5 md:col-span-1">
-                  <Label>Address *</Label>
+                  <Label>Adresse <span className="text-red-500">*</span></Label>
                   <div className="relative">
                     <MapIcon className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <Controller
@@ -247,7 +247,7 @@ export function DialogCreateInternshipAreasModal({
             <div className="grid grid-cols-1 md:grid-cols-1 gap-8">
              <section className="space-y-4">
                   <div className="space-y-1.5  md:col-span-1">
-                    <Label>Disponibilité *</Label>
+                    <Label>Disponibilité <span className="text-red-500">*</span></Label>
                     <Controller
                       name="availability"
                       control={control}
@@ -267,7 +267,7 @@ export function DialogCreateInternshipAreasModal({
               </section>
 
               <section className="space-y-4">
-                <h3 className="text-sm font-bold tracking-widest text-indigo-600 uppercase flex items-center gap-2">
+                <h3 className="text-sm font-bold tracking-widest text-gray-800 uppercase flex items-center gap-2">
                   <Info className="w-4 h-4" /> Notes
                 </h3>
                 <Controller

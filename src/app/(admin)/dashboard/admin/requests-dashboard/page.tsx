@@ -181,7 +181,6 @@ export default function SupervisorDashboard() {
   const [selectedCategory, setSelectedCategory] = useState("Tous");
   const [selectedAgent, setSelectedAgent] = useState("Tous");
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
-  const [showFilters, setShowFilters] = useState(false);
 
   const requestsTrendData = generateRequestsTrendData();
 

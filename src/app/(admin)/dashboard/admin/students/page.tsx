@@ -112,8 +112,10 @@ export default function StudentsPage() {
   };
 
   const handleUpdateStudent = async (data: ICreateStudent) => {
-    const payload = {
+    const payload: ICreateStudent = {
       ...sturentFormData,
+      ...data,
+      password_plaintext: data.password_plaintext || (sturentFormData?.password_plaintext ?? ""),
     } as ICreateStudent;
 
     const result = await updateUser(payload);
@@ -215,7 +217,7 @@ export default function StudentsPage() {
       >
       </PageHeader>
 
-      <div className="space-y-6 p-2 md:px-4 ">
+      <div className="space-y-6 p-2 md:p-4 mx-auto">
         <Tabs defaultValue="etudiants" className="space-y-4" >
           <TabsList 
           className="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-nowrap space-x-1 w-full overflow-x-auto scroll-smooth shadow-sm h-auto mt-2 mb-2 overflow-x-auto">
@@ -261,11 +263,13 @@ export default function StudentsPage() {
 
         
 
-        {/* Create IStudent Dialog */}
+        {/* Create / Update Student Dialog */}
         <DialogCreateStudent
-          onSave={handleCreateStudent}
           open={isStudentModalOpen}
           onOpenChange={setIsStudentModalOpen}
+          defaultValues={sturentFormData}
+          mode={action}
+          onSave={action === "UPDATE" ? handleUpdateStudent : handleCreateStudent}
         />
 
 

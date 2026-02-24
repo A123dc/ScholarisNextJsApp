@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { v4 as uuidv4 } from "uuid";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "../ui/Combobox";
+import { Label } from "../ui/label";
 
 export interface TableColumn<T> {
   key: string;
@@ -23,6 +24,7 @@ interface ShowMoreOption {
 
 interface FilterOption {
   key: string;
+  label?: string;
   values: { label: string; value: string }[];
 }
 
@@ -188,7 +190,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
               placeholder={locale === "fr" ? "Rechercher..." : "Search..."}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 h-10 w-full text-sm"
+              className="pl-10 pr-4 h-10 w-full text-sm font-normal"
               disabled={isLoading}
             />
           </div>
@@ -214,26 +216,30 @@ export const ResponsiveTable = <T extends Record<string, any>>({
               {showFilters && (
                 <div className="space-y-2 pt-2 border-t border-gray-100 dark:border-gray-700">
                   {filters.map((filter) => (
-                    <Combobox
-                      key={uuidv4()}
-                      value={selectedFilters[filter.key] || ""}
-                      className="h-9 text-sm"
-                      onChange={(value) =>
-                        setSelectedFilters((prev) => ({
-                          ...prev,
-                          [filter.key]: value,
-                        }))
-                      }
-                      options={[
-                        { value: "", label: locale === "fr" ? "Tous" : "All" },
-                        ...filter.values
-                      ]}
-                      placeholder={
-                        locale === "fr"
-                          ? `Filtrer par ${filter.key}`
-                          : `Filter by ${filter.key}`
-                      }
-                    />
+                    <div key={filter.key} className="space-y-1">
+                      <Label className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                        {filter.label ?? filter.key}
+                      </Label>
+                      <Combobox
+                        value={selectedFilters[filter.key] || ""}
+                        className="h-9 text-sm font-normal"
+                        onChange={(value) =>
+                          setSelectedFilters((prev) => ({
+                            ...prev,
+                            [filter.key]: value,
+                          }))
+                        }
+                        options={[
+                          { value: "", label: locale === "fr" ? "Tous" : "All" },
+                          ...filter.values
+                        ]}
+                        placeholder={
+                          locale === "fr"
+                            ? `Filtrer par ${filter.label ?? filter.key}`
+                            : `Filter by ${filter.label ?? filter.key}`
+                        }
+                      />
+                    </div>
                   ))}
                   {anyFilterActive && (
                     <Button
@@ -344,33 +350,41 @@ export const ResponsiveTable = <T extends Record<string, any>>({
       </div>
 
       {/* Vue Desktop - Tableau avec recherche intégrée */}
-      <div className="hidden md:block bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+      <div className="hidden md:block bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-x-auto max-w-full">
         <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
           <thead>
             {/* Ligne de recherche et filtres */}
             <tr className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 border-b border-gray-200 dark:border-gray-700">
               <th colSpan={columns.length} className="px-6 py-3">
-                <div className="flex items-center gap-3">
+                <div className="flex items-end gap-3">
                   {/* Barre de recherche compacte */}
-                  <div className="relative flex-1 max-w-md">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500 pointer-events-none z-10" />
-                    <Input
-                      placeholder={locale === "fr" ? "Rechercher..." : "Search..."}
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 pr-4 h-9 w-full text-sm bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600"
-                      disabled={isLoading}
-                    />
+                  <div className="relative flex-1 max-w-md flex flex-col gap-1">
+                    <Label className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                      {locale === "fr" ? "Recherche" : "Search"}
+                    </Label>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500 pointer-events-none z-10" />
+                      <Input
+                        placeholder={locale === "fr" ? "Rechercher..." : "Search..."}
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10 pr-4 h-9 w-full text-sm font-normal bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600"
+                        disabled={isLoading}
+                      />
+                    </div>
                   </div>
 
                   {/* Filtres en ligne */}
                   {filters.length > 0 && (
-                    <div className="flex items-center gap-2 flex-1">
+                    <div className="flex items-end gap-3 flex-1">
                       {filters.map((filter) => (
-                        <div key={uuidv4()}>
+                        <div key={filter.key} className="flex flex-col gap-1">
+                          <Label className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                            {filter.label ?? filter.key}
+                          </Label>
                           <Combobox
                             value={selectedFilters[filter.key] || ""}
-                            className="h-9 text-sm w-96"
+                            className="h-9 text-sm font-normal w-48 min-w-[140px]"
                             onChange={(value) =>
                               setSelectedFilters((prev) => ({
                                 ...prev,
@@ -381,11 +395,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                               { value: "", label: locale === "fr" ? "Tous" : "All" },
                               ...filter.values
                             ]}
-                            placeholder={
-                              locale === "fr"
-                                ? `${filter.key}`
-                                : `${filter.key}`
-                            }
+                            placeholder={filter.label ?? filter.key}
                           />
                         </div>
                       ))}
@@ -494,7 +504,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                   setPageSize(newSize);
                   setPage(1);
                 }}
-                className="h-8 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2.5 text-xs text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                className="h-8 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2.5 text-xs font-normal text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
               >
                 {[10, 20, 50, 100].map((size) => (
                   <option key={size} value={size}>
@@ -534,7 +544,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                 <select
                   value={page}
                   onChange={(e) => handlePageChange(Number(e.target.value))}
-                  className="h-6 rounded border-0 bg-transparent px-1.5 text-xs font-semibold text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                  className="h-6 rounded border-0 bg-transparent px-1.5 text-xs font-normal text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                 >
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                     <option key={p} value={p}>
@@ -564,12 +574,64 @@ export const ResponsiveTable = <T extends Record<string, any>>({
 
       {/* Pagination Mobile */}
       {!isLoading && (
-        <div className="md:hidden bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-4">
-          <div className="flex flex-col gap-3">
-            {/* Sélecteur de taille de page */}
-            <div className="flex items-center justify-center gap-2">
-              <span className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                {locale === "fr" ? "Éléments par page :" : "Items per page:"}
+        <div className="md:hidden bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-3">
+          {/* Ligne principale : Précédent | Page X/Y | Suivant */}
+          <div className="flex items-center justify-between gap-2 min-h-11">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handlePageChange(Math.max(page - 1, 1))}
+              disabled={page === 1 || isTransitioning}
+              className="min-w-11 h-11 shrink-0 rounded-lg border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 disabled:opacity-40"
+            >
+              {locale === "fr" ? "Préc." : "Prev"}
+            </Button>
+
+            <div className="flex flex-col items-center justify-center min-w-0 flex-1 px-2">
+              <span className="text-xs text-gray-500 dark:text-gray-400">
+                {locale === "fr" ? "Page" : "Page"}
+              </span>
+              <span className="text-sm font-medium text-gray-900 dark:text-gray-100 tabular-nums">
+                {page} / {totalPages}
+              </span>
+              <span className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-full text-center">
+                {startIndex + 1}-{Math.min(endIndex, filteredData.length)} {locale === "fr" ? "sur" : "of"} {filteredData.length}
+              </span>
+            </div>
+
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handlePageChange(Math.min(page + 1, totalPages))}
+              disabled={page === totalPages || isTransitioning}
+              className="min-w-11 h-11 shrink-0 rounded-lg border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 disabled:opacity-40"
+            >
+              {locale === "fr" ? "Suiv." : "Next"}
+            </Button>
+          </div>
+
+          {/* Ligne secondaire : sélecteur de page + par page */}
+          <div className="flex items-center justify-between gap-2 pt-2 mt-2 border-t border-gray-100 dark:border-gray-700">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <label htmlFor="mobile-page-select" className="text-xs text-gray-500 dark:text-gray-400 shrink-0">
+                {locale === "fr" ? "Aller à" : "Go to"}
+              </label>
+              <select
+                id="mobile-page-select"
+                value={page}
+                onChange={(e) => handlePageChange(Number(e.target.value))}
+                className="h-8 min-w-14 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-sm font-normal text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="text-xs text-gray-500 dark:text-gray-400">
+                {locale === "fr" ? "Par page" : "Per page"}
               </span>
               <select
                 value={pageSize}
@@ -578,7 +640,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                   setPageSize(newSize);
                   setPage(1);
                 }}
-                className="h-9 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-xs text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-14 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-sm font-normal text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 {[10, 20, 50, 100].map((size) => (
                   <option key={size} value={size}>
@@ -586,60 +648,6 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                   </option>
                 ))}
               </select>
-            </div>
-
-            {/* Informations sur les résultats */}
-            <div className="flex items-center justify-center text-xs text-gray-600 dark:text-gray-400">
-              <span className="font-medium">
-                {locale === "fr" 
-                  ? `Affichage de ${startIndex + 1} à ${Math.min(endIndex, filteredData.length)} sur ${filteredData.length}`
-                  : `Showing ${startIndex + 1} to ${Math.min(endIndex, filteredData.length)} of ${filteredData.length}`
-                }
-              </span>
-            </div>
-
-            {/* Contrôles de pagination */}
-            <div className="flex items-center justify-center gap-3">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => handlePageChange(Math.max(page - 1, 1))}
-                disabled={page === 1 || isTransitioning}
-                className="px-4 h-9 border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-all disabled:opacity-50"
-              >
-                {locale === "fr" ? "Précédent" : "Previous"}
-              </Button>
-
-              {/* Sélecteur de page */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
-                <span className="text-xs text-gray-700 dark:text-gray-200">
-                  {locale === "fr" ? "Page" : "Page"}
-                </span>
-                <select
-                  value={page}
-                  onChange={(e) => handlePageChange(Number(e.target.value))}
-                  className="h-8 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-xs text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-                <span className="text-xs text-gray-700 dark:text-gray-200">
-                  {locale === "fr" ? `sur ${totalPages}` : `of ${totalPages}`}
-                </span>
-              </div>
-
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => handlePageChange(Math.min(page + 1, totalPages))}
-                disabled={page === totalPages || isTransitioning}
-                className="px-4 h-9 border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-all disabled:opacity-50"
-              >
-                {locale === "fr" ? "Suivant" : "Next"}
-              </Button>
             </div>
           </div>
         </div>

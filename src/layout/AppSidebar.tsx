@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
 import { ChevronDownIcon, HorizontaLDots } from "../icons/index";
+import { v4 as uuidv4 } from 'uuid';
 import {
   LayoutDashboard,
   Users,
@@ -20,11 +21,11 @@ import {
   UserCheck,
   FileSpreadsheet,
   Inbox,
-  Briefcase,
   UserPlus,
   BarChart3,
   Clock,
   FileText,
+  Briefcase,
 } from 'lucide-react';
 import { useMemo } from "react";
 import { useUserStore } from "@/store/useAuthStore";
@@ -246,9 +247,21 @@ const navItems: NavItem[] = [
     authorizedRoles: ["TEACHER"],
   },
   {
+    icon: <Briefcase className="w-5 h-5" />,
+    name: "Mes congés", // Or "Gestion des stages" 
+    path: "/dashboard/teacher/vacancy",
+    authorizedRoles: ["TEACHER"],
+  },
+  {
     icon: <Clock className="w-5 h-5" />,
     name: "Mes heures",
     path: "/dashboard/teacher/hours",
+    authorizedRoles: ["TEACHER"],
+  },
+  {
+    icon: <Briefcase className="w-5 h-5" />,
+    name: "Mes Encadrements", // Or "Gestion des stages" 
+    path: "/dashboard/teacher/internship",
     authorizedRoles: ["TEACHER"],
   },
   {
@@ -413,7 +426,7 @@ const AppSidebar: React.FC = () => {
   const renderMenuItems = (items: NavItem[]) => (
     <ul className="flex flex-col gap-4">
       {items.map((nav, index) => (
-        <li key={nav.name}>
+        <li key={uuidv4()}>
           {nav.subItems ? (
             <button
               onClick={() => handleSubmenuToggle(index)}

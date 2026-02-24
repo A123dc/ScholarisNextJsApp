@@ -58,12 +58,12 @@ export default function ProgramsPage() {
         description="Configuration des filières, maquettes et modules d&apos;enseignement"
         Icon={BookOpen}
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 w-full">
-          <Button variant="outline" className="text-sm w-full">
+        <div className="flex flex-wrap justify-end gap-2 w-full">
+          <Button variant="outline" className="text-sm">
             <Download className="h-4 w-4 mr-2" />
             Exporter structure
           </Button>
-          <Button variant="outline" className="text-sm w-full">
+          <Button variant="outline" className="text-sm">
             <Upload className="h-4 w-4 mr-2" />
             Importer maquette
           </Button>
@@ -71,22 +71,9 @@ export default function ProgramsPage() {
 
       </PageHeader>
       
-      <div className="px-2 pb-2 mt-4 md:px-6 md:pb-6 md:pt-0 mx-auto">
+      <div className="p-2 md:p-4 xl:pb-6 mx-auto">
         {/* Header */}
         <div className="flex flex-col gap-4 w-full">
-          {/* Stats Cards en responsive */}
-          {/* <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mt-4 w-full">
-          {
-            stats.map(stat => (
-              <StatCard 
-                description={stat.description}
-                title={stat.title}
-                value={stat.value}
-                key={uuiv4()}
-              />
-            ))
-          }
-          </div> */}
         </div>
 
         {/* Main Content */}

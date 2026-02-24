@@ -126,12 +126,12 @@ export function DialogUpdateInternshipAreasModal({
             
             {/* 1. Basic Info */}
             <section className="space-y-4">
-              <h3 className="text-sm font-bold tracking-widest text-indigo-600 uppercase flex items-center gap-2">
+              <h3 className="text-sm font-bold tracking-widest  text-gray-800 uppercase flex items-center gap-2">
                 <Building2 className="w-4 h-4" /> Détails du Lieu
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
                 <div className="space-y-1.5 md:col-span-1">
-                  <Label>Nom du terrain *</Label>
+                  <Label>Nom du terrain <span className="text-red-500">*</span></Label>
                   <Controller
                     name="location_name"
                     control={control}
@@ -142,7 +142,7 @@ export function DialogUpdateInternshipAreasModal({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>Capacité *</Label>
+                  <Label>Capacité <span className="text-red-500">*</span></Label>
                   <div className="relative">
                     <Users className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <Controller
@@ -159,7 +159,7 @@ export function DialogUpdateInternshipAreasModal({
 
             {/* 2. Localization */}
             <section className="space-y-4">
-              <h3 className="text-sm font-bold tracking-widest text-indigo-600 uppercase flex items-center gap-2">
+              <h3 className="text-sm font-bold tracking-widest  text-gray-800 uppercase flex items-center gap-2">
                 <MapPin className="w-4 h-4" /> Localisation
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
@@ -184,7 +184,7 @@ export function DialogUpdateInternshipAreasModal({
 
             {/* 3. Primary Person (Nested) */}
             <section className="space-y-4">
-              <h3 className="text-sm font-bold tracking-widest text-indigo-600 uppercase flex items-center gap-2">
+              <h3 className="text-sm font-bold tracking-widest  text-gray-800 uppercase flex items-center gap-2">
                 <User className="w-4 h-4" /> Superviseur
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-1 gap-4 bg-slate-50 p-4 rounded-lg border">
@@ -237,7 +237,7 @@ export function DialogUpdateInternshipAreasModal({
             {/* 4. Availability String & Notes */}
             <div className="grid grid-cols-1 md:grid-cols-1 gap-8">
               <section className="space-y-4">
-                <h3 className="text-sm font-bold tracking-widest text-indigo-600 uppercase flex items-center gap-2">
+                <h3 className="text-sm font-bold tracking-widest  text-gray-800 uppercase flex items-center gap-2">
                   <Calendar className="w-4 h-4" /> Disponibilité
                 </h3>
                 <Controller
@@ -256,7 +256,7 @@ export function DialogUpdateInternshipAreasModal({
               </section>
 
               <section className="space-y-4">
-                <h3 className="text-sm font-bold tracking-widest text-indigo-600 uppercase flex items-center gap-2">
+                <h3 className="text-sm font-bold tracking-widest  text-gray-800 uppercase flex items-center gap-2">
                   <Info className="w-4 h-4" /> Notes de service
                 </h3>
                 <Controller

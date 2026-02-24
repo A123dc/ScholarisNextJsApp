@@ -283,7 +283,7 @@ export default function LeaveManagementPage() {
     }
     ];
     },
-    [router, handleViewDetails]
+    [ handleViewDetails]
   );
 
   return (

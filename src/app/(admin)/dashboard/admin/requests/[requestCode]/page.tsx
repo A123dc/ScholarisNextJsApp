@@ -35,6 +35,16 @@ import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import { manageRequest, takeInChargeOfRequest } from "@/actions/requestSubmissionActions";
 import { showToast } from "@/components/ui/showToast";
 
+const STATUS_LABELS: Record<string, string> = {
+  SUBMITTED: "En attente",
+  IN_PROGRESS: "En cours",
+  AWAITING_STUDENT: "En attente de l'étudiant",
+  RESOLVED: "Résolue",
+  REJECTED: "Refusée",
+  ARCHIVED: "Archivée",
+  CLOSED: "Fermée",
+};
+
 const formatDate = (dateString: string) => {
   try {
     // Gérer le format "YYYY-MM-DD HH:mm:ss" ou ISO
@@ -89,18 +99,11 @@ export default function RequestDetailPage() {
       const result = await manageRequest(pendingStatusChange.requestCode, pendingStatusChange.status);
       if (result.code === "success") {
         await refresh();
-        const statusLabels: Record<string, string> = {
-          IN_PROGRESS: "En cours",
-          ARCHIVED: "Archivée",
-          AWAITING_STUDENT: "En attente de l'étudiant",
-          RESOLVED: "Résolue",
-          REJECTED: "Refusée",
-        };
-
+        const label = STATUS_LABELS[pendingStatusChange.status] ?? pendingStatusChange.status;
         showToast({
           variant: "success-solid",
           message: "Statut mis à jour",
-          description: `La requête "${pendingStatusChange.requestSubject || pendingStatusChange.requestCode}" est maintenant ${statusLabels[pendingStatusChange.status]}`,
+          description: `La requête "${pendingStatusChange.requestSubject || pendingStatusChange.requestCode}" est maintenant ${label}`,
           position: "top-center",
         });
 
@@ -214,11 +217,10 @@ export default function RequestDetailPage() {
     <div>
       <PageHeader
         title={request.subject}
-        // description={`Requête ${request.ticket_number || request.request_code}`}
-        backUrl="/dashboard/student/requests"
+        backUrl="/dashboard/admin/requests"
         Icon={MessageSquare}
         status={
-          <Badge size="sm" value={request.status_code} label={request.status_code} icon={CheckCircle} />
+          <Badge size="sm" value={request.status_code} label={STATUS_LABELS[request.status_code] ?? request.status_code} icon={CheckCircle} />
         }
       >
         <div className="flex items-center">
@@ -234,18 +236,18 @@ export default function RequestDetailPage() {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
-              {/* Actions selon le statut actuel */}
-              <DropdownMenuItem
-                onClick={() => handleTakeCharge(request.request_code, request.subject)}
-              >
-                <UserCheck className="mr-2 h-4 w-4 text-blue-600" />
-                Prendre en charge
-              </DropdownMenuItem>
+              {/* Prendre en charge : uniquement pour SUBMITTED */}
+              {request.status_code === "SUBMITTED" && (
+                <DropdownMenuItem
+                  onClick={() => handleTakeCharge(request.request_code, request.subject)}
+                >
+                  <UserCheck className="mr-2 h-4 w-4 text-blue-600" />
+                  Prendre en charge
+                </DropdownMenuItem>
+              )}
 
-              {/* Actions disponibles pour tous les statuts */}
-              <DropdownMenuSeparator />
-
-              {request.status_code !== "IN_PROGRESS" && (
+              {/* Mettre en cours : SUBMITTED ou AWAITING_STUDENT */}
+              {(["SUBMITTED", "AWAITING_STUDENT"] as const).includes(request.status_code as "SUBMITTED" | "AWAITING_STUDENT") && (
                 <DropdownMenuItem
                   onClick={() => handleChangeStatus(request.request_code, "IN_PROGRESS", request.subject)}
                 >
@@ -254,16 +256,8 @@ export default function RequestDetailPage() {
                 </DropdownMenuItem>
               )}
 
-              {request.status_code !== "RESOLVED" && (
-                <DropdownMenuItem
-                  onClick={() => handleChangeStatus(request.request_code, "RESOLVED", request.subject)}
-                >
-                  <CheckCircleIcon className="mr-2 h-4 w-4 text-green-600" />
-                  Marquer comme résolue
-                </DropdownMenuItem>
-              )}
-
-              {request.status_code !== "AWAITING_STUDENT" && (
+              {/* En attente de l'étudiant : uniquement IN_PROGRESS */}
+              {request.status_code === "IN_PROGRESS" && (
                 <DropdownMenuItem
                   onClick={() => handleChangeStatus(request.request_code, "AWAITING_STUDENT", request.subject)}
                 >
@@ -272,7 +266,18 @@ export default function RequestDetailPage() {
                 </DropdownMenuItem>
               )}
 
-              {request.status_code !== "REJECTED" && (
+              {/* Marquer comme résolue : IN_PROGRESS ou AWAITING_STUDENT */}
+              {(["IN_PROGRESS", "AWAITING_STUDENT"] as const).includes(request.status_code as "IN_PROGRESS" | "AWAITING_STUDENT") && (
+                <DropdownMenuItem
+                  onClick={() => handleChangeStatus(request.request_code, "RESOLVED", request.subject)}
+                >
+                  <CheckCircleIcon className="mr-2 h-4 w-4 text-green-600" />
+                  Marquer comme résolue
+                </DropdownMenuItem>
+              )}
+
+              {/* Refuser : SUBMITTED, IN_PROGRESS ou AWAITING_STUDENT */}
+              {(["SUBMITTED", "IN_PROGRESS", "AWAITING_STUDENT"] as const).includes(request.status_code as "SUBMITTED" | "IN_PROGRESS" | "AWAITING_STUDENT") && (
                 <DropdownMenuItem
                   onClick={() => handleChangeStatus(request.request_code, "REJECTED", request.subject)}
                   className="text-red-600"
@@ -282,7 +287,8 @@ export default function RequestDetailPage() {
                 </DropdownMenuItem>
               )}
 
-              {request.status_code !== "ARCHIVED" && (
+              {/* Archiver : uniquement pour états terminaux */}
+              {(["RESOLVED", "REJECTED", "CLOSED"] as const).includes(request.status_code as "RESOLVED" | "REJECTED" | "CLOSED") && (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
@@ -404,7 +410,7 @@ export default function RequestDetailPage() {
         title="Confirmer le changement de statut"
         description={
           pendingStatusChange
-            ? `Êtes-vous sûr de vouloir changer le statut de la requête "${pendingStatusChange.requestSubject || pendingStatusChange.requestCode}" en "${pendingStatusChange.status}" ?`
+            ? `Êtes-vous sûr de vouloir changer le statut de la requête "${pendingStatusChange.requestSubject || pendingStatusChange.requestCode}" en "${STATUS_LABELS[pendingStatusChange.status] ?? pendingStatusChange.status}" ?`
             : ""
         }
         confirmLabel="Confirmer"

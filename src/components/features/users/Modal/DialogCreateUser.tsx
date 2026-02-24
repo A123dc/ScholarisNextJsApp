@@ -46,6 +46,7 @@ export function DialogCreateUser({ open, onOpenChange, onSave }: DialogCreateUse
   const ethnicities = getEthnicities();
 
   const { register, handleSubmit, formState: { errors }, reset, watch, setValue, control } = useForm<IHireExistingStaff>();
+  const watchedValues = watch();
 
   const onSubmit = async (data: IHireExistingStaff) => {
     console.log("-->data", data)
@@ -99,7 +100,11 @@ export function DialogCreateUser({ open, onOpenChange, onSave }: DialogCreateUse
 
             <div className="space-y-2">
               <Label>Genre <span className="text-red-500">*</span></Label>
-              <Select onValueChange={(value) => setValue("gender", value as any)} disabled={isSubmitting}>
+              <Select
+                value={watchedValues.gender || undefined}
+                onValueChange={(value) => setValue("gender", value as any)}
+                disabled={isSubmitting}
+              >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Sélectionner" />
                 </SelectTrigger>
@@ -160,7 +165,11 @@ export function DialogCreateUser({ open, onOpenChange, onSave }: DialogCreateUse
 
             <div className="space-y-2">
               <Label>Statut marital</Label>
-              <Select onValueChange={(value) => setValue("marital_status_code", value)} disabled={isSubmitting}>
+              <Select
+                value={watchedValues.marital_status_code || undefined}
+                onValueChange={(value) => setValue("marital_status_code", value)}
+                disabled={isSubmitting}
+              >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Sélectionner" />
                 </SelectTrigger>
@@ -294,7 +303,7 @@ export function DialogCreateUser({ open, onOpenChange, onSave }: DialogCreateUse
 
             <div className="space-y-2 sm:col-span-2">
               <Label>URL Avatar</Label>
-              <Input {...register("avatar_url")} placeholder="https://exemple.com/avatar.jpg" />
+              <Input {...register("avatar_url")} placeholder="https://exemple.com/avatar.jpg" disabled={isSubmitting} />
             </div>
           </div>
         );
@@ -322,7 +331,7 @@ export function DialogCreateUser({ open, onOpenChange, onSave }: DialogCreateUse
     <Dialog open={open} onOpenChange={handleCancel}>
       <DialogContent className="sm:max-w-2xl lg:max-w-4xl w-full max-h-[95vh] sm:max-h-[90vh] p-0 gap-0 overflow-hidden flex flex-col">
         {/* HEADER */}
-        <DialogHeader className="p-4 sm:p-6 border-b border-slate-200 bg-slate-50 shrink-0">
+        <DialogHeader className="p-2 sm:p-4 border-b border-slate-200 bg-slate-50 shrink-0 gap-0">
           <DialogTitle className="text-left text-xl sm:text-2xl font-bold text-slate-900">
             Créer un nouvel utilisateur
           </DialogTitle>
@@ -332,23 +341,23 @@ export function DialogCreateUser({ open, onOpenChange, onSave }: DialogCreateUse
         </DialogHeader>
 
         {/* MAIN CONTENT WITH SCROLL */}
-        <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto flex-1">
+        <div className="p-2 sm:p-4 space-y-4 sm:space-y-6 overflow-y-auto flex-1">
           <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="py-2">
+            <div className="py-2" key={currentStep}>
               {renderStepContent()}
             </div>
           </form>
         </div>
 
         {/* FOOTER */}
-        <DialogFooter className="p-4 sm:p-6 border-t border-slate-200 bg-slate-50 shrink-0">
+        <DialogFooter className="p-2 sm:p-4 border-t border-slate-200 bg-slate-50 shrink-0">
           {/* Version Mobile */}
           <div className="sm:hidden w-full space-y-2">
             <div className="flex items-center justify-between gap-2">
               <Button
                 type="button"
                 onClick={() => setCurrentStep(currentStep - 1)}
-                disabled={currentStep === 1}
+                disabled={currentStep === 1 || isSubmitting}
                 variant="outline"
                 className="flex-1"
               >
@@ -365,7 +374,7 @@ export function DialogCreateUser({ open, onOpenChange, onSave }: DialogCreateUse
                 <Button
                   type="button"
                   onClick={() => setCurrentStep(currentStep + 1)}
-                  disabled={!validateStep()}
+                  disabled={!validateStep() || isSubmitting}
                   variant="outline-info"
                   className="flex-1"
                 >
@@ -414,7 +423,7 @@ export function DialogCreateUser({ open, onOpenChange, onSave }: DialogCreateUse
               <Button
                 type="button"
                 onClick={() => setCurrentStep(currentStep - 1)}
-                disabled={currentStep === 1}
+                disabled={currentStep === 1 || isSubmitting}
                 variant="outline"
               >
                 <ChevronLeft className="mr-2 w-4 h-4" />
@@ -425,8 +434,8 @@ export function DialogCreateUser({ open, onOpenChange, onSave }: DialogCreateUse
                 <Button
                   type="button"
                   onClick={() => setCurrentStep(currentStep + 1)}
-                  disabled={!validateStep()}
-                  variant="outline-info"
+                  disabled={!validateStep() || isSubmitting}
+                  variant="info"
                 >
                   Suivant
                   <ChevronRight className="ml-2 w-4 h-4" />

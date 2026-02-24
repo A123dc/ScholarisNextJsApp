@@ -18,6 +18,7 @@ import { Plus, Trash2, X, Star, CheckCircle2, Type, AlertCircle, Save } from "lu
 import { showToast } from "@/components/ui/showToast";
 import { createFeedbackForm } from "@/actions/feedbackAction";
 import { IAddQuestionsToForm } from "@/types/feedbackTypes";
+import type { IGetInternshipEvaluationForm } from "@/types/internshipAreaType";
 
 // Types
 interface FormComponent {
@@ -31,17 +32,6 @@ interface FormComponent {
   maxValue?: number;
 }
 
-interface EvaluationForm {
-  id: string;
-  name: string;
-  description?: string;
-  internshipTypeId: string;
-  internshipTypeName: string;
-  isDefault?: boolean;
-  components: FormComponent[];
-  createdAt: string;
-}
-
 type QuestionType = 'star_rating' | 'numeric_scale' | 'open_question' | 'multiple_choice' | 'section';
 
 interface DialogCreateInternshipFormProps {
@@ -53,7 +43,7 @@ interface DialogCreateInternshipFormProps {
     isDefault: boolean,
     components: FormComponent[]
   ) => Promise<boolean>;
-  editingForm?: EvaluationForm | null;
+  editingForm?: IGetInternshipEvaluationForm | null;
 }
 
 export function DialogCreateIntenshipForm({
@@ -75,11 +65,11 @@ export function DialogCreateIntenshipForm({
   useEffect(() => {
     if (open && editingForm) {
       setFormData({
-        name: editingForm.name,
+        name: editingForm.title,
         description: editingForm.description || '',
-        isDefault: editingForm.isDefault || false
+        isDefault: editingForm.is_default === 1
       });
-      setComponents([...editingForm.components]);
+      setComponents([]);
     } else if (!open) {
       setFormData({
         name: '',

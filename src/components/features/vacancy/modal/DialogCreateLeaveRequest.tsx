@@ -350,12 +350,12 @@ export function DialogCreateLeaveRequest({
             </div>
 
             {days > 0 && (
-              <div className="p-4 bg-blue-50 border-2 border-blue-200 rounded-xl dark:bg-blue-900/20 dark:border-blue-800">
+              <div className="p-2 bg-blue-50 border border-blue-200 rounded-md dark:bg-blue-900/20 dark:border-blue-800">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
                     Durée totale
                   </span>
-                  <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                  <span className="text-xl font-bold text-blue-600 dark:text-blue-400">
                     {days} jour{days > 1 ? "s" : ""}
                   </span>
                 </div>
@@ -378,7 +378,7 @@ export function DialogCreateLeaveRequest({
                     message: "Le motif doit contenir au moins 10 caractères",
                   },
                 })}
-                className={`resize-none ${errors.reason ? "border-red-500" : ""}`}
+                className={`resize-none break-all ${errors.reason ? "border-red-500" : ""}`}
                 disabled={isSubmitting}
               />
               {errors.reason && (
