@@ -355,7 +355,6 @@ export interface InternshipApiResponse {
 }
 
 //  TEACHER LOGIN GET AFFECTATION Table
-// 1. Core ITeacherInternship Details
 export interface ITeacherInternship {
   internship_code: string;
   internship_type_code: string;
@@ -393,19 +392,87 @@ export interface IInternshipStats {
   locations_count: number;
   placements_count: number;
 }
-// 3. The individual item structure
 export interface ITeacherInternshipItem {
   academic_year: IAcademicYear;
   curriculum: ICurriculum;
-  internship: IInternship;
+  internship: ITeacherInternship;
   ue: ICourseUnit;
   stats: IInternshipStats;
-  evaluator: any | null; // Based on your console, this can be null
+  evaluator: any | null;
 }
-// 4. The main Response Body (the "Object" in your console)
 export interface ITeacherInternshipsResponse {
   items: ITeacherInternshipItem[];
   page: number;
   page_size: number;
   total: number;
+}
+
+// TEACHER EVALUATION FEEDBACK
+export interface FeedbackGenerationResponse {
+  code: string;
+  error_code: string;
+  message: string;
+  exit: string;
+  body: FeedbackBody;
+}
+
+export interface FeedbackBody {
+  createdCampaigns: number;
+  reusedCampaigns: number;
+  createdResponses: number;
+  totalPlacements: number;
+  form_code: string;
+  result_batch: FeedbackBatchItem[];
+}
+export interface FeedbackBatchItem {
+  success: boolean;
+  meta: FeedbackMeta;
+  results: FeedbackResult[];
+}
+export interface FeedbackMeta {
+  served_by: string;
+  served_by_region: string;
+  served_by_colo: string;
+  served_by_primary: boolean;
+  timings: {
+    sql_duration_ms: number;
+  };
+  duration: number;
+  changes: number;
+  last_row_id: number;
+  changed_db: boolean;
+  size_after: number;
+  rows_read: number;
+  rows_written: number;
+  total_attempts: number;
+}
+
+// Union type car le résultat peut être soit une Campagne, soit une Réponse
+export interface FeedbackResult {
+  // Propriétés pour une Campagne (Campaign)
+  campaign_code?: string;
+  form_code?: string;
+  title?: string;
+  start_date?: string;
+  end_date?: string;
+  audience_filter_json?: null | string;
+  target_code?: string;
+  target_level_code?: "INTERNSHIPS" | string;
+
+  // Propriétés pour une Réponse (Response)
+  response_code?: string;
+  user_code?: string;
+  status?: "OPEN" | "SUBMITTED" | string;
+  submitted_at?: null | string;
+}
+
+/**
+ * Interface utilitaire pour faciliter l'usage dans votre tableau
+ * Sert à mapper un étudiant à sa réponse
+ */
+export interface StudentFeedbackMap {
+  studentId: string;     // correspond au target_code
+  responseCode: string;  // le code resp_... à utiliser pour l'évaluation
+  campaignCode: string;  // le code camp_...
+  status: string;        // OPEN ou SUBMITTED
 }

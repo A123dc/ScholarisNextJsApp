@@ -15,6 +15,7 @@ import { showToast } from "@/components/ui/showToast";
 import TeacherSessionCard from "./Card/TeacherSessionCard";
 import { getWeekRange } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
+import ContentLayout from "@/layout/ContentLayout";
 
 interface MyProps {
   sessionList: unknown[];
@@ -70,53 +71,48 @@ const TeacherSessionTab = ({ sessionList, courseList }: MyProps) => {
     getTeacherSessions();
   }, [getTeacherSessions]);
 
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Prochaines séances</CardTitle>
-        <CardDescription>
-          Vos cours et travaux dirigés/TP à venir
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {/* Loader corporate */}
-        {loading && (
-          <div className="flex justify-center items-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
-            <span className="ml-3 text-gray-600 text-sm">
-              Chargement de vos séances en cours...
-            </span>
-          </div>
-        )}
+ return (
+  <ContentLayout
+    title="Prochaines séances"
+    description="Vos cours et travaux dirigés/TP à venir"
+  >
+    {/* Loader corporate */}
+    {loading && (
+      <div className="flex justify-center items-center py-8">
+        <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
+        <span className="ml-3 text-gray-600 text-sm">
+          Chargement de vos séances en cours...
+        </span>
+      </div>
+    )}
 
-        {/* Pas de session trouvée */}
-        {!loading && teacherSessions.length === 0 && (
-          <div className="text-center py-8 text-gray-500 text-sm">
-            <p className="font-medium text-gray-700">
-              Aucune séance planifiée cette semaine
-            </p>
-            <p className="mt-1 text-gray-500">
-              Vous serez notifié dès que vos prochaines séances seront
-              disponibles.
-            </p>
-          </div>
-        )}
+    {/* Pas de session trouvée */}
+    {!loading && teacherSessions.length === 0 && (
+      <div className="text-center py-8 text-gray-500 text-sm">
+        <p className="font-medium text-gray-700">
+          Aucune séance planifiée cette semaine
+        </p>
+        <p className="mt-1 text-gray-500">
+          Vous serez notifié dès que vos prochaines séances seront disponibles.
+        </p>
+      </div>
+    )}
 
-        {/* Liste des sessions */}
-        {!loading && teacherSessions.length > 0 && (
-          <div className="space-y-4">
-            {teacherSessions.map((session) => (
-              <TeacherSessionCard
-                refresh={getTeacherSessions}
-                session={session}
-                key={session.session_code}
-              />
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
+    {/* Liste des sessions */}
+    {!loading && teacherSessions.length > 0 && (
+      <div className="space-y-4">
+        {teacherSessions.map((session) => (
+          <TeacherSessionCard
+            refresh={getTeacherSessions}
+            session={session}
+            key={session.session_code}
+          />
+        ))}
+      </div>
+    )}
+  </ContentLayout>
+);
+
 };
 
 export default TeacherSessionTab;

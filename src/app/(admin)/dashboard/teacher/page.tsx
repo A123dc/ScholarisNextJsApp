@@ -198,14 +198,7 @@ const mockCourses: Course[] = [
 // --- TEACHER COURSES COMPONENT ---
 
 export default function TeacherCourses() {
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const filteredCourses = mockCourses.filter(
-    (course) =>
-      course.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      course.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      course.filiere.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+ 
 
   const activeCourses = mockCourses.filter(
     (course) => course.status === "active",
@@ -285,21 +278,6 @@ export default function TeacherCourses() {
 
             </div>
 
-       
-                {/* Search */}
-                <div className="flex justify-between items-center">
-                  <div className="relative w-64">
-                    <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      placeholder="Rechercher un cours..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-8"
-                    />
-                  </div>
-                </div>
-
-          
               {/* Main Content */}
               <Tabs defaultValue="sessions" className="space-y-4">
                 <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-nowrap space-x-1 shadow-sm h-auto w-full mt-2 mb-2 overflow-x-auto">

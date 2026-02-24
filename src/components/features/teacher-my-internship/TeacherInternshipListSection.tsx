@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Eye, MoreHorizontal, Users, BookOpen, Calendar } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@bprogress/next/app";
 import { Button } from "@/components/ui/button";
 import Badge from "@/components/custom-ui/Badge";
 import {
@@ -15,9 +15,10 @@ import {
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
 import { ITeacherInternshipItem } from "@/types/plannificationInternshipAreasTypes";
+import { InternshipTypeOptions } from "@/constant";
 
 interface TeacherInternshipListSectionProps {
-  items: ITeacherInternshipItem[]; // This matches the hook's output
+  items: ITeacherInternshipItem[]; 
   isLoading: boolean;
 }
 
@@ -30,71 +31,68 @@ export default function TeacherInternshipListSection({
   const columns: TableColumn<ITeacherInternshipItem>[] = [
     {
       key: "internship",
-      label: "Stage & Formation",
-      render: (_, row) => (
-        <div className="flex flex-col gap-1">
-          <span className="font-bold text-slate-700 leading-tight">
-            {row.internship.title}
-          </span>
-          <div className="flex items-center gap-2">
-            <Badge 
-                label={row.curriculum.program_code} 
-                variant="neutral" 
-                size="sm" 
-            />
-            <span className="text-xs text-slate-500 italic">
-                {row.curriculum.study_level}
-            </span>
-          </div>
-        </div>
-      ),
-      priority: "high"
-    },
-    {
-      key: "ue",
-      label: "Unité d'Enseignement",
+      label: "Stage & UE",
       render: (_, row) => (
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-slate-600 flex items-center gap-1">
-            <BookOpen className="h-3 w-3" /> {row.ue.course_unit_name}
+          <span className="leading-relaxed font-medium mb-1">
+            {row.internship.title}
           </span>
-          <span className="text-[10px] text-slate-400 uppercase tracking-wider">
-            {row.academic_year.label}
+
+          <span className="truncate text-sm">
+            {row.ue?.course_unit_name || "UE non définie"}
           </span>
         </div>
       ),
       priority: "medium"
+    },
+
+   {
+      key: "curriculum.curriculum_name",
+      label: "Formation",
+      priority: "medium",
+      render: (_, row) => (
+        <div className="hidden md:flex flex-col gap-1">
+          <div className="leading-tight">
+            {row.curriculum?.curriculum_name || "N/A"}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Badge
+              size="sm"
+              variant="purple"
+              label={InternshipTypeOptions.find(opt => opt.value === row.internship.internship_type_code)?.label || row.internship.internship_type_code}
+            />
+          </div>
+        </div>
+      ),
     },
     {
       key: "dates",
       label: "Période",
+      priority: "medium",
       render: (_, row) => (
-        <div className="text-xs flex flex-col gap-1">
-          <div className="flex items-center gap-1 text-slate-600">
-            <Calendar className="h-3 w-3" />
-            <span>Du {new Date(row.internship.start_date).toLocaleDateString("fr-FR")}</span>
+        <div className="whitespace-nowrap">
+          <div className="flex items-center gap-1">
+            <span className=" text-slate-600 text-sm">Du</span>
+            {new Date(row.internship.start_date).toLocaleDateString()}
           </div>
-          <div className="text-slate-400 pl-4">
-            Au {new Date(row.internship.end_date).toLocaleDateString("fr-FR")}
+          <div className="flex items-center gap-1">
+            <span className=" text-slate-600 text-sm">Au</span>
+            {new Date(row.internship.end_date).toLocaleDateString()}
           </div>
         </div>
       ),
-      priority: "medium"
     },
     {
-      key: "stats",
-      label: "Affectations",
+      key: "internship.is_mandatory",
+      label: "Statut",
+      priority: "low",
       render: (_, row) => (
-        <div className="flex items-center gap-2">
-           <div className="flex flex-col items-center justify-center bg-indigo-50 px-3 py-1 rounded-md border border-indigo-100">
-              <span className="text-xs font-bold text-indigo-700">
-                {row.stats.placements_count}
-              </span>
-              <Users className="h-3 w-3 text-indigo-400" />
-           </div>
-        </div>
+        <Badge
+          size="sm"
+          variant={row.internship.is_mandatory === 1 ? "danger" : "neutral"}
+          label={row.internship.is_mandatory === 1 ? "Obligatoire" : "Optionnel"}
+        />
       ),
-      priority: "low"
     },
     {
       key: "actions",
@@ -112,7 +110,7 @@ export default function TeacherInternshipListSection({
               onClick={() => router.push(`/dashboard/teacher/internship/${row.internship.internship_code}`)}
               className="cursor-pointer"
             >
-              <Eye className="mr-2 h-4 w-4" /> Voir le suivi
+              <Eye className="mr-2 h-4 w-4" /> Detial
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -122,7 +120,7 @@ export default function TeacherInternshipListSection({
   ];
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+    <div className="p-2">
       <ContentLayout
         title="Liste des encadrements"
         description="Aperçu de vos unités d'enseignement et stages actifs"

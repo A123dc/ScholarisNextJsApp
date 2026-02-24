@@ -5,7 +5,8 @@ import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
 import {
     IAssociateLocationToInternship, ICreateInternship,
-    IFeedbackResponse, IGenerateFeedback, IUpdateInternshipPlanning, ICreateAffectation
+    IFeedbackResponse, IGenerateFeedback, IUpdateInternshipPlanning, ICreateAffectation,
+    FeedbackGenerationResponse
 } from "@/types/plannificationInternshipAreasTypes";
 
 
@@ -418,6 +419,44 @@ export async function getTeacherListInternships() {
         }
     } catch (error: unknown) {
         console.log('-->getTeacherListInternships.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+ 
+export async function generatesInternshipFeedback(internship_code: string) {
+    console.log('--> generateInternshipFeedback,  ID:', internship_code);
+    
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const url = `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}/feedback/generate`;
+
+        const response = await axios.post<FeedbackGenerationResponse>(
+            url, 
+            {},
+            {
+                params: {
+                    form_code: ''
+                },
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            }
+        );
+
+        console.log('--> generateInternshipFeedback.success');
+
+        return {
+            code: 'success',
+            error: null,
+            data: response.data.body 
+        };
+
+    } catch (error: unknown) {
+        console.error('--> generateInternshipFeedback.error');
         const errResult = actionErrorHandler(error);
         return errResult;
     }

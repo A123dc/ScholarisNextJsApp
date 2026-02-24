@@ -15,16 +15,16 @@ export default function TeacherInternshipPage() {
   const totalStudents = internships.reduce((acc, item) => acc + item.stats.placements_count, 0);
 
   return (
-    <div className="space-y-6">
+    <>
       <PageHeader
         title="Mes Encadrements"
         description="Gérez les stages et assurez le suivi de vos étudiants"
         Icon={Briefcase}
       />
 
-      <div className="p-6 space-y-6">
+    <div className="space-y-4 p-2 md:p-4">
         {/* Statistics Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <StatCard
             title="Sessions de Stage"
             value={internships.length}
@@ -39,13 +39,6 @@ export default function TeacherInternshipPage() {
             variant="purple"
             compact
           />
-          <StatCard
-            title="Année Académique"
-            value="2024-2025"
-            icon={Briefcase}
-            variant="neutral"
-            compact
-          />
         </div>
 
         {/* The Table Section - passing internships and loading state */}
@@ -54,6 +47,6 @@ export default function TeacherInternshipPage() {
           isLoading={isLoading} 
         />
       </div>
-    </div>
+    </>
   );
 }

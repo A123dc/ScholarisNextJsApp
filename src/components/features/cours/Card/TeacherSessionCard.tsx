@@ -4,45 +4,56 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/showToast';
 import { formatDateToText, getStatusColor } from '@/lib/utils';
+import { useFactorizedProgramStore } from '@/store/programStore';
 import { IGetSchedule } from '@/types/planificationType'
 import { Calendar, Clock, Edit, Play, Users } from 'lucide-react';
 import Link from 'next/link';
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 
 interface Myprops {
     session: IGetSchedule;
     refresh: () => Promise<void>;
 }
 const TeacherSessionCard = ({ session, refresh }: Myprops) => {
-    
+
     const [isTerminatingSession, setIsTerminatingSession] = useState(false);
+    const { UEPerCurriculumList } = useFactorizedProgramStore();
+
+    const courseUnitName = useMemo(() => {
+        const allUEs = Object.values(UEPerCurriculumList).flat();
+        const foundUE = allUEs.find(ue => ue.course_unit_code === session.course_unit_code);
+
+        return foundUE ? foundUE.course_unit_name : session.course_unit_code;
+
+    }, [UEPerCurriculumList, session.course_unit_code]);
+
     const startSession = async () => {
         setIsTerminatingSession(true)
-        const result =  await terminateSession(session.session_code, "IN_PROGRESS");
-        if(result.code == "success") {
+        const result = await terminateSession(session.session_code, "IN_PROGRESS");
+        if (result.code == "success") {
             showToast({
-            variant: "success-solid",
-            message: "Session démarrée",
-            description: "Vous venez de démarrer avec succès.",
-            position: 'top-center',
+                variant: "success-solid",
+                message: "Session démarrée",
+                description: "Vous venez de démarrer avec succès.",
+                position: 'top-center',
             });
             await refresh();
         } else {
             showToast({
-            variant: "error-solid",
-            message: "Erreur d'enregistrement",
-            description: result.error ?? "Une erreur est survenue lors du démarrage de la session. Essayez à nouveau ou contactez l'administrateur",
-            position: 'top-center',
+                variant: "error-solid",
+                message: "Erreur d'enregistrement",
+                description: result.error ?? "Une erreur est survenue lors du démarrage de la session. Essayez à nouveau ou contactez l'administrateur",
+                position: 'top-center',
             });
         }
         setIsTerminatingSession(false)
-        }
+    }
     return (
         <div
             className="flex items-center justify-between p-4 border rounded-lg"
         >
             <div className="flex-1">
-                    
+
                 <div className="flex items-center space-x-3 justify-between">
                     <Badge className={getStatusColor(session.status_code)}>
                         {session.status_code}
@@ -50,7 +61,7 @@ const TeacherSessionCard = ({ session, refresh }: Myprops) => {
                     <div className="font-medium">{session.session_title}</div>
                 </div>
                 <div className="text-sm text-muted-foreground mt-1">
-                    {session.course_unit_code} - FILIERE
+                    {courseUnitName} - FILIERE
                 </div>
                 <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-2">
                     <div className="flex items-center space-x-1">
@@ -72,7 +83,7 @@ const TeacherSessionCard = ({ session, refresh }: Myprops) => {
             <div className="flex space-x-2">
                 <Button variant="info" size="sm" onClick={startSession} disabled={isTerminatingSession || session.status_code === "IN_PROGRESS" || session.status_code === "COMPLETED" || session.status_code === "TERMINATED"}>
                     <Play className="h-4 w-4 mr-2" />
-                    
+
                     {isTerminatingSession ? "Lancement ..." : "Démarrer"}
                 </Button>
                 <Button variant="outline-info" size="sm">
