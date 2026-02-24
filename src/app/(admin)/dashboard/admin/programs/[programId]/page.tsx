@@ -585,7 +585,7 @@ const handleOpenPublishFinalResultsDialog = () => {
     if (!curriculum || !sequenceList) {
         return (
             <div className="min-h-screen bg-background">
-                <div className="container mx-auto p-4 sm:p-6">
+                <div className="container mx-auto p-2 sm:p-4">
                     <Card>
                         <CardContent className="flex flex-col items-center justify-center h-64 text-center">
                             <AlertCircle className="w-12 h-12 text-red-500 mb-4" />
@@ -1294,7 +1294,7 @@ const handleOpenPublishFinalResultsDialog = () => {
 //     if (!curriculum || !sequenceList) {
 //         return (
 //             <div className="min-h-screen bg-background">
-//                 <div className="container mx-auto p-4 sm:p-6">
+//                 <div className="container mx-auto p-2 sm:p-4">
 //                     <Card>
 //                         <CardContent className="flex flex-col items-center justify-center h-64 text-center">
 //                             <AlertCircle className="w-12 h-12 text-red-500 mb-4" />

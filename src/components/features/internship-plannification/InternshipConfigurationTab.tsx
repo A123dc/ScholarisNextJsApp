@@ -23,7 +23,6 @@ import { associateLocationToInternship, updateInternshipPlanning, deleteInternsh
 import { showToast } from "@/components/ui/showToast";
 import { DialogUpdateInternshipPlanningModal } from "./modal/DialogUpdateInternshipModal";
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
-import { useFeedbackForms } from "@/hooks/feature/feedback/useFeedbackForms";
 import { DialogGenerateFeedbackModal } from "./modal/DialogGenerateFeedbackModal";
 
 
@@ -43,8 +42,6 @@ export default function InternshipConfigurationTab({
   const [associateDialog, setAssociateDialog] = useState(false);
   const [selectedInternshipCode, setSelectedInternshipCode] = useState<string>("");
   const [selectedEvaluatorCode, setSelectedEvaluatorCode] = useState<string>("");
-  // const [verifiedLocationCode, setVerifiedLocationCode] = useState<string | null>(null);
-  // const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [selectedInternship, setSelectedInternship] = useState<PlannificationItem | null>(null);
 
@@ -56,9 +53,6 @@ export default function InternshipConfigurationTab({
   // Feedback Generation States
   const [isFeedbackLoading, setIsFeedbackLoading] = useState(false);
   const [feedbackModal, setFeedbackModal] = useState({ open: false, code: "", title: "" });
-  // const { formsList, loading: loadingTemplates } = useFeedbackForms();
-  // const [selectedFormCode, setSelectedFormCode] = useState<string>("");
-  // 2. Update the handle function to send the form code
   const handleGenerateFeedback = async (formCode: string) => {
     setIsFeedbackLoading(true);
     const result = await generateInternshipFeedback({
@@ -102,7 +96,8 @@ export default function InternshipConfigurationTab({
           position: 'top-center'
         });
       }
-    } catch (err) {
+    } catch (err: unknown) {
+      console.error("handleDeleteConfirm error:", err);
       showToast({
         variant: "error-solid",
         message: 'Erreur',
@@ -140,6 +135,7 @@ export default function InternshipConfigurationTab({
         });
       }
     } catch (err) {
+      console.error("handleUpdateSubmit error:", err);
       showToast({
         variant: "error-solid",
         message: 'Erreur',
@@ -316,18 +312,6 @@ export default function InternshipConfigurationTab({
       <ContentLayout
         title="Planification des Stages"
         description="Gérez les modèles et les périodes de stages académiques"
-      // actions={
-      //   <div className="mt-4 md:mt-0">
-      //     <Button
-      //       size="lg"
-      //       className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
-      //       onClick={() => setVerifyModalOpen(true)} // Opens the verification modal
-      //     >
-      //       <CheckCircle2 className="h-4 w-4 mr-2" />
-      //       Vérifier Stage
-      //     </Button>
-      //   </div>
-      // }
       >
         <ResponsiveTable<PlannificationItem>
           columns={columns}
@@ -354,11 +338,6 @@ export default function InternshipConfigurationTab({
       </ContentLayout>
 
       {/* MODAL 1: VERIFICATION GATEKEEPER */}
-      {/* <DialogVerifyLocationModal
-        isOpen={verifyModalOpen}
-        onClose={() => setVerifyModalOpen(false)}
-        onVerified={handleVerifiedSuccess}
-      /> */}
       {/* MODAL 2: ASSOCIATION (Only works if MODAL 1 finished) */}
       <DialogAssociateLocationModal
         isOpen={associateDialog}

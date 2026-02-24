@@ -742,13 +742,12 @@ export async function HRApproveLeaveRequest(leave_code: string, comment: string)
         
         const token = session.accessToken;
         
-        const response = await axios.patch(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/requests/${leave_code}/hr-approve`,
+        const response = await axios.patch(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/${leave_code}/hr-approve`,
             {
                 "comment": comment
             },
             {headers: {Authorization: `Bearer ${token}`}}
         );
-        
         
         return {
             code: 'success',

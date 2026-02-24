@@ -56,9 +56,9 @@ export function Combobox({
           role="combobox"
           aria-expanded={open}
           disabled={disabled}
-          className={cn("w-full justify-between", className)}
+          className={cn("w-full justify-between font-normal", className)}
         >
-          <span className="truncate text-left">
+          <span className="truncate text-left font-normal">
             {selected ? selected.label : placeholder}
           </span>
           
@@ -93,8 +93,9 @@ export function Combobox({
                         onChange(option.value)
                         setOpen(false)
                       }}
+                      className="font-normal"
                     >
-                      <span className="truncate">{option.label}</span>
+                      <span className="truncate font-normal">{option.label}</span>
                       <Check
                         className={cn(
                           "ml-auto h-4 w-4 shrink-0",

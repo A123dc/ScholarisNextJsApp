@@ -149,7 +149,7 @@ const InternshipAreaDetailPage = () => {
             {/* UPDATED BUTTON TO OPEN MODAL */}
             <Button 
               onClick={() => setIsPersonModalOpen(true)} 
-              variant="info" 
+              variant="outline" 
               className="flex-1 w-full" 
               disabled={processing}
             >
@@ -162,7 +162,7 @@ const InternshipAreaDetailPage = () => {
             <Button 
               onClick={() => setIsLinkModalOpen(true)} 
               variant="outline" 
-              className="flex-1 w-full border-indigo-200 text-indigo-700 hover:bg-indigo-50" 
+              className="flex-1 w-full" 
               disabled={processing}
             >
               <Link2 className="h-4 w-4 mr-2" />

@@ -146,3 +146,42 @@ export interface IPerson extends IPersonPatch {
 export interface ILinkExistingPersonRequest {
     person_code: string;
 }
+
+// Create internship type
+export interface ICreateInternshipType {
+  internship_type_code: string;
+  title: string;
+}
+
+export interface IGetInternshipType {
+  internship_type_code: string;
+  title: string;
+  is_active: number;
+}
+
+/**
+ * Interface représentant le formulaire d'évaluation de stage
+ * basé sur la structure de données fournie.
+ */
+export interface IGetInternshipEvaluationForm {
+  /** Code unique d'identification du formulaire (UUID) */
+  form_code: string;
+
+  /** Titre du formulaire d'évaluation */
+  title: string;
+
+  /** Description ou instructions pour l'apprenant */
+  description: string;
+
+  /** Référence de l'utilisateur (Administrateur) ayant créé le formulaire */
+  created_by_user_code: string;
+
+  /** Date de création au format ISO ou string (ex: "2026-02-23 14:56:35") */
+  created_at: string;
+
+  /** Niveau cible ou catégorie (ex: "INTERNSHIPS") */
+  target_level_code: string;
+
+  /** Indicateur si le formulaire est celui par défaut (0 pour faux, 1 pour vrai) */
+  is_default: number;
+}

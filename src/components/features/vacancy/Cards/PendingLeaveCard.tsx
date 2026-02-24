@@ -109,18 +109,18 @@ export function PendingLeaveCard({ leave, onApprove, onReject, onView }: Pending
 
         {/* Type & Duration */}
         <div className="grid grid-cols-2 gap-3 mb-4">
-          <div className={`${typeStyle.bgClass} border ${typeStyle.borderClass} rounded-lg p-3`}>
+          <div className={`${typeStyle.bgClass} rounded-lg p-3`}>
             <p className="text-xs text-muted-foreground font-medium mb-1">Type de congé</p>
             <p className={`font-semibold text-sm ${typeStyle.textClass}`}>{leave.type}</p>
           </div>
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+          <div className="bg-slate-50 rounded-lg p-3">
             <p className="text-xs text-muted-foreground font-medium mb-1">Durée</p>
             <p className="font-bold text-sm text-slate-900">{leave.days} jours</p>
           </div>
         </div>
 
         {/* Period */}
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-3 mb-4">
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 mb-4">
           <div className="flex items-center gap-2 mb-1">
             <Calendar className="w-3.5 h-3.5 text-blue-600" />
             <p className="text-xs text-blue-900 font-medium">Période demandée</p>

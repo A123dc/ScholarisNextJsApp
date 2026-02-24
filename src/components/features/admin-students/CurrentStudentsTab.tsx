@@ -1,17 +1,18 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
-import React, { Dispatch, SetStateAction, useState } from "react";
+import React, { Dispatch, SetStateAction, useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import Badge from '@/components/custom-ui/Badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Edit, Eye, Plus, Download, Upload } from "lucide-react";
-import { useRouter } from "@bprogress/next/app"; 
+import { useRouter } from "@bprogress/next/app";
 import { ICreateStudent, IListStudent } from "@/types/staffType";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
 import ApplicationImportWizard, { FieldMapping } from "../students/ApplicationImportWizard";
 import { Avatar } from "@/components/custom-ui/Avatar";
+import { useFactorizedProgramStore } from "@/store/programStore";
 
 
 
@@ -36,6 +37,15 @@ const CurrentStudents = ({
 }: CurrentStudentsProps) => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const router = useRouter();
+  const { factorizedPrograms } = useFactorizedProgramStore();
+  const curriculumFilterOptions = useMemo(
+    () =>
+      factorizedPrograms.flatMap((fp) => fp.curriculums).map((c) => ({
+        value: c.curriculum_code,
+        label: c.curriculum_name,
+      })),
+    [factorizedPrograms]
+  );
   const handleViewStudentDetails = (id: string) => router.push(`/dashboard/admin/students/annual-enrollment/${id}`);
   const mappingConfig: FieldMapping[] = [
     { key: 'curriculum_code', label: 'Curriculum', type: 'SHEET_NAME' as const, dataType: 'string', required: true },
@@ -91,14 +101,14 @@ const CurrentStudents = ({
     ), 
     // priority:"low"
     },
-    { 
-      key: "financial_status", 
-      label: "Financier", 
-      render: (_, row) => (<Badge size="sm" value={row.financial_status ?? "N/A"} label={row.financial_status ?? "N/A"}/>
+    // { 
+    //   key: "financial_status", 
+    //   label: "Financier", 
+    //   render: (_, row) => (<Badge size="sm" value={row.financial_status ?? "N/A"} label={row.financial_status ?? "N/A"}/>
 
-      ),
-      priority:"medium" 
-    },
+    //   ),
+    //   priority:"medium" 
+    // },
     { 
       key: "actions", 
       label: "Actions", 
@@ -176,6 +186,13 @@ const CurrentStudents = ({
           searchKey={["first_name","last_name","student_number","email","user_code"]}
           paginate={10}
           isLoading={loading}
+          filters={[
+            {
+              key: "cirriculum.curriculum_code",
+              label: "Curriculum",
+              values: curriculumFilterOptions,
+            },
+          ]}
         />
       </ContentLayout>
         <ApplicationImportWizard

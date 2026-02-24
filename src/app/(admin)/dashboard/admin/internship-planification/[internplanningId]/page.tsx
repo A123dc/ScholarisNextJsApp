@@ -6,7 +6,7 @@ import { useRouter } from "@bprogress/next/app";
 import {
     BookOpen, Edit, Users, Search, Plus,
     Briefcase, Target, Building2, MoreHorizontal,
-    PlusCircle, Loader2
+    PlusCircle, Loader2, ClipboardList
 } from 'lucide-react';
 import {
     DropdownMenu, DropdownMenuContent, DropdownMenuItem,
@@ -32,6 +32,7 @@ import { PlanningInternshipAreasCard } from '@/components/features/internship-pl
 import { DialogUpdateInternshipPlanningModal } from '@/components/features/internship-plannification/modal/DialogUpdateInternshipModal';
 import { DialogAssociateLocationModal } from '@/components/features/internship-plannification/modal/DialogAssociateLocationModal';
 import { DialogCreateAffectationModal } from '@/components/features/internship-plannification/modal/DialogCreateAffectationModal';
+import { DialogInitializeEvaluationModal } from '@/components/features/internship-plannification/modal/DialogInitializeEvaluationModal';
 import { IUpdateInternshipPlanning, IAssociateLocationToInternship, ICreateAffectation } from '@/types/plannificationInternshipAreasTypes';
 import { InternshipTypeOptions } from '@/constant';
 
@@ -46,6 +47,7 @@ const InternshipPlanningDetailPage = () => {
     // --- STATE ---
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [associateDialog, setAssociateDialog] = useState(false);
+    const [initEvalModalOpen, setInitEvalModalOpen] = useState(false);
     const [isManualModalOpen, setIsManualModalOpen] = useState(false);
     // Assignment State
     const [selectedStudents, setSelectedStudents] = useState<string[]>([]);
@@ -188,6 +190,9 @@ const InternshipPlanningDetailPage = () => {
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => setAssociateDialog(true)}>
                                 <PlusCircle className="mr-2 h-4 w-4 text-emerald-600" /> Assigner un terrain
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setInitEvalModalOpen(true)}>
+                                <ClipboardList className="mr-2 h-4 w-4 text-violet-600" /> Initialiser l&apos;évaluation
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -441,6 +446,14 @@ const InternshipPlanningDetailPage = () => {
                 onClose={() => setAssociateDialog(false)}
                 onSave={handleAssociateLocation}
                 internshipCode={internshipCode}
+            />
+
+            <DialogInitializeEvaluationModal
+                isOpen={initEvalModalOpen}
+                onClose={() => setInitEvalModalOpen(false)}
+                onSuccess={refresh}
+                internshipCode={internshipCode}
+                internshipTitle={internship.title}
             />
         </>
     );

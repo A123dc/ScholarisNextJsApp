@@ -100,13 +100,43 @@ const requestTypeLabels: Record<string, string> = {
   OTHER: "Autre",
 };
 
-// Mapping des statuts
-const statusLabels: Record<string, string> = {
-  SUBMITTED: "En attente",
-  IN_PROGRESS: "En cours",
-  RESOLVED: "Résolue",
-  REJECTED: "Refusée",
-  CLOSED: "Fermée",
+// Config des statuts (label, couleur, icône)
+const REQUEST_STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ComponentType<{ className?: string }> }> = {
+  SUBMITTED: {
+    label: "En attente",
+    color: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700",
+    icon: Clock,
+  },
+  IN_PROGRESS: {
+    label: "En cours",
+    color: "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700",
+    icon: AlertCircle,
+  },
+  AWAITING_STUDENT: {
+    label: "En attente de l'étudiant",
+    color: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700",
+    icon: UserPlus,
+  },
+  RESOLVED: {
+    label: "Résolue",
+    color: "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700",
+    icon: CheckCircle2,
+  },
+  REJECTED: {
+    label: "Refusée",
+    color: "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700",
+    icon: XCircle,
+  },
+  ARCHIVED: {
+    label: "Archivée",
+    color: "bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600",
+    icon: Archive,
+  },
+  CLOSED: {
+    label: "Fermée",
+    color: "bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600",
+    icon: Archive,
+  },
 };
 
 const generateMockAgents = (): Agent[] => [
@@ -297,18 +327,11 @@ export default function AdminRequestsManagement() {
       console.log('-->executeStatusChange.result', result)
       if (result.code === "success") {
         await loadRequests();
-        const statusLabels: Record<string, string> = {
-          IN_PROGRESS: "En cours",
-          ARCHIVED: "Archivée",
-          AWAITING_STUDENT: "En attente de l'étudiant",
-          RESOLVED: "Résolue",
-          REJECTED: "Refusée",
-        };
-        
+        const label = REQUEST_STATUS_CONFIG[pendingStatusChange.status]?.label || pendingStatusChange.status;
         showToast({
           variant: "success-solid",
           message: "Statut mis à jour",
-          description: `La requête "${pendingStatusChange.requestSubject || pendingStatusChange.requestCode}" est maintenant ${statusLabels[pendingStatusChange.status]}`,
+          description: `La requête "${pendingStatusChange.requestSubject || pendingStatusChange.requestCode}" est maintenant ${label}`,
           position: "top-center",
         });
         
@@ -499,7 +522,7 @@ export default function AdminRequestsManagement() {
       priority: "high",
       render: (value) => (
         <div>
-          <div className="font-semibold text-gray-900 dark:text-gray-100">
+          <div className="font-medium text-sm text-gray-900 dark:text-gray-100">
             {value}
           </div>
         </div>
@@ -511,7 +534,7 @@ export default function AdminRequestsManagement() {
       priority: "high",
       render: (value, row) => (
         <div>
-          <div className="font-medium text-gray-900 dark:text-gray-100">
+          <div className="text-gray-900 dark:text-gray-100">
             {value}
           </div>
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
@@ -525,34 +548,8 @@ export default function AdminRequestsManagement() {
       label: "Statut",
       priority: "high",
       render: (value, row) => {
-        const statusConfig: Record<string, { label: string; color: string; icon: React.ComponentType<{ className?: string }> }> = {
-          SUBMITTED: {
-            label: "En attente",
-            color:
-              "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700",
-            icon: Clock,
-          },
-          IN_PROGRESS: {
-            label: "En cours",
-            color:
-              "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700",
-            icon: AlertCircle,
-          },
-          RESOLVED: {
-            label: "Résolue",
-            color:
-              "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700",
-            icon: CheckCircle2,
-          },
-          REJECTED: {
-            label: "Refusée",
-            color:
-              "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700",
-            icon: XCircle,
-          },
-        };
-        const config = statusConfig[value as string] || {
-          label: statusLabels[value as string] || value,
+        const config = REQUEST_STATUS_CONFIG[value as string] || {
+          label: String(value || "Inconnu"),
           color:
             "bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600",
           icon: AlertCircle,
@@ -601,26 +598,24 @@ export default function AdminRequestsManagement() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
-              <DropdownMenuItem
-                onClick={() => handleViewDetails(row)}
-              >
+              <DropdownMenuItem onClick={() => handleViewDetails(row)}>
                 <Eye className="mr-2 h-4 w-4" />
                 Voir détails
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              
-              {/* Actions selon le statut actuel */}
-                <>
-                  <DropdownMenuItem
-                    onClick={() => handleTakeCharge(row.request_code, row.subject)}
-                  >
-                    <UserCheck className="mr-2 h-4 w-4 text-blue-600" />
-                    Prendre en charge
-                  </DropdownMenuItem>
-                </>
 
-              {/* Actions disponibles pour tous les statuts */}
-              {row.status_code !== "IN_PROGRESS" && (
+              {/* Prendre en charge : uniquement pour SUBMITTED */}
+              {row.status_code === "SUBMITTED" && (
+                <DropdownMenuItem
+                  onClick={() => handleTakeCharge(row.request_code, row.subject)}
+                >
+                  <UserCheck className="mr-2 h-4 w-4 text-blue-600" />
+                  Prendre en charge
+                </DropdownMenuItem>
+              )}
+
+              {/* Mettre en cours : SUBMITTED ou AWAITING_STUDENT */}
+              {(["SUBMITTED", "AWAITING_STUDENT"] as const).includes(row.status_code as "SUBMITTED" | "AWAITING_STUDENT") && (
                 <DropdownMenuItem
                   onClick={() => handleChangeStatus(row.request_code, "IN_PROGRESS", row.subject)}
                 >
@@ -629,16 +624,8 @@ export default function AdminRequestsManagement() {
                 </DropdownMenuItem>
               )}
 
-              {row.status_code !== "RESOLVED" && (
-                <DropdownMenuItem
-                  onClick={() => handleChangeStatus(row.request_code, "RESOLVED", row.subject)}
-                >
-                  <CheckCircle className="mr-2 h-4 w-4 text-green-600" />
-                  Marquer comme résolue
-                </DropdownMenuItem>
-              )}
-
-              {row.status_code !== "AWAITING_STUDENT" && (
+              {/* En attente de l'étudiant : uniquement IN_PROGRESS */}
+              {row.status_code === "IN_PROGRESS" && (
                 <DropdownMenuItem
                   onClick={() => handleChangeStatus(row.request_code, "AWAITING_STUDENT", row.subject)}
                 >
@@ -647,7 +634,18 @@ export default function AdminRequestsManagement() {
                 </DropdownMenuItem>
               )}
 
-              {row.status_code !== "REJECTED" && (
+              {/* Marquer comme résolue : IN_PROGRESS ou AWAITING_STUDENT */}
+              {(["IN_PROGRESS", "AWAITING_STUDENT"] as const).includes(row.status_code as "IN_PROGRESS" | "AWAITING_STUDENT") && (
+                <DropdownMenuItem
+                  onClick={() => handleChangeStatus(row.request_code, "RESOLVED", row.subject)}
+                >
+                  <CheckCircle className="mr-2 h-4 w-4 text-green-600" />
+                  Marquer comme résolue
+                </DropdownMenuItem>
+              )}
+
+              {/* Refuser : tant qu'à l'état actif (SUBMITTED, IN_PROGRESS, AWAITING_STUDENT) */}
+              {(["SUBMITTED", "IN_PROGRESS", "AWAITING_STUDENT"] as const).includes(row.status_code as "SUBMITTED" | "IN_PROGRESS" | "AWAITING_STUDENT") && (
                 <DropdownMenuItem
                   onClick={() => handleChangeStatus(row.request_code, "REJECTED", row.subject)}
                   className="text-red-600"
@@ -657,7 +655,8 @@ export default function AdminRequestsManagement() {
                 </DropdownMenuItem>
               )}
 
-              {row.status_code !== "ARCHIVED" && (
+              {/* Archiver : uniquement pour états terminaux (RESOLVED, REJECTED, CLOSED) */}
+              {(["RESOLVED", "REJECTED", "CLOSED"] as const).includes(row.status_code as "RESOLVED" | "REJECTED" | "CLOSED") && (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
@@ -748,6 +747,7 @@ export default function AdminRequestsManagement() {
               filters={[
                 {
                   key: "status_code",
+                  label: "Statut",
                   values: [
                     { label: "En attente", value: "SUBMITTED" },
                     { label: "En cours", value: "IN_PROGRESS" },
@@ -1244,7 +1244,7 @@ export default function AdminRequestsManagement() {
         title="Confirmer le changement de statut"
         description={
           pendingStatusChange
-            ? `Êtes-vous sûr de vouloir changer le statut de la requête "${pendingStatusChange.requestSubject || pendingStatusChange.requestCode}" en "${statusLabels[pendingStatusChange.status] || pendingStatusChange.status}" ?`
+            ? `Êtes-vous sûr de vouloir changer le statut de la requête "${pendingStatusChange.requestSubject || pendingStatusChange.requestCode}" en "${REQUEST_STATUS_CONFIG[pendingStatusChange.status]?.label || pendingStatusChange.status}" ?`
             : ""
         }
         confirmLabel="Confirmer"

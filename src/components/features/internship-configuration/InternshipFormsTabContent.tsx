@@ -5,44 +5,24 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Plus, Eye, Edit, Copy, Trash2, Calendar, Target, FileText } from 'lucide-react';
 import ContentLayout from '@/layout/ContentLayout';
-
-// Types
-interface FormComponent {
-  id: string;
-  type: "star_rating" | "numeric_scale" | "open_question" | "multiple_choice" | "section";
-  label: string;
-  required: boolean;
-  weight?: number;
-  options?: string[];
-  minValue?: number;
-  maxValue?: number;
-}
-
-interface EvaluationForm {
-  id: string;
-  name: string;
-  internshipTypeId: string;
-  internshipTypeName: string;
-  components: FormComponent[];
-  createdAt: string;
-}
+import type { IGetInternshipEvaluationForm } from '@/types/internshipAreaType';
 
 interface InternshipFormsTabContentProps {
-  forms: EvaluationForm[];
-  onEdit: (form: EvaluationForm) => void;
-  onDuplicate: (form: EvaluationForm) => void;
-  onDelete: (form: EvaluationForm) => void;
+  forms: IGetInternshipEvaluationForm[];
+  onEdit: (form: IGetInternshipEvaluationForm) => void;
+  onDuplicate: (form: IGetInternshipEvaluationForm) => void;
+  onDelete: (form: IGetInternshipEvaluationForm) => void;
   onCreateNew: () => void;
   loading?: boolean;
 }
 
 // FormCard Component
 const FormCard = ({ form, onEdit, onDuplicate, onDelete, onPreview }: {
-  form: EvaluationForm;
-  onEdit: (form: EvaluationForm) => void;
-  onDuplicate: (form: EvaluationForm) => void;
-  onDelete: (form: EvaluationForm) => void;
-  onPreview?: (form: EvaluationForm) => void;
+  form: IGetInternshipEvaluationForm;
+  onEdit: (form: IGetInternshipEvaluationForm) => void;
+  onDuplicate: (form: IGetInternshipEvaluationForm) => void;
+  onDelete: (form: IGetInternshipEvaluationForm) => void;
+  onPreview?: (form: IGetInternshipEvaluationForm) => void;
 }) => {
   return (
     <Card className="group bg-white rounded-xl border border-slate-200 hover:border-blue-400 transition-all duration-300 hover:shadow-lg overflow-hidden relative">
@@ -60,12 +40,12 @@ const FormCard = ({ form, onEdit, onDuplicate, onDelete, onPreview }: {
               <div className="flex-1 min-w-0">
                 <h3
                   className="text-xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors duration-200 truncate mb-1"
-                  title={form.name}
+                  title={form.title}
                 >
-                  {form.name}
+                  {form.title}
                 </h3>
                 <p className="text-sm text-slate-500 line-clamp-2">
-                  {form.internshipTypeName || 'Aucune description disponible'}
+                  {form.description || form.target_level_code || 'Aucune description disponible'}
                 </p>
               </div>
             </div>
@@ -81,7 +61,7 @@ const FormCard = ({ form, onEdit, onDuplicate, onDelete, onPreview }: {
               </div>
               <div>
                 <p className="text-xs text-slate-500 font-medium">Type de stage</p>
-                <p className="text-sm font-bold text-slate-900">{form.internshipTypeName}</p>
+                <p className="text-sm font-bold text-slate-900">{form.target_level_code}</p>
               </div>
             </div>
 
@@ -92,7 +72,7 @@ const FormCard = ({ form, onEdit, onDuplicate, onDelete, onPreview }: {
               <div>
                 <p className="text-xs text-slate-500 font-medium">Créé le</p>
                 <p className="text-sm font-bold text-slate-900">
-                  {new Date(form.createdAt).toLocaleDateString('fr-FR', {
+                  {new Date(form.created_at).toLocaleDateString('fr-FR', {
                     day: '2-digit',
                     month: 'short',
                     year: 'numeric',
@@ -160,7 +140,7 @@ export function InternshipFormsTabContent({
   onCreateNew,
   loading,
   onPreview
-}: InternshipFormsTabContentProps & { onPreview?: (form: EvaluationForm) => void }) {
+}: InternshipFormsTabContentProps & { onPreview?: (form: IGetInternshipEvaluationForm) => void }) {
   return (
     <ContentLayout
       title="Formulaires d'évaluation"
@@ -185,7 +165,7 @@ export function InternshipFormsTabContent({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {forms.map((form) => (
             <FormCard
-              key={form.id}
+              key={form.form_code}
               form={form}
               onEdit={onEdit}
               onDuplicate={onDuplicate}
