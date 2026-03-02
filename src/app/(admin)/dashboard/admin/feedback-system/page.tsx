@@ -2,8 +2,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { MessageSquare, Settings } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { MessageSquare } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PageHeader from '@/layout/PageHeader';
 import { UIQuestion } from '@/lib/feedbackTransformers';
@@ -20,10 +19,22 @@ import { AnalyticsTabContent } from '@/components/features/feedback-system/Analy
 
 // Import Dialog Components
 import { DialogCreateFeedbackForm } from '@/components/features/feedback-system/modal/DialogCreateFeedbackForm';
+import { ConfirmActionDialog } from '@/components/ConfirmActionDialog';
+import { showToast } from '@/components/ui/showToast';
 
 export default function FeedbackSystemPage() {
   const [activeTab, setActiveTab] = useState<'forms' | 'campaigns' | 'analytics'>('forms');
   const router = useRouter();
+
+  // Suppression formulaire : modale de confirmation
+  const [isDeleteFormDialogOpen, setIsDeleteFormDialogOpen] = useState(false);
+  const [formToDeleteCode, setFormToDeleteCode] = useState<string | null>(null);
+  const [isDeletingForm, setIsDeletingForm] = useState(false);
+
+  // Duplication formulaire : modale de confirmation
+  const [isDuplicateFormDialogOpen, setIsDuplicateFormDialogOpen] = useState(false);
+  const [formToDuplicateCode, setFormToDuplicateCode] = useState<string | null>(null);
+  const [isDuplicatingForm, setIsDuplicatingForm] = useState(false);
 
   // Use custom hook for feedback forms
   const {
@@ -79,7 +90,12 @@ export default function FeedbackSystemPage() {
     existingQuestions?: UIQuestion[]
   ): Promise<boolean> => {
     if (editingFormCode) {
-      // Update existing form
+      console.log('Updating form.name:', name);
+      console.log('Updating form.description:', description);
+      console.log('Updating form.targetLevelCode:', targetLevelCode);
+      console.log('Updating form.isDefault:', isDefault);
+      console.log('Updating form.questions:', questions);
+      console.log('Updating form.existingQuestions:', existingQuestions);
       return await updateForm(
         editingFormCode,
         name,
@@ -95,13 +111,55 @@ export default function FeedbackSystemPage() {
     }
   };
 
-  const handleDeleteForm = async (formCode: string) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer ce formulaire ?')) return;
-    await deleteForm(formCode);
+  const handleDeleteForm = (formCode: string) => {
+    setFormToDeleteCode(formCode);
+    setIsDeleteFormDialogOpen(true);
   };
 
-  const handleDuplicateForm = async (formCode: string) => {
-    await duplicateForm(formCode);
+  const handleConfirmDeleteForm = async () => {
+    if (!formToDeleteCode) return;
+    setIsDeletingForm(true);
+    const success = await deleteForm(formToDeleteCode);
+    if (success) {
+      showToast({
+        variant: 'success-solid',
+        message: 'Formulaire supprimé',
+        description: 'Le formulaire a été supprimé avec succès.',
+        position: 'top-center',
+      });
+    } else {
+      showToast({
+        variant: 'error-solid',
+        message: 'Erreur',
+        description: 'Impossible de supprimer le formulaire.',
+        position: 'top-center',
+      });
+    }
+    setIsDeletingForm(false);
+    setIsDeleteFormDialogOpen(false);
+    setFormToDeleteCode(null);
+  };
+
+  const handleDuplicateForm = (formCode: string) => {
+    setFormToDuplicateCode(formCode);
+    setIsDuplicateFormDialogOpen(true);
+  };
+
+  const handleConfirmDuplicateForm = async () => {
+    if (!formToDuplicateCode) return;
+    setIsDuplicatingForm(true);
+    const success = await duplicateForm(formToDuplicateCode);
+    if (success) {
+      showToast({
+        variant: 'success-solid',
+        message: 'Formulaire dupliqué',
+        description: 'Le formulaire a été dupliqué avec succès.',
+        position: 'top-center',
+      });
+    }
+    setIsDuplicatingForm(false);
+    setIsDuplicateFormDialogOpen(false);
+    setFormToDuplicateCode(null);
   };
 
   // Campaign handlers
@@ -122,15 +180,11 @@ export default function FeedbackSystemPage() {
         description="Plateforme d'évaluation intelligente"
         Icon={MessageSquare}
       >
-        <Button variant={'info'}>
-          <Settings className="w-4 h-4" />
-          <span>Paramètres</span>
-        </Button>
       </PageHeader>
 
       <div>
-        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)} className="px-2 md:px-6">
-          <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 shadow-sm h-auto w-full mt-6 mb-2 grid grid-cols-3 gap-1">
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)} className="px-2 md:px-4 -mt-2">
+          <TabsList className="bg-white rounded-xl border border-slate-200 p-1 shadow-sm h-auto w-full mt-6 mb-2 grid grid-cols-3 gap-0">
             <TabsTrigger
               value="forms"
               className="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 flex items-center justify-center"
@@ -190,6 +244,42 @@ export default function FeedbackSystemPage() {
         onSave={handleSaveForm}
         editingForm={editingFormData}
         targetLevels={targetLevels}
+      />
+      <ConfirmActionDialog
+        open={isDeleteFormDialogOpen}
+        onOpenChange={(open) => {
+          if (!open) setFormToDeleteCode(null);
+          setIsDeleteFormDialogOpen(open);
+        }}
+        onConfirm={handleConfirmDeleteForm}
+        title="Supprimer le formulaire"
+        description={
+          formToDeleteCode
+            ? `Êtes-vous sûr de vouloir supprimer "${formsList.find((f) => f.form_code === formToDeleteCode)?.title ?? formToDeleteCode}" ? Cette action est irréversible.`
+            : ''
+        }
+        variant="danger"
+        confirmLabel="Supprimer"
+        loading={isDeletingForm}
+        loadingText="Suppression..."
+      />
+      <ConfirmActionDialog
+        open={isDuplicateFormDialogOpen}
+        onOpenChange={(open) => {
+          if (!open) setFormToDuplicateCode(null);
+          setIsDuplicateFormDialogOpen(open);
+        }}
+        onConfirm={handleConfirmDuplicateForm}
+        title="Dupliquer le formulaire"
+        description={
+          formToDuplicateCode
+            ? `Voulez-vous dupliquer le formulaire "${formsList.find((f) => f.form_code === formToDuplicateCode)?.title ?? formToDuplicateCode}" ? Une copie sera créée.`
+            : ''
+        }
+        variant="info"
+        confirmLabel="Dupliquer"
+        loading={isDuplicatingForm}
+        loadingText="Duplication..."
       />
     </>
   );

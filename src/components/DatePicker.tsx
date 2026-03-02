@@ -82,8 +82,7 @@ export function DatePicker({
             startMonth={minDate}
             endMonth={new Date(maxDate.getFullYear(), maxDate.getMonth())}
             captionLayout="dropdown"
-            disabled={disabled}
-            
+            disabled={disabled ? true : (minDate ? { before: minDate } : undefined)}
           />
           </PopoverContent>
         </PopoverPortal>

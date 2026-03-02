@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LucideIcon, Circle, Info } from 'lucide-react';
+import { LucideIcon, Info } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -66,7 +66,7 @@ export const InfoCard: React.FC<InfoCardProps> = React.memo(({
       )}
     >
       <div className="flex items-start space-x-2">
-        <div className="mt-0.5 flex-shrink-0">
+        <div className="mt-1 flex-shrink-0">
           <Icon className={cn("w-3.5 h-3.5", iconColors[variant])} />
         </div>
         <div className="min-w-0 flex-1">

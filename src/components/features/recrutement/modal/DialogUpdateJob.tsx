@@ -12,7 +12,6 @@ import { DatePicker } from '@/components/DatePicker';
 import { Loader2 } from 'lucide-react'; 
 import { IUpdateJobOfferBody }from '@/types/recrutementTypes';
 
-// Assurez-vous d'avoir les imports pour vos constantes
 import { CONTRACT_OPTIONS, STATUS_OPTIONS, RequiredDocumentCode } from '@/constant';
 
 // --- Utilitaires de Constantes ---
@@ -25,7 +24,6 @@ const DOCUMENT_OPTIONS = Object.entries(RequiredDocumentCode).map(([key, value])
 interface DialogUpdateJobProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    // L'objet 'job' est OBLIGATOIRE pour la mise à jour, donc nous ne permettons pas 'null'.
     jobToUpdate: IUpdateJobOfferBody; 
     onSave: (data: IUpdateJobOfferBody) => void;
 }
@@ -111,7 +109,6 @@ const DialogUpdateJob: React.FC<DialogUpdateJobProps> = ({ open, onOpenChange, j
     };
 
 
-    // --- Soumission du Formulaire ---
     const handleSubmit = async () => {
 
         const newErrors: Partial<Record<RequiredFields, string>> = {};
@@ -133,9 +130,6 @@ const DialogUpdateJob: React.FC<DialogUpdateJobProps> = ({ open, onOpenChange, j
         try {
             // Séparer les champs additionnels qui ne font pas partie du payload de l'API
             const {
-                location,
-                experience,
-                department,
                 ...dataToSubmit // Ceci contient tous les champs de IUpdateJobOfferBody + offer_code
             } = formData;
 
@@ -169,7 +163,6 @@ const DialogUpdateJob: React.FC<DialogUpdateJobProps> = ({ open, onOpenChange, j
         }
     };
     
-    const isEditing = true; // Toujours vrai dans ce modal d'update
     const dialogTitle = 'Modifier l\'offre d\'emploi';
     const dialogDescription = `Mettez à jour les informations de l'offre N°${jobToUpdate.offer_code}`;
 
@@ -213,7 +206,7 @@ const DialogUpdateJob: React.FC<DialogUpdateJobProps> = ({ open, onOpenChange, j
                                 
                                 {/* Statut de l'offre */}
                                 <div className="space-y-2">
-                                    <Label htmlFor="offer_status" className="text-sm font-semibold">Statut de l'offre</Label>
+                                    <Label htmlFor="offer_status" className="text-sm font-semibold">Statut de l&apos;offre</Label>
                                     <Select 
                                         value={formData.offer_status as string} 
                                         onValueChange={(value) => updateField('offer_status', value)}
@@ -226,27 +219,6 @@ const DialogUpdateJob: React.FC<DialogUpdateJobProps> = ({ open, onOpenChange, j
                                             {STATUS_OPTIONS.map(opt => (
                                                 <SelectItem key={opt.code} value={opt.code}>{opt.label}</SelectItem>
                                             ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-
-                                {/* Département (Champ additionnel) */}
-                                <div className="space-y-2">
-                                    <Label htmlFor="department" className="text-sm font-semibold">Département</Label>
-                                    <Select 
-                                        value={formData.department as string} 
-                                        onValueChange={(value) => updateField('department', value)}
-                                        disabled={isSubmitting}
-                                    >
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Sélectionner" />
-                                        </SelectTrigger>
-                                        <SelectContent className="w-full">
-                                            <SelectItem value="Département Infirmier">Département Infirmier</SelectItem>
-                                            <SelectItem value="Département Médical">Département Médical</SelectItem>
-                                            <SelectItem value="Département Pharmacie">Département Pharmacie</SelectItem>
-                                            <SelectItem value="Département Dentaire">Département Dentaire</SelectItem>
-                                            <SelectItem value="Département Sciences de Laboratoire">Sciences de Labo</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>

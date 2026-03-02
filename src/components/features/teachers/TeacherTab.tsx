@@ -108,9 +108,9 @@ const TeacherTab = ({
                 label: "Enseignant",
                 render: (_, t) => (
                 <div>
-                    <div className="font-medium">{t.first_name} {t.last_name}</div>
-                    <div className="text-sm text-muted-foreground">{t.teacher_number}</div>
-                    <div className="text-sm text-muted-foreground">{t.email}</div>
+                    <div className="font-medium text-sm">{t.first_name} {t.last_name}</div>
+                    <div className="text-xs text-muted-foreground">{t.teacher_number}</div>
+                    <div className="text-xs text-muted-foreground">{t.email}</div>
                 </div>
                 ),
                 priority: "medium"
@@ -120,8 +120,8 @@ const TeacherTab = ({
                 label: "Spécialité",
                 render: (_, t) => (
                 <div>
-                    <div className="font-medium">{t.specialty}</div>
-                    <div className="text-sm text-muted-foreground">{t.qualifications}</div>
+                    <div className="font-medium text-sm">{t.specialty}</div>
+                    <div className="text-xs text-muted-foreground">{t.qualifications}</div>
                 </div>
                 ),
                 priority: "medium"
@@ -129,19 +129,19 @@ const TeacherTab = ({
             {
                 key: "type_code",
                 label: "Contrat",
-                render: (_, t) => t.type_code ? <Badge size="sm" value={t.type_code} label={t.type_code} /> : "-",
+                render: (_, t) => t.type_code ? <Badge size="xs" value={t.type_code} label={t.type_code} /> : "-",
                 priority: "medium"
             },
             {
                 key: "hiring_date",
                 label: "Date d'embauche",
-                render: (_, t) => formatDateToText(t.hiring_date),
+                render: (_, t) => <div className="text-sm">{formatDateToText(t.hiring_date)}</div>,
                 priority: "medium"
             },
             {
                 key: "status_code",
                 label: "Statut",
-                render: (_, t) => <Badge size="sm" value={t.status_code} label={t.status_code} />,
+                render: (_, t) => <Badge size="xs" value={t.status_code} label={t.status_code} />,
                 priority: "low"
             },
             {

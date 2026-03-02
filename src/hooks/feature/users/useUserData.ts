@@ -154,10 +154,10 @@ export function useUserData() {
   );
   
   const handleDeactivateUser = useCallback(
-    async (user_code: string): Promise<OperationResult> => {
+    async (user_code: string, action: "deactivate" | "activate"): Promise<OperationResult> => {
       setIsProcessing(true);
       
-      const result = await deactivateUser(user_code);
+      const result = await deactivateUser(user_code, action);
       
       setIsProcessing(false);
       

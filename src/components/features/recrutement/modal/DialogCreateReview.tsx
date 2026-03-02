@@ -43,6 +43,7 @@ const DialogCreateReview: React.FC<DialogCreateReviewProps> = ({ open, onOpenCha
     };
 
     const handleSubmit = async () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const errors: any = {};
         if (formData.note < 0 || formData.note > 100) {
             errors.note = "La note doit être entre 0 et 100";
@@ -79,7 +80,7 @@ const DialogCreateReview: React.FC<DialogCreateReviewProps> = ({ open, onOpenCha
                                 Évaluation du Dossier
                             </DialogTitle>
                             <DialogDescription className="text-sm font-medium text-indigo-600">
-                                {application?.applicant_first_name} {application?.applicant_last_name}
+                                {application?.applicant_first_name}
                             </DialogDescription>
                         </div>
                     </div>
@@ -121,7 +122,7 @@ const DialogCreateReview: React.FC<DialogCreateReviewProps> = ({ open, onOpenCha
                     </form>
                 </div>
 
-                <DialogFooter className="p-4 md:p-8 border-t border-slate-200 sticky bottom-0 bg-slate-50 flex justify-end -mx-6">
+                <DialogFooter className="p-4 md:p-6 border-t border-slate-200 sticky bottom-0 bg-slate-50 flex justify-end">
                     <div className="flex items-center space-x-3">
                         <Button
                             variant="outline"

@@ -266,6 +266,30 @@ export interface GetCandidatesResponse {
   body: InternshipCandidate[];
 }
 
+/** Un placement retourné par getInternshipPlacementForEvaluations (body item). */
+export interface IPlacementForEvaluation {
+  placement_code: string;
+  placement_start_date: string;
+  placement_end_date: string;
+  response_code: string;
+  campaign_code: string;
+  response_status: string;
+  evaluator_code: string;
+  student_first_name: string;
+  student_last_name: string;
+  student_number: string;
+  student_email: string;
+}
+
+/** Réponse API placements pour évaluations. */
+export interface IGetPlacementsForEvaluationResponse {
+  code: string;
+  error_code: string;
+  message: string;
+  exit: string;
+  body: IPlacementForEvaluation[];
+}
+
 // CREATE AFFECTATION
 export interface ICreateAffectation {
     end_date: string;

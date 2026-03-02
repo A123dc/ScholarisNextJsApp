@@ -128,14 +128,14 @@ export function useDeactivateUserMutation() {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: async (userCode: string) => {
-      const result = await deactivateUser(userCode);
+    mutationFn: async ({ userCode, action }: { userCode: string; action: "deactivate" | "activate" }) => {
+      const result = await deactivateUser(userCode, action);
       if (result.code === "success") {
         return result.data;
       }
       throw new Error(result.error || "Erreur lors de la désactivation de l'utilisateur");
     },
-    onSuccess: (_, userCode) => {
+    onSuccess: (_, { userCode }) => {
       queryClient.invalidateQueries({ queryKey: userKeys.all });
       queryClient.invalidateQueries({ queryKey: userKeys.detail(userCode) });
     },

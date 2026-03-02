@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,28 +31,28 @@ type RequiredFields = 'job_title' | 'contract_type_code' | 'deadline' | 'job_des
 
 const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, job, onSave }) => {
 
-    const getDynamicValue = (key: string, defaultValue: unknown): unknown => {
+    const getInitialFormData = useCallback(() => {
         const dynamicJob = job as { [key: string]: unknown } | null;
-        return dynamicJob?.[key] ?? defaultValue;
-    };
-
-    const getInitialFormData = () => ({
-        offer_status: job?.offer_status || "ACTIVE",
-        job_title: job?.job_title || "",
-        contract_type_code:
-            job?.contract_type_code || CONTRACT_OPTIONS[0].code,
-        deadline: job?.deadline || "",
-        job_description: job?.job_description || "",
-        remuneration: job?.remuneration ?? 0,
-        requirements: job?.requirements || "",
-        required_document_codes: job?.required_document_codes || [],
-        location: getDynamicValue("location", "Yaoundé, Cameroun"),
-        experience: getDynamicValue("experience", "1-3 ans"),
-        department: getDynamicValue(
-            "department",
-            "Département Infirmier"
-        ),
-    });
+        const getDynamicValue = (key: string, defaultValue: unknown): unknown =>
+            dynamicJob?.[key] ?? defaultValue;
+        return {
+            offer_status: job?.offer_status || "ACTIVE",
+            job_title: job?.job_title || "",
+            contract_type_code:
+                job?.contract_type_code || CONTRACT_OPTIONS[0].code,
+            deadline: job?.deadline || "",
+            job_description: job?.job_description || "",
+            remuneration: job?.remuneration ?? 0,
+            requirements: job?.requirements || "",
+            required_document_codes: job?.required_document_codes || [],
+            location: getDynamicValue("location", "Yaoundé, Cameroun"),
+            experience: getDynamicValue("experience", "1-3 ans"),
+            department: getDynamicValue(
+                "department",
+                "Département Infirmier"
+            ),
+        };
+    }, [job]);
 
     const [formData, setFormData] = useState<
         Omit<IJobOfferCreate, "offer_code"> & { [key: string]: unknown }
@@ -69,7 +69,7 @@ const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, j
             setFormData(getInitialFormData());
             setFormErrors({});
         }
-    }, [open, job]);
+    }, [open, job, getInitialFormData]);
 
     const updateField = (field: string, value: string | Date | undefined) => {
         setFormErrors(prev => ({ ...prev, [field as RequiredFields]: undefined }));
@@ -111,7 +111,17 @@ const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, j
 
         if (!formData.job_title) newErrors.job_title = "Le titre du poste est requis.";
         if (!formData.contract_type_code) newErrors.contract_type_code = "Le type de contrat est requis.";
-        if (!formData.deadline) newErrors.deadline = "La date limite est requise.";
+        if (!formData.deadline) {
+            newErrors.deadline = "La date limite est requise.";
+        } else {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const deadlineDate = new Date(formData.deadline as string);
+            deadlineDate.setHours(0, 0, 0, 0);
+            if (deadlineDate < today) {
+                newErrors.deadline = "La date limite ne doit pas être antérieure à la date du jour.";
+            }
+        }
         if (!formData.job_description) newErrors.job_description = "La description du poste est requise.";
 
         setFormErrors(newErrors);
@@ -125,9 +135,6 @@ const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, j
 
         try {
             const {
-                location,
-                experience,
-                department,
                 ...dataToSubmit
             } = formData;
 
@@ -187,7 +194,7 @@ const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, j
                 <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
                     <form className="space-y-8" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
 
-                        <div className="space-y-6">
+                        <div className="space-y-4">
 
                             <div className="space-y-2">
                                 <Label htmlFor="job_title" className="text-sm font-semibold">Titre du poste <span className="text-red-600">*</span></Label>
@@ -207,7 +214,7 @@ const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, j
                             <div className="grid grid-cols-1 gap-6">
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="offer_status" className="text-sm font-semibold">Statut de l'offre</Label>
+                                    <Label htmlFor="offer_status" className="text-sm font-semibold">Statut de l&apos;offre</Label>
                                     <Select
                                         value={formData.offer_status as string}
                                         onValueChange={(value) => updateField('offer_status', value)}
@@ -220,26 +227,6 @@ const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, j
                                             {STATUS_OPTIONS.map(opt => (
                                                 <SelectItem key={opt.code} value={opt.code}>{opt.label}</SelectItem>
                                             ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="department" className="text-sm font-semibold">Département</Label>
-                                    <Select
-                                        value={formData.department as string}
-                                        onValueChange={(value) => updateField('department', value)}
-                                        disabled={isSubmitting} // Désactiver
-                                    >
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Sélectionner" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Département Infirmier">Département Infirmier</SelectItem>
-                                            <SelectItem value="Département Médical">Département Médical</SelectItem>
-                                            <SelectItem value="Département Pharmacie">Département Pharmacie</SelectItem>
-                                            <SelectItem value="Département Dentaire">Département Dentaire</SelectItem>
-                                            <SelectItem value="Département Sciences de Laboratoire">Sciences de Labo</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -296,7 +283,7 @@ const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, j
                             </div>
                         </div>
 
-                        <div className="space-y-6">
+                        <div className="space-y-4">
 
                             <div className="grid grid-cols-1 gap-6">
 
@@ -328,6 +315,11 @@ const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, j
                                         onChange={(date) => updateField('deadline', date)}
                                         label="Sélectionner une date"
                                         disabled={isSubmitting}
+                                        minDate={(() => {
+                                            const d = new Date();
+                                            d.setHours(0, 0, 0, 0);
+                                            return d;
+                                        })()}
                                     />
                                     {formErrors.deadline && (
                                         <p className="mt-1 text-sm text-red-600">{formErrors.deadline}</p> // Message d'erreur
@@ -390,7 +382,7 @@ const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, j
                     </form>
                 </div>
 
-                <DialogFooter className="p-4 md:p-8 border-t border-slate-200 sticky bottom-0 bg-slate-50 flex justify-end -mx-6">
+                <DialogFooter className="p-4 md:p-6 border-t border-slate-200 sticky bottom-0 bg-slate-50 flex justify-end">
                     <div className="flex items-center space-x-3">
                         <Button
                             variant="outline"

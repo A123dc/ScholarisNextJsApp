@@ -10,7 +10,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { FileText, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useFeedbackForms } from "@/hooks/feature/feedback/useFeedbackForms";
 import { IGetFeedbackForm } from "@/types/feedbackTypes";
 
@@ -29,6 +29,7 @@ export function DialogGenerateFeedbackModal({
     internshipTitle,
     loading: isSubmitting,
 }: GenerateFeedbackModalProps) {
+   // eslint-disable-next-line @typescript-eslint/no-unused-vars
    const { formsList, loading: isLoadingForms, loadForms } = useFeedbackForms();
     const [selectedForm, setSelectedForm] = useState<string>("");
 

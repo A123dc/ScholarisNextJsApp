@@ -113,7 +113,7 @@ const DialogUpdateAppState: React.FC<DialogUpdateAppStateProps> = ({
                                 Décision sur la candidature
                             </DialogTitle>
                             <DialogDescription className="text-sm font-medium text-slate-500">
-                                {application?.applicant_first_name} {application?.applicant_last_name} — {application?.application_code}
+                                {application?.applicant_first_name} {application?.applicant_last_name}
                             </DialogDescription>
                         </div>
                     </div>
@@ -189,7 +189,7 @@ const DialogUpdateAppState: React.FC<DialogUpdateAppStateProps> = ({
                     </form>
                 </div>
 
-                <DialogFooter className="p-4 md:p-8 border-t border-slate-200 sticky bottom-0 bg-slate-50 flex justify-end -mx-6">
+                <DialogFooter className="p-4 md:p-6 border-t border-slate-200 sticky bottom-0 bg-slate-50 flex justify-end">
                     <div className="flex items-center space-x-3">
                         <Button
                             variant="outline"

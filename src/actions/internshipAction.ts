@@ -5,6 +5,7 @@ import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
 import { IAddContactPayload, IAddExistingContact, ICreateInternshipAreas, ICreateInternshipType, ILinkExistingPersonRequest, IUpdateInternshipAreas, IUpdatePrimaryPersonRequest } from "@/types/internshipAreaType";
 import { IParamPaginationInternship } from "@/types/requestType";
+import { ISubmitResponse } from "@/types/feedbackTypes";
 
 export async function updateInternshipSites(areas: IUpdateInternshipAreas, id: string) {
   console.log("--> updateInternshipSites", id);
@@ -300,12 +301,6 @@ export async function linkExistingPrimaryPerson(
 }
 
 
-
-
-
-
-
-
 /* INTERNSHIP CONFIGURATION */
 
 export async function getInternshipFormList(params: IParamPaginationInternship) {
@@ -417,5 +412,54 @@ export async function deleteInternshipType(type_code: string) {
     console.log("--> deleteInternshipType.error");
     const errResult = actionErrorHandler(error);
     return errResult;
+  }
+}
+
+
+
+/* INTERNSHIP EVALUATION FORMS */
+export async function getInternshipPlacementForEvaluations(internship_code: string, evaluator_user_code: string) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+    const response = await axios.get(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}/placements/evaluate`, {
+      headers: { Authorization: `Bearer ${token}` },
+      params: {
+        evaluator_user_code,
+      },
+    });
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("--> getInternshipPlacementForEvaluations.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+
+export async function SubmitResponseForEvaluation(response_code: string, formData: ISubmitResponse[]) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+    const response = await axios.post(
+      `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/feedback/responses/${response_code}/submit`,
+      {
+        answers: formData
+      },
+      { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
+    );
+
+    return {
+      code: 'success' as const,
+      error: null,
+      data: response.data
+    };
+  } catch (error: unknown) {
+    console.error('-->submitResponse.error', error);
+    return actionErrorHandler(error);
   }
 }

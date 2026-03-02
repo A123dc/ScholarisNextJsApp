@@ -9,6 +9,7 @@ const routeRoles: Record<string, string[]> = {
   'ADMIN_SUPER': ['/dashboard/admin', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/feedback-system', '/dashboard/admin/vacancy'],
   'ADMIN_ACADEMIC': ['/dashboard/admin', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/dashboard/feedback-system'],
   'FINANCE': ['/dashboard/admin', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/dashboard/feedback-system'],
+  'ADMIN_HR': ["/dashboard/admin/vacancy", "/dashboard/admin/recrutement", "/dashboard/admin/teacher-hours", "/dashboard/admin/users", "/dashboard/admin/payment-setup"],
 };
 
 const publicRoutes = [

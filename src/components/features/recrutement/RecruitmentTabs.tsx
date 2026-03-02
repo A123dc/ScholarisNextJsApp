@@ -38,7 +38,7 @@ export const RecruitmentTabs: React.FC<RecruitmentTabsProps> = ({
   return (
     <div>
       <Tabs defaultValue="offers" className="gap-0">
-        <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-nowrap space-x-1 shadow-sm h-auto w-full my-0 overflow-x-auto">
+        <TabsList className="bg-white rounded-xl border border-slate-200 p-1 flex flex-nowrap space-x-1 shadow-sm h-auto w-full my-0 overflow-x-auto">
           <TabsTrigger
             value="offers"
             className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"

@@ -1,26 +1,25 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
-import { useRouter } from "@bprogress/next/app";
-import {
-    BookOpen, Users,
-    Briefcase, Target,
-    ClipboardSignature,
-} from 'lucide-react';
+import { useRouter } from '@bprogress/next/app';
+import { Users, Briefcase, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
     useInternshipPlanningDetails,
-    useInternshipCandidates
+    useInternshipPlacementsForEvaluations,
 } from '@/hooks/feature/plannification-area/useplanningInternshipArea';
 import PageHeader from '@/layout/PageHeader';
 import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
-import Badge from "@/components/custom-ui/Badge";
+import Badge from '@/components/custom-ui/Badge';
 import CompactContentLayout from '@/layout/CompactContentLayout';
 import InfoCard from '@/layout/InfoCard';
 import { InternshipTypeOptions } from '@/constant';
-import { StudentListSection } from '@/components/features/teacher-my-internship/StudentListSection';
-import { generatesInternshipFeedback } from '@/actions/plannificationInternshipAreaAction';
+import { PlacementEvaluationListSection } from '@/components/features/teacher-my-internship';
+import { getFeedbackFormFromResponse } from '@/actions/feedbackAction';
+import { transformAPIStudentFormToUI } from '@/lib/feedbackTransformers';
+import type { UIStudentFeedbackForm } from '@/types/feedbackTypes';
+import type { IGetFeedbackFormFromResponse } from '@/types/feedbackTypes';
 import { showToast } from '@/components/ui/showToast';
 
 const InternshipTeacherDetailPage = () => {
@@ -28,54 +27,71 @@ const InternshipTeacherDetailPage = () => {
     const router = useRouter();
     const internshipCode = params.internshipId as string;
 
-    const { data, isLoading, error, refresh } = useInternshipPlanningDetails(internshipCode);
-    const { candidates, isLoading: loadingCandidates, refresh: refreshCandidates } = useInternshipCandidates(internshipCode);
-    // const [isInitializing, setIsInitializing] = useState(false);
+    const { data, isLoading, error } = useInternshipPlanningDetails(internshipCode);
+    const evaluatorUserCode = data?.evaluator?.user_code;
+    const { placements, isLoading: loadingPlacements, refresh: refreshPlacements } =
+        useInternshipPlacementsForEvaluations(internshipCode, evaluatorUserCode);
+
+    const [sharedEvaluationForm, setSharedEvaluationForm] = useState<UIStudentFeedbackForm | null>(null);
+    const [formLoading, setFormLoading] = useState(false);
+
+    const loadSharedForm = useCallback(async () => {
+        if (placements.length === 0) return;
+        const firstResponseCode = placements[0].response_code;
+        setFormLoading(true);
+        setSharedEvaluationForm(null);
+        try {
+            const result = await getFeedbackFormFromResponse(firstResponseCode);
+            if (result.code === 'success' && result.data) {
+                const body = (result.data as { body?: IGetFeedbackFormFromResponse }).body ?? result.data;
+                console.log('-->getFeedbackFormFromResponse.body', body);
+                setSharedEvaluationForm(transformAPIStudentFormToUI(body as IGetFeedbackFormFromResponse));
+            } else {
+                showToast({
+                    variant: 'error-solid',
+                    message: 'Erreur',
+                    description: result.error || 'Impossible de charger le formulaire d\'évaluation',
+                    position: 'top-center',
+                });
+            }
+        } catch (err) {
+            console.error('Error loading shared evaluation form:', err);
+            showToast({
+                variant: 'error-solid',
+                message: 'Erreur',
+                description: 'Impossible de charger le formulaire d\'évaluation',
+                position: 'top-center',
+            });
+        } finally {
+            setFormLoading(false);
+        }
+    }, [placements]);
 
     useEffect(() => {
-        console.log("Liste des candidats mise à jour :", candidates);
-    }, [candidates]);
+        if (placements.length > 0 && !sharedEvaluationForm) {
+            loadSharedForm();
+        } else if (placements.length === 0) {
+            setSharedEvaluationForm(null);
+        }
+    }, [placements.length, sharedEvaluationForm, loadSharedForm]);
 
-    // const handleInitializeFeedback = async () => {
-    //     setIsInitializing(true);
-    //     try {
-    //         const result = await generatesInternshipFeedback(internshipCode);
-    //         if (result.code === 'success') {
-    //             showToast({
-    //                 variant: "success-solid",
-    //                 message: "Succès",
-    //                 description: "Les formulaires ont été envoyés aux étudiants."
-    //             });
-    //             refreshCandidates();
-    //         } else {
-    //             showToast({
-    //                 variant: "success-solid",
-    //                 message: "Succès",
-    //                 description: "Erreur lors de l'initialisation."
-    //             });
-    //         }
-    //     } catch (err) {
-    //         showToast({
-    //             variant: "success-solid",
-    //             message: "Succès",
-    //             description: "Une erreur inattendue est survenue."
-    //         });
-    //     } finally {
-    //         setIsInitializing(false);
-    //     }
-    // };
-
-    const getInternshipTypeLabel = (code: string) => {
-        return InternshipTypeOptions.find(opt => opt.value === code)?.label || code;
-    };
-
-
+    const getInternshipTypeLabel = (code: string) =>
+        InternshipTypeOptions.find((opt) => opt.value === code)?.label ?? code;
 
     if (isLoading) return <BoxedSkeleton />;
-    if (error || !data) return <div className="p-6 text-center"><Button onClick={() => router.back()}>Retour</Button></div>;
+    if (error || !data) {
+        return (
+            <div className="p-6 text-center">
+                <Button onClick={() => router.back()}>Retour</Button>
+            </div>
+        );
+    }
 
     const { internship, evaluator, ue, curriculum, stats } = data;
-    const duration = Math.ceil((new Date(internship.end_date).getTime() - new Date(internship.start_date).getTime()) / (1000 * 60 * 60 * 24)) + " jours";
+    const days = Math.ceil(
+        (new Date(internship.end_date).getTime() - new Date(internship.start_date).getTime()) / (1000 * 60 * 60 * 24)
+    );
+    const duration = `${days} jours`;
 
     return (
         <>
@@ -99,16 +115,6 @@ const InternshipTeacherDetailPage = () => {
                 }
                 description={getInternshipTypeLabel(internship.internship_type_code)}
             >
-                {/* <div className="flex items-center gap-2">
-                    <Button
-                        onClick={handleInitializeFeedback}
-                        disabled={isInitializing || stats.placements_count === 0}
-                        variant={"info"}
-                    >
-                        <ClipboardSignature size={18} />
-                        {isInitializing ? "Initialisation..." : "Initialiser les Feedbacks"}
-                    </Button>
-                </div> */}
             </PageHeader>
 
             <div className="w-full p-2 md:p-4 space-y-6">
@@ -117,13 +123,12 @@ const InternshipTeacherDetailPage = () => {
                         title="Informations Générales du Stage"
                         icon={<Briefcase size={18} className="text-indigo-600" />}
                         cardClassName="shadow-sm border-slate-200 w-full"
-                    // contentClassName="p-2 md:p-4"
                     >
                         <div className="space-y-8">
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
                                 {/* 1. Détails et Période */}
-                                <div className="space-y-8">
+                                <div className="space-y-4">
                                     <div className="space-y-2">
                                         <div className="flex justify-between md:justify-start md:gap-1">
                                             <span className="text-slate-600">Durée estimée :</span>
@@ -157,7 +162,7 @@ const InternshipTeacherDetailPage = () => {
 
                                         <div className="flex flex-col md:flex-row md:gap-1">
                                             <span className="text-gray-600 shrink-0">Programme :</span>
-                                            <span className=" break-words">{curriculum.curriculum_name}</span>
+                                            <span className="break-words">{curriculum.curriculum_name}</span>
                                         </div>
                                         <div className="flex justify-between md:justify-start md:gap-1">
                                             <span className="text-gray-600 shrink-0">Niveau :</span>
@@ -177,8 +182,6 @@ const InternshipTeacherDetailPage = () => {
                                             <span>{stats.placements_count}</span>
                                         </div>
                                     </div>
-
-
                                 </div>
                             </div>
 
@@ -191,17 +194,15 @@ const InternshipTeacherDetailPage = () => {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <InfoCard
                                         title="Objectifs pédagogiques"
-                                        value={internship.objectives || "Aucun objectif défini."}
+                                        value={internship.objectives || 'Aucun objectif défini.'}
                                         variant="info"
                                         compact
-                                        isLoading={isLoading}
                                     />
                                     <InfoCard
                                         title="Compétences à acquérir"
-                                        value={internship.skills_to_acquire || "Non renseignées."}
+                                        value={internship.skills_to_acquire || 'Non renseignées.'}
                                         variant="success"
                                         compact
-                                        isLoading={isLoading}
                                     />
                                 </div>
                                 {internship.notes && (
@@ -212,7 +213,6 @@ const InternshipTeacherDetailPage = () => {
                                             variant="neutral"
                                             compact
                                             quote
-                                            isLoading={isLoading}
                                         />
                                     </div>
                                 )}
@@ -221,38 +221,25 @@ const InternshipTeacherDetailPage = () => {
                     </CompactContentLayout>
                 </div>
 
-                {/* SECTION 2 : LISTE DES ÉTUDIANTS (FULL WIDTH) */}
+                {/* SECTION 2 : LISTE DES PLACEMENTS À ÉVALUER */}
                 <div className="w-full">
                     <CompactContentLayout
-                        title="Liste des Étudiants"
+                        title="Placements à évaluer"
                         icon={<Users className="w-5 h-5 text-blue-600" />}
                         cardClassName="shadow-sm border-slate-200 w-full"
                     >
-                        <StudentListSection
-                            candidates={candidates}
-                            isLoading={loadingCandidates}
+                        <PlacementEvaluationListSection
+                            placements={placements}
+                            isLoading={loadingPlacements}
+                            feedbackForm={sharedEvaluationForm}
+                            formLoading={formLoading}
+                            onSuccess={refreshPlacements}
                         />
                     </CompactContentLayout>
                 </div>
             </div>
-
-
         </>
     );
 };
 
 export default InternshipTeacherDetailPage;
-
-
-
-
-
-
-
-
-
-
-
-
-
-

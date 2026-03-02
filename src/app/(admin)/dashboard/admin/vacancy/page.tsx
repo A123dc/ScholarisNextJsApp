@@ -19,6 +19,7 @@ import {
   useAdminPendingLeaveRequestsQuery,
   useHRApproveLeaveRequestMutation,
   useRejectLeaveRequestMutation,
+  useStaffLeaveDashboardQuery,
 } from '@/hooks/feature/requests/useLeaveRequestDataQuery';
 import { ILeaveRequestItem } from '@/types/requestType';
 import { showToast } from '@/components/ui/showToast';
@@ -44,9 +45,9 @@ const transformLeaveRequest = (item: ILeaveRequestItem): TransformedLeaveRequest
   return {
     ...item,
     id: item.leave_code,
-    teacherName: 'Utilisateur', // TODO: Fetch user details if needed
+    teacherName: item.submitter.first_name + ' ' + item.submitter.last_name, // TODO: Fetch user details if needed
     department: 'Département',
-    email: '',
+    email: item.submitter.email,
     type: typeConfig[item.type_code]?.label || item.type_code,
     startDate: item.start_date,
     endDate: item.end_date,
@@ -54,6 +55,7 @@ const transformLeaveRequest = (item: ILeaveRequestItem): TransformedLeaveRequest
     status: item.status_code.toLowerCase(),
     requestDate: item.created_at,
     remainingDays: 0, // TODO: Calculate if needed
+    phoneNumber: item.submitter.phone_number,
   };
 };
 
@@ -62,6 +64,7 @@ const transformLeaveRequest = (item: ILeaveRequestItem): TransformedLeaveRequest
 export default function LeaveManagementPage() {
   const router = useRouter();
   const { data, isLoading, error } = useAdminPendingLeaveRequestsQuery();
+  const { data: leaveDashboard } = useStaffLeaveDashboardQuery();
   const approveMutation = useHRApproveLeaveRequestMutation();
   const rejectMutation = useRejectLeaveRequestMutation();
   
@@ -78,12 +81,18 @@ export default function LeaveManagementPage() {
     return data.body.items.items.map(transformLeaveRequest);
   }, [data]);
 
-  const stats = useMemo(() => ({
-    pending: leaves.filter((l: TransformedLeaveRequest) => l.status_code === 'SUBMITTED').length,
-    approved: leaves.filter((l: TransformedLeaveRequest) => l.status_code === 'APPROVED').length,
-    rejected: leaves.filter((l: TransformedLeaveRequest) => l.status_code === 'REJECTED').length,
-    total: leaves.length,
-  }), [leaves]);
+  const stats = useMemo(() => {
+    const byStatus = leaveDashboard?.body?.by_status;
+    console.log('-->Leave Dashboard:', leaveDashboard);
+    const total = leaveDashboard?.body?.total ?? 0;
+
+    return {
+      pending: byStatus?.SUBMITTED ?? 0,
+      approved: (byStatus?.DEPT_APPROVED ?? 0) + (byStatus?.HR_APPROVED ?? 0),
+      rejected: byStatus?.REJECTED ?? 0,
+      total,
+    };
+  }, [leaveDashboard]);
 
   const pendingLeaves = leaves.filter((l: TransformedLeaveRequest) => l.status_code === 'SUBMITTED');
   console.log('-->Pending Leaves:', pendingLeaves);

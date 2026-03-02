@@ -44,6 +44,7 @@ export type TransformedLeaveRequest = {
   startDate: string;
   endDate: string;
   days: number;
+  phoneNumber: string;
   status: string;
   requestDate: string;
   remainingDays: number;
@@ -80,7 +81,7 @@ export function PendingLeaveCard({ leave, onApprove, onReject, onView }: Pending
               <h3 className="font-semibold text-base truncate group-hover:text-blue-600 transition-colors">
                 {leave.teacherName}
               </h3>
-              <p className="text-xs text-muted-foreground truncate">{leave.department}</p>
+              <p className="text-xs text-muted-foreground truncate">{leave.phoneNumber}</p>
             </div>
           </div>
           <DropdownMenu>

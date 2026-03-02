@@ -1,12 +1,16 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
 import { useState, useCallback, useEffect } from "react";
-import { getListInternships, verifyPartnerLocation, getInternshipAssignedLocations, 
+import { getListInternships, verifyPartnerLocation, getInternshipAssignedLocations,
   getInternshipPlanningDetails, getListInternshipCandidates, getStudentListInternships, getTeacherListInternships
 } from "@/actions/plannificationInternshipAreaAction";
-import { IVerifiedPartnerLocation, PlannificationItem, IAssignedLocation, InternshipCandidate, 
-  GetCandidatesResponse , IInternshipPlanningBody, StudentInternshipItem, InternshipApiResponse, ITeacherInternshipItem, ITeacherInternshipsResponse
+import { getInternshipPlacementForEvaluations } from "@/actions/internshipAction";
+import { IVerifiedPartnerLocation, PlannificationItem, IAssignedLocation, InternshipCandidate,
+  GetCandidatesResponse, IInternshipPlanningBody, StudentInternshipItem, InternshipApiResponse, ITeacherInternshipItem, ITeacherInternshipsResponse,
+  IPlacementForEvaluation, IGetPlacementsForEvaluationResponse
 } from "@/types/plannificationInternshipAreasTypes";
 import { showToast } from "@/components/ui/showToast";
 
@@ -361,11 +365,61 @@ export function useTeacherInternshipList() {
   }, [fetchInternships]);
 
   return {
-    internships, 
+    internships,
     isLoading,
     error,
     refresh: fetchInternships,
   };
 }
 
+/**
+ * Récupère les placements d'un stage pour les évaluations (évaluateur donné).
+ * Appelle getInternshipPlacementForEvaluations(internship_code, evaluator_user_code).
+ * Retourne le tableau body de la réponse API.
+ */
+export function useInternshipPlacementsForEvaluations(
+  internshipCode: string | undefined,
+  evaluatorUserCode: string | undefined
+) {
+  const [placements, setPlacements] = useState<IPlacementForEvaluation[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
+  const fetchPlacements = useCallback(async () => {
+    if (!internshipCode || !evaluatorUserCode) return;
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const result = await getInternshipPlacementForEvaluations(internshipCode, evaluatorUserCode);
+
+      if (result.code === "success" && result.data) {
+        const response = result.data as IGetPlacementsForEvaluationResponse;
+        setPlacements(response.body ?? []);
+      } else {
+        const errorMessage = result.error || "Impossible de charger les placements pour évaluation.";
+        setError(errorMessage);
+        setPlacements([]);
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Une erreur inattendue est survenue";
+      setError(msg);
+      setPlacements([]);
+      console.error("[useInternshipPlacementsForEvaluations] Error:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [internshipCode, evaluatorUserCode]);
+
+  useEffect(() => {
+    fetchPlacements();
+  }, [fetchPlacements]);
+
+  return {
+    placements,
+    isLoading,
+    error,
+    refresh: fetchPlacements,
+  };
+}

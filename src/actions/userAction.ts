@@ -4,8 +4,16 @@
 import { verifySession } from "@/lib/session";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
+import { uploadFile } from "@/lib/fileUpload";
 import { ICreateUser, IUpdateUserForm } from "@/types/staffType";
 import { IHireExistingStaff, IResetPassword, ISelfUpdate } from "@/types/userType";
+
+function sanitizeFileName(name: string): string {
+  const ext = name.includes(".") ? name.slice(name.lastIndexOf(".")) : "";
+  const base = name.includes(".") ? name.slice(0, name.lastIndexOf(".")) : name;
+  const sanitized = base.replace(/[^a-zA-Z0-9-_]/g, "_").slice(0, 100);
+  return sanitized + ext;
+}
 
 
 
@@ -398,13 +406,13 @@ export async function getUserDetail(user_code: string) {
   }
 }
 
-export async function deactivateUser (userCode: string) {
+export async function deactivateUser (userCode: string, action: "deactivate" | "activate") {
     try {
         const session = await verifySession();
         
         const token = session.accessToken;
         
-        const response = await axios.patch(`${process.env.AIM_WORKER_ENDPOINT}/api/users/${userCode}/activate`, {}, {
+        const response = await axios.patch(`${process.env.AIM_WORKER_ENDPOINT}/api/users/${userCode}/${action}`, {}, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -474,6 +482,44 @@ export async function updateUser(user: IUpdateUserForm, user_code: string) {
     console.log("-->updateClassroom.error");
     const errResult = actionErrorHandler(error);
     return errResult;
+  }
+}
+
+export async function uploadUserAvatar(file: File, user_code: string) {
+  try {
+    const session = await verifySession();
+    if (!session?.user?.user_code) {
+      return {
+        code: "USER_NOT_FOUND",
+        error: "Utilisateur non authentifié",
+        data: null,
+      };
+    }
+    if (!file) {
+      return {
+        code: "NO_FILE",
+        error: "Aucun fichier fourni",
+        data: null,
+      };
+    }
+    const sanitized = sanitizeFileName(file.name);
+    const filePath = `Avatars/${user_code}/${Date.now()}-${sanitized}`;
+    const uploadResult = await uploadFile(file, filePath);
+    if (uploadResult.error) {
+      return {
+        code: uploadResult.code ?? "UPLOAD_ERROR",
+        error: uploadResult.error,
+        data: null,
+      };
+    }
+    const url = process.env.CLOUDFLARE_FILE_BASE_URL + "/" + uploadResult.filePath!;
+    return {
+      code: "success",
+      error: null,
+      data: { url },
+    };
+  } catch (error: unknown) {
+    return actionErrorHandler(error);
   }
 }
 

@@ -8,8 +8,14 @@ import {
   staffDeleteMyLeaveRequest,
   staffUpdateMyLeaveRequest,
   staffGetMyLeaveRequestDetails,
+  STAFFDashboard,
 } from "@/actions/requestSubmissionActions";
-import { IParamPagination, ICreateStaffLeaveRequest, IUpdateStaffLeaveRequest } from "@/types/requestType";
+import {
+  IParamPagination,
+  ICreateStaffLeaveRequest,
+  IUpdateStaffLeaveRequest,
+  IStaffLeaveDashboardResponse,
+} from "@/types/requestType";
 
 // Query keys pour la gestion du cache
 export const leaveRequestKeys = {
@@ -20,6 +26,7 @@ export const leaveRequestKeys = {
   mine: (filters?: IParamPagination) => [...leaveRequestKeys.all, 'mine', { filters }] as const,
   details: () => [...leaveRequestKeys.all, 'detail'] as const,
   detail: (leaveCode: string) => [...leaveRequestKeys.details(), leaveCode] as const,
+  dashboard: () => [...leaveRequestKeys.all, 'dashboard'] as const,
 };
 
 /**
@@ -206,6 +213,24 @@ export function useStaffUpdateLeaveRequestMutation() {
       queryClient.invalidateQueries({ queryKey: leaveRequestKeys.pending() });
       queryClient.invalidateQueries({ queryKey: leaveRequestKeys.detail(variables.leaveCode) });
     },
+  });
+}
+
+/**
+ * Hook pour récupérer les statistiques du tableau de bord des congés (Staff)
+ */
+export function useStaffLeaveDashboardQuery() {
+  return useQuery<IStaffLeaveDashboardResponse | null>({
+    queryKey: leaveRequestKeys.dashboard(),
+    queryFn: async () => {
+      const result = await STAFFDashboard();
+      if (result.code === "success") {
+        return result.data as IStaffLeaveDashboardResponse;
+      }
+      throw new Error(result.error || "Erreur lors du chargement des statistiques de congé");
+    },
+    staleTime: 2 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   });
 }
 

@@ -38,7 +38,7 @@ const CompactContentLayout: React.FC<CustomCardsProps> = ({
               
               <div className="flex flex-col leading-tight">
                 {title && (
-                  <h3 className="font-lg tracking-tight text-slate-800"> 
+                  <h3 className="font-lg tracking-tight text-slate-800 font-semibold"> 
                     {title}
                   </h3>
                 )}

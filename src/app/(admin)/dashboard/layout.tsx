@@ -50,13 +50,13 @@ export default function AdminLayout({
         <AppSidebar />
         <Backdrop />
 
-        <div className="flex-1">
+        <div className="flex-1 min-w-0 overflow-x-hidden">
           {/* Header fixe qui prend toute la largeur */}
           <AppHeader />
 
           {/* Contenu avec marge dynamique */}
           <main className={`transition-all duration-300 ease-in-out pt-20 min-w-0 overflow-x-hidden ${mainContentMargin}`}>
-            <div className="mx-auto pt-2 min-w-0">
+            <div className="mx-auto min-w-0">
               {children}
             </div>
           </main>
