@@ -67,13 +67,29 @@ export default function SignInForm() {
         description: `Bien venu dand votre espace Mr. ` + result.data.body.user.last_name,
         position: 'top-center',
       });
-
-      if(roles.includes("STUDENT")) {
-        router.push('/dashboard/student');
-      } else if(roles.includes("TEACHER")) {
-        router.push('/dashboard/teacher');
-      } else {
-        router.push('/dashboard/admin');
+      
+      switch (true) {
+        case roles.includes("STUDENT"):
+          router.push('/dashboard/student');
+          break;
+        case roles.includes("TEACHER"):
+          router.push('/dashboard/teacher');
+          break;
+        case roles.includes("FINANCE"):
+          router.push('/dashboard/finance');
+          break;
+        case roles.includes("ADMIN_HR"):
+          router.push('/dashboard/admin/recrutement');
+          break;
+        // case primaryRole === "ADMIN_ACADEMIC":
+        //   router.push('/dashboard/admin/academic');
+        //   break;
+        // case primaryRole === "ADMIN_SUPER":
+        //   router.push('/dashboard/admin/super');
+        //   break;
+        default:
+          router.push('/dashboard/admin');
+          break;
       }
     } else {
       setLoginError(result.error);

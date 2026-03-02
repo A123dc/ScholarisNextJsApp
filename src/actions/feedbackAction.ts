@@ -169,6 +169,30 @@ export async function createFeedbackForm(formData: ICreateFeedbackForm) {
   }
 }
 
+export async function duplicateFeedbackForm(form_code: string) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+    const response = await axios.post(
+      `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/feedback/forms/${form_code}/duplicate`,
+      {
+        deepClone:  true
+      },
+      { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
+    );
+
+    return {
+      code: 'success' as const,
+      error: null,
+      data: response.data
+    };
+  } catch (error: unknown) {
+    console.error('-->duplicateFeedbackForm.error', error);
+    return actionErrorHandler(error);
+  }
+}
+
+
 export async function addQuestionsToForm (form_code: string, formData: IAddQuestionsToForm[]) {
   try {
     const session = await verifySession();
@@ -369,18 +393,12 @@ export async function getCampaignReport (campaign_code: string) {
 
 export async function deleteFeedbackForm(formId: string) {
   try {
-    // TODO: Remplacer par un vrai appel API
-    // const session = await verifySession();
-    // const token = session.accessToken;
-    // const response = await axios.delete(
-    //   `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/feedback-forms/${formId}`,
-    //   { headers: { Authorization: `Bearer ${token}` } }
-    // );
-
-    console.log('-->deleteFeedbackForm', formId);
-
-    // Simulation d'un délai réseau
-    await new Promise(resolve => setTimeout(resolve, 500));
+    const session = await verifySession();
+    const token = session.accessToken;
+    await axios.delete(
+      `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/feedback/forms/${formId}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
 
     return {
       code: 'success' as const,

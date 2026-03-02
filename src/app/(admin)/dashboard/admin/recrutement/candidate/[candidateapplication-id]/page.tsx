@@ -3,21 +3,21 @@
 import React, { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import Badge from '@/components/custom-ui/Badge'; 
-import { Card, CardContent } from '@/components/ui/card';
+import Badge from '@/components/custom-ui/Badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
-  Mail, Briefcase, UserPlus, Clock, DollarSign, FileText, AlertCircle, 
-  Calendar, Award, Download, CheckCircle2, XCircle, Zap,
-  Phone, GraduationCap, Users,
+  Briefcase, UserPlus, Clock, FileText, 
+  Award, Download, CheckCircle2, XCircle,
+  Phone, Users, User,
   Sparkles,
   RefreshCcw,
   ClipboardCheck,
   LucideIcon,
-  VenetianMask
+  MoreHorizontal
 } from 'lucide-react';
-import { Avatar } from '@/components/custom-ui/Avatar';
 import PageHeader from '@/layout/PageHeader';
+import CompactContentLayout from '@/layout/CompactContentLayout';
 import StatCard from '@/components/cards/StatCard';
 import { useTeacherApplicationDetail } from '@/hooks/recrutement/useCandidateData';
 import { application_statuses } from '@/constant';
@@ -136,16 +136,11 @@ export default function ApplicationDetailPage() {
   // Handle Error State
   if (error || !application) return <div className="p-12 text-center text-red-500">{error}</div>;
 
-
-
-
-  // 2. Logic to get the configuration based on the status code
   const statusKey = application.application_status_code;
-
-  const statusInfo = (applicationStatusConfig as Record<string, StatusStyle>)[statusKey] || { 
-    label: statusKey, 
-    color: "bg-slate-100 text-slate-600 border-slate-200",
-    icon: AlertCircle 
+  const statusInfo = (applicationStatusConfig as Record<string, StatusStyle>)[statusKey] ?? {
+    label: statusKey,
+    color: 'bg-slate-100 text-slate-600 border-slate-200',
+    icon: FileText,
   };
 
   return (
@@ -155,92 +150,120 @@ export default function ApplicationDetailPage() {
         description={`${application.applicant_first_name} ${application.applicant_last_name}`} 
         backUrl='/dashboard/admin/recrutement/' 
         backLabel='Retour'
-      />
+        status={
+          <Badge
+            size="sm"
+            value={statusKey}
+            label={statusInfo.label}
+            icon={statusInfo.icon}
+          />
+        }
+      >
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-8 w-8 p-0">
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => setIsUpdateStatusOpen(true)} className="flex items-center gap-2 cursor-pointer">
+              <RefreshCcw className="w-4 h-4" /> Décider du statut
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setIsReviewOpen(true)} className="flex items-center gap-2 cursor-pointer">
+              <ClipboardCheck className="w-4 h-4" /> Évaluer le dossier
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => setIsConvertOpen(true)}
+              className="flex items-center gap-2 cursor-pointer"
+              disabled={application.application_status_code !== 'APPROVED'}
+            >
+              <UserPlus className="w-4 h-4" /> Convertir en Enseignant
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </PageHeader>
 
-      <div className="p-2 sm:p-4"> 
-        {/* Main Header Card */}
-        <Card className=" bg-white mb-6 shadow-sm overflow-hidden">
-          <CardContent className="pt-6">
-            <div className="flex flex-col lg:flex-row items-start gap-6">
-              <Avatar
-                fallback={`${application.applicant_first_name[0]}${application.applicant_last_name[0]}`}
-                size="xl"
-                variant="info"
-                className="shadow-lg border-2 border-white w-24 h-24 text-2xl"
-              />
-
-              <div className="flex-1 w-full">
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
-                  <div>
-                    <h2 className="text-2xl font-bold text-slate-900">
-                        {application.applicant_first_name} {application.applicant_last_name}
-                    </h2>
-                    <div className="flex flex-wrap items-center gap-3 mt-1 text-slate-500">
-                      <span className="flex items-center gap-1 text-sm"><Mail className="w-4 h-4"/> {application.applicant_email}</span>
-                      <span className="flex items-center gap-1 text-sm"><Phone className="w-4 h-4"/> {application.phone_number || 'N/A'}</span>
-                      <span className="flex items-center gap-1 text-sm bg-slate-100 px-2 py-0.5 rounded-full font-medium">
-                         <VenetianMask className="w-3.5 h-3.5"/> {getGenderLabel(application.gender)}
-                      </span>
-                    
-                    </div>
-                  </div>
-                  {/* 3. Updated Badge with Dynamic Icon and Color */}
-                  <Badge 
-                    size="sm"
-                    value={application.application_status_code} 
-                    label={statusInfo.label}
-                    icon={statusInfo.icon}
-                    className="min-w-[140px] justify-center uppercase font-bold shadow-sm rounded-2xl"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  <StatCard
-                    title="Poste sollicité"
-                    value={application.job_offer?.job_title || "Poste non spécifié"}
-                    icon={Briefcase}
-                    variant="info"
-                    compact
-                  />
-                  <StatCard
-                    title="Soumis le"
-                    value={new Date(application.submitted_at).toLocaleDateString('fr-FR')}
-                    icon={Calendar}
-                    variant="purple"
-                    compact
-                  />
-                  <StatCard 
-                    title="Remunération" 
-                    value={application.job_offer?.remuneration ? `${application.job_offer.remuneration.toLocaleString()} CFA` : 'N/A'} 
-                    icon={DollarSign} 
-                    variant="success" 
-                    compact
-                   />
-                  <StatCard
-                    title="Ancienne institution"
-                    value={application.is_from_previous_institution ? "Oui" : "Non"}
-                    icon={GraduationCap}
-                    variant="warning"
-                    compact
-                  />
-                </div>
+      <div className="p-2 sm:p-4">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+          {/* Informations du candidat */}
+          <CompactContentLayout
+            title="Informations du candidat"
+            icon={<User className="h-5 w-5 text-blue-600" />}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Prénom</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-medium">{application.applicant_first_name}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Nom de famille</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-medium">{application.applicant_last_name}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Adresse e-mail</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-medium">{application.applicant_email}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Numéro de téléphone</dt>
+                <dd className="mt-1 text-sm text-gray-900">{application.phone_number || 'Non renseigné'}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Genre</dt>
+                <dd className="mt-1 text-sm text-gray-900">{getGenderLabel(application.gender)}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Soumis le</dt>
+                <dd className="mt-1 text-sm text-gray-900">{new Date(application.submitted_at).toLocaleDateString('fr-FR')}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Ancienne institution</dt>
+                <dd className="mt-1 text-sm text-gray-900">{application.is_from_previous_institution ? 'Oui' : 'Non'}</dd>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </CompactContentLayout>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column: Details & Tabs */}
-          <div className="lg:col-span-2 space-y-6">
+          {/* Informations du poste */}
+          <CompactContentLayout
+            title="Informations du poste"
+            icon={<Briefcase className="h-5 w-5 text-emerald-600" />}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Poste sollicité</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-medium">{application.job_offer?.job_title || 'Poste non spécifié'}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Type de contrat</dt>
+                <dd className="mt-1 text-sm text-gray-900">{application.job_offer?.contract_type_code || '—'}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Date limite</dt>
+                <dd className="mt-1 text-sm text-gray-900">{application.job_offer?.deadline ? new Date(application.job_offer.deadline).toLocaleDateString('fr-FR') : '—'}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Rémunération</dt>
+                <dd className="mt-1 text-sm text-gray-900">{application.job_offer?.remuneration ? `${application.job_offer.remuneration.toLocaleString()} CFA` : 'Non renseignée'}</dd>
+              </div>
+              {application.job_offer?.job_description && (
+                <div className="sm:col-span-2 lg:col-span-3">
+                  <dt className="text-sm font-medium text-gray-500">Description</dt>
+                  <dd className="mt-1 text-sm text-gray-900 whitespace-pre-wrap line-clamp-4">{application.job_offer.job_description}</dd>
+                </div>
+              )}
+            </div>
+          </CompactContentLayout>
+        </div>
+
+        <div className="space-y-6">
             <Tabs defaultValue="documents" className="w-full">
               <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-nowrap space-x-1 shadow-sm h-auto w-full my-0 overflow-x-auto">
-                <TabsTrigger value="documents" className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"> Documents ({application.documents.length})</TabsTrigger>
                 <TabsTrigger value="evaluations" className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
                 ><Award className="w-4 h-4"/> Évaluations ({application.evaluations.length})</TabsTrigger>
+                <TabsTrigger value="documents" className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"> Documents ({application.documents.length})</TabsTrigger>
                 <TabsTrigger value="relatives" className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
                 ><Users className="w-4 h-4"/> Contacts/Proches</TabsTrigger>
-                <TabsTrigger value="job_detail" className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
-                ><Zap className="w-4 h-4"/> Détails Offre</TabsTrigger>
               </TabsList>
 
               {/* Documents Tab */}
@@ -340,125 +363,7 @@ export default function ApplicationDetailPage() {
                 </div>
               </TabsContent>
 
-              {/* UPDATED JOB DETAIL TAB */}
-             <TabsContent value="job_detail">
-                <StatCard
-                  title="À propos de l'offre d'emploi"
-                  value={application.job_offer?.job_title ?? 'Offre'}
-                  icon={FileText}
-                  variant="info"
-                  // compact
-                >
-                  <div className="space-y-6">
-
-                    {/* KEY INFO GRID */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                      <StatCard
-                        title="Date de publication"
-                        value={
-                          application.job_offer?.published_at
-                            ? new Date(application.job_offer.published_at).toLocaleDateString()
-                            : 'N/A'
-                        }
-                        icon={Calendar}
-                        variant="neutral"
-                        compact
-                      />
-
-                      <StatCard
-                        title="Date limite"
-                        value={
-                          application.job_offer?.deadline
-                            ? new Date(application.job_offer.deadline).toLocaleDateString()
-                            : 'N/A'
-                        }
-                        icon={Calendar}
-                        variant="danger"
-                        compact
-                      />
-
-                      <StatCard
-                        title="Type de contrat"
-                        value={application.job_offer?.contract_type_code ?? 'N/A'}
-                        icon={Briefcase}
-                        variant="purple"
-                        compact
-                      />
-                    </div>
-
-                    {/* <Separator /> */}
-
-                    {/* DESCRIPTION */}
-                    <div>
-                      <h4 className="font-bold text-sm flex items-center gap-2">
-                        <FileText className="w-4 h-4" />
-                        Description du poste
-                      </h4>
-                      <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                        {application.job_offer?.job_description || 'Aucune description'}
-                      </p>
-                    </div>
-
-                    {/* REQUIREMENTS */}
-                    <div>
-                      <h4 className="font-bold text-sm  flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4" />
-                        Exigences & Compétences
-                      </h4>
-                      <p className="text-sm text-slate-600">
-                        {application.job_offer?.requirements || 'Non spécifiées'}
-                      </p>
-                    </div>
-
-                  </div>
-                </StatCard>
-              </TabsContent>
-
             </Tabs>
-          </div>
-
-          {/* Right Column: ACTIONS SIDEBAR (Now functional) */}     
-          <div className="space-y-4">
-            <StatCard
-              title="Décision Administrative"
-              value={application.application_status_code}
-              icon={ClipboardCheck}
-              variant="warning"
-              className="shadow-sm"
-            >
-              <div className="space-y-3 flex flex-col">
-                 {/* Evaluate */}
-                <Button 
-                  onClick={() => setIsReviewOpen(true)}
-                  variant={'neutral'}
-                >
-                  <ClipboardCheck className="w-4 h-4" />
-                  Évaluer le dossier
-                </Button>
-
-
-                {/* Decide Status */}
-                <Button 
-                  onClick={() => setIsUpdateStatusOpen(true)}
-                  variant={'info'}
-                >
-                  <RefreshCcw className="w-4 h-4" />
-                  Décider du statut
-                </Button>
-
-                {/* Convert (Conditional) */}
-                <Button 
-                  onClick={() => setIsConvertOpen(true)} 
-                  disabled={application.application_status_code !== 'APPROVED'}
-                  variant="success"
-                >
-                  <UserPlus className="w-4 h-4" />
-                  Convertir en Enseignant
-                </Button>
-
-              </div>
-            </StatCard>
-          </div>
         </div>
 
 

@@ -7,10 +7,11 @@ import { createNewAnnualEnrollment } from '@/actions/studentAction';
 import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import StatCard from '@/components/cards/StatCard';
 import { showToast } from '@/components/ui/showToast';
 import { useStudentDetails } from '@/hooks/feature/students/useStudentDetailsData';
 import PageHeader from '@/layout/PageHeader';
+import CompactContentLayout from '@/layout/CompactContentLayout';
 import { formatDateToText, getStatusColor } from '@/lib/utils';
 import { useAcademicYearStore } from '@/store/useAcademicYearStore';
 import { useRouter } from '@bprogress/next/app';
@@ -41,7 +42,6 @@ export default function StudentDetailPage() {
   const params = useParams();
   const studentId = params.id;
   const router = useRouter();
-  const {  selectedAcademicYear } = useAcademicYearStore();
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
 
   const { student, isLoading, history, isHistoryLoading, handleFinalizeInscription, isProcessing } = useStudentDetails(studentId as string);
@@ -121,292 +121,224 @@ export default function StudentDetailPage() {
             </div>
           </PageHeader>
 
-          <div className="space-y-6 mt-6 p-6">
+          <div className="space-y-4 p-2 md:p-4">
             {/* Vue d'ensemble rapide */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-              <Card className="border-l-4 border-l-blue-500">
-                <CardContent className="pt-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-muted-foreground">Matricule</p>
-                      <p className="text-lg font-bold font-mono">{student.student_number || 'N/A'}</p>
-                    </div>
-                    <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
-                      <CreditCard className="h-6 w-6 text-blue-600" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="border-l-4 border-l-green-500">
-                <CardContent className="pt-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-muted-foreground">Niveau d'études</p>
-                      <p className="text-lg font-bold">{student?.cirriculum?.study_level || 'N/A'}</p>
-                    </div>
-                    <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
-                      <GraduationCap className="h-6 w-6 text-green-600" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="border-l-4 border-l-purple-500">
-                <CardContent className="pt-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-muted-foreground">Statut financier</p>
-                      <p className="text-lg font-bold">{student.financial_status || 'N/A'}</p>
-                    </div>
-                    <div className="h-12 w-12 rounded-full bg-purple-100 flex items-center justify-center">
-                      <FileText className="h-6 w-6 text-purple-600" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="border-l-4 border-l-orange-500">
-                <CardContent className="pt-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-muted-foreground">Année académique</p>
-                      <p className="text-lg font-bold">{student.academic_year_code || 'N/A'}</p>
-                    </div>
-                    <div className="h-12 w-12 rounded-full bg-orange-100 flex items-center justify-center">
-                      <Calendar className="h-6 w-6 text-orange-600" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <StatCard
+                title="Matricule"
+                value={student.student_number || 'N/A'}
+                icon={CreditCard}
+                variant="info"
+                compact
+              />
+              <StatCard
+                title="Niveau d'études"
+                value={student?.cirriculum?.study_level || 'N/A'}
+                icon={GraduationCap}
+                variant="success"
+                compact
+              />
+              <StatCard
+                title="Statut financier"
+                value={student.financial_status || 'N/A'}
+                icon={FileText}
+                variant="purple"
+                compact
+              />
+              <StatCard
+                title="Année académique"
+                value={student.academic_year_code || 'N/A'}
+                icon={Calendar}
+                variant="warning"
+                compact
+              />
             </div>
 
-            {/* Informations principales */}
+            {/* Informations principales - 3 colonnes regroupées par sens */}
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-              {/* Informations personnelles */}
-              <Card className="xl:col-span-1">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg flex items-center">
-                    <User className="h-5 w-5 mr-2 text-blue-600" />
-                    Informations personnelles
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <InfoItem icon={User2Icon} label="Prenom" value={student.first_name} />
+              {/* Colonne 1 : Identité et contact */}
+              <CompactContentLayout
+                title="Informations personnelles"
+                icon={<User className="h-5 w-5 text-blue-600" />}
+                className="xl:col-span-1"
+                contentClassName="space-y-4"
+              >
+                <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+                  <InfoItem icon={User2Icon} label="Prénom" value={student.first_name} />
                   <InfoItem icon={User2} label="Nom" value={student.last_name} />
-
-                  <InfoItem icon={Mail} label="Email secondaire" value={student.other_email} />
                   <InfoItem icon={Mail} label="Email principal" value={student.email} />
                   <InfoItem icon={Mail} label="Email secondaire" value={student.other_email} />
                   <InfoItem icon={Phone} label="Téléphone" value={student.phone_number} />
                   <InfoItem icon={Phone} label="Téléphone secondaire" value={student.other_phone} />
                   <InfoItem icon={Users} label="Genre" value={student.gender} />
+                  <InfoItem icon={Users} label="Statut matrimonial" value={student.marital_status_code} />
                   <InfoItem icon={Calendar} label="Date de naissance" value={formatDateToText(student.date_of_birth)} />
                   <InfoItem icon={MapPin} label="Lieu de naissance" value={student.place_of_birth} />
-                  <InfoItem icon={Users} label="Statut matrimonial" value={student.marital_status_code} />
-                </CardContent>
-              </Card>
-
-              {/* Programme académique */}
-              <Card className="xl:col-span-1">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg flex items-center">
-                    <Award className="h-5 w-5 mr-2 text-green-600" />
-                    Programme académique
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <InfoItem 
-                    icon={GraduationCap} 
-                    label="Programme" 
-                    value={student?.cirriculum?.program_name} 
-                  />
-                  <InfoItem 
-                    icon={FileText} 
-                    label="Code programme" 
-                    value={student?.cirriculum?.program_code} 
-                  />
-                  <InfoItem 
-                    icon={Award} 
-                    label="Curriculum" 
-                    value={student?.cirriculum?.curriculum_name} 
-                  />
-                  <InfoItem 
-                    icon={FileText} 
-                    label="Code curriculum" 
-                    value={student?.cirriculum?.curriculum_code} 
-                  />
-                  <InfoItem 
-                    icon={GraduationCap} 
-                    label="Niveau d'études" 
-                    value={student?.cirriculum?.study_level} 
-                  />
-                  <InfoItem 
-                    icon={FileText} 
-                    label="Niveau d'éducation" 
-                    value={student?.education_level_code} 
-                  />
-                </CardContent>
-              </Card>
-
-              {/* Adresse et documents */}
-              <Card className="xl:col-span-1">
-                <CardHeader className="pb-4">
-                  <CardTitle className="text-lg flex items-center">
-                    <MapPin className="h-5 w-5 mr-2 text-purple-600" />
-                    Adresse et documents
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {student.country && (
-                    <InfoItem icon={MapPin} label="Pays" value={student.country} />
-                  )}
-                  {student.city && (
-                    <InfoItem icon={MapPin} label="Ville" value={student.city} />
-                  )}
-                  {student.street && (
-                    <InfoItem icon={MapPin} label="Rue" value={student.street} />
-                  )}
-                  {student.address_details && (
-                    <div className="pt-2">
-                      <p className="text-xs text-muted-foreground mb-1">Détails d'adresse</p>
-                      <p className="text-sm bg-gray-50 p-2 rounded border">{student.address_details}</p>
-                    </div>
-                  )}
-                  {student.cni_number && (
-                    <>
-                      <InfoItem icon={CreditCard} label="Numéro CNI" value={student.cni_number} />
-                      {student.cni_issue_date && (
-                        <InfoItem 
-                          icon={Calendar} 
-                          label="Date d'émission CNI" 
-                          value={formatDateToText(student.cni_issue_date)} 
-                        />
-                      )}
-                      {student.cni_issue_location && (
-                        <InfoItem icon={MapPin} label="Lieu d'émission CNI" value={student.cni_issue_location} />
-                      )}
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Historique des inscriptions - Version Premium */}
-            <Card>
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg flex items-center">
-                    <Calendar className="h-5 w-5 mr-2 text-orange-600" />
-                    Parcours académique
-                  </CardTitle>
-                  <Badge variant="outline" className="text-xs">
-                    {history?.length || 0} inscription(s)
-                  </Badge>
                 </div>
-              </CardHeader>
-              <CardContent>
-                {isHistoryLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                  </div>
-                ) : history.length === 0 ? (
-                  <div className="text-center py-8">
-                    <AlertCircle className="h-12 w-12 text-gray-400 mx-auto mb-3" />
-                    <p className="text-gray-500">Aucun historique d'inscription disponible</p>
-                  </div>
-                ) : (
-                  <div className="relative">
-                    {/* Timeline line */}
-                    <div className="absolute left-6 top-8 bottom-8 w-0.5 bg-gradient-to-b from-blue-500 via-purple-500 to-green-500"></div>
-                    
-                    <div className="space-y-6">
-                      {history.map((h, idx) => (
-                        <div key={h.enrollment_code} className="relative pl-16 pr-4">
-                          {/* Timeline dot */}
-                          <div className="absolute left-3 top-3 h-6 w-6 rounded-full border-4 border-white bg-gradient-to-br from-blue-500 to-purple-500 shadow-lg flex items-center justify-center">
-                            <span className="text-[10px] font-bold text-white">{idx + 1}</span>
-                          </div>
+              </CompactContentLayout>
 
-                          <div className="bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
-                            {/* Header */}
-                            <div className="flex items-start justify-between mb-4">
-                              <div className="flex-1">
-                                <div className="flex items-center gap-2 mb-2">
-                                  <h3 className="font-bold text-lg text-gray-900">
-                                    {h.academic_year.start_date} - {h.academic_year.end_date}
-                                  </h3>
-                                  <Badge className={getStatusColor(h.status_code)}>
-                                    {h.status_code}
-                                  </Badge>
-                                </div>
-                                <p className="text-sm text-muted-foreground flex items-center gap-1">
-                                  <Calendar className="h-3 w-3" />
-                                  Inscrit le {formatDateToText(h.enrollment_date)}
-                                </p>
-                              </div>
-                            </div>
+              {/* Colonne 2 : Programme et cursus */}
+              <CompactContentLayout
+                title="Programme académique"
+                icon={<Award className="h-5 w-5 text-blue-600" />}
+                className="xl:col-span-1"
+                contentClassName="space-y-4"
+              >
+                <InfoItem icon={GraduationCap} label="Programme" value={student?.cirriculum?.program_name} />
+                <InfoItem icon={FileText} label="Code programme" value={student?.cirriculum?.program_code} />
+                <InfoItem icon={Award} label="Curriculum" value={student?.cirriculum?.curriculum_name} />
+                <InfoItem icon={FileText} label="Code curriculum" value={student?.cirriculum?.curriculum_code} />
+                <InfoItem icon={GraduationCap} label="Niveau d'études" value={student?.cirriculum?.study_level} />
+                <InfoItem icon={FileText} label="Niveau d'éducation" value={student?.education_level_code} />
+              </CompactContentLayout>
 
-                            {/* Content grid */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                              <div className="space-y-3">
-                                <div className="bg-white rounded-lg p-3 border border-gray-100">
-                                  <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
-                                    <GraduationCap className="h-3 w-3" />
-                                    Programme
-                                  </p>
-                                  <p className="font-semibold text-sm">{h.cirriculum.program_name || 'N/A'}</p>
-                                  <p className="text-xs text-muted-foreground mt-1">Code: {h.cirriculum?.program_code || 'N/A'}</p>
-                                </div>
-                                <div className="bg-white rounded-lg p-3 border border-gray-100">
-                                  <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
-                                    <Award className="h-3 w-3" />
-                                    Curriculum
-                                  </p>
-                                  <p className="font-semibold text-sm">{h.cirriculum.curriculum_name || 'N/A'}</p>
-                                  <p className="text-xs text-muted-foreground mt-1">Code: {h.curriculum_code || 'N/A'}</p>
-                                </div>
-                              </div>
-
-                              <div className="space-y-3">
-                                <div className="bg-white rounded-lg p-3 border border-gray-100">
-                                  <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
-                                    <FileText className="h-3 w-3" />
-                                    Niveau d'études
-                                  </p>
-                                  <p className="font-semibold text-sm">{h.cirriculum?.study_level || 'N/A'}</p>
-                                </div>
-                                <div className="bg-white rounded-lg p-3 border border-gray-100">
-                                  <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
-                                    <Clock className="h-3 w-3" />
-                                    Année académique
-                                  </p>
-                                  <p className="font-semibold text-sm">{h.academic_year.year_code || 'N/A'}</p>
-                                  <p className="text-xs text-muted-foreground mt-1">
-                                    Statut: {h.academic_year.status_code}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Notes section */}
-                            {h.notes && (
-                              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                                <p className="text-xs font-semibold text-amber-900 mb-2 flex items-center gap-1">
-                                  <FileText className="h-3 w-3" />
-                                  Notes importantes
-                                </p>
-                                <p className="text-sm text-amber-800 whitespace-pre-wrap">{h.notes}</p>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+              {/* Colonne 3 : Adresse et pièce d'identité */}
+              <CompactContentLayout
+                title="Adresse et documents"
+                icon={<MapPin className="h-5 w-5 text-blue-600" />}
+                className="xl:col-span-1"
+                contentClassName="space-y-4"
+              >
+                {student.country && (
+                  <InfoItem icon={MapPin} label="Pays" value={student.country} />
+                )}
+                {student.city && (
+                  <InfoItem icon={MapPin} label="Ville" value={student.city} />
+                )}
+                {student.street && (
+                  <InfoItem icon={MapPin} label="Rue" value={student.street} />
+                )}
+                {student.address_details && (
+                  <div className="pt-2">
+                    <p className="text-xs text-muted-foreground mb-1">Détails d&apos;adresse</p>
+                    <p className="text-sm bg-gray-50 p-2 rounded border">{student.address_details}</p>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+                {student.cni_number && (
+                  <>
+                    <InfoItem icon={CreditCard} label="Numéro CNI" value={student.cni_number} />
+                    {student.cni_issue_date && (
+                      <InfoItem icon={Calendar} label="Date d'émission CNI" value={formatDateToText(student.cni_issue_date)} />
+                    )}
+                    {student.cni_issue_location && (
+                      <InfoItem icon={MapPin} label="Lieu d'émission CNI" value={student.cni_issue_location} />
+                    )}
+                  </>
+                )}
+              </CompactContentLayout>
+            </div>
+
+            {/* Historique des inscriptions */}
+            <CompactContentLayout
+              title="Parcours académique"
+              icon={<Calendar className="h-5 w-5 text-blue-600" />}
+              actions={
+                <Badge variant="outline" className="text-xs">
+                  {history?.length || 0} inscription(s)
+                </Badge>
+              }
+              contentClassName="px-3 py-2"
+            >
+              {isHistoryLoading ? (
+                <div className="flex items-center justify-center py-6">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                </div>
+              ) : history.length === 0 ? (
+                <div className="text-center py-6">
+                  <AlertCircle className="h-10 w-10 text-gray-400 mx-auto mb-2" />
+                  <p className="text-sm text-gray-500">Aucun historique d&apos;inscription disponible</p>
+                </div>
+              ) : (
+                <div className="relative">
+                  {/* Timeline line - bleu */}
+                  <div className="absolute left-4 top-3 bottom-3 w-0.5 bg-blue-500"></div>
+
+                  <div className="space-y-4">
+                    {history.map((h, idx) => (
+                      <div key={h.enrollment_code} className="relative pl-12 pr-2">
+                        {/* Timeline dot */}
+                        <div className="absolute left-1.5 top-2.5 h-5 w-5 rounded-full border-2 border-white bg-blue-500 shadow flex items-center justify-center">
+                          <span className="text-[9px] font-bold text-white">{idx + 1}</span>
+                        </div>
+
+                        <div className="bg-muted/30 border border-border rounded-lg p-4 shadow-sm hover:shadow transition-shadow">
+                          {/* Header */}
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                <h3 className="font-semibold text-base text-foreground">
+                                  {h.academic_year.start_date} - {h.academic_year.end_date}
+                                </h3>
+                                <Badge className={getStatusColor(h.status_code)}>
+                                  {h.status_code}
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                <Calendar className="h-3 w-3" />
+                                Inscrit le {formatDateToText(h.enrollment_date)}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Content grid */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                            <div className="space-y-2">
+                              <div className="bg-background rounded-md p-2.5 border border-border">
+                                <p className="text-xs text-muted-foreground mb-0.5 flex items-center gap-1">
+                                  <GraduationCap className="h-3 w-3" />
+                                  Programme
+                                </p>
+                                <p className="font-semibold text-sm">{h.cirriculum.program_name || 'N/A'}</p>
+                                <p className="text-xs text-muted-foreground mt-0.5">Code: {h.cirriculum?.program_code || 'N/A'}</p>
+                              </div>
+                              <div className="bg-background rounded-md p-2.5 border border-border">
+                                <p className="text-xs text-muted-foreground mb-0.5 flex items-center gap-1">
+                                  <Award className="h-3 w-3" />
+                                  Curriculum
+                                </p>
+                                <p className="font-semibold text-sm">{h.cirriculum.curriculum_name || 'N/A'}</p>
+                                <p className="text-xs text-muted-foreground mt-0.5">Code: {h.curriculum_code || 'N/A'}</p>
+                              </div>
+                            </div>
+
+                            <div className="space-y-2">
+                              <div className="bg-background rounded-md p-2.5 border border-border">
+                                <p className="text-xs text-muted-foreground mb-0.5 flex items-center gap-1">
+                                  <FileText className="h-3 w-3" />
+                                  Niveau d&apos;études
+                                </p>
+                                <p className="font-semibold text-sm">{h.cirriculum?.study_level || 'N/A'}</p>
+                              </div>
+                              <div className="bg-background rounded-md p-2.5 border border-border">
+                                <p className="text-xs text-muted-foreground mb-0.5 flex items-center gap-1">
+                                  <Clock className="h-3 w-3" />
+                                  Année académique
+                                </p>
+                                <p className="font-semibold text-sm">{h.academic_year.year_code || 'N/A'}</p>
+                                <p className="text-xs text-muted-foreground mt-0.5">
+                                  Statut: {h.academic_year.status_code}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Notes section */}
+                          {h.notes && (
+                            <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-md p-2.5">
+                              <p className="text-xs font-semibold text-amber-900 dark:text-amber-200 mb-1 flex items-center gap-1">
+                                <FileText className="h-3 w-3" />
+                                Notes importantes
+                              </p>
+                              <p className="text-xs text-amber-800 dark:text-amber-200 whitespace-pre-wrap">{h.notes}</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </CompactContentLayout>
           </div>
         </div>
       

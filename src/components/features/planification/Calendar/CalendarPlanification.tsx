@@ -153,11 +153,22 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
       return false
   };
 
-
   const handleSaveEvent = async (session: IUpdateSessionForm) => {
     console.log('handleSaveEvent.session', session)
+
+    const addZ = (value: string) => {
+      if (!value) return value;
+      return value.endsWith("Z") ? value : `${value}Z`;
+    };
+
+    const payload: IUpdateSessionForm = {
+      ...session,
+      start_time: addZ(session.start_time),
+      end_time: addZ(session.end_time),
+    };
+
     if(selectedEvent) {
-      const result = await updateSession(session, selectedEvent.id);
+      const result = await updateSession(payload, selectedEvent.id);
       console.log("handleSaveEvent result:", result);
 
       if (result.code === 'success') {

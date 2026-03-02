@@ -133,9 +133,9 @@ const ApplicationJobTab: React.FC<ApplicationTabProps> = ({
         const fullName = `${app.applicant_first_name} ${app.applicant_last_name}`;
         return (
           <div className="flex items-center gap-3">
-            <Avatar fallback={fullName} size='md' variant='info' className="hidden md:flex" />
-            <div className="font-semibold text-slate-800 cursor-pointer hover:text-blue-600" onClick={() => handleOpenApplicationDetail(app)}>
-              {fullName}
+            <Avatar fallback={fullName} size='sm' variant='info' className="hidden md:flex" />
+            <div className="text-slate-800 cursor-pointer hover:text-blue-600 text-sm gap-1" onClick={() => handleOpenApplicationDetail(app)}>
+              <span className='font-medium'>{fullName}</span>
               <div className="text-xs text-muted-foreground">{app.job_offer?.job_title || "Poste non spécifié"}</div>
             </div>
           </div>
@@ -149,7 +149,7 @@ const ApplicationJobTab: React.FC<ApplicationTabProps> = ({
       key: 'gender',
       label: 'Genre',
       render: (_, app) => (
-        <Badge size="sm" variant="neutral" label={app.gender === 'MALE' ? 'Homme' : 'Femme'} />
+        <Badge size="xs" variant="neutral" label={app.gender === 'MALE' ? 'Homme' : 'Femme'} />
       ),
       minWidth: '100px',
       priority: "medium"
@@ -162,11 +162,11 @@ const ApplicationJobTab: React.FC<ApplicationTabProps> = ({
         const config = applicationStatusConfig[statusCode] || { label: app.application_status_code, icon: Clock };
         return (
           <Badge 
-            size="sm"
+            size="xs"
             value={app.application_status_code} 
             label={config.label}
             icon={config.icon}
-            className="min-w-[130px] justify-center"
+            className="justify-center"
           />
         );
       },
@@ -178,7 +178,7 @@ const ApplicationJobTab: React.FC<ApplicationTabProps> = ({
       key: 'applicant_email',
       label: 'Contact',
       render: (_, app) => (
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-1">
           <span className="text-sm font-medium">{app.applicant_email}</span>
           <span className="text-xs text-muted-foreground">{app.phone_number || 'Pas de numéro'}</span>
         </div>
@@ -193,7 +193,7 @@ const ApplicationJobTab: React.FC<ApplicationTabProps> = ({
         <Badge 
           variant={app.is_from_previous_institution === 1 ? "info" : "neutral"} 
           label={app.is_from_previous_institution === 1 ? 'Interne' : 'Externe'}
-          size="sm"
+          size="xs"
         />
       ),
       minWidth: '120px',
@@ -230,17 +230,17 @@ const ApplicationJobTab: React.FC<ApplicationTabProps> = ({
             <DropdownMenuSeparator />
             
             {/* New Status Update Action */}
-            <DropdownMenuItem onClick={() => handleUpdateStatusAction(app)} className="flex items-center gap-2 cursor-pointer text-amber-600">
+            <DropdownMenuItem onClick={() => handleUpdateStatusAction(app)} className="flex items-center gap-2 cursor-pointer">
               <RefreshCcw className="w-4 h-4" /> Décider du statut
             </DropdownMenuItem>
 
-            <DropdownMenuItem onClick={() => handleReviewAction(app)} className="flex items-center gap-2 cursor-pointer text-indigo-600">
+            <DropdownMenuItem onClick={() => handleReviewAction(app)} className="flex items-center gap-2 cursor-pointer">
               <ClipboardCheck className="w-4 h-4" /> Évaluer le dossier
             </DropdownMenuItem>
             
             <DropdownMenuItem 
                 onClick={() => handleConvertAction(app)} 
-                className="flex items-center gap-2 cursor-pointer text-green-600"
+                className="flex items-center gap-2 cursor-pointer"
                 disabled={app.application_status_code !== 'APPROVED'}
             >
               <UserPlus className="w-4 h-4" /> Convertir en Enseignant

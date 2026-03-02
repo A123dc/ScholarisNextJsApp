@@ -71,13 +71,14 @@ const CurrentStudents = ({
               fallback={`${data.first_name} ${data.last_name}`}
               variant={"info"}
               className="hidden md:flex"
+              size="sm"
           />
           </div>
           <div className="flex flex-col">
-            <div className="font-semibold text-gray-900">
+            <div className="font-semibold text-gray-900 text-sm">
               {data.first_name} {data.last_name}
             </div>
-            <div className="text-sm text-gray-500">{data.student_number}</div>
+            <div className="text-gray-500 text-xs">{data.student_number}</div>
           </div>
         </div>
       ),
@@ -86,57 +87,46 @@ const CurrentStudents = ({
       key: "formation", 
       label: "Formation", 
       priority: 'medium', render: (_, row) => (
-      <div>
-        <div className="font-medium">{row.cirriculum.program_name}</div>
-        <div className="text-sm text-muted-foreground">{row.cirriculum.study_level}</div>
-      </div>
-    ),
-    // priority:"medium"
-  },
+        <div>
+          <div className="font-medium text-sm capitalize">{row.cirriculum.program_name}</div>
+          <div className="text-xs text-muted-foreground">{row.cirriculum.study_level}</div>
+        </div>
+      ),
+    },
     {
       key: "status_code", 
       label: "Statut", 
       priority: 'low', render: (_, row) => (
-      <Badge size="sm" value={row.status_code} label={row.status_code} />
+      <Badge size="xs" value={row.status_code} label={row.status_code} />
     ), 
-    // priority:"low"
     },
-    // { 
-    //   key: "financial_status", 
-    //   label: "Financier", 
-    //   render: (_, row) => (<Badge size="sm" value={row.financial_status ?? "N/A"} label={row.financial_status ?? "N/A"}/>
-
-    //   ),
-    //   priority:"medium" 
-    // },
     { 
       key: "actions", 
       label: "Actions", 
       priority: 'high', render: (_, row) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-[200px]">
-          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => handleViewStudentDetails(row.user_code)}><Eye className="mr-2 h-4 w-4"/> Voir dossier complet</DropdownMenuItem>
-          <DropdownMenuItem onClick={
-            () => {
-            setAction("UPDATE");
-            setFormData({ 
-              password_plaintext: "", email: row.email, first_name: row.first_name,
-              last_name: row.last_name, gender: "MALE", phone_number: row.phone_number,
-              curriculum_code: row.cirriculum.curriculum_code,
-              student_number: row.student_number, education_level_code: "LICENCE"
-            });
-            setIsStudentDialogOpen(true);
-            }}><Edit className="mr-2 h-4 w-4"/> Modifier
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    ),
-    // priority:"high"
-  },
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-[200px]">
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => handleViewStudentDetails(row.user_code)}><Eye className="mr-2 h-4 w-4"/> Voir dossier complet</DropdownMenuItem>
+            <DropdownMenuItem onClick={
+              () => {
+              setAction("UPDATE");
+              setFormData({ 
+                password_plaintext: "", email: row.email, first_name: row.first_name,
+                last_name: row.last_name, gender: "MALE", phone_number: row.phone_number,
+                curriculum_code: row.cirriculum.curriculum_code,
+                student_number: row.student_number, education_level_code: "LICENCE"
+              });
+              setIsStudentDialogOpen(true);
+              }}><Edit className="mr-2 h-4 w-4"/> Modifier
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ),
+    },
   ];
 
   return (
@@ -145,7 +135,7 @@ const CurrentStudents = ({
         title={`Étudiants actuels`}
         description="Liste des étudiants actuellement inscrits"
         actions = {
-          <div className="flex flex-col sm:flex-row gap-2 space-x-2 w-full space-y-2 w-full">
+          <div className="flex flex-col sm:flex-row gap-2 space-x-2 w-full space-y-2">
             <Button
               onClick={() => {
                 setAction("CREATE");

@@ -3,21 +3,19 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-  ArrowLeft, User, Mail, MapPin, Shield, XCircle, Edit, Trash2
+  ArrowLeft, User, Mail, MapPin, Shield, Edit, Trash2, Plus
 } from 'lucide-react';
-import {
-  Card, CardContent, CardHeader, CardTitle,
-} from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useUserData } from '@/hooks/feature/users/useUserData';
-import { formatTimestamp, getStatusColor } from '@/lib/utils';
+import { formatTimestamp } from '@/lib/utils';
 import { DialogUpdateUser } from '@/components/features/users/Modal/DialogUpdateUser';
 import { IUpdateUserForm } from '@/types/staffType';
 import { showToast } from '@/components/ui/showToast';
 import { ConfirmActionDialog } from '@/components/ConfirmActionDialog';
 import PageHeader from '@/layout/PageHeader';
 import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
+import CompactContentLayout from '@/layout/CompactContentLayout';
+import Badge from '@/components/custom-ui/Badge';
 
 const UserDetailPage = () => {
   const params = useParams();
@@ -147,13 +145,13 @@ const UserDetailPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50/50">
-      <div className="mx-auto space-y-6">
+      <div className="mx-auto space-y-4">
         {/* Header section */}
         <PageHeader
           title={`${userDetail.first_name} ${userDetail.last_name}`}
           backLabel='Utilisateurs'
           backUrl='/dashboard/admin/users'
-          status={<Badge className={getStatusColor(userDetail.status_code)}>{userDetail.status_code}</Badge>}
+          status={<Badge label={userDetail.status_code} value={userDetail.status_code} size="sm"/>}
           description="Detail de l'utilisateur"
         >
 
@@ -169,7 +167,7 @@ const UserDetailPage = () => {
               disabled={processing}
               className=' flex-1 w-full'
             >
-              <XCircle className="h-4 w-4 mr-2" />
+              <Plus className="h-4 w-4 mr-2" />
               {userDetail.status_code === 'ACTIVE' ? 'Désactiver' : 'Activer'}
             </Button>
             
@@ -184,151 +182,134 @@ const UserDetailPage = () => {
             </Button>
           </div>
         </PageHeader>
-        <div className='p-6'>
+        <div className='p-2 pt-0 xl:p-6 xl:pt-2'>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
             {/* Informations personnelles */}
-            <Card className="border-0 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                  <User className="h-5 w-5 mr-2 text-gray-600" />
-                  Informations personnelles
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Prénom</dt>
-                    <dd className="mt-1 text-sm text-gray-900 font-medium">{userDetail.first_name}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Nom de famille</dt>
-                    <dd className="mt-1 text-sm text-gray-900 font-medium">{userDetail.last_name}</dd>
-                  </div>
+            <CompactContentLayout
+              title="Informations personnelles"
+              icon={<User className="h-5 w-5 mr-2 text-gray-600" />}
+            >
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Prénom</dt>
+                  <dd className="mt-1 text-sm text-gray-900 font-medium">{userDetail.first_name}</dd>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Genre</dt>
-                    <dd className="mt-1 text-sm text-gray-900">
-                      {userDetail.gender === 'MALE' ? 'Masculin' : userDetail.gender === 'FEMALE' ? 'Féminin' : userDetail.gender || 'Non renseigné'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Date de naissance</dt>
-                    <dd className="mt-1 text-sm text-gray-900">
-                      {userDetail.date_of_birth ? formatTimestamp(userDetail.date_of_birth) : 'Non renseigné'}
-                    </dd>
-                  </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Nom de famille</dt>
+                  <dd className="mt-1 text-sm text-gray-900 font-medium">{userDetail.last_name}</dd>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Lieu de naissance</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.place_of_birth || 'Non renseigné'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">État civil</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.marital_status_code || 'Non renseigné'}</dd>
-                  </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Genre</dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {userDetail.gender === 'MALE' ? 'Masculin' : userDetail.gender === 'FEMALE' ? 'Féminin' : userDetail.gender || 'Non renseigné'}
+                  </dd>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Ethnie</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.ethnicity_code || 'Non renseigné'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Statut</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.status_code || 'Non renseigné'}</dd>
-                  </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Date de naissance</dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {userDetail.date_of_birth ? formatTimestamp(userDetail.date_of_birth) : 'Non renseigné'}
+                  </dd>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Lieu de naissance</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.place_of_birth || 'Non renseigné'}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">État civil</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.marital_status_code || 'Non renseigné'}</dd>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Ethnie</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.ethnicity_code || 'Non renseigné'}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Statut</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.status_code || 'Non renseigné'}</dd>
+                </div>
+              </div>
+            </CompactContentLayout>
 
             {/* Informations de contact */}
-            <Card className="border-0 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                  <Mail className="h-5 w-5 mr-2 text-gray-600" />
-                  Coordonnées
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <CompactContentLayout
+              title="Coordonnées"
+              icon={<Mail className="h-5 w-5 text-gray-600" />}
+              contentClassName="space-y-4"
+            >
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Email principal</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-medium">{userDetail.email}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Email secondaire</dt>
+                <dd className="mt-1 text-sm text-gray-900">{userDetail.other_email || 'Non renseigné'}</dd>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">Email principal</dt>
-                  <dd className="mt-1 text-sm text-gray-900 font-medium">{userDetail.email}</dd>
+                  <dt className="text-sm font-medium text-gray-500">Téléphone principal</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.phone_number || 'Non renseigné'}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">Email secondaire</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{userDetail.other_email || 'Non renseigné'}</dd>
+                  <dt className="text-sm font-medium text-gray-500">Téléphone secondaire</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.other_phone || 'Non renseigné'}</dd>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Téléphone principal</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.phone_number || 'Non renseigné'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Téléphone secondaire</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.other_phone || 'Non renseigné'}</dd>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+            </CompactContentLayout>
 
             {/* Adresse */}
-            <Card className="border-0 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                  <MapPin className="h-5 w-5 mr-2 text-gray-600" />
-                  Adresse
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Pays</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.country || 'Non renseigné'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Ville</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.city || 'Non renseigné'}</dd>
-                  </div>
+            <CompactContentLayout
+              title="Adresse"
+              icon={<MapPin className="h-5 w-5 text-gray-600" />}
+              contentClassName="space-y-4"
+            >
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Pays</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.country || 'Non renseigné'}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">Rue</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{userDetail.street || 'Non renseigné'}</dd>
+                  <dt className="text-sm font-medium text-gray-500">Ville</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.city || 'Non renseigné'}</dd>
                 </div>
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Détails de l&apos;adresse</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{userDetail.address_details || 'Non renseigné'}</dd>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Rue</dt>
+                <dd className="mt-1 text-sm text-gray-900">{userDetail.street || 'Non renseigné'}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Détails de l&apos;adresse</dt>
+                <dd className="mt-1 text-sm text-gray-900">{userDetail.address_details || 'Non renseigné'}</dd>
+              </div>
+            </CompactContentLayout>
 
             {/* Pièce d'identité */}
-            <Card className="border-0 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                  <Shield className="h-5 w-5 mr-2 text-gray-600" />
-                  Pièce d&apos;identité
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <CompactContentLayout
+              title="Pièce d'identité"
+              icon={<Shield className="h-5 w-5 text-gray-600" />}
+              contentClassName="space-y-4"
+            >
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Numéro CNI</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-mono">{userDetail.cni_number || 'Non renseigné'}</dd>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">Numéro CNI</dt>
-                  <dd className="mt-1 text-sm text-gray-900 font-mono">{userDetail.cni_number || 'Non renseigné'}</dd>
+                  <dt className="text-sm font-medium text-gray-500">Date d&apos;émission</dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {userDetail.cni_issue_date ? formatTimestamp(userDetail.cni_issue_date) : 'Non renseigné'}
+                  </dd>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Date d&apos;émission</dt>
-                    <dd className="mt-1 text-sm text-gray-900">
-                      {userDetail.cni_issue_date ? formatTimestamp(userDetail.cni_issue_date) : 'Non renseigné'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Lieu d&apos;émission</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.cni_issue_location || 'Non renseigné'}</dd>
-                  </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Lieu d&apos;émission</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.cni_issue_location || 'Non renseigné'}</dd>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </CompactContentLayout>
           </div>
         </div>
       </div>

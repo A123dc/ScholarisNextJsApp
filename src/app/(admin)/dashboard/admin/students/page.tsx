@@ -220,7 +220,7 @@ export default function StudentsPage() {
       <div className="space-y-6 p-2 md:p-4 mx-auto">
         <Tabs defaultValue="etudiants" className="space-y-4" >
           <TabsList 
-          className="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-nowrap space-x-1 w-full overflow-x-auto scroll-smooth shadow-sm h-auto mt-2 mb-2 overflow-x-auto">
+          className="bg-white rounded-xl border border-slate-200 p-1 flex flex-nowrap space-x-1 w-full overflow-x-auto scroll-smooth shadow-sm h-auto mb-2">
             <TabsTrigger value="etudiants"
               className="inline-block text-center px-3 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
             >

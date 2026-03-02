@@ -119,6 +119,30 @@ export interface IByStatus {
   SUBMITTED: number;
 }
 
+// Staff Leave Dashboard (Congés)
+export interface IStaffLeaveDashboardByStatus {
+  SUBMITTED: number;
+  DEPT_APPROVED: number;
+  HR_APPROVED: number;
+  REJECTED: number;
+  // Allow extra statuses defensively
+  [status: string]: number;
+}
+
+export interface IStaffLeaveDashboardBody {
+  total: number;
+  by_status: IStaffLeaveDashboardByStatus;
+  approved_percentage: number;
+}
+
+export interface IStaffLeaveDashboardResponse {
+  code: string;
+  error_code: string;
+  message: string;
+  exit: string;
+  body: IStaffLeaveDashboardBody;
+}
+
 export interface ICreateStaffLeaveRequest {
   type_code: "ANNUAL" | "SICK" | "UNPAID";
   year_code: "ANNUAL" | "SICK" | "UNPAID";
@@ -152,6 +176,13 @@ export interface ILeaveRequestItem {
   updated_at: string;
   handle_start_time: string | null;
   handle_end_time: string | null;
+  submitter: {
+    email: string;
+    first_name: string;
+    last_name: string;
+    phone_number: string;
+    user_code: string;
+  }
 }
 
 export interface ILeaveRequestItems {

@@ -4,14 +4,12 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import Badge from '@/components/custom-ui/Badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Plus, Eye, MoreHorizontal, Edit, Trash2, Archive, Users, Briefcase, RefreshCw } from 'lucide-react';
+import { Plus, MoreHorizontal, Edit, Trash2, Archive, Users, Briefcase, RefreshCw } from 'lucide-react';
 import { ResponsiveTable, TableColumn } from '@/components/tables/ResponsiveTable';
 import { ConfirmActionDialog } from '@/components/ConfirmActionDialog';
 import DialogCreateJob from './modal/DialogCreateJob';
 import ContentLayout from '@/layout/ContentLayout';
 import { showToast } from '@/components/ui/showToast';
-import { useRouter } from "@bprogress/next/app";  
-// Importez votre action de mise à jour si elle n'est pas déjà dans createJobOffer
 import { createJobOffer, deleteJobOffers, updateJobOffer, CloseJobOffer } from '@/actions/recruitmentAction'; 
 import { IJobOfferCreate, IGetJobOffer, IUpdateJobOfferBody, ICloseOfferConfirmation } from '@/types/recrutementTypes'; 
 import DialogUpdateJob from './modal/DialogUpdateJob';
@@ -31,7 +29,6 @@ const OffersJobTab: React.FC<JobOffersTabProps> = ({
     error,
     refresh,
 }) => {
-    const router = useRouter(); // Initialize router
 
     // Les données de la table viennent maintenant des props
     const jobData: IGetJobOffer[] = jobs;
@@ -59,17 +56,6 @@ const OffersJobTab: React.FC<JobOffersTabProps> = ({
     const [selectedJob, setSelectedJob] = useState<IJobOfferCreate | IUpdateJobOfferBody | null>(null);
     const [actionType, setActionType] = useState<'publish' | 'archive' | 'delete' | null>(null);
 
-    // This handler is for redirection only
-   const handleOpenJobDetail = useCallback((job: IGetJobOffer) => { 
-        if (!job.offer_code) {
-            showToast({ 
-                variant: "error-solid", 
-                message: "Code d'offre manquant pour la redirection." 
-            });
-            return;
-        }
-        router.push(`/dashboard/admin/recrutement/${job.offer_code}`);
-    }, [router]);
 
     const handleCreateNewJob = () => {
         setSelectedJob(null);
@@ -374,7 +360,7 @@ const OffersJobTab: React.FC<JobOffersTabProps> = ({
             render: (_, job) => (
                 <div className="font-semibold text-slate-800 flex items-center gap-2">
                     <Briefcase className="w-5 h-5 text-blue-500" />
-                    <span className="cursor-pointer hover:text-blue-600 transition-colors" onClick={() => handleOpenJobDetail(job)}>{job.job_title}</span>
+                    <span className="text-sm cursor-pointer hover:text-blue-600 transition-colors">{job.job_title}</span>
                 </div>
             ),
             priority: "medium"
@@ -390,14 +376,14 @@ const OffersJobTab: React.FC<JobOffersTabProps> = ({
             label: 'Statut',
             priority:"low",
             render: (_, job) => (
-                 <Badge size="sm" value={job.offer_status} label={job.offer_status} />
+                 <Badge size="xs" value={job.offer_status} label={job.offer_status} />
                 )  
         },
         {
             key: 'applications_total', 
             label: 'Candidats',
             render: (_, job) => (
-                <div className="flex items-center gap-1.5 text-blue-600 font-medium">
+                <div className="text-sm flex items-center gap-1.5 text-blue-600 font-medium">
                     <Users className="w-4 h-4" />
                     {job.applications_total || 0} 
                 </div>
@@ -411,7 +397,7 @@ const OffersJobTab: React.FC<JobOffersTabProps> = ({
                 const deadlineDate = new Date(job.deadline);
                 const isValidDate = !isNaN(deadlineDate.getTime());
                 return (
-                     <div>
+                     <div className='text-sm'>
                         {isValidDate ? deadlineDate.toLocaleDateString('fr-FR') : 'N/A'}
                     </div>
                 );
@@ -430,18 +416,15 @@ const OffersJobTab: React.FC<JobOffersTabProps> = ({
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleOpenJobDetail(job)} className="flex items-center gap-2">
-                            <Eye className="w-4 h-4" /> Voir les détails
-                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleEditJob(job)} className="flex items-center gap-2">
                             <Edit className="w-4 h-4" /> Modifier
                         </DropdownMenuItem>
                        {(job.offer_status?.toLowerCase() === 'published' || job.offer_status?.toLowerCase() === 'active') && (
                             <DropdownMenuItem 
                                 onClick={() => handleAction(job, 'archive')} 
-                                className="flex items-center gap-2 text-yellow-600"
+                                className="flex items-center gap-2"
                             >
-                                <Archive className="w-4 h-4" /> Fermer(Expirer)+
+                                <Archive className="w-4 h-4" /> Fermer(Expirer)
                             </DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
@@ -455,7 +438,7 @@ const OffersJobTab: React.FC<JobOffersTabProps> = ({
             ),
             priority:"high"
         },
-    ], [handleOpenJobDetail, handleEditJob, handleAction]);
+    ], [handleEditJob, handleAction]);
     
     if (error) return <div className="p-12 text-center text-red-500">{error}</div>;
 

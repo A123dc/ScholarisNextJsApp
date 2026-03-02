@@ -695,29 +695,29 @@ export async function adminStudentPendingRequests(params: IParamPagination) {
     }
 }
 export async function adminGetPendingLeaveRequestList(params: IParamPagination) {
-    try {
-        const session = await verifySession();
-        const token = session.accessToken;
-        const response = await axios.get(
-            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/search`,
-            {
-                headers: {
-                Authorization: `Bearer ${token}`,
-                },
-                params: { ...params },
-            }
-        );
+  try {
+      const session = await verifySession();
+      const token = session.accessToken;
+      const response = await axios.get(
+          `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/search`,
+          {
+              headers: {
+              Authorization: `Bearer ${token}`,
+              },
+              params: { ...params },
+          }
+      );
 
-        return {
-            code: "success",
-            error: null,
-            data: response.data,
-        };
-    } catch (error: unknown) {
-        console.log("-->requestSubmissionActions.adminGetPendingLeaveRequestList.error");
-        const errResult = actionErrorHandler(error);
-        return errResult;
-    }
+      return {
+          code: "success",
+          error: null,
+          data: response.data,
+      };
+  } catch (error: unknown) {
+      console.log("-->requestSubmissionActions.adminGetPendingLeaveRequestList.error");
+      const errResult = actionErrorHandler(error);
+      return errResult;
+  }
 }
 
 export async function STAFFDashboard() {
@@ -725,7 +725,7 @@ export async function STAFFDashboard() {
         const session = await verifySession();
         const token = session.accessToken;
         const response = await axios.get(
-            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/dashboard/staff`,
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/dashboard/admin`,
             {
                 headers: {
                 Authorization: `Bearer ${token}`,
