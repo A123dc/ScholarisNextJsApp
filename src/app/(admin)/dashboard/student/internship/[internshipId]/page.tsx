@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useParams } from 'next/navigation';
 import { useRouter } from "next/navigation";
 import {
-    BookOpen, Briefcase, Target, MapPin, Calendar, Info
+    BookOpen, Briefcase, Target, MapPin, Info
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,7 +22,7 @@ const InternshipStudentDetailPage = () => {
     const router = useRouter();
     const internshipCode = params.internshipId as string;
 
-    const { data, isLoading, error, refresh } = useInternshipPlanningDetails(internshipCode);
+    const { data, isLoading, error } = useInternshipPlanningDetails(internshipCode);
   
     const getInternshipTypeLabel = (code: string) => {
         return InternshipTypeOptions.find(opt => opt.value === code)?.label || code;

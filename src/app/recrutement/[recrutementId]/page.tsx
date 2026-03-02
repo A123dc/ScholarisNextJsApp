@@ -4,7 +4,6 @@ import React from "react";
 import { useParams } from "next/navigation";
 import LandingHeader from '@/components/website/LandingHeader';
 import LandingFooter from '@/components/website/LandingFooter';
-import useContactFormLogic from "@/hooks/feature/websitepage/useContactsForm";
 import { usePublicJobDetail } from "@/hooks/feature/websitepage/usePublicApplicationData";
 import { IPublicJobDetailResponse } from "@/types/recrutementTypes";
 import { AlertCircle } from "lucide-react";

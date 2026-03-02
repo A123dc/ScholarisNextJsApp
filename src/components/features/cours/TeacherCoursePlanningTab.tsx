@@ -1,8 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { Calendar } from '@/components/ui/calendar'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import ContentLayout from '@/layout/ContentLayout'
-import { Loader2 } from 'lucide-react'
 import React from 'react'
 
 const TeacherCoursePlanningTab = () => {
@@ -18,7 +15,7 @@ const TeacherCoursePlanningTab = () => {
           Aucune planification disponible
         </p>
         <p className="text-sm mt-1">
-          Vos séances apparaîtront ici dès qu'elles seront programmées.
+          Vos séances apparaîtront ici dès qu&apos;elles seront programmées.
         </p>
 
       </div>
