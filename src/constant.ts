@@ -561,3 +561,11 @@ export const InternshipTypeOptions = [
   // { label: "Stage Professionnel", value: InternshipType.PROFESSIONAL },
   // { label: "Stage de Recherche", value: InternshipType.RESEARCH },
 ];
+
+
+export enum timesheet_statuses {
+    DRAFT = "DRAFT",
+    SUBMITTED = "SUBMITTED",
+    APPROVED = "APPROVED",
+    REJECTED = "REJECTED"
+}

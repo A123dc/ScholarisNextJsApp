@@ -326,3 +326,71 @@ export const getInitials = (fullName?: string | null): string => {
 
   return `${firstInitial}${lastInitial}`.toUpperCase();
 };
+
+// /**
+//  * Calcule les dates de début et de fin au format "YYYY-MM-DD"
+//  * @param {"THIS_MONTH" | "LAST_THREE_MONTH" | "LAST_SIX_MONTH"} period 
+//  * @returns {{ start_date: string, end_date: string }}
+//  */
+// export function getPeriodDates(period: "THIS_MONTH" | "LAST_THREE_MONTH" | "LAST_SIX_MONTH") {
+//   const now = new Date();
+//   const endDate = now.toISOString().split('T')[0]; // Format "YYYY-MM-DD"
+  
+//   let startDate = new Date();
+
+//   switch (period) {
+//     case "THIS_MONTH":
+//       // Premier jour du mois en cours
+//       startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+//       break;
+
+//     case "LAST_THREE_MONTH":
+//       // Aujourd'hui moins 3 mois
+//       startDate.setMonth(now.getMonth() - 3);
+//       break;
+
+//     case "LAST_SIX_MONTH":
+//       // Aujourd'hui moins 6 mois
+//       startDate.setMonth(now.getMonth() - 6);
+//       break;
+
+//     default:
+//       // Par défaut : premier jour du mois en cours
+//       startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+//   }
+
+//   return startDate.toISOString().split('T')[0];
+// }
+
+export function getPeriodDates(period: "THIS_MONTH" | "LAST_THREE_MONTH" | "LAST_SIX_MONTH") {
+  const now = new Date();
+  let startDate = new Date();
+
+  switch (period) {
+    case "THIS_MONTH":
+      // Feb 1st
+      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      break;
+
+    case "LAST_THREE_MONTH":
+      // To get Feb, Jan, and Dec: we go back to Dec 1st
+      // Calculation: Current Month (1) - 2 = -1 (Which JS correctly turns into Dec of previous year)
+      startDate = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+      break;
+
+    case "LAST_SIX_MONTH":
+      // Go back 5 months and set to the 1st
+      startDate = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+      break;
+
+    default:
+      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+  }
+
+  // Formatting YYYY-MM-DD safely
+  const year = startDate.getFullYear();
+  const month = String(startDate.getMonth() + 1).padStart(2, '0');
+  const day = String(startDate.getDate()).padStart(2, '0');
+  
+  return `${year}-${month}-${day}`;
+}
