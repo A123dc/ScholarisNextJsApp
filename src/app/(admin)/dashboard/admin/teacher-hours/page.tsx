@@ -17,7 +17,8 @@ export default function TeacherAuditPage() {
     const totalMinutes = timesheets.reduce((acc, curr) => acc + curr.total_minutes, 0);
     const totalHours = (totalMinutes / 60).toFixed(1);
     const weekCount = timesheets.length;
-  
+    
+    // Status Tracking Logic
     // Adjust strings "DRAFT" or "SUBMITTED" to match your exact backend API values
     const draftCount = timesheets.filter(ts => ts.status_code === "DRAFT").length;
     const submittedCount = timesheets.filter(ts => ts.status_code === "SUBMITTED").length;
