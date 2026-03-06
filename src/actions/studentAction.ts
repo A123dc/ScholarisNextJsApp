@@ -11,9 +11,9 @@ export async function initiateStudentApplication(applicationData: IInitiateStude
     console.log('-->initiateStudentApplication', applicationData)
     try {
         const session = await verifySession();
-        
+
         const token = session.accessToken;
-        
+
         const response = await axios.post(`${process.env.APPLICATION_WORKER_ENDPOINT}/api/admin/student-applications/initiate`, {
             ...applicationData
         }, {
@@ -23,7 +23,7 @@ export async function initiateStudentApplication(applicationData: IInitiateStude
             },
         });
         console.log('-->initiateStudentApplication.result', response.data);
-        
+
         return {
             code: 'success',
             error: null,
@@ -57,7 +57,7 @@ export async function getStudentApplication(applicationCode: string) {
     console.log('-->getStudentApplication', applicationCode)
     try {
         const session = await verifySession();
-        
+
         const token = session.accessToken;
         const response = await axios.get(`${process.env.APPLICATION_WORKER_ENDPOINT}/api/admin/student-applications/${applicationCode}`, {
             headers: {
@@ -66,7 +66,7 @@ export async function getStudentApplication(applicationCode: string) {
             },
         });
         console.log('-->getStudentApplication.result', response.data);
-        
+
         return {
             code: 'success',
             error: null,
@@ -83,9 +83,9 @@ export async function getStudentApplicationList() {
     console.log('-->getStudentApplicationList')
     try {
         const session = await verifySession();
-        
+
         const token = session.accessToken;
-        
+
         const response = await axios.get(`${process.env.APPLICATION_WORKER_ENDPOINT}/api/admin/student-applications`, {
             headers: {
                 Authorization: `Bearer ${token}`,
@@ -93,7 +93,7 @@ export async function getStudentApplicationList() {
             },
         });
         console.log('-->getStudentApplicationList.result', response.data);
-        
+
         return {
             code: 'success',
             error: null,
@@ -110,14 +110,14 @@ export async function reviewStudentApplication(applicationCode: string, status: 
     console.log('-->reviewStudentApplication', applicationCode, status)
     try {
         const session = await verifySession();
-        
+
         const token = session.accessToken;
-        
+
         const requestBody: any = { status };
         if (status === 'REJECTED' && rejectionReason) {
             requestBody.reason = rejectionReason;
         }
-        
+
         const response = await axios.post(`${process.env.APPLICATION_WORKER_ENDPOINT}/api/admin/student-applications/${applicationCode}/review`, requestBody, {
             headers: {
                 Authorization: `Bearer ${token}`,
@@ -125,7 +125,7 @@ export async function reviewStudentApplication(applicationCode: string, status: 
             },
         });
         console.log('-->reviewStudentApplication.result', response.data);
-        
+
         return {
             code: 'success',
             error: null,
@@ -142,9 +142,9 @@ export async function convertStudentApplication(applicationCode: string) {
     console.log('-->convertStudentApplication', applicationCode)
     try {
         const session = await verifySession();
-        
+
         const token = session.accessToken;
-        
+
         const response = await axios.post(`${process.env.APPLICATION_WORKER_ENDPOINT}/api/admin/student-applications/${applicationCode}/convert`, {}, {
             headers: {
                 Authorization: `Bearer ${token}`,
@@ -152,7 +152,7 @@ export async function convertStudentApplication(applicationCode: string) {
             },
         });
         console.log('-->convertStudentApplication.result', response.data);
-        
+
         return {
             code: 'success',
             error: null,
@@ -170,16 +170,16 @@ export async function getStudentDetails(userCode: string) {
     try {
         const session = await verifySession();
         const token = session.accessToken;
-        
+
         const response = await axios.get(`${process.env.STUDENT_WORKER_ENDPOINT}/api/students/${userCode}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             },
         });
-        
+
         console.log('-->getStudentDetails.result', response.data);
-        
+
         return {
             code: 'success',
             error: null,
@@ -196,16 +196,16 @@ export async function importStudentsInBulkJSON(payload: IImportStudentApplicatio
     try {
         // console.log('-->payload', payload);
         const session = await verifySession();
-        
+
         const token = session.accessToken;
-        
+
         const response = await axios.post(`${process.env.APPLICATION_WORKER_ENDPOINT}/api/admin/student-applications/initiate-bulk`, payload, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
             },
         });
-        
+
         return {
             code: 'success',
             error: null,
@@ -272,10 +272,10 @@ export async function downloadDocument(documentUrl: string) {
     }
 }
 
-export async function getCurriculumnEnrollments (curriculum_code: string, academic_year_code: string) {
+export async function getCurriculumnEnrollments(curriculum_code: string, academic_year_code: string) {
     try {
         const session = await verifySession();
-        
+
         const token = session.accessToken;
         const response = await axios.get(`${process.env.STUDENT_WORKER_ENDPOINT}/api/students/enrollments/${curriculum_code}/years/${academic_year_code}`, {
             headers: {
@@ -283,7 +283,7 @@ export async function getCurriculumnEnrollments (curriculum_code: string, academ
                 'Content-Type': 'application/json',
             },
         });
-        
+
         return {
             code: 'success',
             error: null,
@@ -295,3 +295,100 @@ export async function getCurriculumnEnrollments (curriculum_code: string, academ
         return errResult;
     }
 }
+
+
+//  STUDENT REPORTs
+export interface StudentCertificatePathParam {
+    academicYear: string;
+    studentCode: string;
+    lang: string;
+}
+
+export async function getScholarshipCertificate(params: StudentCertificatePathParam) {
+    const { studentCode, academicYear, lang } = params;
+
+    console.log('--> Fetching PDF for:', studentCode, academicYear, lang);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.REPORT_WORKER_ENDPONT}/pdf/students/certificate/${studentCode}/${academicYear}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                    lang: lang,
+                },
+                // CRITICAL: Tells Axios not to parse as JSON
+                responseType: 'arraybuffer',
+                // responseType: 'blob',
+
+            }
+        );
+
+        // Convert binary buffer to Base64 string
+        const base64 = Buffer.from(response.data).toString('base64');
+
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+            //    data: response.data,
+
+        };
+
+    } catch (error: unknown) {
+        console.error('--> getScholarshipCertificate.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}
+
+export interface StudentsListbyCurriculumParams {
+    curriculumCode: string;
+    academicYear: string;
+    lang: string;
+}
+export async function getStudentsListbyCurriculum(params: StudentsListbyCurriculumParams) {
+    const { curriculumCode, academicYear, lang } = params;
+
+    console.log('--> Fetching PDF for:', curriculumCode, academicYear, lang);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.REPORT_WORKER_ENDPONT}/pdf/students/curriculum/${curriculumCode}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                    lang: lang,
+                    academicYear:academicYear,
+                },
+                responseType: 'arraybuffer',
+
+            }
+        );
+
+        const base64 = Buffer.from(response.data).toString('base64');
+
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+
+        };
+
+    } catch (error: unknown) {
+        console.error('--> getStudentsListbyCurriculum.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}
+

@@ -264,7 +264,7 @@ export default function ProgramsTabContent({
           </div>
 
           <div className="hidden md:grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <StatCard title="Étudiants" value={stats.students} icon={Users} variant="info" />
+            <StatCard title="Étudiants" value={stats.students} icon={Users} variant="info" compact/>
             <StatCard
               title="Montant Perçu"
               value={formatMontant(stats.paid)}
@@ -277,12 +277,14 @@ export default function ProgramsTabContent({
               value={formatMontant(stats.remaining)}
               icon={Clock}
               variant="warning"
+              compact
             />
             <StatCard
               title="Montant Total"
               value={formatMontant(stats.total)}
               icon={DollarSign}
               variant="neutral"
+              compact
             />
           </div>
           <div className="md:hidden grid grid-cols-1 gap-2 mb-3">

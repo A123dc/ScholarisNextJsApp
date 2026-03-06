@@ -13,6 +13,7 @@ import ContentLayout from "@/layout/ContentLayout";
 import ApplicationImportWizard, { FieldMapping } from "../students/ApplicationImportWizard";
 import { Avatar } from "@/components/custom-ui/Avatar";
 import { useFactorizedProgramStore } from "@/store/programStore";
+import DialogExportStudentsByCurriculum from "./modals/DialogStudentCurriculumViewerModal";
 
 
 
@@ -38,6 +39,7 @@ const CurrentStudents = ({
   const [dialogOpen, setDialogOpen] = useState(false);
   const router = useRouter();
   const { factorizedPrograms } = useFactorizedProgramStore();
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const curriculumFilterOptions = useMemo(
     () =>
       factorizedPrograms.flatMap((fp) => fp.curriculums).map((c) => ({
@@ -66,13 +68,13 @@ const CurrentStudents = ({
       priority: 'medium',
       render: (_, data) => (
         <div className="flex items-center gap-3">
-         <div className="hidden sm:block">
+          <div className="hidden sm:block">
             <Avatar
               fallback={`${data.first_name} ${data.last_name}`}
               variant={"info"}
               className="hidden md:flex"
               size="sm"
-          />
+            />
           </div>
           <div className="flex flex-col">
             <div className="font-semibold text-gray-900 text-sm">
@@ -84,8 +86,8 @@ const CurrentStudents = ({
       ),
     },
     {
-      key: "formation", 
-      label: "Formation", 
+      key: "formation",
+      label: "Formation",
       priority: 'medium', render: (_, row) => (
         <div>
           <div className="font-medium text-sm capitalize">{row.cirriculum.program_name}</div>
@@ -94,15 +96,15 @@ const CurrentStudents = ({
       ),
     },
     {
-      key: "status_code", 
-      label: "Statut", 
+      key: "status_code",
+      label: "Statut",
       priority: 'low', render: (_, row) => (
-      <Badge size="xs" value={row.status_code} label={row.status_code} />
-    ), 
+        <Badge size="xs" value={row.status_code} label={row.status_code} />
+      ),
     },
-    { 
-      key: "actions", 
-      label: "Actions", 
+    {
+      key: "actions",
+      label: "Actions",
       priority: 'high', render: (_, row) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -110,18 +112,18 @@ const CurrentStudents = ({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-[200px]">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => handleViewStudentDetails(row.user_code)}><Eye className="mr-2 h-4 w-4"/> Voir dossier complet</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleViewStudentDetails(row.user_code)}><Eye className="mr-2 h-4 w-4" /> Voir dossier complet</DropdownMenuItem>
             <DropdownMenuItem onClick={
               () => {
-              setAction("UPDATE");
-              setFormData({ 
-                password_plaintext: "", email: row.email, first_name: row.first_name,
-                last_name: row.last_name, gender: "MALE", phone_number: row.phone_number,
-                curriculum_code: row.cirriculum.curriculum_code,
-                student_number: row.student_number, education_level_code: "LICENCE"
-              });
-              setIsStudentDialogOpen(true);
-              }}><Edit className="mr-2 h-4 w-4"/> Modifier
+                setAction("UPDATE");
+                setFormData({
+                  password_plaintext: "", email: row.email, first_name: row.first_name,
+                  last_name: row.last_name, gender: "MALE", phone_number: row.phone_number,
+                  curriculum_code: row.cirriculum.curriculum_code,
+                  student_number: row.student_number, education_level_code: "LICENCE"
+                });
+                setIsStudentDialogOpen(true);
+              }}><Edit className="mr-2 h-4 w-4" /> Modifier
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -134,7 +136,7 @@ const CurrentStudents = ({
       <ContentLayout
         title={`Étudiants actuels`}
         description="Liste des étudiants actuellement inscrits"
-        actions = {
+        actions={
           <div className="flex flex-col sm:flex-row gap-2 space-x-2 w-full space-y-2">
             <Button
               onClick={() => {
@@ -157,8 +159,12 @@ const CurrentStudents = ({
             >
               <Plus className="h-4 w-4 mr-2" />
               Nouvel étudiant
-            </Button>         
-            <Button variant="outline" className="w-full md:w-auto">
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full md:w-auto"
+              onClick={() => setIsExportModalOpen(true)}
+            >
               <Download className="h-4 w-4 mr-2" />
               Exporter
             </Button>
@@ -173,7 +179,7 @@ const CurrentStudents = ({
         <ResponsiveTable<IListStudent>
           columns={columns}
           data={studentList}
-          searchKey={["first_name","last_name","student_number","email","user_code"]}
+          searchKey={["first_name", "last_name", "student_number", "email", "user_code"]}
           paginate={10}
           isLoading={loading}
           filters={[
@@ -185,13 +191,19 @@ const CurrentStudents = ({
           ]}
         />
       </ContentLayout>
-        <ApplicationImportWizard
-          open={dialogOpen}
-          onOpenChange={setDialogOpen}
-          title="Import de demande d'inscription depuis Excel"
-          onSave={handleSave}
-          mapping={mappingConfig}
-        />
+      <ApplicationImportWizard
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title="Import de demande d'inscription depuis Excel"
+        onSave={handleSave}
+        mapping={mappingConfig}
+      />
+
+      <DialogExportStudentsByCurriculum
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        curriculumOptions={curriculumFilterOptions}
+      />
     </>
   );
 };
