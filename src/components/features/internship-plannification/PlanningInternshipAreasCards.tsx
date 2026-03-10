@@ -1,10 +1,8 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { cn } from "@/lib/utils";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Building2, Mail, MapPin, UserCheck } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Building2, MapPin, UserCheck } from "lucide-react";
 import { IAssignedLocation } from "@/types/plannificationInternshipAreasTypes";
 import { useTeacherStore } from "@/store/useTeacherStore";
 import Badge from "@/components/custom-ui/Badge";
@@ -18,9 +16,6 @@ interface PlanningInternshipAreasCardProps {
 
 export function PlanningInternshipAreasCard({
   data,
-  isSelected,
-  onSelect,
-  internshipTitle
 }: PlanningInternshipAreasCardProps) {
   const { location, evaluator_code, default_capacity } = data;
 

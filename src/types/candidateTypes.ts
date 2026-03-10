@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export interface IJobOfferShort {
   offer_code: string;
   job_title: string;

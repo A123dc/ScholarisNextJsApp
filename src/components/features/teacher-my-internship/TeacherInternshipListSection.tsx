@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Eye, MoreHorizontal, Users, BookOpen, Calendar } from "lucide-react";
+import { Eye, MoreHorizontal } from "lucide-react";
 import { useRouter } from "@bprogress/next/app";
 import { Button } from "@/components/ui/button";
 import Badge from "@/components/custom-ui/Badge";

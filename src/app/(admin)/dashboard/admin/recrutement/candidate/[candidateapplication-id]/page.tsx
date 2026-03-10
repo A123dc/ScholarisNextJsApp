@@ -35,7 +35,7 @@ interface StatusStyle {
   icon: LucideIcon;
 }
 
-export const applicationStatusConfig: Record<string, StatusStyle> = {
+const applicationStatusConfig: Record<string, StatusStyle> = {
   [application_statuses.SUBMITTED]: { label: 'Reçue', color: 'bg-blue-100 text-blue-800 border-blue-200', icon: Clock },
   [application_statuses.IN_PROGRESS]: { label: 'En cours', color: 'bg-purple-100 text-purple-800 border-purple-200', icon: Sparkles },
   [application_statuses.APPROVED]: { label: 'Approuvée', color: 'bg-green-100 text-green-800 border-green-200', icon: CheckCircle2 },

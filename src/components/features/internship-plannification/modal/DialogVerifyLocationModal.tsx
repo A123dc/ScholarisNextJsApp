@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { 
-  Building2, User, Phone, 
+  Building2, Phone, 
   Search, Loader2, ShieldCheck, CheckCircle, 
   CalendarCheck,
   Mail,

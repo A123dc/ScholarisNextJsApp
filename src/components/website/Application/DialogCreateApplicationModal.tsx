@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React from "react";
@@ -18,7 +19,6 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Send, CheckCircle2, Trash2, FileText } from "lucide-react";
 import { showToast } from '@/components/ui/showToast';
-import { IApplicationFormDetail } from "@/types/publicApplicationType";
 
 interface ModalProps {
   jobCode: string;

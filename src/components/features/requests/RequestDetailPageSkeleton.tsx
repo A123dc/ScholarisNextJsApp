@@ -1,5 +1,4 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import ContentLayout from "@/layout/ContentLayout";
 
 export function RequestDetailPageSkeleton() {

@@ -51,7 +51,7 @@ const UserDetailPage = () => {
   };
 
   const handleDeactivate = async (user_code: string) => {
-    const result = await handleDeactivateUser(user_code);
+    const result = await handleDeactivateUser(user_code, "deactivate");
     if (result.success) {
       setDeactivateDialogOpen(false);
       await fetchUserDetail(userId);

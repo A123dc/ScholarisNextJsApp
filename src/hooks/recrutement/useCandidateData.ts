@@ -79,6 +79,7 @@ export const useTeacherApplicationDetail = (application_code: string | null) => 
       }
     } catch (err) {
       setError("A technical error occurred");
+      console.error("-->useTeacherApplicationDetail.error", err);
     } finally {
       setIsLoading(false);
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useCallback, useState } from "react";
+import Image from "next/image";
 import { useDropzone } from "react-dropzone";
 import { Loader2, Upload, X, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -178,10 +179,12 @@ export function FileUpload({
 
       {value && (showPreview && isImageUrl) ? (
         <div className="flex items-center gap-3 rounded-md border border-input bg-muted/30 p-3">
-          <img
+          <Image
             src={value}
             alt="Aperçu"
-            className="h-16 w-16 rounded-md object-cover"
+            width={64}
+            height={64}
+            className="rounded-md object-cover"
           />
           <div className="flex-1 min-w-0">
             <p className="text-sm text-muted-foreground truncate">Image sélectionnée</p>
