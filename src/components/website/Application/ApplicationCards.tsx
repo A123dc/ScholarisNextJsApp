@@ -1,15 +1,13 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { usePublicJobOffers } from "@/hooks/feature/websitepage/usePublicApplicationData";
 import Badge from "@/components/custom-ui/Badge"; // <-- use your custom Badge
 import { CalendarDays } from "lucide-react"; 
 
 const ApplicationCards: React.FC = () => {
-  const params = useParams();
-  const recrutementId = params["recrutement-id"];
   const { offers, isLoading, error } = usePublicJobOffers({});
 
   if (isLoading) return <div className="text-center py-20">Chargement...</div>;
@@ -21,7 +19,7 @@ const ApplicationCards: React.FC = () => {
   if (jobList.length === 0) {
     return (
       <div className="text-center py-10 text-gray-500 italic">
-        Aucune offre d'emploi disponible pour le moment.
+        Aucune offre d&apos;emploi disponible pour le moment.
       </div>
     );
   }

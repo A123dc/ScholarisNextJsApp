@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import ContentLayout from '@/layout/ContentLayout'
 import React from 'react'
 

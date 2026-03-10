@@ -95,7 +95,6 @@ const EnrollmentRequests = ({
           </div>
         </div>
       ),
-      priority:"medium"
     },
     {
       key: "filiere",
@@ -115,7 +114,6 @@ const EnrollmentRequests = ({
       label: "Date demande",
       priority: "medium",
       render: (_, row) => formatDateToText(row.submitted_at),
-      priority:"medium"
     },
     {
       key: "statut",
@@ -130,7 +128,6 @@ const EnrollmentRequests = ({
           />
         </div>
       ),
-      priority:"low"
     },
     {
       key: "actions",
@@ -195,7 +192,6 @@ const EnrollmentRequests = ({
           </DropdownMenuContent>
         </DropdownMenu>
       ),
-      priority:"high"
     },
   ];
 

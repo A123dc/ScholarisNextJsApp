@@ -33,8 +33,7 @@ const DeleteGradeModal: React.FC<DeleteGradeModalProps> = ({
     'SN': 'Session Normale'
   };
 
-  const handleConfirm = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
+  const handleConfirm = () => {
     onConfirm();
     onOpenChange(false);
   };

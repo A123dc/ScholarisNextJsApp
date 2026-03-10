@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // CREATE A SPECIFIC INSTERNSHIP
 export interface ICreateInternship {
     academic_year_code: string;

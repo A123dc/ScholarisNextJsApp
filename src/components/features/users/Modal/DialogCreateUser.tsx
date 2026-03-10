@@ -166,7 +166,7 @@ export function DialogCreateUser({ open, onOpenChange, onSave }: DialogCreateUse
             <div className="space-y-2">
               <Label>Statut marital</Label>
               <Select
-                value={watchedValues.marital_status_code || undefined}
+                value={(watchedValues.marital_status_code as string) || undefined}
                 onValueChange={(value) => setValue("marital_status_code", value)}
                 disabled={isSubmitting}
               >

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Eye, MoreHorizontal, Calendar, BookOpen, GraduationCap } from "lucide-react";
+import { Eye, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Badge from "@/components/custom-ui/Badge";
 import {
