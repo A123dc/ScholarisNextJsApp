@@ -101,6 +101,7 @@ export function DialogCreateInternshipModal({
       if (curriculum) {
         // If the curriculum has training sequences (semesters), create a title for each
         if (curriculum.training_sequences && curriculum.training_sequences.length > 0) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           curriculum.training_sequences.forEach((seq: any) => {
             const generatedTitle = `Stage ${curriculum.curriculum_name} - ${seq.sequence_name || `Semestre ${seq.ordré}`}`;
             options.push({

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useCallback, useEffect } from "react";
 import { showToast } from "@/components/ui/showToast";
 import { getLeaveRequestDetails } from "@/actions/requestSubmissionActions";

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export interface IJobOfferCreate {
   contract_type_code: string;
   deadline: string;

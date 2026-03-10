@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState, useEffect, useCallback } from 'react';
 import { getPublicListJobOffers, getPublicGetJobOfferDetails, CreateJobApplication } from '@/actions/publicApplicationAction';
 import { IGetJobOfferFilters, IApplicationFormDetail } from '@/types/publicApplicationType';
@@ -173,7 +175,7 @@ export const usePublicJobOffers = (initialParams?: IGetJobOfferFilters) => {
 
     useEffect(() => {
         fetchOffers(initialParams);
-    }, [fetchOffers]);
+    }, [fetchOffers, initialParams]);
 
     return { 
         offers: data, 

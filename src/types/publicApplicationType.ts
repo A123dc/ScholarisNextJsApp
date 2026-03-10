@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export interface IGetJobOfferFilters {
     status?: string; 
     [property: string]: any; // Permet d'ajouter d'autres filtres (ex: titre, date)

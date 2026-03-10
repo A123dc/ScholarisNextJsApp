@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React from "react";
@@ -5,8 +6,6 @@ import { MapPin, Mail, Phone, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/custom-ui/Avatar";
 import { InternshipCandidate } from "@/types/plannificationInternshipAreasTypes";
-import { useFactorizedProgramStore } from "@/store/programStore";
-import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 import Badge from "@/components/custom-ui/Badge";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -23,7 +22,7 @@ export const StudentCards: React.FC<StudentCardProps> = ({
   isSelected,
   onSelect,
 }) => {
-  const { student, enrollment, assigned, assignment } = candidate;
+  const { student, assigned, assignment } = candidate;
   const fullName = `${student.first_name} ${student.last_name}`;
 
   const assignedLocationName = React.useMemo(() => {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
@@ -10,22 +11,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Combobox, Option } from "@/components/ui/Combobox";
 import { DatePicker } from "@/components/DatePicker";
 import {
-  Briefcase, GraduationCap, ClipboardList, UserCheck,
-  BookOpen, Loader2, Target, Award, FileText, Calendar, Edit3
+  Briefcase, Loader2,
 } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { IUpdateInternshipPlanning, PlannificationItem } from "@/types/plannificationInternshipAreasTypes";
 import { useFactorizedProgramStore } from "@/store/programStore";
 import { useTeacherStore } from "@/store/useTeacherStore";
@@ -49,11 +41,10 @@ export function DialogUpdateInternshipPlanningModal({
 
   const {
     factorizedPrograms,
-    fetchPrograms,
     UEPerCurriculumList,
     fetchUEsForCurriculum
   } = useFactorizedProgramStore();
-  const { teacherList, fetchTeacher } = useTeacherStore();
+  const { teacherList } = useTeacherStore();
   const [isFetchingUE, setIsFetchingUE] = useState(false);
 
   const {
@@ -251,7 +242,7 @@ return (
                 {/* UE Selection */}
                 <div className="space-y-1.5">
                   <Label className="flex items-center gap-2">
-                    Unité d'Enseignement (Optionnel)
+                    Unité d&apos;Enseignement (Optionnel)
                     {isFetchingUE && <Loader2 className="w-3 h-3 animate-spin" />}
                   </Label>
                   <Controller

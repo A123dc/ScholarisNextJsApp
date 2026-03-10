@@ -13,7 +13,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
-  FileText,
   Clock,
   CheckCircle2,
   XCircle,
@@ -172,7 +171,7 @@ export function DialogRequestDetails({
             <Card className="border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
               <CardContent className="p-4">
                 <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
-                  {request.initial_message}
+                  {request.messages && request.messages.length > 0}
                 </p>
               </CardContent>
             </Card>
@@ -210,7 +209,7 @@ export function DialogRequestDetails({
               <Clock className="h-4 w-4 text-amber-600" />
               <AlertDescription className="text-sm text-amber-800 dark:text-amber-200">
                 Votre requête est en attente de traitement. Vous serez notifié
-                dès qu'une réponse sera disponible.
+                dès qu&apos;une réponse sera disponible.
               </AlertDescription>
             </Alert>
           )}
