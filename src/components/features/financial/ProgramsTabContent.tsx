@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Download, Search, CheckCircle2, Clock, Users, DollarSign, MoreVertical, Edit, DollarSignIcon } from "lucide-react";
+import { Download, Search, CheckCircle2, Clock, Users, DollarSign, MoreVertical, Edit, DollarSignIcon, MoreHorizontal } from "lucide-react";
 import ContentLayout from "@/layout/ContentLayout";
 import StatCard from "@/components/cards/StatCard";
 import { Combobox } from "@/components/ui/Combobox";
@@ -19,6 +19,9 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import ProgramCard from "./ProgramCard";
+import DialogStudentFinancialViewerModal from "../admin-students/modals/exports/DialogStudentFinancialViewerModal";
+import { IGetStudentDetail } from "@/types/userType";
+import DialogCurriculumFinancialReportViewerModal from "./DialogCurriculumFinancialReportViewerModal";
 
 export interface FinancialDataWrapper extends IStudentGetFinancialInfo {
   isPaidOff: boolean;
@@ -58,6 +61,30 @@ export default function ProgramsTabContent({
   const [selectedProgram, setSelectedProgram] = useState<string>("");
   const [selectedCurriculum, setSelectedCurriculum] = useState<string>("");
   const [searchProgram, setSearchProgram] = useState("");
+  const [isFinanceModalOpen, setIsFinanceModalOpen] = useState(false);
+  const [isFinanceCurriculumOpen, setIsFinanceCurriculumOpen] = useState(false);
+  const [selectedStudentForFinance, setSelectedStudentForFinance] = useState<IGetStudentDetail | null>(null);
+
+  const selectedCurriculumData = useMemo(() => {
+    if (!selectedCurriculum) return null;
+
+    // Look through all programs to find the curriculum object
+    for (const p of factorizedPrograms) {
+      const found = p.curriculums.find(c => c.curriculum_code === selectedCurriculum);
+      if (found) return found;
+    }
+    return null;
+  }, [factorizedPrograms, selectedCurriculum]);
+
+  const handleOpenFinanceViewer = (data: FinancialDataWrapper) => {
+    const studentDetail = {
+      ...data.enrollment,
+      user_code: data.enrollment.user_code,
+    } as any as IGetStudentDetail;
+
+    setSelectedStudentForFinance(studentDetail);
+    setIsFinanceModalOpen(true);
+  };
 
   const handleCurriculumChange = (curriculumCode: string) => {
     setSelectedCurriculum(curriculumCode);
@@ -171,13 +198,8 @@ export default function ProgramsTabContent({
       render: (_, data) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={(e) => e.stopPropagation()}
-              className="h-8 w-8 p-0"
-            >
-              <MoreVertical className="h-4 w-4" />
+            <Button size="sm" variant="ghost" onClick={(e) => e.stopPropagation()} className="h-8 w-8 p-0">
+              <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
@@ -186,15 +208,26 @@ export default function ProgramsTabContent({
                 e.stopPropagation();
                 onSelectStudent(data);
               }}
-              className="flex flex-row flex-nowrap items-center gap-2 cursor-pointer"
+              className="flex items-center gap-2 cursor-pointer"
             >
-              <Edit className="mr-2 h-4 w-4"/>
-              <span className="whitespace-nowrap">Enregistrer un paiement</span>
+              <Edit className="mr-2 h-4 w-4" />
+              <span>Enregistrer un paiement</span>
             </DropdownMenuItem>
 
-            <DropdownMenuSeparator />
-
             <DropdownMenuItem
+              onClick={(e) => {
+                e.stopPropagation();
+                handleOpenFinanceViewer(data); // New Action
+              }}
+              className="flex items-center gap-2 cursor-pointer"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              <span>Exporter Rapport Financier</span>
+            </DropdownMenuItem>
+
+            {/* <DropdownMenuSeparator/> */}
+
+            {/* <DropdownMenuItem
               onClick={(e) => {
                 e.stopPropagation();
                 console.log("Voir historique:", data);
@@ -203,7 +236,7 @@ export default function ProgramsTabContent({
             >
               <DollarSignIcon className="mr-2 h-4 w-4"/>
               <span>Voir l&apos;historique</span>
-            </DropdownMenuItem>
+            </DropdownMenuItem> */}
           </DropdownMenuContent>
         </DropdownMenu>
       ),
@@ -257,14 +290,18 @@ export default function ProgramsTabContent({
                 options={currentCurriculums}
               />
             </div>
-            <Button variant="outline" className="gap-2 w-full sm:w-auto">
+            <Button
+              variant="outline"
+              className="gap-2 w-full sm:w-auto"
+              onClick={() => setIsFinanceCurriculumOpen(true)}
+            >
               <Download className="h-4 w-4" />
               Exporter
             </Button>
           </div>
 
           <div className="hidden md:grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <StatCard title="Étudiants" value={stats.students} icon={Users} variant="info" compact/>
+            <StatCard title="Étudiants" value={stats.students} icon={Users} variant="info" compact />
             <StatCard
               title="Montant Perçu"
               value={formatMontant(stats.paid)}
@@ -332,6 +369,24 @@ export default function ProgramsTabContent({
           />
         </>
       )}
+
+      {selectedStudentForFinance && (
+        <DialogStudentFinancialViewerModal
+          isOpen={isFinanceModalOpen}
+          onClose={() => {
+            setIsFinanceModalOpen(false);
+            setSelectedStudentForFinance(null);
+          }}
+          student={selectedStudentForFinance}
+        />
+      )}
+
+      <DialogCurriculumFinancialReportViewerModal
+        isOpen={isFinanceCurriculumOpen}
+        onClose={() => setIsFinanceCurriculumOpen(false)}
+        curriculumCode={selectedCurriculum}
+        curriculumName={selectedCurriculumData?.curriculum_name}
+      />
     </ContentLayout>
   );
 }

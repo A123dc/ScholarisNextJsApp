@@ -13,7 +13,7 @@ import ContentLayout from "@/layout/ContentLayout";
 import ApplicationImportWizard, { FieldMapping } from "../students/ApplicationImportWizard";
 import { Avatar } from "@/components/custom-ui/Avatar";
 import { useFactorizedProgramStore } from "@/store/programStore";
-import DialogExportStudentsByCurriculum from "./modals/DialogStudentCurriculumViewerModal";
+import DialogExportStudentsByCurriculum from "./modals/exports/DialogStudentCurriculumViewerModal";
 
 
 

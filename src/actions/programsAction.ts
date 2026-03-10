@@ -140,6 +140,82 @@ export async function PublishFinalResults(params: PublishFinalResultsPayload){
 
 
 
+export interface StudentFinancialReportParams
+ {
+    curriculumCode: string;
+    academicYear: string;
+    lang: string;
+}
+export async function getStudentsFinancialReportByCurriculum(params: StudentFinancialReportParams) {
+    const { curriculumCode, academicYear, lang } = params;
+
+    console.log('--> Fetching PDF for:', curriculumCode, academicYear, lang);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.REPORT_WORKER_ENDPONT}/pdf/curriculums/${curriculumCode}/financial-report`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                    lang: lang,
+                    academicYear:academicYear,
+                },
+                responseType: 'arraybuffer',
+
+            }
+        );
+
+        const base64 = Buffer.from(response.data).toString('base64');
+
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+
+        };
+
+    } catch (error: unknown) {
+        console.error('--> getStudentsFinancialReportByCurriculum.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

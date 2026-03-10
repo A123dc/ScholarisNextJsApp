@@ -38,8 +38,8 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { useFactorizedProgramStore } from '@/store/programStore';
 import { DialogFinalizeEnrollment } from '@/components/features/admin-students/modals/DialogFinalizeEnrollment';
-
-import DialogScholarshipCertificateViewerModal from '@/components/features/admin-students/modals/DialogScholarshipCertificateViewerModal';
+import ExportTypeSelectorModal from '@/components/features/admin-students/modals/exports/ExportTypeSelectorModal';
+import DialogScholarshipCertificateViewerModal from '@/components/features/admin-students/modals/exports/DialogScholarshipCertificateViewerModal';
 
 export default function StudentDetailPage() {
   const params = useParams();
@@ -50,7 +50,7 @@ export default function StudentDetailPage() {
   const { student, isLoading, history, isHistoryLoading, handleFinalizeInscription, isProcessing } = useStudentDetails(studentId as string);
   const { factorizedPrograms } = useFactorizedProgramStore();
 
-  const [isExportOpen, setIsExportOpen] = useState(false);
+  const [isExportSelectorOpen, setIsExportSelectorOpen] = useState(false);
 
   const finalizeInscription = async (curriculumCode: string) => {
     const result = await handleFinalizeInscription(curriculumCode);
@@ -129,11 +129,11 @@ export default function StudentDetailPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setIsExportOpen(true)} // Open the modal here
+                  onClick={() => setIsExportSelectorOpen(true)}
                   className="flex items-center gap-2"
                 >
                   <Download className="h-4 w-4" />
-                  <span>Export</span>
+                  <span>Exporter</span>
                 </Button>
               </div>
             </PageHeader>
@@ -388,12 +388,14 @@ export default function StudentDetailPage() {
 
         {/* Render the Modal at the bottom */}
         {student && (
-          <DialogScholarshipCertificateViewerModal
-            isOpen={isExportOpen}
-            onClose={() => setIsExportOpen(false)}
+          <ExportTypeSelectorModal
+            isOpen={isExportSelectorOpen}
+            onClose={() => setIsExportSelectorOpen(false)}
             student={student}
           />
         )}
+
+
       </>
     );
   }

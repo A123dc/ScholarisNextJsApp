@@ -392,3 +392,49 @@ export async function getStudentsListbyCurriculum(params: StudentsListbyCurricul
     }
 }
 
+
+export interface StudentFinancialReportParams
+ {
+    studentCode: string;
+    academicYear: string;
+    lang: string;
+}
+export async function getStudentFinancialReport(params: StudentFinancialReportParams) {
+    const { studentCode, academicYear, lang } = params;
+
+    console.log('--> Fetching PDF for:', studentCode, academicYear, lang);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.REPORT_WORKER_ENDPONT}/pdf/students/financial-report/${studentCode}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                    lang: lang,
+                    academicYear:academicYear,
+                },
+                responseType: 'arraybuffer',
+
+            }
+        );
+
+        const base64 = Buffer.from(response.data).toString('base64');
+
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+
+        };
+
+    } catch (error: unknown) {
+        console.error('--> getStudentFinancialReport.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}

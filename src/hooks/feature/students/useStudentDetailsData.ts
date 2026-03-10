@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from "@bprogress/next/app"; 
 import { useEnrollmentHistory } from './useEnrollmentHistory';
-import { createNewAnnualEnrollment, getScholarshipCertificate, getStudentDetails } from '@/actions/studentAction';
+import { createNewAnnualEnrollment, getScholarshipCertificate, getStudentDetails, getStudentFinancialReport } from '@/actions/studentAction';
 import { showToast } from '@/components/ui/showToast';
 import { IGetStudentDetail } from '@/types/userType';
 import { useAcademicYearStore } from '@/store/useAcademicYearStore';
@@ -148,6 +148,77 @@ export function useScholarshipCertificate(student: IGetStudentDetail | null, lan
       });
     };
   }, [fetchCertificate]);
+
+  return { pdfUrl, isLoading, error, refresh: fetchCertificate };
+}
+
+export function useStudentFinancialReport(student: IGetStudentDetail | null, lang: string = 'fr') {
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const { selectedAcademicYear } = useAcademicYearStore();
+
+  const fetchCertificate = useCallback(async () => {
+    if (!selectedAcademicYear || !student?.user_code) {
+      setPdfUrl(null);
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const result = await getStudentFinancialReport({
+        studentCode: student.user_code,
+        academicYear: selectedAcademicYear,
+        lang: lang, // Use the dynamic lang variable here
+      });
+
+      if (result.code === 'success' && result.data) {
+        const byteCharacters = atob(result.data);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        
+        setPdfUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return url;
+        });
+      } else {
+        const msg = (result as any).error || "Impossible de charger le raport de finance.";
+        setError(msg);
+      }
+    } catch (err: any) {
+      setError(err.message || "Une erreur technique est survenue");
+    } finally {
+      setIsLoading(false);
+    }
+    // Add lang to dependencies so it refetches when language changes
+  }, [selectedAcademicYear, student?.user_code, lang]); 
+
+  // useEffect(() => {
+  //   fetchCertificate();
+  //   return () => {
+  //     setPdfUrl((prev) => {
+  //       if (prev) URL.revokeObjectURL(prev);
+  //       return null;
+  //     });
+  //   };
+  // }, [fetchCertificate]);
+  useEffect(() => {
+  fetchCertificate();
+  
+  // Only revoke when the hook is actually destroyed, 
+  // and be careful with the dependency array.
+  return () => {
+    // Optional: Leave it empty during debugging to see if it stays visible
+  };
+}, [fetchCertificate]);
 
   return { pdfUrl, isLoading, error, refresh: fetchCertificate };
 }

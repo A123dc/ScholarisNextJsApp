@@ -60,10 +60,10 @@ export default function DialogExportStudentsByCurriculum({
             
             {step === "VIEWER" && (
               <div className="flex items-center gap-2 text-sm text-slate-500">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                <span className=" text-slate-700 dark:text-slate-300">
                   {selectedLabel}
                 </span>
-                <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded-full font-bold uppercase shrink-0 border border-slate-200">
+                <span className="text-sm bg-slate-100 px-2 py-0.5 rounded-full uppercase shrink-0 border border-slate-200">
                   {selectedCurriculum}
                 </span>
               </div>
@@ -115,7 +115,7 @@ export default function DialogExportStudentsByCurriculum({
                   variant={"info"}
                   className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
                 >
-                  Générer l'aperçu <ChevronRight className="ml-2 h-4 w-4" />
+                  Générer le PDF <ChevronRight className="ml-2 h-4 w-4" />
                 </Button>
               </div>
             </div>

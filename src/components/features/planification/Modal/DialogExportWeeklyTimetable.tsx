@@ -66,11 +66,11 @@ export default function DialogExportWeeklyTimetable({
                         </h2>
 
                         {step === "VIEWER" && (
-                            <div className="flex items-center gap-2 text-sm text-slate-500">
-                                <span className="font-semibold text-slate-700 dark:text-slate-300 italic">
+                            <div className="flex items-center gap-2 text-sm">
+                                <span className="font-medium italic">
                                     Semaine du {currentStartDate} au {currentEndDate}
                                 </span>
-                                <span className="text-blue-600 font-medium">| {selectedLabel}</span>
+                                <span className="font-medium">| {selectedLabel}</span>
                             </div>
                         )}
                     </div>
@@ -95,7 +95,7 @@ export default function DialogExportWeeklyTimetable({
 
                             <div className="space-y-4">
                                 <div className="space-y-1">
-                                    <Label className="font-bold">Sélectionner la Filière (Curriculum)</Label>
+                                    <Label>Sélectionner la Filière (Curriculum)</Label>
                                     <p className="text-xs text-slate-500">Choisissez la formation pour laquelle vous souhaitez générer le PDF.</p>
                                 </div>
 
@@ -113,9 +113,10 @@ export default function DialogExportWeeklyTimetable({
                                 <Button
                                     disabled={!selectedCurriculum}
                                     onClick={() => setStep("VIEWER")}
-                                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                                     variant={"info"}
+                  className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
                                 >
-                                    Visualiser le PDF <ChevronRight className="ml-2 h-4 w-4" />
+                                    Générer le PDF <ChevronRight className="ml-2 h-4 w-4" />
                                 </Button>
                             </div>
                         </div>
