@@ -17,7 +17,7 @@ import StatCard from '@/components/cards/StatCard';
 import { useUserStore } from '@/store/useAuthStore';
 import FullCalendar from '@fullcalendar/react';
 import { OverviewTab } from '@/components/features/student-schedule/OverviewTab';
-import { ScheduleTab } from '@/components/features/student-schedule/ScheduleTab';
+import { CalendarEvent, ScheduleTab } from '@/components/features/student-schedule/ScheduleTab';
 import { FinancialTab } from '@/components/features/student-schedule/FinancialTab';
 import { useStudentFinancialSummary } from '@/hooks/feature/student-schedule/useStudentScheduleData';
 import { IFinancialSummaryBody } from '@/types/studentScheduleType';
@@ -190,7 +190,7 @@ const StudentProfileDashboard: React.FC = () => {
   };
 
   // Conversion des sessions en events FullCalendar
-  const calendarEvents = studentProfile.nextSessions.map(session => {
+ const calendarEvents: CalendarEvent[] = studentProfile.nextSessions.map(session => {
     const sessionTypeColors: Record<string, { bg: string; border: string }> = {
       'COURS_MAGISTRAL': { bg: '#3B82F6', border: '#2563EB' },
       'TRAVAUX_DIRIGES': { bg: '#10B981', border: '#059669' },
@@ -354,35 +354,41 @@ const StudentProfileDashboard: React.FC = () => {
         {/* Main Content */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 inline-flex space-x-1 shadow-sm h-auto w-full mt-6 mb-2">
-            <TabsTrigger value="overview" className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">Vue d&apos;ensemble</TabsTrigger>
-            <TabsTrigger value="sessions" className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">Emploi du Temps</TabsTrigger>
-            <TabsTrigger value="financial" className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">Financier</TabsTrigger>
+            <TabsTrigger value="overview" className="px-4 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">Vue d&apos;ensemble</TabsTrigger>
+            <TabsTrigger value="sessions" className="px-4 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">Emploi du Temps</TabsTrigger>
+            <TabsTrigger value="financial" className="px-4 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">Financier</TabsTrigger>
           </TabsList>
 
-        <TabsContent value="overview">
-  <OverviewTab
-    studentProfile={studentProfile} 
-    formatCurrency={formatCurrency} 
-    formatSessionDate={formatSessionDate} 
-  />
-</TabsContent>
+        <TabsContent value="overview" className="p-2 -ml-2">
+          <OverviewTab
+            studentProfile={studentProfile} 
+            formatCurrency={formatCurrency} 
+            formatSessionDate={formatSessionDate} 
+          />
+        </TabsContent>
 
-<TabsContent value="sessions">
-        <ScheduleTab
-          calendarRef={calendarRef}
-          calendarEvents={calendarEvents}
-          calendarView={calendarView}
-          handlePrevious={handlePrevious}
-          handleNext={handleNext}
-          handleToday={handleToday}
-          handleViewChange={handleViewChange}
-         studentCode={session?.user?.user_code || ""} 
-          studentName={`${session?.user?.first_name || ""} ${session?.user?.last_name || ""}`}
-        />
-      </TabsContent>
- <TabsContent value="financial" className="mt-6">
+        <TabsContent value="sessions" className="p-2 -ml-2">
+          <ScheduleTab
+            calendarRef={calendarRef}
+            calendarEvents={calendarEvents}
+            calendarView={calendarView}
+            handlePrevious={handlePrevious}
+            handleNext={handleNext}
+            handleToday={handleToday}
+            handleViewChange={handleViewChange}
+            studentCode={session?.user?.user_code || ""} 
+            studentName={`${session?.user?.first_name || ""} ${session?.user?.last_name || ""}`}
+          />
+        </TabsContent>
+        {/* <TabsContent value="financial"  className="p-2 -ml-2">
+          <FinancialTab
+            user={session?.user?.user_code} 
+            formatCurrency={formatCurrency} 
+          />
+        </TabsContent> */}
+        <TabsContent value="financial" className="p-2 -ml-2">
   <FinancialTab
-    user={session?.user?.user_code} 
+    userCode={session?.user?.user_code || ""} 
     formatCurrency={formatCurrency} 
   />
 </TabsContent>

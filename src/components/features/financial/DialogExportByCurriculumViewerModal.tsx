@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
 import { X, Loader2, AlertCircle, FileText } from "lucide-react";
 import { useStudentsListbyCurriculum } from "@/hooks/feature/students/useEnrollmentHistory";
 import { Button } from "@/components/ui/button";

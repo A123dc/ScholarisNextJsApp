@@ -15,7 +15,7 @@ import PageHeader from "@/layout/PageHeader";
 import ContentLayout from "@/layout/ContentLayout";
 import { FilterSection } from "./components/FilterSection";
 import { EvaluationInfo } from "./components/EvaluationInfo";
-import ResultsExportFlowModal from "./components/ResultsExportFlowModal"; 
+import ResultsExportFlowModal from "./components/ResultsExportFlowModal";
 import { GradeTable } from "./components/GradeTable";
 
 
@@ -190,8 +190,8 @@ const Page = () => {
       {/* Header */}
       <PageHeader title="Saisie des Notes" description="Module de gestion des évaluations" Icon={Award}>
         <div className="flex items-center space-x-3 w-full">
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             className="flex-1"
             onClick={() => setIsExportModalOpen(true)}
           >
@@ -256,18 +256,18 @@ const Page = () => {
         )}
 
         <ResultsExportFlowModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        curriculumList={curriculumList}
-        scheduleList={scheduleList}
-        onCurriculumChange={(code) => {
-          // This reuses your existing fetch logic if they change curriculum inside the modal
-          if (selectedAcademicYear) {
-            fetchListAcademicYearsSchedulesForCurriculum(code, selectedAcademicYear);
-          }
-        }}
-        isLoadingSchedules={isLoadingSchedules}
-      />
+          isOpen={isExportModalOpen}
+          onClose={() => setIsExportModalOpen(false)}
+          curriculumList={curriculumList}
+          scheduleList={scheduleList}
+          onCurriculumChange={(code) => {
+            // This reuses your existing fetch logic if they change curriculum inside the modal
+            if (selectedAcademicYear) {
+              fetchListAcademicYearsSchedulesForCurriculum(code, selectedAcademicYear);
+            }
+          }}
+          isLoadingSchedules={isLoadingSchedules}
+        />
       </div>
     </>
   );

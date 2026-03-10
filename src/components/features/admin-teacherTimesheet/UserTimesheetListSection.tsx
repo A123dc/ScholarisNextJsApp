@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Search, LayoutGrid } from "lucide-react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
     Select,
@@ -107,23 +107,60 @@ const filteredItems = useMemo(() => {
         return teacherMap;
     }, [filteredItems]);
 
+    // const toggleWeek = (week: number) => {
+    //     const newSet = new Set(expandedWeeks);
+    //     newSet.has(week) ? newSet.delete(week) : newSet.add(week);
+    //     setExpandedWeeks(newSet);
+    // };
     const toggleWeek = (week: number) => {
-        const newSet = new Set(expandedWeeks);
-        newSet.has(week) ? newSet.delete(week) : newSet.add(week);
-        setExpandedWeeks(newSet);
-    };
+    const newSet = new Set(expandedWeeks);
+    
+    if (newSet.has(week)) {
+        newSet.delete(week);
+    } else {
+        newSet.add(week);
+    }
+    
+    setExpandedWeeks(newSet);
+};
+
+    // const toggleTeacher = (teacherKey: string) => {
+    //     const newSet = new Set(expandedTeachers);
+    //     newSet.has(teacherKey) ? newSet.delete(teacherKey) : newSet.add(teacherKey);
+    //     setExpandedTeachers(newSet);
+    // };
+
+    // const toggleTeacherWeek = (key: string) => {
+    //     const newSet = new Set(expandedTeacherWeeks);
+    //     newSet.has(key) ? newSet.delete(key) : newSet.add(key);
+    //     setExpandedTeacherWeeks(newSet);
+    // };
 
     const toggleTeacher = (teacherKey: string) => {
-        const newSet = new Set(expandedTeachers);
-        newSet.has(teacherKey) ? newSet.delete(teacherKey) : newSet.add(teacherKey);
-        setExpandedTeachers(newSet);
-    };
+    const newSet = new Set(expandedTeachers);
+    
+    // Change this from a ternary to an if/else
+    if (newSet.has(teacherKey)) {
+        newSet.delete(teacherKey);
+    } else {
+        newSet.add(teacherKey);
+    }
+    
+    setExpandedTeachers(newSet);
+};
 
-    const toggleTeacherWeek = (key: string) => {
-        const newSet = new Set(expandedTeacherWeeks);
-        newSet.has(key) ? newSet.delete(key) : newSet.add(key);
-        setExpandedTeacherWeeks(newSet);
-    };
+const toggleTeacherWeek = (key: string) => {
+    const newSet = new Set(expandedTeacherWeeks);
+    
+    // Change this from a ternary to an if/else
+    if (newSet.has(key)) {
+        newSet.delete(key);
+    } else {
+        newSet.add(key);
+    }
+    
+    setExpandedTeacherWeeks(newSet);
+};
 
     return (
         <ContentLayout

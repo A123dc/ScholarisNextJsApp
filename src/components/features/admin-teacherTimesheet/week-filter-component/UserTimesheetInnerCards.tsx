@@ -95,6 +95,7 @@ export function UserTimesheetInnerCards({
             setConfirmConfig({ isOpen: false, status: null, isLoading: false });
             refresh();
         } catch (error) {
+            console.log("error", error);
             showToast({
                 variant: "error-solid",
                 message: "Erreur lors de la mise à jour",

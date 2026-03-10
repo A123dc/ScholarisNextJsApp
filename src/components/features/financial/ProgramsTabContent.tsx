@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Download, Search, CheckCircle2, Clock, Users, DollarSign, MoreVertical, Edit, DollarSignIcon, MoreHorizontal } from "lucide-react";
+import { Download, Search, CheckCircle2, Clock, Users, DollarSign, Edit, MoreHorizontal } from "lucide-react";
 import ContentLayout from "@/layout/ContentLayout";
 import StatCard from "@/components/cards/StatCard";
 import { Combobox } from "@/components/ui/Combobox";
@@ -16,7 +16,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import ProgramCard from "./ProgramCard";
 import DialogStudentFinancialViewerModal from "../admin-students/modals/exports/DialogStudentFinancialViewerModal";
@@ -76,11 +75,26 @@ export default function ProgramsTabContent({
     return null;
   }, [factorizedPrograms, selectedCurriculum]);
 
+  // const handleOpenFinanceViewer = (data: FinancialDataWrapper) => {
+  //   const studentDetail = {
+  //     ...data.enrollment,
+  //     user_code: data.enrollment.user_code,
+  //   } as any as IGetStudentDetail;
+
+  //   setSelectedStudentForFinance(studentDetail);
+  //   setIsFinanceModalOpen(true);
+  // };
+
   const handleOpenFinanceViewer = (data: FinancialDataWrapper) => {
-    const studentDetail = {
+    // We cast to IGetStudentDetail directly or spread the enrollment 
+    // data which likely contains the bulk of the required fields.
+    const studentDetail: IGetStudentDetail = {
       ...data.enrollment,
       user_code: data.enrollment.user_code,
-    } as any as IGetStudentDetail;
+    } as unknown as IGetStudentDetail; 
+    // Using 'as unknown' is safer than 'any' if the types don't overlap perfectly,
+    // but better yet, ensure IStudentGetFinancialInfo['enrollment'] 
+    // is compatible with IGetStudentDetail.
 
     setSelectedStudentForFinance(studentDetail);
     setIsFinanceModalOpen(true);

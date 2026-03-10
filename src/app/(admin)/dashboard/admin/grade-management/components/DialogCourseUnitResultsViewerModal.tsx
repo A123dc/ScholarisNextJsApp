@@ -44,10 +44,10 @@ export default function  DialogCourseUnitResultsViewerModal({
           <div className="flex flex-col gap-1">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <FileText className="h-5 w-5 text-blue-600" />
-              Résultats par UE
+              {evaluation?.title || "Évaluation"}
             </h2>
             
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <span>
                 {evaluation?.title || "Évaluation"}
               </span>|
@@ -57,7 +57,7 @@ export default function  DialogCourseUnitResultsViewerModal({
               <span className="text-sm bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold uppercase border border-slate-200">
                 {curriculumCode}
               </span>
-            </div>
+            </div> */}
           </div>
 
           <div className="flex items-center gap-2">

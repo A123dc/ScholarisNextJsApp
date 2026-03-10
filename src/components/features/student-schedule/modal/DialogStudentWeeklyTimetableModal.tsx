@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { X, Loader2, AlertCircle, Calendar as CalendarIcon, FileText, Download } from "lucide-react";
+import { X, Loader2, AlertCircle, Calendar as CalendarIcon, FileText} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMyWeeklyTimetable } from "@/hooks/feature/student-schedule/useStudentScheduleData";
 

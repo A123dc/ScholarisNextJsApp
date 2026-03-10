@@ -126,12 +126,12 @@ export function useModuleResultsReport(
                     return url;
                 });
             } else {
-                const msg = (result as any).error || "Impossible de charger les résultats du module.";
+                const msg = "Impossible de charger les résultats du module.";
                 setError(msg);
             }
-        } catch (err: any) {
+        } catch (err) {
             console.error('useModuleResultsReport.error:', err);
-            setError(err.message || "Une erreur technique est survenue lors de la génération du PDF.");
+            setError("Une erreur technique est survenue lors de la génération du PDF.");
         } finally {
             setIsLoading(false);
         }
@@ -204,12 +204,12 @@ export function useCourseUnitResultsReport(
                     return url;
                 });
             } else {
-                const msg = (result as any).error || "Impossible de charger les résultats du module.";
+                const msg = "Impossible de charger les résultats du module.";
                 setError(msg);
             }
-        } catch (err: any) {
+        } catch (err) {
             console.error('useModuleResultsReport.error:', err);
-            setError(err.message || "Une erreur technique est survenue lors de la génération du PDF.");
+            setError( "Une erreur technique est survenue lors de la génération du PDF.");
         } finally {
             setIsLoading(false);
         }

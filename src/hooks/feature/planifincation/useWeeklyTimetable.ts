@@ -52,11 +52,12 @@ export function useWeeklyTimetable(
           return url;
         });
       } else {
-        const msg = (result as any).error || "Impossible de générer l'emploi du temps hebdomadaire.";
+        const msg = "Impossible de générer l'emploi du temps hebdomadaire.";
         setError(msg);
       }
-    } catch (err: any) {
-      setError(err.message || "Une erreur technique est survenue lors de la génération du PDF.");
+    } catch (err) {
+      console.log("Error", err);
+      setError("Une erreur technique est survenue lors de la génération du PDF.");
     } finally {
       setIsLoading(false);
     }

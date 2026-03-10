@@ -30,12 +30,13 @@ export function useStudentFinancialSummary() {
     setData(result.data);
       } else {
         // Use the error message returned by your actionErrorHandler
-        const msg = (result as any).message || "Impossible de récupérer le résumé financier.";
+        const msg =  "Impossible de récupérer le résumé financier.";
         setError(msg);
         setData(null);
       }
-    } catch (err: any) {
-      setError(err.message || "Une erreur technique est survenue");
+    } catch (err) {
+      console.log("Error", err);
+      setError( "Une erreur technique est survenue");
       setData(null);
     } finally {
       setIsLoading(false);
@@ -109,11 +110,12 @@ export function useMyWeeklyTimetable(
           return url;
         });
       } else {
-        const msg = (result as any).message || "Impossible de générer l'emploi du temps.";
+        const msg = "Impossible de générer l'emploi du temps.";
         setError(msg);
       }
-    } catch (err: any) {
-      setError(err.message || "Une erreur technique est survenue.");
+    } catch (err) {
+      console.log("Error", err)
+      setError( "Une erreur technique est survenue.");
     } finally {
       setIsLoading(false);
     }

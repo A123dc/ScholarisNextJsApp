@@ -6,8 +6,46 @@ import { TrendingUp, DollarSign, Calendar, Clock, CheckCircle } from 'lucide-rea
 import StatCard from '@/components/cards/StatCard';
 import Badge from '@/components/custom-ui/Badge';
 
+// interface OverviewTabProps {
+//   studentProfile: any;
+//   formatCurrency: (amount: number) => string;
+//   formatSessionDate: (date: string) => string;
+// }
+export interface StudentProfileData {
+  personal: {
+    name: string;
+    studentId: string;
+    photo: string;
+    // ... add others if you use them in this tab
+  };
+  academics: {
+    currentGPA: number;
+    totalCredits: number;
+    completedCredits: number;
+    semesters: Array<{
+      name: string;
+      gpa: number;
+      credits: number;
+      status: string;
+    }>;
+  };
+  financial: {
+    totalFees: number;
+    paidAmount: number;
+    remainingBalance: number;
+    nextPaymentDue: string;
+  };
+  nextSessions: Array<{
+    id: string;
+    title: string;
+    date: string;
+    startTime: string;
+    // ... add others if needed
+  }>;
+}
+
 interface OverviewTabProps {
-  studentProfile: any;
+  studentProfile: StudentProfileData;
   formatCurrency: (amount: number) => string;
   formatSessionDate: (date: string) => string;
 }
@@ -34,8 +72,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ studentProfile, format
                 <Progress value={(studentProfile.academics.completedCredits / studentProfile.academics.totalCredits) * 100} />
               </div>
               <div className="grid grid-cols-3 gap-4 text-center">
-                {studentProfile.academics.semesters.map((semester: any, index: number) => (
-                  <div key={index} className="p-3 bg-gray-50 rounded-lg border border-slate-100">
+                {studentProfile.academics.semesters.map((semester, index) => (
+                  <div key={index} className="p-3 ...">
+                    {/* TypeScript now knows 'semester' has .name, .gpa, and .status */}
                     <div className="font-medium text-xs text-slate-500 uppercase">{semester.name}</div>
                     <div className="text-lg font-bold text-blue-600">{semester.gpa}/20</div>
                     <Badge size='sm' className="[&>span]:!text-[10px]" value={semester.status} label={semester.status} icon={CheckCircle} />

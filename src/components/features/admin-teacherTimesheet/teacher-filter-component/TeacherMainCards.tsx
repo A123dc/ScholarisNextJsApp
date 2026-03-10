@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, ChevronRight, User, Mail, Eye } from "lucide-react";
+import { ChevronDown, ChevronRight, User, Mail } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { TeacherTimesheet } from "@/types/teacherTimesheetTypes";
 import { TeacherWeekInnerCards } from "./TeacherWeekInnerCards";
@@ -37,12 +36,12 @@ export function TeacherMainCards({
     const firstTs = allWeeks[0][1][0];
     const fullName = `${firstTs.user_first_name} ${firstTs.user_last_name}`;
 
-    // 2. Handlers
-    const handleOpenViewModal = (e: React.MouseEvent, code: string) => {
-        e.stopPropagation(); // Prevents the Teacher Card from collapsing/expanding
-        setSelectedTimesheetCode(code);
-        setViewModalOpen(true);
-    };
+    // // 2. Handlers
+    // const handleOpenViewModal = (e: React.MouseEvent, code: string) => {
+    //     e.stopPropagation(); // Prevents the Teacher Card from collapsing/expanding
+    //     setSelectedTimesheetCode(code);
+    //     setViewModalOpen(true);
+    // };
 
     const handleCloseViewModal = () => {
         setViewModalOpen(false);

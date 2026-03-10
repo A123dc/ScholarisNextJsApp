@@ -3,10 +3,9 @@
 import React, { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { X, Loader2, AlertCircle, Calendar as CalendarIcon, ChevronRight, FileText } from "lucide-react";
+import { X, Loader2, AlertCircle, Calendar as CalendarIcon, ChevronRight } from "lucide-react";
 import { useWeeklyTimetable } from "@/hooks/feature/planifincation/useWeeklyTimetable";
 import { Combobox, Option } from "@/components/ui/Combobox";
-import { PLANIFICATION_FILTER } from "@/constant";
 
 interface DialogExportWeeklyTimetableProps {
     isOpen: boolean;

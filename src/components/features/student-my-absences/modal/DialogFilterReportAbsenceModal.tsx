@@ -36,7 +36,7 @@ export default function DialogFilterReportAbsenceModal({
         if (selectedPeriod === 'all') return filteredAbsences;
 
         const now = new Date();
-        let startDate = new Date();
+        const startDate = new Date();
 
         if (selectedPeriod === 'week') {
             startDate.setDate(now.getDate() - 7);

@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { FileText, CreditCard, Eye, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import DialogScholarshipCertificateViewerModal from './DialogScholarshipCertificateViewerModal';
 import DialogStudentFinancialViewerModal from './DialogStudentFinancialViewerModal';
 

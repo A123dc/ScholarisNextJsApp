@@ -128,11 +128,12 @@ export function useScholarshipCertificate(student: IGetStudentDetail | null, lan
           return url;
         });
       } else {
-        const msg = (result as any).error || "Impossible de charger le certificat.";
+        const msg ="Impossible de charger le certificat.";
         setError(msg);
       }
-    } catch (err: any) {
-      setError(err.message || "Une erreur technique est survenue");
+    } catch (err) {
+      console.log("Error", err);
+      setError("Une erreur technique est survenue");
     } finally {
       setIsLoading(false);
     }
@@ -190,11 +191,12 @@ export function useStudentFinancialReport(student: IGetStudentDetail | null, lan
           return url;
         });
       } else {
-        const msg = (result as any).error || "Impossible de charger le raport de finance.";
+        const msg =  "Impossible de charger le raport de finance.";
         setError(msg);
       }
-    } catch (err: any) {
-      setError(err.message || "Une erreur technique est survenue");
+    } catch (err) {
+      console.log("Error", err);
+      setError( "Une erreur technique est survenue");
     } finally {
       setIsLoading(false);
     }

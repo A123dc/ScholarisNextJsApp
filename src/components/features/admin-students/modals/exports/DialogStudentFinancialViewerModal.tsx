@@ -1,7 +1,7 @@
 "use client"
 
 import React from 'react';
-import { X, Loader2, Download, AlertCircle } from 'lucide-react';
+import { X, Loader2, AlertCircle } from 'lucide-react';
 import { IGetStudentDetail } from '@/types/userType';
 import { Button } from '@/components/ui/button';
 import { useStudentFinancialReport } from '@/hooks/feature/students/useStudentDetailsData';

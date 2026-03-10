@@ -2,7 +2,6 @@ import { getCurriculumList, getStudentsFinancialReportByCurriculum } from "@/act
 import { showToast } from "@/components/ui/showToast";
 import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 import { ICurriculumDetail, IFactorizedProgram } from "@/types/programTypes";
-import { IGetStudentDetail } from "@/types/userType";
 import { useState, useEffect, useCallback } from "react";
 
 
@@ -120,8 +119,9 @@ export function useStudentFinancialReport(curriculumCode: string | null | undefi
       } else {
         setError(result.error || "Aucune donnée trouvée pour ce curriculum.");
       }
-    } catch (err: any) {
-      setError(err.message || "Une erreur technique est survenue");
+    } catch (err) {
+      console.log("error", err)
+      setError( "Une erreur technique est survenue");
     } finally {
       setIsLoading(false);
     }

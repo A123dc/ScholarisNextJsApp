@@ -9,22 +9,41 @@ import interactionPlugin from '@fullcalendar/interaction';
 import listPlugin from '@fullcalendar/list';
 import frLocale from '@fullcalendar/core/locales/fr';
 import DialogStudentWeeklyTimetableModal from './modal/DialogStudentWeeklyTimetableModal';
+import { EventSourceInput } from '@fullcalendar/core/index.js';
+
+// Define the shape of your calendar events based on your page.tsx logic
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  backgroundColor: string;
+  borderColor: string;
+  extendedProps: {
+    teacher: string;
+    room: string;
+    type: string;
+    course: string;
+  };
+}
+
+type CalendarViewType = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek';
 
 interface ScheduleTabProps {
   calendarRef: React.RefObject<FullCalendar | null>;
-  calendarEvents: any[];
-  calendarView: string;
+  // EventSourceInput is the official FullCalendar type for the events array
+  calendarEvents: EventSourceInput;
+  calendarView: CalendarViewType;
   handlePrevious: () => void;
   handleNext: () => void;
   handleToday: () => void;
-  handleViewChange: (view: any) => void;
-  // Pass these from the parent page
+  handleViewChange: (view: CalendarViewType) => void;
   studentCode: string;
   studentName: string;
 }
 
 export const ScheduleTab: React.FC<ScheduleTabProps> = ({
-  calendarRef, calendarEvents, calendarView, 
+  calendarRef, calendarEvents, calendarView,
   handlePrevious, handleNext, handleToday, handleViewChange,
   studentCode, studentName
 }) => {
@@ -60,11 +79,11 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
                 <CardTitle>Emploi du Temps</CardTitle>
                 <CardDescription>Vos cours et sessions</CardDescription>
               </div>
-              
+
               {/* Export Button for Mobile (visible only on small screens) */}
-              <Button 
-                variant="outline" 
-                size="sm" 
+              <Button
+                variant="outline"
+                size="sm"
                 className="sm:hidden flex items-center gap-2"
                 onClick={() => setIsModalOpen(true)}
               >
@@ -74,9 +93,9 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
 
             <div className="flex flex-wrap items-center gap-2">
               {/* Desktop Export Button */}
-              <Button 
-                variant="outline" 
-                size="sm" 
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setIsModalOpen(true)}
               >
                 <Download className="h-4 w-4" /> Exporter
@@ -84,7 +103,7 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
 
               <div className="flex items-center gap-1 border border-gray-200 rounded-lg p-1 bg-slate-50">
                 <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-8 w-8 p-0"><ChevronLeft className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="sm" onClick={handleToday} className="h-8 px-3 text-xs">Aujourd'hui</Button>
+                <Button variant="ghost" size="sm" onClick={handleToday} className="h-8 px-3 text-xs">Aujourd&apos;hui</Button>
                 <Button variant="ghost" size="sm" onClick={handleNext} className="h-8 w-8 p-0"><ChevronRight className="h-4 w-4" /></Button>
               </div>
 
@@ -94,7 +113,7 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
                     key={view}
                     variant={calendarView === view ? 'default' : 'ghost'}
                     size="sm"
-                    onClick={() => handleViewChange(view)}
+                    onClick={() => handleViewChange(view)} // Now 'view' is correctly typed
                     className="h-8 px-3 text-xs capitalize"
                   >
                     {view.includes('Month') ? 'Mois' : view.includes('Week') ? 'Semaine' : view.includes('Day') ? 'Jour' : 'Liste'}
@@ -106,11 +125,11 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap items-center gap-4 mb-4 pb-4 border-b border-gray-100">
-             <div className="flex items-center gap-2 text-xs text-slate-600">
-               <div className="w-3 h-3 rounded bg-blue-600"></div> Cours Magistral
-               <div className="w-3 h-3 rounded bg-green-600 ml-2"></div> TD
-               <div className="w-3 h-3 rounded bg-purple-600 ml-2"></div> TP
-             </div>
+            <div className="flex items-center gap-2 text-xs text-slate-600">
+              <div className="w-3 h-3 rounded bg-blue-600"></div> Cours Magistral
+              <div className="w-3 h-3 rounded bg-green-600 ml-2"></div> TD
+              <div className="w-3 h-3 rounded bg-purple-600 ml-2"></div> TP
+            </div>
           </div>
 
           <div className="fullcalendar-wrapper">
@@ -138,7 +157,7 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
       </Card>
 
       {/* The Viewer Modal */}
-      <DialogStudentWeeklyTimetableModal 
+      <DialogStudentWeeklyTimetableModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         studentCode={studentCode}

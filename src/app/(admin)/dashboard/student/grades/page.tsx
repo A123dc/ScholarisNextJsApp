@@ -1,9 +1,8 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Download, FileText } from "lucide-react"
+import { FileText } from "lucide-react"
 import PageHeader from "@/layout/PageHeader"
 import { IGetStudentReport } from "@/types/userType"
 import { showToast } from "@/components/ui/showToast"
@@ -16,6 +15,8 @@ import { SidebarInfo } from "@/components/features/grades/SidebarInfo"
 import { ModuleCard } from "@/components/features/grades/ModuleCard"
 import ResultsExportFlowModal from "../../admin/grade-management/components/ResultsExportFlowModal"
 import { useFactorizedProgramStore } from "@/store/programStore"
+import { ICurriculumDetail } from "@/types/programTypes"
+import { IGetAcademicYearsSchedulesForCurriculum } from "@/types/planificationType"
 
 const getDecisionStyle = (decision: string) => {
   switch (decision?.toUpperCase()) {
@@ -45,24 +46,24 @@ export default function ReleveNotesPage() {
   const { selectedAcademicYear } = useAcademicYearStore()
   const { factorizedPrograms } = useFactorizedProgramStore();
 
- // 1. Find the curriculum object that matches the student's enrollment code
-const studentCurriculumCode = reportData?.enrollment_details.curriculum_code;
+  // 1. Find the curriculum object that matches the student's enrollment code
+  const studentCurriculumCode = reportData?.enrollment_details.curriculum_code;
 
-const matchedCurriculum = factorizedPrograms
-  .flatMap(p => p.curriculums)
-  .find(c => c.curriculum_code === studentCurriculumCode);
+  const matchedCurriculum = factorizedPrograms
+    .flatMap(p => p.curriculums)
+    .find(c => c.curriculum_code === studentCurriculumCode);
 
-// 2. Map the Curriculum using the found name (fallback to code if not found)
-const modalCurriculumList = reportData ? [{
+  // 2. Map the Curriculum using the found name (fallback to code if not found)
+  const modalCurriculumList = reportData ? [{
     curriculum_code: studentCurriculumCode,
     curriculum_name: matchedCurriculum?.curriculum_name || studentCurriculumCode
-}] : [];
+  }] : [];
 
-// 3. Map the Schedules
-const modalScheduleList = reportData?.grades_by_schedule.map(s => ({
+  // 3. Map the Schedules
+  const modalScheduleList = reportData?.grades_by_schedule.map(s => ({
     schedule_code: s.schedule_code,
     sequence_name: s.sequence_name
-})) || [];
+  })) || [];
 
   const fetchReport = useCallback(async () => {
     setIsLoading(true)
@@ -234,16 +235,19 @@ const modalScheduleList = reportData?.grades_by_schedule.map(s => ({
               getDecisionStyle={getDecisionStyle}
             />
 
-           {reportData && (
-                <ResultsExportFlowModal
-                    isOpen={isExportModalOpen}
-                    onClose={() => setIsExportModalOpen(false)}
-                    // We cast to any because the interfaces are slightly different but compatible for the logic
-                    curriculumList={modalCurriculumList as any}
-                    scheduleList={modalScheduleList as any}
-                    onCurriculumChange={(code) => console.log("Curriculum selected:", code)}
-                    isLoadingSchedules={false}
-                />
+            {reportData && (
+              <ResultsExportFlowModal
+                isOpen={isExportModalOpen}
+                onClose={() => setIsExportModalOpen(false)}
+                // We cast to any because the interfaces are slightly different but compatible for the logic
+                // curriculumList={modalCurriculumList as any}
+                // scheduleList={modalScheduleList as any}
+                // onCurriculumChange={(code) => console.log("Curriculum selected:", code)}
+                curriculumList={modalCurriculumList as ICurriculumDetail[]}
+                scheduleList={modalScheduleList as IGetAcademicYearsSchedulesForCurriculum[]}
+                onCurriculumChange={(code) => console.log("Curriculum selected:", code)}
+                isLoadingSchedules={false}
+              />
             )}
           </div>
         </div>

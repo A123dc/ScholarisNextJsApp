@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Eye, FileUp, Download } from "lucide-react";
+import { MoreHorizontal, Eye, FileUp} from "lucide-react";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { Absence } from "@/types/studentmyabsencesTypes";
 import ContentLayout from '@/layout/ContentLayout';
@@ -42,7 +42,7 @@ export default function MyAbsencesListSection({
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [isViewerOpen, setIsViewerOpen] = useState(false);
-  const [selectedAbsence, setSelectedAbsence] = useState<Absence | null>(null);
+  const [selectedAbsence] = useState<Absence | null>(null);
 
 
   const columns: TableColumn<Absence>[] = [
@@ -115,34 +115,34 @@ export default function MyAbsencesListSection({
         <ContentLayout
           title="Historique des Absences"
           description="Liste complète de vos absences par chronologie"
-          actions={
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                // 2. Trigger the modal on click
-                onClick={() => setIsModalOpen(true)}
-                className="flex items-center gap-2"
-              >
-                <Download className="h-4 w-4" />
-                <span>Exporter</span>
-              </Button>
+          // actions={
+          //   <>
+          //     <Button
+          //       variant="outline"
+          //       size="sm"
+          //       // 2. Trigger the modal on click
+          //       onClick={() => setIsModalOpen(true)}
+          //       className="flex items-center gap-2"
+          //     >
+          //       <Download className="h-4 w-4" />
+          //       <span>Exporter</span>
+          //     </Button>
 
-              {/* Just for Testing */}
-              {/* <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setSelectedAbsence(filteredAbsences[0]); 
-                  setIsViewerOpen(true);
-                }}
-                className="flex items-center gap-2"
-              >
-                <Download className="h-4 w-4" />
-                <span>Just Testing</span>
-              </Button> */}
-            </>
-          }
+          //     {/* Just for Testing */}
+          //     {/* <Button
+          //       variant="outline"
+          //       size="sm"
+          //       onClick={() => {
+          //         setSelectedAbsence(filteredAbsences[0]); 
+          //         setIsViewerOpen(true);
+          //       }}
+          //       className="flex items-center gap-2"
+          //     >
+          //       <Download className="h-4 w-4" />
+          //       <span>Just Testing</span>
+          //     </Button> */}
+          //   </>
+          // }
         >
           <ResponsiveTable
             columns={columns}

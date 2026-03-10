@@ -85,11 +85,12 @@ export function useStudentsListbyCurriculum(curriculumCode: string | undefined, 
           return url;
         });
       } else {
-        const msg = (result as any).error || "Impossible de générer la liste des étudiants.";
+        const msg =  "Impossible de générer la liste des étudiants.";
         setError(msg);
       }
-    } catch (err: any) {
-      setError(err.message || "Une erreur technique est survenue lors de la génération du PDF.");
+    } catch (err) {
+      console.log("Error", err);
+      setError("Une erreur technique est survenue lors de la génération du PDF.");
     } finally {
       setIsLoading(false);
     }

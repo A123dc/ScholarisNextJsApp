@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { X, Loader2, AlertCircle, FileText, ChevronRight, GraduationCap } from "lucide-react";
+import { X, Loader2, AlertCircle, FileText, ChevronRight } from "lucide-react";
 import { useStudentsListbyCurriculum } from "@/hooks/feature/students/useEnrollmentHistory";
 import { Combobox, Option } from "@/components/ui/Combobox";
 
@@ -32,7 +32,7 @@ export default function DialogExportStudentsByCurriculum({
     return curriculumOptions.find(opt => opt.value === selectedCurriculum)?.label || "";
   }, [selectedCurriculum, curriculumOptions]);
 
-  const { pdfUrl, isLoading, error, refresh } = useStudentsListbyCurriculum(
+  const { pdfUrl, isLoading, error } = useStudentsListbyCurriculum(
     step === "VIEWER" ? selectedCurriculum : undefined,
     "fr"
   );
