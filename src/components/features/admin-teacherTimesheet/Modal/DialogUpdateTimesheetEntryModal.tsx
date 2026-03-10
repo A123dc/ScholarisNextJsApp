@@ -15,15 +15,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
     ClipboardList,
-    Clock,
-    Calendar,
-    FileText,
-    Type,
-    MessageSquare,
     Save
 } from "lucide-react";
 import { IUpdateTimesheetEntry } from "@/types/teacherTimesheetTypes";
-import { DatePicker } from "@/components/DatePicker";
 
 interface DialogUpdateTimesheetEntryModalProps {
     isOpen: boolean;
@@ -47,20 +41,16 @@ export function DialogUpdateTimesheetEntryModal({
     } = useForm<IUpdateTimesheetEntry>();
 
     useEffect(() => {
-        if (entryData && isOpen) {
-            // We cast to 'any' temporarily to access duration_minutes if it's not in the interface
-            const rawData = entryData as any;
-
-            reset({
-                ...entryData,
-                notes: entryData.notes || "",
-                // FIX: Use manual if it exists, otherwise use the original duration from the table
-                manual_duration_minutes: entryData.manual_duration_minutes ?? rawData.duration_minutes ?? 0,
-                entry_date: entryData.entry_date?.split('T')[0] || "",
-            });
-        }
-    }, [entryData, isOpen, reset]);
-
+    if (entryData && isOpen) {
+        reset({
+            ...entryData,
+            notes: entryData.notes || "",
+            // Use only the field present in your interface
+            manual_duration_minutes: entryData.manual_duration_minutes ?? 0,
+            entry_date: entryData.entry_date?.split('T')[0] || "",
+        });
+    }
+}, [entryData, isOpen, reset]);
     const onSubmit = async (data: IUpdateTimesheetEntry) => {
         if (!entryData) return;
 
@@ -81,7 +71,7 @@ export function DialogUpdateTimesheetEntryModal({
                 <DialogHeader className="p-6 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
                     <DialogTitle className="text-2xl font-bold text-slate-900 flex items-center gap-2">
                         <ClipboardList className="w-6 h-6 text-indigo-600" />
-                        Modifier l'entrée du relevé
+                        Modifier l&apos;entrée du relevé
                     </DialogTitle>
                 </DialogHeader>
 
@@ -94,7 +84,7 @@ export function DialogUpdateTimesheetEntryModal({
 
                                 {/* COLUMN 1: Titre de l'activité */}
                                 <div className="space-y-2">
-                                    <Label className="flex items-center gap-2">Titre de l'activité</Label>
+                                    <Label className="flex items-center gap-2">Titre de l&apos;activité</Label>
                                     <Controller
                                         name="activity_title"
                                         control={control}
@@ -110,7 +100,7 @@ export function DialogUpdateTimesheetEntryModal({
 
                                 {/* COLUMN 2: Type d'activité */}
                                 <div className="space-y-2">
-                                    <Label>Type d'activité</Label>
+                                    <Label>Type d&apos;activité</Label>
                                     <Controller
                                         name="activity_type"
                                         control={control}
@@ -156,7 +146,7 @@ export function DialogUpdateTimesheetEntryModal({
 
                                 {/* COLUMN 2: Date de l'entrée */}
                                 <div className="space-y-2">
-                                    <Label className="flex items-center gap-2">Date de l'entrée</Label>
+                                    <Label className="flex items-center gap-2">Date de l&apos;entrée</Label>
                                     <Controller
                                         name="entry_date"
                                         control={control}

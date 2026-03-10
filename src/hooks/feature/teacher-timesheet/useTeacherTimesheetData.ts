@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { showToast } from "@/components/ui/showToast";
-import { AdminTimesheetQueryParams, getTeacherListTimesheet, getTimesheetDetails, getUserListTimesheet, TimesheetQueryParams } from "@/actions/teacherTimesheetAction";
+import { AdminTimesheetQueryParams, getTeacherListTimesheet, getTimesheetDetails, getUserListTimesheet } from "@/actions/teacherTimesheetAction";
 import { TeacherTimesheet, TeacherTimesheetDetail } from "@/types/teacherTimesheetTypes";
 import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 
@@ -14,10 +14,10 @@ export function useTeacherInternshipList() {
   const [error, setError] = useState<string | null>(null);
 
   // Pull the current academic year details from your store
-  const getCurrentYear = useAcademicYearStore((state) => state.getCurrentAcademicYear);
-  const selectedYearCode = useAcademicYearStore((state) => state.selectedAcademicYear);
-  const academicYears = useAcademicYearStore((state) => state.academicYears);
-  const { selectedAcademicYear, setSelectedAcademicYear, isChangingYear, setIsChangingYear } = useAcademicYearStore();
+  // const getCurrentYear = useAcademicYearStore((state) => state.getCurrentAcademicYear);
+  // const selectedYearCode = useAcademicYearStore((state) => state.selectedAcademicYear);
+  // const academicYears = useAcademicYearStore((state) => state.academicYears);
+  const { selectedAcademicYear } = useAcademicYearStore();
 
   const fetchTimesheets = useCallback(async (period: "THIS_MONTH" | "LAST_THREE_MONTH" | "LAST_SIX_MONTH") => {
     
@@ -50,8 +50,9 @@ export function useTeacherInternshipList() {
           position: "top-center",
         });
       }
-    } catch (err: any) {
-      const msg = err.message || "Une erreur inattendue est survenue";
+    } catch (err) {
+      console.log("Error", err);
+      const msg =  "Une erreur inattendue est survenue";
       setError(msg);
       
       showToast({
@@ -63,7 +64,7 @@ export function useTeacherInternshipList() {
     } finally {
       setIsLoading(false);
     }
-  }, [getCurrentYear, selectedYearCode, academicYears]);
+  }, [selectedAcademicYear]);
 
   // Re-fetch whenever the academic year changes in the global store
   useEffect(() => {
@@ -122,8 +123,9 @@ export function useAdminTeacherTimesheet() {
           position: "top-center",
         });
       }
-    } catch (err: any) {
-      const msg = err.message || "Une erreur inattendue est survenue";
+    } catch (err) {
+      console.log("Error", err);
+      const msg = "Une erreur inattendue est survenue";
       setError(msg);
       
       showToast({
@@ -182,8 +184,9 @@ export function useAdminTeacherTimesheetDetail(timesheet_code: string) {
           position: "top-center",
         });
       }
-    } catch (err: any) {
-      const msg = err.message || "Une erreur inattendue est survenue";
+    } catch (err) {
+      console.log("Error", err)
+      const msg = "Une erreur inattendue est survenue";
       setError(msg);
       
       showToast({

@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import Badge from '@/components/custom-ui/Badge';
 import PageHeader from '@/layout/PageHeader';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel, SelectSeparator } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from '@/components/ui/select';
 import { 
   Clock, Calendar, BarChart3, RefreshCcw, CheckCircle2, Loader2
 } from 'lucide-react';
@@ -62,17 +62,16 @@ export default function HoursTrackingPage() {
 
   useEffect(() => {
   if (timesheets.length > 0 && !monthlyGroups[selectedPeriod]) {
-    // If current selection is empty, pick the most recent month from the data
     const availableMonths = Object.keys(monthlyGroups).sort().reverse();
     if (availableMonths.length > 0) {
       setSelectedPeriod(availableMonths[0]);
     }
   }
-}, [timesheets, monthlyGroups]);
+}, [timesheets, monthlyGroups, selectedPeriod]); // Added selectedPeriod here
 
-  useEffect(()=>{
-    refresh(period)
-  }, [period])
+ useEffect(() => {
+  refresh(period);
+}, [period, refresh]); // Added refresh here
 
   // Statistics
   const totalHours = (currentMonthData.reduce((acc, curr) => acc + curr.total_minutes, 0) / 60).toFixed(1);
@@ -99,6 +98,7 @@ export default function HoursTrackingPage() {
       ? "Ce mois" 
       : date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
   } catch (e) {
+    console.error("Error formatting period label:", e);
     return "Période sélectionnée";
   }
 };
@@ -121,7 +121,9 @@ export default function HoursTrackingPage() {
             <Select 
               value={period} 
               disabled={isLoading} // Disable select while loading
-              onValueChange={(value) => setPeriod(value as any)}
+              // onValueChange={(value) => setPeriod(value as any)}
+              // Cast specifically to the type you defined for the 'period' state
+              onValueChange={(value) => setPeriod(value as typeof period)}
             >
               <SelectTrigger className="w-full mt-2 h-8 relative">
                 <div className="flex items-center gap-2">

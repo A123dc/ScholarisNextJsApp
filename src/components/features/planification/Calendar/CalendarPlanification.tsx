@@ -34,6 +34,7 @@ export interface IFullCalendarEvent extends EventInput {
 interface CalendarPlanificationProps {
   events: IFullCalendarEvent[];
   onDateChange: (start: string, end: string) => Promise<void>;
+  onViewChange?: (viewName: string) => void;
   curriculum_code: string | null;
   refreshData: (curriculum_code: string | null) => Promise<void>;
 }
@@ -56,7 +57,7 @@ export function convertIntoFullCalendarFormat(sessions: IGetSchedule[]): IFullCa
   }));
 }
 
-const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: propsEvents, onDateChange, curriculum_code, refreshData }) => {
+const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: propsEvents, onDateChange, curriculum_code, refreshData, onViewChange }) => {
   const [events, setEvents] = useState<IFullCalendarEvent[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<IFullCalendarEvent | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -237,6 +238,9 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
             const start = format(dateInfo.start, "yyyy-MM-dd");
             const end = format(dateInfo.end, "yyyy-MM-dd");
             console.log("Nouvelle plage :", start, end);
+
+            // Notify parent of view change (e.g., 'timeGridWeek')
+    if (onViewChange) onViewChange(dateInfo.view.type);
             await onDateChange(start, end);
           }}
         />

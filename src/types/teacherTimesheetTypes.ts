@@ -105,7 +105,8 @@ export interface IUpdateTimesheetEntry {
   entry_date: string; 
   start_time: string; 
   end_time: string;   
-  manual_duration_minutes: number;
+  manual_duration_minutes?: number;
+  duration_minutes: number;
   activity_type: string; 
   notes: string | null;
   created_at: string;

@@ -17,7 +17,6 @@ import {
     XCircle,
     Clock,
     BookOpen,
-    Quote,
     UserCircle,
     Timer
 } from "lucide-react";

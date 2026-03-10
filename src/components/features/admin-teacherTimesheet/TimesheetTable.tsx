@@ -173,7 +173,9 @@ export const TimesheetTable: React.FC<TimesheetTableProps> = ({ entries, refresh
             <DialogUpdateTimesheetEntryModal
                 isOpen={isUpdateModalOpen}
                 onClose={() => setIsUpdateModalOpen(false)}
-                entryData={selectedEntry as any}
+                // entryData={selectedEntry}
+                // This will now work because manual_duration_minutes is optional in the interface
+                entryData={selectedEntry as unknown as IUpdateTimesheetEntry}
                 onUpdate={handleUpdate}
             />
         </>

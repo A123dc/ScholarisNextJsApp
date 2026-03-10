@@ -9,8 +9,8 @@ import { timesheet_statuses } from "@/constant";
 
 export interface TimesheetQueryParams {
     start_date: string;
-    end_date:   string;
-    year_code:  string;
+    end_date: string;
+    year_code: string;
 }
 
 export async function getTeacherListTimesheet(year_code: string, period: "THIS_MONTH" | "LAST_THREE_MONTH" | "LAST_SIX_MONTH") {
@@ -20,7 +20,6 @@ export async function getTeacherListTimesheet(year_code: string, period: "THIS_M
         const token = session.accessToken;
         const startDate = getPeriodDates(period);
         const endDate = new Date().toISOString().split('T')[0];
-        const date = new Date();
 
         const response = await axios.get(`${process.env.TIMETABLE_WORKER_ENDPOINT}/api/timesheets/mine`, {
             headers: {
@@ -29,7 +28,7 @@ export async function getTeacherListTimesheet(year_code: string, period: "THIS_M
             params: {
                 start_date: startDate,
                 end_date: endDate,
-                year_code:  year_code
+                year_code: year_code
             }
         });
 
@@ -55,13 +54,13 @@ export interface AdminTimesheetQueryParams {
 
 export async function getUserListTimesheet(params: AdminTimesheetQueryParams) {
     console.log('--> getUserListTimesheet for user:', params.academic_year_code);
-    
+
     try {
         const session = await verifySession();
         const token = session.accessToken;
 
         const response = await axios.get(
-            `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/timesheets/admin`, 
+            `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/timesheets/admin`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -89,11 +88,11 @@ export async function getUserListTimesheet(params: AdminTimesheetQueryParams) {
 }
 
 export async function updateTimesheetEntry(
-    entry_code: string, 
+    entry_code: string,
     data: IUpdateTimesheetEntry
 ) {
     console.log("--> updateTimesheetEntry", data);
-    
+
     try {
         const session = await verifySession();
         const token = session.accessToken;
@@ -107,8 +106,13 @@ export async function updateTimesheetEntry(
         // 2. Clean Payload
         // Standard practice: the identifier (entry_code) is in the URL, 
         // so we remove it from the body to avoid potential 400 Bad Request errors.
+
+
+        // if (payload.entry_code) {
+        //     delete (payload as any).entry_code;
+        // }
         if (payload.entry_code) {
-            delete (payload as any).entry_code;
+            delete (payload as Partial<typeof payload>).entry_code;
         }
         const response = await axios.put(
             `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/timesheets/entries/${entry_code}`,
@@ -136,7 +140,7 @@ export async function updateTimesheetEntry(
 }
 
 export async function updateTimesheetStatus(
-    timesheet_code: string, 
+    timesheet_code: string,
     status: timesheet_statuses
 ) {
     console.log("--> Updating Timesheet:", timesheet_code, "to", status);
@@ -147,8 +151,8 @@ export async function updateTimesheetStatus(
 
         const response = await axios.put(
             `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/timesheets/${timesheet_code}/status`,
-            { 
-                status_code: status 
+            {
+                status_code: status
             },
             {
                 headers: {
@@ -173,13 +177,13 @@ export async function updateTimesheetStatus(
 
 export async function getTimesheetDetails(timesheet_code: string) {
     console.log('--> getTimesheetDetails for user:', timesheet_code);
-    
+
     try {
         const session = await verifySession();
         const token = session.accessToken;
 
         const response = await axios.get(
-            `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/timesheets/${timesheet_code}`, 
+            `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/timesheets/${timesheet_code}`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -194,7 +198,7 @@ export async function getTimesheetDetails(timesheet_code: string) {
         return {
             code: 'success',
             error: null,
-           data: item ? [item] : []
+            data: item ? [item] : []
         };
 
     } catch (error: unknown) {

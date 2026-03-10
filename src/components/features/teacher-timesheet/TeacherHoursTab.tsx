@@ -57,7 +57,7 @@ export default function TeacherHoursTab({ data, isLoading, error, monthName }: T
           <GraduationCap className="w-16 h-16 text-slate-300 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-slate-600">Aucune session trouvée</h3>
           <p className="text-sm text-slate-400 max-w-xs mx-auto mt-1">
-            Il n'y a pas encore d'interventions enregistrées pour cette période.
+            Il n&apos;y a pas encore d&apos;interventions enregistrées pour cette période.
           </p>
         </div>
       ) : (

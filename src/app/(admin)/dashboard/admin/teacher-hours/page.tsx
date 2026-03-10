@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Clock, Calendar, ShieldCheck, RefreshCcw, FileText, Send } from "lucide-react";
+import { Clock, Calendar, ShieldCheck, RefreshCcw, FileText } from "lucide-react";
 import PageHeader from "@/layout/PageHeader";
 import StatCard from "@/components/cards/StatCard";
 import { Button } from "@/components/ui/button";

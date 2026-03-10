@@ -86,6 +86,7 @@ export function TeacherWeekInnerCards({
             setConfirmConfig({ isOpen: false, status: null, isLoading: false });
             refresh();
         } catch (error) {
+            console.log("Error", error);
             showToast({
                 variant: "error-solid",
                 message: "Erreur lors de la mise à jour",
