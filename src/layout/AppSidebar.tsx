@@ -279,6 +279,12 @@ const navItems: NavItem[] = [
         path: "/dashboard/admin/payment-setup",
         authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "ADMIN_ACADEMIC", "TEACHER", "FINANCE"],
       },
+       {
+        name: "Gestion des dépenses",
+        path: "/dashboard/admin/expenses-tracking",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "ADMIN_ACADEMIC", "TEACHER", "FINANCE"],
+      },
+
     ],
   },
   {
