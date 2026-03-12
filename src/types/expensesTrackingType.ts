@@ -14,6 +14,7 @@ export interface ICreateExpense {
 
 // LIST
 export interface IExpense {
+  expenseCode: string;
   title: string;
   quantity: number;
   unit_price: string;

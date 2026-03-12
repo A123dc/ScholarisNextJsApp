@@ -32,7 +32,8 @@ import {
   AlertCircle,
   User2Icon,
   User2,
-  Download
+  Download,
+  Edit
 } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
@@ -40,6 +41,10 @@ import { useFactorizedProgramStore } from '@/store/programStore';
 import { DialogFinalizeEnrollment } from '@/components/features/admin-students/modals/DialogFinalizeEnrollment';
 import ExportTypeSelectorModal from '@/components/features/admin-students/modals/exports/ExportTypeSelectorModal';
 import DialogScholarshipCertificateViewerModal from '@/components/features/admin-students/modals/exports/DialogScholarshipCertificateViewerModal';
+import { DialogUpdateCurrAndStatusModal } from '@/components/features/admin-students/modals/DialogUpdateCurrAndStatusModal';
+import { IUpdateEnrollment } from '@/types/staffType';
+import { updateEnrollment } from '@/actions/programsAction';
+import { IGetEnrollmentHistory } from '@/types/programTypes';
 
 export default function StudentDetailPage() {
   const params = useParams();
@@ -47,10 +52,62 @@ export default function StudentDetailPage() {
   const router = useRouter();
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
 
-  const { student, isLoading, history, isHistoryLoading, handleFinalizeInscription, isProcessing } = useStudentDetails(studentId as string);
+  const { student, isLoading, history, isHistoryLoading, handleFinalizeInscription, refreshData, isProcessing } = useStudentDetails(studentId as string);
   const { factorizedPrograms } = useFactorizedProgramStore();
 
   const [isExportSelectorOpen, setIsExportSelectorOpen] = useState(false);
+
+  const [isUpdatePathOpen, setIsUpdatePathOpen] = useState(false);
+  const [selectedHistory, setSelectedHistory] = useState<IGetEnrollmentHistory | null>(null);
+  const [selectedEnrollmentCode, setSelectedEnrollmentCode] = useState<string | null>(null);
+
+  const { academicYears, selectedAcademicYear } = useAcademicYearStore();
+
+  // Find the data for the year currently selected in the UI
+  const activeYearData = academicYears.find(
+    (ay) => ay.academic_year_code === selectedAcademicYear
+  );
+
+  const isYearClosed = activeYearData?.status_code === "CLOSED" || activeYearData?.status_code === "ARCHIVED";
+  const isEnrolled = student?.student_status_code === "ENROLLED";
+
+  const isDifferentYear = student?.academic_year_code !== selectedAcademicYear;
+
+
+  const handleUpdateAcademicPath = async (data: IUpdateEnrollment) => {
+    if (!selectedEnrollmentCode) return;
+    try {
+      const result = await updateEnrollment(selectedEnrollmentCode, data);
+
+      if (result.code === "success") {
+        showToast({
+          variant: "success-solid",
+          message: 'Parcours mis à jour',
+          description: `Le parcours de ${student?.first_name} a été modifié avec succès.`,
+          position: 'top-center',
+        });
+
+        setIsUpdatePathOpen(false);
+        setSelectedHistory(null);
+        setSelectedEnrollmentCode(null);
+
+        setTimeout(async () => {
+          await refreshData();
+        }, 500);
+
+      } else {
+        showToast({
+          variant: "error-solid",
+          message: "Échec de la mise à jour",
+          description: result.error || "Une erreur est survenue.",
+          position: 'top-center',
+        });
+      }
+    } catch (error) {
+      console.error("Handler Error:", error);
+    }
+  };
+
 
   const finalizeInscription = async (curriculumCode: string) => {
     const result = await handleFinalizeInscription(curriculumCode);
@@ -120,9 +177,10 @@ export default function StudentDetailPage() {
                   onClick={() => setConfirmDialogOpen(true)}
                   className="bg-primary hover:bg-primary/90 text-white"
                   variant={"info"}
-                  disabled={isProcessing}
+                  disabled={isProcessing || isYearClosed || isEnrolled}
                 >
                   Finaliser l'inscription
+                  {/* {isEnrolled ? "Déjà Inscrit" : "Finaliser l'inscription"} */}
                 </Button>
 
                 {/* Export Report */}
@@ -250,9 +308,11 @@ export default function StudentDetailPage() {
                 title="Parcours académique"
                 icon={<Calendar className="h-5 w-5 text-blue-600" />}
                 actions={
-                  <Badge variant="outline" className="text-xs">
-                    {history?.length || 0} inscription(s)
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-xs">
+                      {history?.length || 0} inscription(s)
+                    </Badge>
+                  </div>
                 }
                 contentClassName="px-3 py-2"
               >
@@ -280,9 +340,9 @@ export default function StudentDetailPage() {
 
                           <div className="bg-muted/30 border border-border rounded-lg p-4 shadow-sm hover:shadow transition-shadow">
                             {/* Header */}
-                            <div className="flex items-start justify-between mb-3">
+                            <div className="flex items-start justify-between mb-3 gap-2">
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 mb-1">
+                                <div className="flex items-center gap-2 mb-1 flex-wrap">
                                   <h3 className="font-semibold text-base text-foreground">
                                     {h.academic_year.start_date} - {h.academic_year.end_date}
                                   </h3>
@@ -294,6 +354,21 @@ export default function StudentDetailPage() {
                                   <Calendar className="h-3 w-3" />
                                   Inscrit le {formatDateToText(h.enrollment_date)}
                                 </p>
+                              </div>
+
+                              <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2">
+                                <Button
+                                  variant="info"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedHistory(h);
+                                    setSelectedEnrollmentCode(h.enrollment_code);
+                                    setIsUpdatePathOpen(true);
+                                  }}
+                                  className="h-8 text-xs px-3"
+                                >
+                                  <Edit className="mr-1.5 h-3.5 w-3.5" /> Modifier
+                                </Button>
                               </div>
                             </div>
 
@@ -392,6 +467,23 @@ export default function StudentDetailPage() {
             isOpen={isExportSelectorOpen}
             onClose={() => setIsExportSelectorOpen(false)}
             student={student}
+          />
+        )}
+
+        {student && (
+          <DialogUpdateCurrAndStatusModal
+            isOpen={isUpdatePathOpen}
+            onClose={() => {
+              setIsUpdatePathOpen(false);
+              setSelectedHistory(null);
+              setSelectedEnrollmentCode(null);
+            }}
+            studentName={`${student.first_name} ${student.last_name}`}
+            currentCurriculumCode={selectedHistory?.curriculum_code || student.curriculum_code}
+            currentStatus={selectedHistory?.status_code || student.student_status_code}
+            currentNote={selectedHistory?.notes || ""}
+            onConfirm={handleUpdateAcademicPath}
+            loading={isProcessing}
           />
         )}
 

@@ -105,12 +105,12 @@ export function DialogCreateExpensesModal({
                                     id="title"
                                     {...register("title", { required: "La désignation est requise" })}
                                     placeholder="Ex: Fournitures de bureau"
-                                    className={errors.title ? "border-red-500 h-10" : "h-10"}
+                                    className={errors.title ? "border-red-500" : ""}
                                 />
                                 {errors.title && <p className="text-red-500 text-sm">{errors.title.message}</p>}
                             </div>
 
-                            <div className="space-y-1">
+                            <div className="space-y-1 -mt-2">
                                 <Controller
                                     name="Date"
                                     control={control}
@@ -132,7 +132,6 @@ export function DialogCreateExpensesModal({
                                     id="quantity"
                                     type="number"
                                     {...register("quantity", { min: 1 })}
-                                    className="h-10"
                                 />
                             </div>
 
@@ -142,7 +141,6 @@ export function DialogCreateExpensesModal({
                                     id="unit_price"
                                     type="number"
                                     {...register("unit_price", { required: "Prix requis" })}
-                                    className="h-10"
                                 />
                             </div>
 
@@ -152,7 +150,7 @@ export function DialogCreateExpensesModal({
                                     id="Total"
                                     {...register("Total")}
                                     readOnly
-                                    className="bg-slate-100 h-10"
+                                    className="bg-slate-100"
                                 />
                             </div>
 
@@ -163,7 +161,7 @@ export function DialogCreateExpensesModal({
                                     control={control}
                                     render={({ field }) => (
                                         <Select value={field.value} onValueChange={field.onChange}>
-                                            <SelectTrigger className="h-10">
+                                            <SelectTrigger>
                                                 <SelectValue placeholder="Choisir" />
                                             </SelectTrigger>
                                             <SelectContent>

@@ -6,39 +6,40 @@ import { IGetEnrollmentHistory } from '@/types/programTypes';
 import { useState, useCallback, useEffect } from 'react';
 
 export const useEnrollmentHistory = () => {
-    const [history, setHistory] = useState<IGetEnrollmentHistory[]>([]);
-    const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [history, setHistory] = useState<IGetEnrollmentHistory[]>([]);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
 
-    const fetchHistory = useCallback(async (studentCode: string) => {
-        if (!studentCode) return;
+  const fetchHistory = useCallback(async (studentCode: string) => {
+    if (!studentCode) return;
 
-        try {
-            setIsLoadingHistory(true);
-            const result = await getStudentEnrollmentHistory(studentCode);
-            console.log('-->useEnrollmentHistory.result', result)
-            if (result?.code === 'success') {
-                setHistory(Array.isArray(result.data) ? result.data : []);
-            } else {
-                showToast({
-                    variant: 'error-solid',
-                    message: 'Erreur',
-                    description: result?.error || "Impossible de charger l'historique.",
-                });
-                setHistory([]);
-            }
-        } catch (error) {
-            console.error('Error loading enrollment history:', error);
-            showToast({
-                variant: 'error-solid',
-                message: 'Erreur',
-                description: "Une erreur est survenue lors du chargement de l'historique.",
-            });
-        } finally {
-            setIsLoadingHistory(false);
-        }
-    }, []);
+    try {
+      setIsLoadingHistory(true);
+      const result = await getStudentEnrollmentHistory(studentCode);
+      console.log('-->useEnrollmentHistory.result', result)
+      if (result?.code === 'success') {
+        const newData = Array.isArray(result.data) ? [...result.data] : [];
+        setHistory(newData);
+      } else {
+        showToast({
+          variant: 'error-solid',
+          message: 'Erreur',
+          description: result?.error || "Impossible de charger l'historique.",
+        });
+        setHistory([]);
+      }
+    } catch (error) {
+      console.error('Error loading enrollment history:', error);
+      showToast({
+        variant: 'error-solid',
+        message: 'Erreur',
+        description: "Une erreur est survenue lors du chargement de l'historique.",
+      });
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  }, []);
 
-    return { history, isLoadingHistory, fetchHistory };
+  return { history, isLoadingHistory, fetchHistory };
 };
 
 
@@ -79,13 +80,13 @@ export function useStudentsListbyCurriculum(curriculumCode: string | undefined, 
         const blob = new Blob([byteArray], { type: 'application/pdf' });
 
         const url = URL.createObjectURL(blob);
-        
+
         setPdfUrl((prev) => {
           if (prev) URL.revokeObjectURL(prev);
           return url;
         });
       } else {
-        const msg =  "Impossible de générer la liste des étudiants.";
+        const msg = "Impossible de générer la liste des étudiants.";
         setError(msg);
       }
     } catch (err) {
@@ -107,10 +108,10 @@ export function useStudentsListbyCurriculum(curriculumCode: string | undefined, 
     };
   }, [fetchList]);
 
-  return { 
-    pdfUrl, 
-    isLoading, 
-    error, 
-    refresh: fetchList 
+  return {
+    pdfUrl,
+    isLoading,
+    error,
+    refresh: fetchList
   };
 }

@@ -22,6 +22,7 @@ import { useRouter } from "@bprogress/next/app"
 
 const ExpensesMockData: IExpense[] = [
     {
+        expenseCode:"0",
         title: "Frais nettoyage",
         quantity: 10,
         unit_price: "80000",
@@ -32,6 +33,7 @@ const ExpensesMockData: IExpense[] = [
         status: "PENDING"
     },
     {
+        expenseCode:"1",
         title: "Achat projecteur",
         quantity: 100,
         unit_price: "200000",
@@ -42,6 +44,7 @@ const ExpensesMockData: IExpense[] = [
         status: "APPROVED"
     },
     {
+        expenseCode:"2",
         title: "Achat des fornuture scholaire",
         quantity: 500,
         unit_price: "25000000",
@@ -52,6 +55,7 @@ const ExpensesMockData: IExpense[] = [
         status: "REJECTTED"
     },
      {
+        expenseCode:"3",
         title: "Maintenance réseau",
         quantity: 30,
         unit_price: "1500000",
@@ -201,7 +205,7 @@ export default function ExpensesSection() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                       <DropdownMenuItem onClick={() => router.push(`/dashboard/expenses-tracking/${1}`)}>
+                       <DropdownMenuItem onClick={() => router.push(`/dashboard/expenses-tracking/${expense.expenseCode}`)}>
                             <Eye className="mr-2 h-4 w-4" /> Détails
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleEditClick(expense)}>

@@ -23,16 +23,14 @@ export const useStudentDetails = (studentId: string) => {
 
     const fetchStudent = useCallback(async (id: string) => {
         try {
-            setIsLoading(true);
+            // setIsLoading(true);
             const result = await getStudentDetails(id);
             console.log('-->useStudentDetails.result', result)
             if (result.code === 'success' && result.data?.body) {
                 const studentData = result.data.body;
                 setStudent(studentData);
-                if (studentData.user_code) {
-                    await Promise.all([
-                        fetchHistory(studentData.user_code),
-                    ]);
+               if (studentData.user_code) {
+                    await fetchHistory(studentData.user_code);
                 }
             } else {
                 showToast({
@@ -49,7 +47,7 @@ export const useStudentDetails = (studentId: string) => {
         } finally {
             setIsLoading(false);
         }
-    }, [router, fetchHistory]);
+    }, [fetchHistory]);
 
     const handleFinalizeInscription = async (curriculumCode?: string) => {
         if(student && selectedAcademicYear) {
@@ -85,6 +83,8 @@ export const useStudentDetails = (studentId: string) => {
         isHistoryLoading,
         handleFinalizeInscription,
         isProcessing,
+        refreshData: () => fetchStudent(studentId),
+        fetchHistory
     };
 };
 

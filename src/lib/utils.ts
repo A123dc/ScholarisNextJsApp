@@ -168,6 +168,7 @@ export const getStatusColor = (status: string): string => {
     case "WITHDRAWN":
     case "SUSPENDED":
     case "REPEATER":
+    case "REPEATING":
     case "DROPPED_OUT":
     case "OVERDUE":
       return "bg-red-100 text-red-600 dark:bg-gray-700/20 dark:text-red-400";

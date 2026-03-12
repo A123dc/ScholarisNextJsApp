@@ -120,7 +120,9 @@ export enum student_statuses {
     SUSPENDED,
     GRADUATED,
     DROPPED_OUT,
-    TRANSFERRED
+    TRANSFERRED,
+    PROMOTED,
+    REPEATING
 }
 
 
@@ -270,8 +272,6 @@ export const GRADES_ENTRY_CONSTANTS = {
   },
   COURSE_LIST_TITLE: "Liste des matières enseignées"
 } as const;
-
-
 
 
 export const UESELECTION_CONSTANTS = {
@@ -569,3 +569,11 @@ export enum timesheet_statuses {
     APPROVED = "APPROVED",
     REJECTED = "REJECTED"
 }
+
+
+
+export const ACADEMIC_RESULTS_STATUS = [
+  { value: "ENROLLED", label: "ENROLLED" },
+    { value: "PROMOTED", label: "PROMOTED" },
+    { value: "REPEATING", label: "REPEATING" },
+];
