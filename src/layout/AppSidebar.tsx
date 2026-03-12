@@ -22,7 +22,6 @@ import {
   FileSpreadsheet,
   Inbox,
   UserPlus,
-  BarChart3,
   Clock,
   FileText,
   Briefcase,
@@ -43,7 +42,7 @@ const navItems: NavItem[] = [
   {
     icon: <LayoutDashboard className="w-5 h-5" />,
     name: "Dashboard",
-    path: "/dashboard//admin",
+    path: "/dashboard/admin",
     authorizedRoles: [
       "ADMIN_SUPER",
       "ADMIN_ACADEMIC",
@@ -73,17 +72,6 @@ const navItems: NavItem[] = [
       },
     ],
   },
-  /*
-  {
-    icon: <LayoutDashboard className="w-5 h-5" />,
-    name: "Requetes dashboard (SUPERVISEUR)",
-    path: "/dashboard/admin/requests-dashboard",
-    authorizedRoles: [
-      "ADMIN_SUPER",
-      "ADMIN_ACADEMIC",
-    ],
-  },
-  */
   {
     icon: <GraduationCap className="w-5 h-5" />,
     name: "Stage",
@@ -162,14 +150,14 @@ const navItems: NavItem[] = [
     icon: <UserPlus className="w-5 h-5" />,
     name: "Recrutement (RH)",
     path: "/dashboard/admin/recrutement",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+    authorizedRoles: ["ADMIN_HR"],
   },
-  {
-    icon: <BarChart3 className="w-5 h-5" />,
-    name: "Dashboard (Chef RH)",
-    path: "/dashboard/admin/teacher-hours",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
-  },
+  // {
+  //   icon: <BarChart3 className="w-5 h-5" />,
+  //   name: "Dashboard (Chef RH)",
+  //   path: "/dashboard/admin/teacher-hours",
+  //   authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+  // },
   {
     icon: <Users className="w-5 h-5" />,
     name: "Utilisateurs",
