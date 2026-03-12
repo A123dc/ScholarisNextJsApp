@@ -86,7 +86,7 @@ const onSubmit = async (data: IUpdateEnrollment) => {
         notes: data.note 
     };
     // Ensure onConfirm handles the mapped data
-    await onConfirm(payload as any); 
+    await onConfirm(payload);
 };
 
     return (

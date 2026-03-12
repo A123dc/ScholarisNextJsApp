@@ -2,7 +2,7 @@
 'use server'
 
 import { verifySession } from "@/lib/session";
-import { IInitiateStudentApplication, IUpdateEnrollment, IUpdateStudentApplication } from "@/types/staffType";
+import { IInitiateStudentApplication, IUpdateStudentApplication } from "@/types/staffType";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
 import { IImportStudentApplicationInBulkJSON } from "@/types/userType";

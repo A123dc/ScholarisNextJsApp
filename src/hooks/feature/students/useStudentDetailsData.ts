@@ -47,7 +47,7 @@ export const useStudentDetails = (studentId: string) => {
         } finally {
             setIsLoading(false);
         }
-    }, [fetchHistory]);
+    }, [fetchHistory, router]);
 
     const handleFinalizeInscription = async (curriculumCode?: string) => {
         if(student && selectedAcademicYear) {

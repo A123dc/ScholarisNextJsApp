@@ -226,7 +226,7 @@ export default function ExpensesSection() {
             ),
             priority: "high"
         },
-    ], []);
+    ], [router, handleEditClick, handleDeleteClick]);
 
     return (
         <>

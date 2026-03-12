@@ -183,7 +183,7 @@ const ExpenseDetailPage = () => {
                     >
                         <div className="space-y-4">
                             <div className="flex justify-between items-center border-b border-slate-50 pb-2">
-                                <span className="text-slate-500">Date de l'opération :</span>
+                                <span className="text-slate-500">Date de l&apos;opération :</span>
                                 <span className="text-sm font-medium text-slate-700">{expense.Date}</span>
                             </div>
                             <div className="flex justify-between items-center">
@@ -219,7 +219,8 @@ const ExpenseDetailPage = () => {
                 open={isUpdateModalOpen}
                 onOpenChange={setIsUpdateModalOpen}
                 onUpdate={onUpdateSave}
-                defaultValues={expense as any}
+                // Cast to the specific interface, not 'any'
+                defaultValues={expense as IUpdateExpense}
             />
 
             <ConfirmActionDialog
