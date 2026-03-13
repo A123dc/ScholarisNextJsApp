@@ -7,6 +7,7 @@ import { showToast } from "@/components/ui/showToast";
 import { Button } from "@/components/ui/button";
 import { RequestChatSkeleton } from "../features/requests/RequestChatSkeleton"; 
 import { uploadMessageAttachments, uploadLeaveMessageAttachments, genericComment } from "@/actions/requestSubmissionActions";
+import { useUserStore } from "@/store/useAuthStore";
 import { cn } from "@/lib/utils";
 
 interface RequestChatProps {
@@ -172,6 +173,9 @@ export function ChatTool({
   const [optimisticMessages, setOptimisticMessages] = useState<IGetMessage[]>([]);
   const [sendingMessage, setSendingMessage] = useState(false);
 
+  const sessionUser = useUserStore((s) => s.user);
+  const currentUserCode = sessionUser?.user?.user_code ?? null;
+
   const messagesLoading = externalMessagesLoading
 
   const allMessages = useMemo(() => {
@@ -224,19 +228,20 @@ export function ChatTool({
       return;
     }
 
-    // Créer message optimiste
+    // Créer message optimiste (auteur = utilisateur connecté pour cohérence après refetch)
     const optimisticId = `optimistic-${Date.now()}`;
+    const authorCode = currentUserCode ?? studentUserCode;
     const optimisticMessage: IGetMessage = {
       message_code: optimisticId,
       channel_code: "",
-      author_user_code: studentUserCode,
+      author_user_code: authorCode,
       parent_message_code: null,
       content: content,
       sent_at: new Date().toISOString(),
       edited_at: null,
       status: "SENT",
       author: {
-        user_code: studentUserCode,
+        user_code: authorCode,
         first_name: "Moi",
         last_name: "",
         email: "",
@@ -350,7 +355,7 @@ export function ChatTool({
         setSelectedFile(currentFile);
       }
     }
-  }, [inputValue, selectedFile, studentUserCode, requestCode, parentCode, onMessageSent]);
+  }, [inputValue, selectedFile, currentUserCode, studentUserCode, requestCode, parentCode, onMessageSent]);
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -410,9 +415,9 @@ export function ChatTool({
                 </span>
               </div>
 
-              {/* Messages du groupe */}
+              {/* Messages du groupe : current user = à droite en bleu, reçus = à gauche en gris */}
               {msgs.map((message) => {
-                const isStudent = message.author_user_code === studentUserCode;
+                const isCurrentUser = currentUserCode != null && message.author_user_code === currentUserCode;
                 const authorName = message.author
                   ? `${message.author.first_name} ${message.author.last_name}`.trim()
                   : "Admin";
@@ -422,7 +427,7 @@ export function ChatTool({
                   <MessageBubble
                     key={message.message_code}
                     message={message}
-                    isStudent={isStudent}
+                    isStudent={isCurrentUser}
                     authorName={authorName}
                     isOptimistic={isOptimistic}
                   />
