@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Loader2 } from "lucide-react"; // Importer une icône pour le chargement
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Download, Loader2 } from "lucide-react"; // Importer une icône pour le chargement
 import {  IGetSchedule } from "@/types/planificationType";
 import { getCurriculumSchedule, getResourceSchedule, getTeacherSchedule } from "@/actions/planificationAction";
 import { useFactorizedProgramStore } from "@/store/programStore";
@@ -17,6 +17,8 @@ import ContentLayout from "@/layout/ContentLayout";
 import PageHeader from "@/layout/PageHeader";
 import { Combobox } from "@/components/ui/Combobox";
 import { CalendarSkeleton } from "@/components/Skeletons/CalendarSkeleton";
+import { Button } from "@/components/ui/button";
+import DialogExportWeeklyTimetable from "@/components/features/planification/Modal/DialogExportWeeklyTimetable";
 
 // Dynamic import pour le calendrier (180KB)
 const Calendar = dynamic(
@@ -38,10 +40,16 @@ export default function CoursePlanningTab() {
   const [selectedSubFilter, setSelectedSubFilter] = useState<FilterItem | null>(null);
   const [timetableData, setTimetableData] = useState<IGetSchedule[]>([]);
   const [isLoadingCalendarData, setIsLoadingCalendarData] = useState(false);
+
+  // 1. STATE FOR MODAL AND DATES
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [currentWeekRange, setCurrentWeekRange] = useState({ start: "", end: "" });
+  const [currentView, setCurrentView] = useState("");
   
   const { factorizedPrograms} = useFactorizedProgramStore();
   const {teacherList} = useTeacherStore();
   const {classrooms} = useClassroomStore();
+
 
   const getFilteredResult = useCallback(async (start: string, end: string) => {
     if (!selectedSubFilter) {
@@ -83,6 +91,23 @@ export default function CoursePlanningTab() {
       setIsLoadingCalendarData(false);
     }
   }, [selectedFilter, selectedSubFilter]);
+
+
+    // 2. CAPTURE DATES FROM CALENDAR
+  // Update your getFilteredResult or the datesSet handler in Calendar to save current range
+  // Change this:
+const handleCalendarRangeChange = useCallback(async (start: string, end: string) => {
+  setCurrentWeekRange({ start, end });
+  // Since getFilteredResult is async, we await it here
+  await getFilteredResult(start, end);
+}, [getFilteredResult]);
+
+  // 3. PREPARE OPTIONS
+  const curriculumOptions = useMemo(() => {
+    const allCurriculums = (factorizedPrograms || []).flatMap((fp) => fp.curriculums || []);
+    return allCurriculums.map((curr) => ({ value: curr.curriculum_code, label: curr.curriculum_name }));
+  }, [factorizedPrograms]);
+
 
   useEffect(() => {
     setTimetableData([])
@@ -138,6 +163,14 @@ export default function CoursePlanningTab() {
       <div className="p-2 md:p-4 xl:p-6">
         <ContentLayout
           title="Calendrier de plannification"
+          actions={
+            // 4. SHOW BUTTON ONLY ON WEEK VIEW
+            currentView.toLowerCase().includes('week') && (
+              <Button onClick={() => setIsExportModalOpen(true)} variant="outline">
+                <Download className="h-4 w-4 mr-2" /> Exporter la semaine
+              </Button>
+            )
+          }
         >
           <div className="text-gray-700 bg-white p-2 sm:p-4 rounded-lg shadow">
             <div>
@@ -198,7 +231,9 @@ export default function CoursePlanningTab() {
                         curriculum_code: String(selectedFilter.value) == PlanificationStatus.CURRICULUM ? selectedSubFilter?.value : null
                       }
                     })) as IFullCalendarEvent[]}
-                    onDateChange={getFilteredResult}
+                    // onDateChange={getFilteredResult}
+                    onDateChange={handleCalendarRangeChange}
+                    onViewChange={setCurrentView}
                     curriculum_code={String(selectedFilter.value) == PlanificationStatus.CURRICULUM ? selectedSubFilter ? selectedSubFilter?.value : null : null}
                     refreshData={loadCalendarData}
                   />
@@ -214,6 +249,16 @@ export default function CoursePlanningTab() {
           </div>
         </ContentLayout>
       </div>
+
+
+      {/* 5. ADD THE MODAL */}
+      <DialogExportWeeklyTimetable
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        curriculumOptions={curriculumOptions}
+        currentStartDate={currentWeekRange.start}
+        currentEndDate={currentWeekRange.end}
+      />
     </>
   );
 }
