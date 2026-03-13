@@ -63,58 +63,7 @@ export async function financialDataFromManagementDashboard() {
   }
 }
 
-export async function getStudentEnrollmentReports(curriculum_code: string, academic_year_code: string) {
-  try {
-    const session = await verifySession();
-    const token = session.accessToken;
-
-    const response = await axios.get(
-      `${process.env.DASHBOARD_WORKER_ENDPOINT}/api/reports/enrollments/students?curriculum_code=${curriculum_code}&academic_year_code=${academic_year_code}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-    return {
-      code: "success",
-      error: null,
-      data: response,
-    };
-  } catch (error: unknown) {
-    console.log("-->dashboardAction.getStudentEnrollmentReports.error");
-    const errResult = actionErrorHandler(error);
-    return errResult;
-  }
-}
-
-export async function academicDataFromManagementDashboard() {
-  try {
-    const session = await verifySession();
-    const token = session.accessToken;
-
-    const response = await axios.get(
-      `${process.env.DASHBOARD_WORKER_ENDPOINT}/api/dashboards/academic`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-
-    return {
-      code: "success",
-      error: null,
-      data: response.data,
-    };
-  } catch (error: unknown) {
-    console.log("-->academicDataFromManagementDashboard.error");
-    const errResult = actionErrorHandler(error);
-    return errResult;
-  }
-}
-
+// Teacher-data
 export async function teacherDataFromManagementDashboard() {
   try {
     const session = await verifySession();
@@ -142,6 +91,7 @@ export async function teacherDataFromManagementDashboard() {
   }
 }
 
+// Student-data
 export async function studentDataFromManagementDashboard() {
   try {
     const session = await verifySession();
@@ -167,6 +117,79 @@ export async function studentDataFromManagementDashboard() {
     const errResult = actionErrorHandler(error);
     return errResult;
   }
+}
+
+// Academic-data
+export async function academicDataFromManagementDashboard() {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.get(
+      `${process.env.DASHBOARD_WORKER_ENDPOINT}/api/dashboards/academic`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->academicDataFromManagementDashboard.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+//  Report
+export interface StudentQueryParam {
+    curriculum_code: string;
+    academic_year_code: string;
+}
+
+export async function getStudentEnrollmentReports(params: StudentQueryParam) {
+    const { curriculum_code, academic_year_code } = params;
+
+    console.log('--> Fetching PDF for:', curriculum_code, academic_year_code);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.DASHBOARD_WORKER_ENDPOINT}/api/reports/enrollments/students`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                  curriculum_code: curriculum_code,
+                  academic_year_code: academic_year_code,
+                },
+                responseType: 'arraybuffer',
+
+            }
+        );
+
+        const base64 = Buffer.from(response.data).toString('base64');
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+
+        };
+
+    } catch (error: unknown) {
+        console.error('--> getStudentEnrollmentReports.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
 }
 
 

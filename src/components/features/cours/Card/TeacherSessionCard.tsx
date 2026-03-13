@@ -19,6 +19,12 @@ const TeacherSessionCard = ({ session, refresh }: Myprops) => {
     const [isTerminatingSession, setIsTerminatingSession] = useState(false);
     const { UEPerCurriculumList } = useFactorizedProgramStore();
 
+    const durationInHours = useMemo(() => {
+        const hours = session.session_duration_minutes / 60;
+        // On arrondit à 1 décimale, ex: 120min -> 2h, 90min -> 1.5h
+        return parseFloat(hours.toFixed(1));
+    }, [session.session_duration_minutes]);
+
     const courseUnitName = useMemo(() => {
         const allUEs = Object.values(UEPerCurriculumList).flat();
         const foundUE = allUEs.find(ue => ue.course_unit_code === session.course_unit_code);
@@ -56,10 +62,10 @@ const TeacherSessionCard = ({ session, refresh }: Myprops) => {
 
                 <div className="flex items-center space-x-3 justify-between">
                     <div>
-                    <Badge className={getStatusColor(session.status_code)}>
-                        {session.status_code}
-                    </Badge>
-                    <div className="font-medium">{session.session_title}</div>
+                        <Badge className={getStatusColor(session.status_code)}>
+                            {session.status_code}
+                        </Badge>
+                        <div className="font-medium">{session.session_title}</div>
                     </div>
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
@@ -74,7 +80,7 @@ const TeacherSessionCard = ({ session, refresh }: Myprops) => {
                     </div>
                     <div className="flex items-center space-x-1">
                         <Clock className="h-4 w-4" />
-                        <span>Duration h</span>
+                        <span>Durée : {durationInHours}h</span>
                     </div>
                     <div className="flex items-center space-x-1">
                         <Users className="h-4 w-4" />

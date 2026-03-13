@@ -113,7 +113,8 @@ export default function StudentDetailPage() {
     const result = await handleFinalizeInscription(curriculumCode);
     if (result?.success) {
       setConfirmDialogOpen(false);
-
+      
+      await refreshData();
       // Trouver le nom du curriculum sélectionné
       const selectedProgram = factorizedPrograms.find(fp =>
         fp.curriculums.some(c => c.curriculum_code === curriculumCode)

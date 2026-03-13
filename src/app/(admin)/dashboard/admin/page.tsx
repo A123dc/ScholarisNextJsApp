@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client'
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { 
   FileDown,
@@ -17,17 +17,24 @@ import AcademicPlanning from './dashboard/AcademicPlanning';
 import { AtRiskStudent } from '@/types/dashboardType';
 import DirectorAuditDashboard from './dashboard/DirectorAuditDashboard';
 import FinancialAuditDashboard from './dashboard/FinancialAuditDashboard';
+import TeacherAuditDashboard from './dashboard/TeacherAuditDashboard';
+import StudentAuditDashboard from './dashboard/StudentAuditDashboard';
+import DialogExportStudentEnrollment from './dashboard/modal/DialogExportStudentEnrollment';
+import { useFactorizedProgramStore } from "@/store/programStore";
 
 const DashboardPerformance = () => {
-  
-  // Données mockées
-  const kpiData = {
-    tauxReussite: { value: 78.5, trend: 2.3, previous: 76.2 },
-    moyenneGenerale: { value: 12.8, distribution: [5, 12, 28, 35, 15, 5] },
-    tauxAbandon: { value: 8.2, seuil: 10, parNiveau: { L1: 12, L2: 7, L3: 5 } },
-    ueDifficulte: { count: 7 }
-  };
+  const [isEnrollmentModalOpen, setIsEnrollmentModalOpen] = useState(false);
+  const { factorizedPrograms } = useFactorizedProgramStore();
 
+  const curriculumOptions = useMemo(() => {
+    const allCurriculums = (factorizedPrograms || []).flatMap((fp) => fp.curriculums || []);
+    return allCurriculums.map((curr) => ({ 
+      value: curr.curriculum_code, 
+      label: curr.curriculum_name 
+    }));
+  }, [factorizedPrograms]);
+ 
+  // Données mockées
   const filiereData = [
     { name: 'Informatique', taux: 85, objectif: 80, etudiants: 156 },
     { name: 'Gestion', taux: 76, objectif: 80, etudiants: 203 },
@@ -37,11 +44,11 @@ const DashboardPerformance = () => {
   ];
 
   const topUEDifficiles = [
-    { rang: 1, code: 'MAT301', intitule: 'Mathématiques Financières', enseignant: 'Dr. Kamga', tauxEchec: 52, etudiants: 89 },
-    { rang: 2, code: 'INF402', intitule: 'Algorithmes Avancés', enseignant: 'Pr. Ngoua', tauxEchec: 48, etudiants: 67 },
-    { rang: 3, code: 'ECO201', intitule: 'Microéconomie', enseignant: 'Dr. Mbida', tauxEchec: 45, etudiants: 123 },
-    { rang: 4, code: 'FIN303', intitule: 'Finance d\'Entreprise', enseignant: 'Dr. Essomba', tauxEchec: 43, etudiants: 95 },
-    { rang: 5, code: 'STA205', intitule: 'Statistiques II', enseignant: 'Pr. Fotso', tauxEchec: 41, etudiants: 108 }
+    { rang: 1, code: 'UE_IDE_WORK_METHOD', intitule: 'Méthode de Travail', enseignant: 'Martin BADAWE', tauxEchec: 52, etudiants: 89 },
+    { rang: 2, code: 'UE_IDE_END_SYS_1', intitule: 'Systéme Endronicien', enseignant: 'Christophe Alain MANRE', tauxEchec: 48, etudiants: 67 },
+    { rang: 3, code: 'UE_IDE_NERVE_SYS_1', intitule: 'Systéme Nerveaux', enseignant: 'Angele Claire NGOUMOUE NZETCHE', tauxEchec: 45, etudiants: 123 },
+    { rang: 4, code: 'UE_IDE_URIN_SYS_1', intitule: 'Systéme Urinaire', enseignant: 'Josue TEKOURCHOK MINEO', tauxEchec: 43, etudiants: 95 },
+    { rang: 5, code: 'UE_IDE_DIGEST_SYS_1', intitule: 'Systéme Digestif', enseignant: 'Test Teacher', tauxEchec: 41, etudiants: 108 }
   ];
 
   const assiduiteParNiveau = [
@@ -53,15 +60,15 @@ const DashboardPerformance = () => {
   ];
 
   const enseignantsRetard = [
-    { nom: 'Dr. Atangana', ue: 'GES401', dateLimite: '15/11/2025', joursRetard: 10 },
-    { nom: 'Pr. Biya', ue: 'COM302', dateLimite: '18/11/2025', joursRetard: 7 },
-    { nom: 'Dr. Njoya', ue: 'MKT205', dateLimite: '20/11/2025', joursRetard: 5 }
+    { nom: 'Martin BADAWE', ue: 'UE_IDE_WORK_METHOD', dateLimite: '15/02/2026', joursRetard: 10 },
+    { nom: 'Christophe Alain MANRE', ue: 'UE_IDE_END_SYS_1', dateLimite: '18/02/2026', joursRetard: 7 },
+    { nom: 'Angele Claire NGOUMOUE NZETCHE', ue: 'UE_IDE_NERVE_SYS_1', dateLimite: '09/03/2026', joursRetard: 5 }
   ];
 
   const requetesEtudiantes = [
-    { id: 1, etudiant: 'Dupont Jean', type: 'Relevé de notes', date: '22/11/2025', heures: 72 },
-    { id: 2, etudiant: 'Martin Sophie', type: 'Attestation', date: '21/11/2025', heures: 96 },
-    { id: 3, etudiant: 'Kouam Paul', type: 'Transfert dossier', date: '20/11/2025', heures: 120 }
+    { id: 1, etudiant: 'MAXIM ABBA', type: 'Relevé de notes', date: '21/02/2026', heures: 72 },
+    { id: 2, etudiant: 'CHRISTINE AABOU', type: 'Attestation', date: '24/02/2026', heures: 96 },
+    { id: 3, etudiant: 'OUMAR MAHAMAT ABBAS', type: 'Transfert dossier', date: '02/03/2026', heures: 120 }
   ];
 
   const tachesPedagogiques = [
@@ -72,10 +79,10 @@ const DashboardPerformance = () => {
   ];
 
   const evenementsCalendrier = [
-    { date: '28/11', type: 'examen', titre: 'Examens finaux L1-L2' },
-    { date: '05/12', type: 'soutenance', titre: 'Soutenances M2' },
-    { date: '12/12', type: 'deliberation', titre: 'Conseil pédagogique' },
-    { date: '18/12', type: 'examen', titre: 'Rattrapages' }
+    { date: '28/11/2025', type: 'examen', titre: 'Examens finaux L1-L2' },
+    { date: '05/12/2025', type: 'soutenance', titre: 'Soutenances M2' },
+    { date: '12/02/2026', type: 'deliberation', titre: 'Conseil pédagogique' },
+    { date: '10/02/2026', type: 'examen', titre: 'Rattrapages' }
   ];
 
 
@@ -98,9 +105,14 @@ const evaluationsTotales = 212;
         description='Performance et Assiduité - Année 2024-2025'
       >
         <div className="flex items-center gap-2 md:gap-3 w-full sm:w-auto">
-          <Button variant="outline" className="gap-2 hover:bg-white" size="sm">
+         <Button 
+            variant="outline" 
+            className="gap-2 hover:bg-white" 
+            size="sm"
+            onClick={() => setIsEnrollmentModalOpen(true)}
+          >
             <FileDown className="h-4 w-4" />
-            <span className="hidden sm:inline">Rapport Performance</span>
+            <span className="hidden sm:inline">Rapport</span>
           </Button>
           <Button 
             className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all" 
@@ -122,6 +134,12 @@ const evaluationsTotales = 212;
 
         {/* Finanacial Global */}
         <FinancialAuditDashboard />
+
+        {/*  Teacher & Accademic Global */}
+        <TeacherAuditDashboard/>
+
+           {/*  Student Global */}
+        <StudentAuditDashboard/>
 
           {/* Section 2: Analyse par Filière */}
         <FiliereAnalysis data={filiereData}/>
@@ -153,6 +171,12 @@ const evaluationsTotales = 212;
           
 
       </div>
+
+     <DialogExportStudentEnrollment 
+        isOpen={isEnrollmentModalOpen}
+        onClose={() => setIsEnrollmentModalOpen(false)}
+        curriculumOptions={curriculumOptions}
+      />
     </>
   );
 };

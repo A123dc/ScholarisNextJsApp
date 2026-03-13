@@ -125,29 +125,65 @@ export interface FinancialAuditBody {
 }
 export type FinancialAuditResponse = ApiResponse<FinancialAuditBody>;
 
+//  Teacher-data
+export interface ITodoStats {
+  evaluations_to_grade: number;
+  unread_forum_messages: number;
+}
 
+export interface IEvaluationStats {
+  class_average: number | null;
+  min: number | null;
+  max: number | null;
+}
+//  Created this mysself sinc the array is empty
+export interface IDailySchedule {
+  id: string;
+  subject: string;
+  start_time: string;
+  end_time: string;
+  class_name: string;
+}
 
+export interface TeacherDashboardBody {
+  teacher_user_code: string;
+  teacher_name: string;
+  my_day: IDailySchedule[]; 
+  todo: ITodoStats;
+  last_evaluation_stats: IEvaluationStats;
+}
+export type TeacherDashboardResponse = ApiResponse<TeacherDashboardBody>;
 
+// Student-data
+export interface IStudentFinancial {
+  nextPaymentDue: string;
+  nextPaymentAmount: number;
+  totalBalance: number;
+}
+export interface IStudentAttendance {
+  totalAbsenceHours: number;
+  absencePercentage: number;
+}
+export interface IStudentDashboardBody {
+  student_user_code: string;
+  student_name: string;
+  financial: IStudentFinancial;
+  recentGrades: any[]; 
+  attendance: IStudentAttendance;
+  notifications: any[]; 
+}
+export type IStudentDashboardResponse = ApiResponse<IStudentDashboardBody>;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// academic-data
+export interface IAcademicPerformanceBody {
+  successRateByProgram: any[]; 
+  lowestPerformingCourses: any[]; 
+  absenteeismRate: number;
+  studentsExceedingAbsenceThreshold: number;
+  gradeCompletionRate: number;
+  pendentStudentRequests: number;
+}
+export type IAcademicPerformanceResponse = ApiResponse<IAcademicPerformanceBody>;
 
 
 
