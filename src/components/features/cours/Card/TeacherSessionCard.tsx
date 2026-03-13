@@ -55,12 +55,14 @@ const TeacherSessionCard = ({ session, refresh }: Myprops) => {
             <div className="flex-1">
 
                 <div className="flex items-center space-x-3 justify-between">
+                    <div>
                     <Badge className={getStatusColor(session.status_code)}>
                         {session.status_code}
                     </Badge>
                     <div className="font-medium">{session.session_title}</div>
+                    </div>
                 </div>
-                <div className="text-sm text-muted-foreground mt-1">
+                <div className="text-xs text-muted-foreground mt-1">
                     {courseUnitName} - FILIERE
                 </div>
                 <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-2">

@@ -273,3 +273,93 @@ export async function submitGrades (evaluation_code: string, submissions: ISubmi
     return errResult;
   }
 }
+
+
+//  REPORT 
+
+export interface ModuleResultsParam{
+    scheduleCode: string;
+    curriculumCode: string;
+    lang: string;
+}
+
+export async function getModuleResults(params: ModuleResultsParam) {
+    const { scheduleCode, curriculumCode, lang } = params;
+
+    console.log('--> Fetching PDF for:', scheduleCode, curriculumCode, lang);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.REPORT_WORKER_ENDPONT}/pdf/modules/results/${scheduleCode}/${curriculumCode}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                    lang: lang,
+                },
+                responseType: 'arraybuffer',
+
+            }
+        );
+        const base64 = Buffer.from(response.data).toString('base64');
+
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+        };
+
+    } catch (error: unknown) {
+        console.error('--> getModuleResults.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}
+
+
+export interface CoursUnitResultsParam{
+    scheduleCode: string;
+    curriculumCode: string;
+    lang: string;
+}
+
+export async function getCoursUnitResults(params: CoursUnitResultsParam) {
+    const { scheduleCode, curriculumCode, lang } = params;
+
+    console.log('--> Fetching PDF for:', scheduleCode, curriculumCode, lang);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.REPORT_WORKER_ENDPONT}/pdf/modules/course-units-results/${scheduleCode}/${curriculumCode}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                    lang: lang,
+                },
+                responseType: 'arraybuffer',
+
+            }
+        );
+        const base64 = Buffer.from(response.data).toString('base64');
+
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+        };
+
+    } catch (error: unknown) {
+        console.error('--> getCoursUnitResults.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}

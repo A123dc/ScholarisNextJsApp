@@ -29,6 +29,7 @@ import {
   Users,
   CheckCircle,
   XCircle,
+  Download,
 } from "lucide-react";
 import { getStatusColor, formatDateToText } from "@/lib/utils";
 import { getCurriculumDetail, getListAcademicYearsSchedulesForCurriculum, getSemesterForCurriculum } from "@/actions/programsAction";
@@ -46,8 +47,7 @@ import { IGetEnrolledStudent } from "@/types/userType";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { Avatar } from "@/components/custom-ui/Avatar";
 import { EnrolledStudentsPDF } from "@/components/pdf/Enrolledstudentspdf";
-
-
+import DialogExportByCurriculum from "@/components/features/financial/DialogExportByCurriculumViewerModal";
 import { Plus, MoreHorizontal, } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
@@ -155,6 +155,8 @@ export default function EnrollmentDetailPage() {
     const [isPublishFinalResultsDialogOpen, setIsPublishFinalResultsDialogOpen] = useState(false);
     const [isPublishingResults, setIsPublishingResults] = useState(false);
     const [finalVerdictsList, setFinalVerdictsList] = useState<Verdict[]>([]); 
+
+    const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
     // SEQUENTIAL EXAM HANDLER FUNCTION 
     const handlePrepareSequentialReport = async () => {
@@ -606,7 +608,6 @@ export default function EnrollmentDetailPage() {
     }
 
     const groupedSchedules = groupSchedulesByAcademicYear(academicYearsSchedulesForCurriculumList);
-
     return (
         <>
             <PageHeader
@@ -791,40 +792,20 @@ export default function EnrollmentDetailPage() {
                         )}
                     </ContentLayout>
 
-                    {/* Enrolled Students */}
+            
                     <ContentLayout
                         title="Étudiants inscrits"
                         description={`Liste des étudiants inscrits pour l'année académique ${selectedAcademicYear}`}
                         actions={
-                            enrolledStudents.length > 0 && (
-                                <PDFDownloadLink
-                                    document={
-                                        <EnrolledStudentsPDF
-                                            students={enrolledStudents}
-                                            curriculumName={curriculum?.curriculum_name || ''}
-                                            academicYear={selectedAcademicYear || ''}
-                                            institutionName="Ecole privée de formation des professionnels de la santé de meiganga"
-                                            ministryName="Ministère de la Santé Publique"
-                                            hymn="Le travail est la clé du succès"
-                                            // logoUrl="/path/to/institution-logo.png"
-                                            // ministryLogoUrl="/path/to/ministry-logo.png"
-                                        />
-                                    }
-                                    fileName={`Liste_Etudiants_${curriculum?.curriculum_code}_${selectedAcademicYear}.pdf`}
-                                >
-                                    {({ loading }) => (
                                         <Button
-                                            variant="info"
-                                            size="sm"
-                                            disabled={loading}
-                                            className="flex items-center gap-2"
-                                        >
-                                            <FileText className="h-4 w-4" />
-                                            {loading ? 'Génération...' : 'Exporter PDF'}
-                                        </Button>
-                                    )}
-                                </PDFDownloadLink>
-                            )
+              variant="outline"
+              className="w-full md:w-auto"
+               onClick={() => setIsExportModalOpen(true)}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Exporter
+            </Button>
+                            
                         }
                     >
                         <ResponsiveTable
@@ -917,6 +898,15 @@ export default function EnrollmentDetailPage() {
                 loading={isPublishingResults}
                 loadingText="Génération en cours..."
             />
+
+           {/* The Modal */}
+   <DialogExportByCurriculum
+  isOpen={isExportModalOpen}
+  onClose={() => setIsExportModalOpen(false)}
+  // Use the curriculum state you already defined at the top of the file
+  curriculumCode={curriculum.curriculum_code}
+  curriculumName={curriculum.curriculum_name}
+/>
         </>
     );
 }

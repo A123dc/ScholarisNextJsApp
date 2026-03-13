@@ -273,3 +273,57 @@ export async function createValidationRule(payload: ICreateValidationRule) {
     return actionErrorHandler(error);
   }
 }
+
+
+// TIMESHEET REPORT.
+
+export interface WeeklyTimetableQueryParam {
+    academic_year_code: string;
+    curriculum_code: string;
+    end_date: string;
+    lang: string;
+    start_date: string;
+}
+
+export async function getWeeklyTimetable(params: WeeklyTimetableQueryParam) {
+    const { curriculum_code, academic_year_code, end_date, start_date, lang } = params;
+
+    console.log('--> Fetching PDF for:', curriculum_code, academic_year_code, start_date, end_date, lang);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.REPORT_WORKER_ENDPONT}/pdf/timetable/weekly`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                  curriculum_code: curriculum_code,
+                    lang: lang,
+                    academic_year_code: academic_year_code,
+                    start_date: start_date,
+                    end_date: end_date,
+                },
+                responseType: 'arraybuffer',
+
+            }
+        );
+
+        const base64 = Buffer.from(response.data).toString('base64');
+
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+
+        };
+
+    } catch (error: unknown) {
+        console.error('--> getWeeklyTimetable.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}

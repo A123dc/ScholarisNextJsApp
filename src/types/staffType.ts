@@ -3,6 +3,12 @@ export interface ILoginForm {
   username: string,
   password: string,
 }
+export interface IUpdateEnrollment {
+    status_code: string;
+    curriculum_code: string;
+    note: string;
+    [property: string]: any;
+}
 
 export interface IEnrollmentRequest {
   id: string;

@@ -7,7 +7,7 @@ import { actionErrorHandler } from "./errorManagement";
 
 
 
-
+// Director-data
 export async function directorDataFromManagementDashboard() {
   try {
     const session = await verifySession();
@@ -35,6 +35,7 @@ export async function directorDataFromManagementDashboard() {
   }
 }
 
+// Financial-data
 export async function financialDataFromManagementDashboard() {
   try {
     const session = await verifySession();
@@ -167,3 +168,175 @@ export async function studentDataFromManagementDashboard() {
     return errResult;
   }
 }
+
+
+//  StatCards
+
+// Success-rate
+export async function getSuccessRate() {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.get(
+      `${process.env.DASHBOARD_WORKER_ENDPOINT}/api/dashboards/academic/cards/success-rate`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->getSuccessRate.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+// Average-rate
+export async function getAverageGrade() {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.get(
+      `${process.env.DASHBOARD_WORKER_ENDPOINT}/api/dashboards/academic/cards/average-grade`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->getAverageGrade.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+// Dropout-rate
+export async function getDropoutGrade() {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.get(
+      `${process.env.DASHBOARD_WORKER_ENDPOINT}/api/dashboards/academic/cards/dropout-rate`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->getDropoutGrade.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+// Difficult-courses
+export async function getDifficultCourses() {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.get(
+      `${process.env.DASHBOARD_WORKER_ENDPOINT}/api/dashboards/academic/cards/difficult-courses`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->getDifficultCourses.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+// Absence-rate
+export async function getAbsenceRate() {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.get(
+      `${process.env.DASHBOARD_WORKER_ENDPOINT}/api/dashboards/academic/cards/absence-rate`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->getAbsenceRate.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+// Student-at-risk
+export async function getAtRiskStudent() {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.get(
+      `${process.env.DASHBOARD_WORKER_ENDPOINT}/api/dashboards/academic/cards/students-at-risk`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->getAtRiskStudent.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
