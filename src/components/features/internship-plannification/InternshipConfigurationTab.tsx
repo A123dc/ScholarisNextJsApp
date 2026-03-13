@@ -10,7 +10,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Edit, Eye, MapPin, Trash2 } from "lucide-react";
+import { MoreHorizontal, Edit, Eye, MapPin, Trash2, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
@@ -52,6 +52,17 @@ export default function InternshipConfigurationTab({
   // Feedback Generation States
   const [isFeedbackLoading, setIsFeedbackLoading] = useState(false);
   const [feedbackModal, setFeedbackModal] = useState({ open: false, code: "", title: "" });
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      await Promise.resolve(refresh());
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
   const handleGenerateFeedback = async (formCode: string) => {
     setIsFeedbackLoading(true);
     const result = await generateInternshipFeedback({
@@ -191,14 +202,6 @@ export default function InternshipConfigurationTab({
     return false;
   };
 
-  // const handleVerifiedSuccess = (locationCode: string) => {
-  //   setVerifiedLocationCode(locationCode);
-  //   showToast({
-  //     variant: "success-solid",
-  //     message: "Validation terminée",
-  //     description: `Le terrain ${locationCode} est maintenant prêt pour l'assignation.`,
-  //   });
-  // };
   const columns: TableColumn<PlannificationItem>[] = [
     {
       key: "internship.title",
@@ -206,11 +209,11 @@ export default function InternshipConfigurationTab({
       priority: 'medium',
       render: (_, row) => (
         <div className="flex flex-col">
-          <span className="leading-relaxed font-medium mb-1">
+          <span className="leading-relaxed font-medium mb-1 text-sm">
             {row.internship.title}
           </span>
 
-          <span className="truncate text-sm">
+          <span className="truncate text-xs">
             {row.ue?.course_unit_name || "UE non définie"}
           </span>
         </div>
@@ -222,12 +225,12 @@ export default function InternshipConfigurationTab({
       priority: 'medium',
       render: (_, row) => (
         <div className="flex flex-col gap-1">
-          <div className="leading-tight max-w-[150px]">
+          <div className="leading-tight text-sm">
             {row.curriculum?.curriculum_name || "N/A"}
           </div>
           <div className="flex items-center gap-1.5">
             {/* <Badge size="sm" variant="info" label={row.curriculum?.study_level || "N/A"}/> */}
-            <Badge size="sm" variant="purple" label={InternshipTypeOptions.find(opt => opt.value === row.internship.internship_type_code)?.label || row.internship.internship_type_code} />
+            <Badge size="xs" variant="purple" label={InternshipTypeOptions.find(opt => opt.value === row.internship.internship_type_code)?.label || row.internship.internship_type_code} />
           </div>
         </div>
       )
@@ -311,6 +314,15 @@ export default function InternshipConfigurationTab({
       <ContentLayout
         title="Planification des Stages"
         description="Gérez les modèles et les périodes de stages académiques"
+        actions={(
+          <Button
+            variant="outline"
+            onClick={handleRefresh}
+            disabled={loading || isRefreshing}
+          >
+            <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`} /> Rafraîchir
+          </Button>
+        )}
       >
         <ResponsiveTable<PlannificationItem>
           columns={columns}
@@ -326,10 +338,12 @@ export default function InternshipConfigurationTab({
           filters={[
             {
               key: 'curriculum.curriculum_code',
+              label: "Curriculum",
               values: curriculumFilters,
             },
             {
               key: 'curriculum.study_level',
+              label: "Niveau d'études",
               values: studyLevelFilters,
             }
           ]}

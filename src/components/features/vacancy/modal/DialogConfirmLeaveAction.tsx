@@ -84,7 +84,7 @@ export function DialogConfirmLeaveAction({
         onPointerDownOutside={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
       >
-        <DialogHeader className="p-6 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
           <DialogTitle className="text-2xl font-bold text-slate-900 flex items-center gap-2">
             <Icon className={`w-6 h-6 ${config.iconColor}`} />
             {config.title}
@@ -132,7 +132,7 @@ export function DialogConfirmLeaveAction({
             </div>
           </div>
 
-          <DialogFooter className="p-6 border-t bg-slate-50 gap-3">
+          <DialogFooter className="p-4 border-t bg-slate-50 gap-3">
             <Button
               type="button"
               variant="outline"

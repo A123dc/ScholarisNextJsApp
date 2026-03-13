@@ -60,7 +60,6 @@ export function DialogCreateInternshipModal({
       academic_year_code: "",
       curriculum_code: "",
       course_unit_code: null,
-      // internship_type_code: "ACADEMIQUE" as any,
       internship_type_code: "ACADEMIQUE" as ICreateInternship["internship_type_code"],
       evaluator_code: "",
       start_date: "",
@@ -181,10 +180,10 @@ export function DialogCreateInternshipModal({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 overflow-hidden flex flex-col">
-        <DialogHeader className="p-6 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
           <DialogTitle className="text-2xl font-bold text-slate-900 flex items-center gap-2">
             <Briefcase className="w-6 h-6 text-indigo-600" />
-            Nouvelle Planification de Stage
+            Planifier un stage
           </DialogTitle>
         </DialogHeader>
 
@@ -459,7 +458,7 @@ export function DialogCreateInternshipModal({
           </form>
         </div>
 
-        <DialogFooter className="p-6 border-t bg-slate-50 gap-3">
+        <DialogFooter className="p-4 border-t bg-slate-50 gap-3">
           <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Annuler</Button>
           <Button type="submit" form="internship-form" disabled={isSubmitting} className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30">
             {isSubmitting ? "Création..." : "Créer le stage"}

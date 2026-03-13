@@ -47,7 +47,7 @@ export function DialogGenerateFeedbackModal({
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 overflow-hidden flex flex-col">
-                <DialogHeader className="p-6 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+                <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
                     <DialogTitle className="text-2xl font-bold text-slate-900 flex items-center gap-2">Générer les Feedbacks</DialogTitle>
                     <DialogDescription>
                         Choisissez le modèle de formulaire à envoyer aux participants pour le stage : <br />
@@ -78,7 +78,7 @@ export function DialogGenerateFeedbackModal({
                     )}
                 </div>
 
-                <DialogFooter className="p-6 border-t bg-slate-50 gap-3">
+                <DialogFooter className="p-4 border-t bg-slate-50 gap-3">
                     <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
                         Annuler
                     </Button>

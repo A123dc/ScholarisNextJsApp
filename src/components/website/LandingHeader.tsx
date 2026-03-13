@@ -92,7 +92,7 @@ const LandingHeader = () => {
             href="/signin"
             className="bg-[#ff9900] hover:bg-[#e68a00] text-white font-bold py-2 px-4 rounded-full transition-all duration-300 text-sm"
           >
-            Espace Clients
+            Espace Utilisateur
           </Link>
           {/* <LanguageSwitcher /> */}
         </div>

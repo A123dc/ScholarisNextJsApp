@@ -19,6 +19,7 @@ import { useInternships, useVerifyPartnerLocation } from "@/hooks/feature/planni
 export default function InternshipPlanningManagement() {
   // NEW CREATE INTERNSHIP STATE
   const { data, loading, refresh } = useInternships();
+  console.log("DATA:", data);
   const { verify} = useVerifyPartnerLocation();
   const [createDialog, setCreateDialog] = useState(false);
   const [activeInternshipCode, setActiveInternshipCode] = useState<string>("");
@@ -65,6 +66,7 @@ export default function InternshipPlanningManagement() {
 
   const handleSave = async (data: ICreateInternship) => {
     const result = await createInternship(data);
+    console.log("RESULT:", result);
     if (result.code === "success") {
       showToast({ variant: "success-solid", message: 'Succès', description: 'Stage créé.', position: 'top-center' });
       refresh();

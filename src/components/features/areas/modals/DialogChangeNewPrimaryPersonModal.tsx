@@ -73,7 +73,7 @@ export function DialogChangeNewPrimaryPersonModal({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 overflow-hidden flex flex-col">
-       <DialogHeader className="p-6 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+       <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
           <DialogTitle className="text-2xl font-bold text-slate-900">
             Changer le Contact Principal (Superviseur)
           </DialogTitle>
@@ -196,7 +196,7 @@ export function DialogChangeNewPrimaryPersonModal({
           </form>
         </div>
 
-       <DialogFooter className="p-6 border-t bg-slate-50 gap-3">
+       <DialogFooter className="p-4 border-t bg-slate-50 gap-3">
           <Button 
             variant="ghost" 
             onClick={onClose} 
