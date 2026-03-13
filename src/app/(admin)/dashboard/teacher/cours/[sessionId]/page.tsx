@@ -152,7 +152,7 @@ const courseUnitTitle = useMemo(() => {
       if (result.code == "success")
         setStudentList(result.data.body.attendees
           || []);
-      console.log('-->result', result);
+      ;
     } catch (error) {
       console.error("Failed to fetch session attendees:", error);
     } finally {
@@ -191,7 +191,7 @@ const courseUnitTitle = useMemo(() => {
     setIsSaving(true);
     try {
       const result = await recordAbsences(sessionId, studentList.filter(item => item.is_present == false).map(item => item.enrollment_code));
-      console.log('-->result', result)
+      
       if (result.code == "success") {
         showToast({
           variant: "success-solid",
@@ -698,7 +698,7 @@ const courseUnitTitle = useMemo(() => {
 //       if(result.code == "success") 
 //       setStudentList(result.data.body.attendees
 //  || []);
-//       console.log('-->result', result);
+//       ;
 //     } catch (error) {
 //       console.error("Failed to fetch session attendees:", error);
 //     } finally {
@@ -737,7 +737,7 @@ const courseUnitTitle = useMemo(() => {
 //     setIsSaving(true);
 //     try {
 //       const result = await recordAbsences(sessionId, studentList.filter(item => item.is_present == false).map(item => item.enrollment_code));
-//       console.log('-->result', result)
+//       
 //       if(result.code == "success") {
 //         showToast({
 //           variant: "success-solid",

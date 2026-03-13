@@ -11,7 +11,7 @@ import RoleAndPermission from "@/components/features/users/RoleAndPermission";
 import { useRoleData } from "@/hooks/feature/users/usePermissionData";
 import { useUserData } from "@/hooks/feature/users/useUserData";
 import PageHeader from "@/layout/PageHeader";
-import { DialogCreateUser } from "@/components/features/users/Modal/DialogCreateUser";
+import { DialogCreateMinimalistUser } from "@/components/features/users/Modal/DialogCreateMinimalistUser";
 import { showToast } from "@/components/ui/showToast";
 import { IHireExistingStaff } from "@/types/userType";
 
@@ -27,6 +27,7 @@ export default function UsersPage() {
   const handleSaveUser = async (userData: IHireExistingStaff): Promise<boolean> => {
     console.log('Saving user data:', userData);
     const result = await handleCreateUser(userData);
+    console.log('Result:', result);
 
     if (result.success) {
       showToast({
@@ -96,7 +97,7 @@ export default function UsersPage() {
       </Tabs>
 
       {/* Create User Dialog */}
-      <DialogCreateUser
+      <DialogCreateMinimalistUser
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
         onSave={handleSaveUser}

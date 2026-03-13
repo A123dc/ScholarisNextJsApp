@@ -23,7 +23,6 @@ import {
   Inbox,
   UserPlus,
   Clock,
-  FileText,
   Briefcase,
 } from 'lucide-react';
 import { useMemo } from "react";
@@ -49,27 +48,19 @@ const navItems: NavItem[] = [
     ],
   },
   {
-    icon: <FileText className="w-5 h-5" />,
-    name: "Requêtes",
+    icon: <Briefcase className="w-5 h-5" />,
+    name: "Vacances",
+    path: "/dashboard/admin/vacancy",
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+  },
+  {
+    icon: <Inbox className="w-5 h-5" />,
+    name: "Requêtes (AGENT ADMINISTRATIF)",
+    path: "/dashboard/admin/requests",
     authorizedRoles: [
       "ADMIN_SUPER",
       "ADMIN_ACADEMIC",
       "ADMIN_HR",
-    ],
-    subItems: [
-      {
-        name: "Vacances (RH)",
-        path: "/dashboard/admin/vacancy",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
-      },
-      {
-        name: "Requêtes (AGENT ADMINISTRATIF)",
-        path: "/dashboard/admin/requests",
-        authorizedRoles: [
-          "ADMIN_SUPER",
-          "ADMIN_ACADEMIC",
-        ],
-      },
     ],
   },
   {
@@ -148,7 +139,7 @@ const navItems: NavItem[] = [
   },
   {
     icon: <UserPlus className="w-5 h-5" />,
-    name: "Recrutement (RH)",
+    name: "Recrutement",
     path: "/dashboard/admin/recrutement",
     authorizedRoles: ["ADMIN_HR"],
   },

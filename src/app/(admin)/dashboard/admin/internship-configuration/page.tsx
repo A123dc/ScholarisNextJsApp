@@ -163,7 +163,6 @@ export default function InternshipConfiguration() {
         target_level_codes: "INTERNSHIPS",
         include_total: true,
       });
-      console.log("-->result", result)
 
       if (result.code === "success" && result.data) {
         // Map API response to EvaluationForm format

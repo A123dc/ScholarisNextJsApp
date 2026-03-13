@@ -32,7 +32,7 @@ export default function SignInForm() {
   const handleLogin = async (data: ILoginForm) => {
     setLoginError(null);
     const result = await login(data);
-    console.log('-->result', result)
+    
     if(result.code === 'success') {
       const meResult = await getMyProfile();
       console.log('-->meResult', meResult);

@@ -24,6 +24,7 @@ export const RecruitmentTabs: React.FC<RecruitmentTabsProps> = ({
     loading: jobsLoading,
     error: jobsError,
     refresh: refreshJobs,
+    refreshSilent: refreshJobsSilent,
   } = useJobOffersList();
 
   const {
@@ -73,6 +74,7 @@ export const RecruitmentTabs: React.FC<RecruitmentTabsProps> = ({
             loading={jobsLoading}
             error={jobsError}
             refresh={refreshJobs}
+            refreshSilent={refreshJobsSilent}
           />
         </TabsContent>
 

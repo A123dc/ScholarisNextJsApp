@@ -94,7 +94,7 @@ export function DialogTeacherPlacementEvaluation({
             console.log('-->apiAnswers', apiAnswers);
             console.log('-->placement.response_code', placement.response_code);
             const result = await SubmitResponseForEvaluation(placement.response_code, apiAnswers);
-            console.log('-->result', result);
+            ;
 
             if (result.code === "success") {
                 showToast({

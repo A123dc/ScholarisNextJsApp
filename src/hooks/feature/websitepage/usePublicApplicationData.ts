@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { getPublicListJobOffers, getPublicGetJobOfferDetails, CreateJobApplication } from '@/actions/publicApplicationAction';
 import { IGetJobOfferFilters, IApplicationFormDetail } from '@/types/publicApplicationType';
 import { showToast } from '@/components/ui/showToast';
@@ -153,6 +153,8 @@ export const usePublicJobOffers = (initialParams?: IGetJobOfferFilters) => {
     const [data, setData] = useState<any | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+    const initialParamsRef = useRef(initialParams);
+    initialParamsRef.current = initialParams;
 
     const fetchOffers = useCallback(async (params?: IGetJobOfferFilters) => {
         setIsLoading(true);
@@ -174,8 +176,8 @@ export const usePublicJobOffers = (initialParams?: IGetJobOfferFilters) => {
     }, []);
 
     useEffect(() => {
-        fetchOffers(initialParams);
-    }, [fetchOffers, initialParams]);
+        fetchOffers(initialParamsRef.current);
+    }, [fetchOffers]);
 
     return { 
         offers: data, 

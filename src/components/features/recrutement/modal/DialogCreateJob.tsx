@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { DatePicker } from '@/components/DatePicker';
 
-import { Loader2 } from 'lucide-react';
+import { Loader2, Save } from 'lucide-react';
 import { IJobOfferCreate } from '@/types/recrutementTypes';
 import { CONTRACT_OPTIONS, STATUS_OPTIONS, RequiredDocumentCode } from '@/constant';
 
@@ -24,7 +24,7 @@ interface DialogCreateJobProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     job: IJobOfferCreate | null;
-    onSave: (data: IJobOfferCreate) => void;
+    onSave: (data: IJobOfferCreate) => void | Promise<boolean | void>;
 }
 
 type RequiredFields = 'job_title' | 'contract_type_code' | 'deadline' | 'job_description';
@@ -159,12 +159,8 @@ const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, j
                 finalPayload = basePayload as IJobOfferCreate;
             }
 
-            await new Promise(resolve => setTimeout(resolve, 1500));
-
-            onSave(finalPayload);
-
-            onOpenChange(false);
-
+            await onSave(finalPayload);
+            // La modale est fermée par le parent en cas de succès (setIsFormOpen(false))
         } catch (error) {
             console.error("Erreur lors de la soumission:", error);
         } finally {
@@ -178,8 +174,13 @@ const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, j
 
     const currentRequiredCodes = formData.required_document_codes as string[];
 
+    const handleOpenChange = useCallback((nextOpen: boolean) => {
+        if (isSubmitting && !nextOpen) return;
+        onOpenChange(nextOpen);
+    }, [isSubmitting, onOpenChange]);
+
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
 
                 <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
@@ -403,7 +404,10 @@ const DialogCreateJob: React.FC<DialogCreateJobProps> = ({ open, onOpenChange, j
                                     {isEditing ? 'Sauvegarde...' : 'Création...'}
                                 </span>
                             ) : (
-                                isEditing ? 'Sauvegarder les modifications' : 'Créer et publier'
+                                <span className="flex items-center">
+                                    <Save className="mr-2 h-4 w-4" />
+                                    {isEditing ? 'Sauvegarder les modifications' : 'Créer et publier'}
+                                </span>
                             )}
                         </Button>
                     </div>

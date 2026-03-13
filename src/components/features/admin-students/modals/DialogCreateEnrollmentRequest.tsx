@@ -68,7 +68,7 @@ const CreateEnrollmentDialog: React.FC<CreateEnrollmentDialogProps> = ({
     setIsLoading(true);
     try {
       const result = await initiateStudentApplication(data);
-
+      console.log('-->onSubmit.result', result)
       if (result.code === 'success') {
         showToast({
           variant: 'success-solid',
@@ -79,14 +79,22 @@ const CreateEnrollmentDialog: React.FC<CreateEnrollmentDialogProps> = ({
         reset();
         onSuccess?.();
       } else {
-        showToast({
-          variant: 'error-solid',
-          message: 'error',
-          description: "Erreur lors de la création de la demande"
-          // description: result.error
-        });
+        if(result?.code == 'application_code_409') {
+          showToast({
+            variant: 'error-solid',
+            message: 'Erreur',
+            description: "Une demande d'inscription avec ce matricule existe déjà"
+          });
+        } else {
+          showToast({
+            variant: 'error-solid',
+            message: 'Erreur',
+            description: result.error || "Une erreur inattendue s'est produite"
+          });
+        }
       }
-    } catch (error) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
       showToast({
         variant: 'error-solid',
         message: 'error',

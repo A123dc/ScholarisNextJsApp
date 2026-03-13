@@ -12,10 +12,6 @@ import {
   MoreHorizontal,
   CheckCircle as CheckCircleIcon,
   XCircle,
-  Mail,
-  Phone,
-  Clock,
-  FileText,
 } from "lucide-react";
 import { useLeaveDetails } from "@/hooks/feature/requests/useLeaveDetails";
 import { format } from "date-fns";
@@ -34,8 +30,6 @@ import GenericModal from "@/components/modal/GenericModal";
 import { showToast } from "@/components/ui/showToast";
 import { useHRApproveLeaveRequestMutation, useRejectLeaveRequestMutation } from "@/hooks/feature/requests/useLeaveRequestDataQuery";
 import { differenceInDays } from "date-fns";
-import { Avatar } from "@/components/custom-ui/Avatar";
-import StatCard from "@/components/cards/StatCard";
 import { Loader2 } from "lucide-react";
 
 const formatDate = (dateString: string) => {
@@ -54,6 +48,16 @@ const typeConfig = {
   'SICK': { label: 'Congé maladie', color: '#ef4444', bgClass: 'bg-red-50', textClass: 'text-red-700', borderClass: 'border-red-200' },
   'UNPAID': { label: 'Congé sans solde', color: '#8b5cf6', bgClass: 'bg-purple-50', textClass: 'text-purple-700', borderClass: 'border-purple-200' },
 };
+
+function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-sm">
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <span className="shrink-0">:</span>
+      <span className="min-w-0 font-medium text-foreground">{value}</span>
+    </div>
+  );
+}
 
 export default function LeaveDetailPage() {
   const params = useParams();
@@ -214,158 +218,41 @@ export default function LeaveDetailPage() {
 
       <div className="p-6">
         <div className="space-y-6">
-          {/* Informations du demandeur */}
           <ContentLayout
-            title="Demandeur"
-            description="Informations sur la personne qui a fait la demande"
+            title="Détails de la demande"
+            description="Demandeur et informations du congé"
           >
-            <div className="flex items-start gap-4 p-4 bg-gradient-to-br from-slate-50 to-blue-50 border border-blue-200 rounded-xl">
-              <Avatar 
-                fallback={fullName} 
-                size="lg" 
-                variant="info"
-              />
-              <div className="flex-1">
-                <h3 className="font-bold text-lg">{fullName}</h3>
-                <p className="text-sm text-muted-foreground mb-3">{submiter?.user_name || ''}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {submiter?.email && (
-                    <div className="flex items-center gap-2 text-sm">
-                      <Mail className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">{submiter.email}</span>
-                    </div>
-                  )}
-                  {submiter?.phone_number && (
-                    <div className="flex items-center gap-2 text-sm">
-                      <Phone className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">{submiter.phone_number}</span>
-                    </div>
-                  )}
-                </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+              <div className="space-y-3">
+                <InfoRow label="Demandeur" value={fullName} />
+                <InfoRow label="Identifiant" value={submiter?.user_name ?? "—"} />
+                <InfoRow label="Email" value={submiter?.email ?? "—"} />
+                <InfoRow label="Téléphone" value={submiter?.phone_number ?? "—"} />
+                <InfoRow label="Type de congé" value={typeStyle.label} />
+                <InfoRow label="Durée" value={`${days} jours`} />
+                <InfoRow
+                  label="Date de début"
+                  value={format(new Date(leave.start_date), "dd MMM yyyy", { locale: fr })}
+                />
+                <InfoRow
+                  label="Date de fin"
+                  value={format(new Date(leave.end_date), "dd MMM yyyy", { locale: fr })}
+                />
+              </div>
+              <div className="space-y-3">
+                <InfoRow label="Créée le" value={formatDate(leave.created_at)} />
+                {leave.updated_at !== leave.created_at && (
+                  <InfoRow label="Modifiée le" value={formatDate(leave.updated_at)} />
+                )}
+                <InfoRow label="Motif" value={leave.reason} />
+                {leave.hr_comment && (
+                  <InfoRow label="Commentaire HR" value={leave.hr_comment} />
+                )}
+                {leave.dept_comment && (
+                  <InfoRow label="Commentaire Département" value={leave.dept_comment} />
+                )}
               </div>
             </div>
-          </ContentLayout>
-
-          {/* Informations de la demande */}
-          <ContentLayout
-            title="Informations de la demande"
-            description="Détails sur la demande de congé"
-          >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <StatCard
-                title="Type de congé"
-                value={typeStyle.label}
-                variant={
-                  leave.type_code === "SICK" ? "danger" :
-                  leave.type_code === "ANNUAL" ? "info" :
-                  "neutral"
-                }
-                compact
-              />
-
-              <StatCard
-                title="Durée"
-                value={`${days} jours`}
-                variant="info"
-                compact
-              />
-
-              <StatCard
-                title="Date de début"
-                value=""
-                variant="neutral"
-                compact
-              >
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-muted-foreground" />
-                  <p className="font-semibold">
-                    {format(new Date(leave.start_date), "EEEE dd MMMM yyyy", { locale: fr })}
-                  </p>
-                </div>
-              </StatCard>
-
-              <StatCard
-                title="Date de fin"
-                value=""
-                variant="neutral"
-                compact
-              >
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-muted-foreground" />
-                  <p className="font-semibold">
-                    {format(new Date(leave.end_date), "EEEE dd MMMM yyyy", { locale: fr })}
-                  </p>
-                </div>
-              </StatCard>
-
-              <StatCard
-                title="Créée le"
-                value=""
-                variant="neutral"
-                compact
-              >
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-muted-foreground" />
-                  <p className="font-semibold">{formatDate(leave.created_at)}</p>
-                </div>
-              </StatCard>
-
-              {leave.updated_at !== leave.created_at && (
-                <StatCard
-                  title="Modifiée le"
-                  value=""
-                  variant="neutral"
-                  compact
-                >
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-muted-foreground" />
-                    <p className="font-semibold">{formatDate(leave.updated_at)}</p>
-                  </div>
-                </StatCard>
-              )}
-            </div>
-
-            {/* Motif */}
-            <div className="mt-4">
-              <StatCard
-                title="Motif de la demande"
-                value=""
-                variant="neutral"
-                compact
-              >
-                <div className="flex items-start gap-2">
-                  <FileText className="w-4 h-4 text-muted-foreground mt-0.5" />
-                  <p className="text-sm leading-relaxed text-slate-700">{leave.reason}</p>
-                </div>
-              </StatCard>
-            </div>
-
-            {/* Commentaires */}
-            {leave.hr_comment && (
-              <div className="mt-4">
-                <StatCard
-                  title="Commentaire HR"
-                  value=""
-                  variant="info"
-                  compact
-                >
-                  <p className="text-sm leading-relaxed">{leave.hr_comment}</p>
-                </StatCard>
-              </div>
-            )}
-
-            {leave.dept_comment && (
-              <div className="mt-4">
-                <StatCard
-                  title="Commentaire Département"
-                  value=""
-                  variant="info"
-                  compact
-                >
-                  <p className="text-sm leading-relaxed">{leave.dept_comment}</p>
-                </StatCard>
-              </div>
-            )}
           </ContentLayout>
 
           {/* Conversation */}

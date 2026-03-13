@@ -296,6 +296,7 @@ export async function uploadApplicationDocuments(params: UploadDocumentsParams) 
 }
 
 export async function submitAdmissionRequest(formData: CreateApplicantRequest, applicationCode: string) {
+  console.log('@@@-->submitAdmissionRequest.formData', formData);
     try {
         const response = await axios.put(
             `${process.env.APPLICATION_WORKER_ENDPOINT}/api/public/student-applications/${applicationCode}/complete`,
@@ -307,17 +308,18 @@ export async function submitAdmissionRequest(formData: CreateApplicantRequest, a
             }
         );
 
-        // console.log('-->submitAdmissionRequest result', response);
 
         return {
             code: "success",
             error: null,
             data: response.data,
         };
-    } catch (error: unknown) {
-        console.log("-->requestSubmissionActions.submitAdmissionRequest.error");
-        const errResult = actionErrorHandler(error);
-        return errResult;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      console.log('@@@-->submitAdmissionRequest.error', error.response?.data?.body?.fieldErrors);
+      console.log("-->requestSubmissionActions.submitAdmissionRequest.error");
+      const errResult = actionErrorHandler(error);
+      return errResult;
     }
 }
 

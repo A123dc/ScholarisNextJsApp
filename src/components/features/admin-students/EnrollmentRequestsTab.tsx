@@ -57,7 +57,6 @@ const EnrollmentRequests = ({
   const { factorizedPrograms } = useFactorizedProgramStore();
   const curriculumList = factorizedPrograms.flatMap((fp) => fp.curriculums);
 
-  // Créer les options de filtre pour les curriculums
   const curriculumFilterOptions = useMemo(() =>
     curriculumList.map(curriculum => ({
       value: curriculum.curriculum_code,
@@ -166,29 +165,6 @@ const EnrollmentRequests = ({
             <DropdownMenuItem>
               <FileText className="mr-2 h-4 w-4" /> Documents
             </DropdownMenuItem>
-
-            {/* {row.application_status_code === "en_attente" && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="text-green-600"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleApproveRequest(row.application_code);
-                  }}
-                >
-                  <CheckCircle className="mr-2 h-4 w-4" /> Approuver
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="text-red-600"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                  }}
-                >
-                  <AlertTriangle className="mr-2 h-4 w-4" /> Rejeter
-                </DropdownMenuItem>
-              </>
-            )} */}
           </DropdownMenuContent>
         </DropdownMenu>
       ),
