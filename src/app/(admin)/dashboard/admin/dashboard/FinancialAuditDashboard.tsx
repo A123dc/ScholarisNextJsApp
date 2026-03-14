@@ -1,16 +1,14 @@
 "use client";
 
 import React from "react";
-import { 
-  Wallet, 
+import {  
   TrendingUp, 
   Users, 
   AlertCircle, 
   Banknote, 
   Calendar,
   ArrowUpRight,
-  RefreshCw,
-  Coins
+  RefreshCw
 } from "lucide-react";
 import { useFinancialGlobalData } from "@/hooks/feature/dashboard/useDashboardData";
 import { Button } from "@/components/ui/button";
@@ -31,6 +29,7 @@ const FinancialAuditDashboard = () => {
     );
   }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const FinancialRow = ({ icon, label, value, loading }: any) => (
   <div className="flex items-center justify-between border-b border-dashed border-slate-200 pb-3 last:border-0 last:pb-0">
     <div className="flex items-center gap-3">

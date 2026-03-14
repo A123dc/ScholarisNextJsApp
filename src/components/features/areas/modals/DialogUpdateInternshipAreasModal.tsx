@@ -305,7 +305,7 @@ function Step1Content({ control, errors, disabled }: StepContentProps) {
             control={control}
             rules={{ required: "Requis" }}
             render={({ field }) => (
-              <Input {...field} placeholder="Ex: S1 2026, ou Septembre à Décembre" className="bg-white" disabled={disabled} />
+              <Input {...field} value={field.value ?? ""} placeholder="Ex: S1 2026, ou Septembre à Décembre" className="bg-white" disabled={disabled} />
             )}
           />
         </FormField>

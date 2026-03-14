@@ -55,6 +55,7 @@ const AcademicPlanning = ({ events }: AcademicPlanningProps) => {
                 title={evt.titre}
                 value={evt.date}
                 compact
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 variant={config.variant as any}
                 className="transition-all hover:shadow-md hover:translate-y-[-2px]"
               >
