@@ -39,24 +39,9 @@ export default function InternshipPlanningManagement() {
     };
   }, [data]);
 
-  // Note: For "Total Students" and "Affectés", these usually depend on a SPECIFIC internship.
-  // If you want GLOBAL stats, you would need a custom hook or sum up the candidates from all sessions.
-  // For now, let's display the Configuration Stats:
-
-  // EFFECT A: Trigger the call on mount for debugging
   useEffect(() => {
-    // Replace "SOME_EXISTING_CODE" with a real code from your database
     verify("LOC_PARTNER_001");
   }, [verify]);
-  // EFFECT B: Log the result when it arrives
-  // useEffect(() => {
-  //   if (datav) {
-  //     console.log(" FRONTEND SITES DATA:", datav);
-  //   }
-  //   if (errorv) {
-  //     console.error(" FRONTEND ERROR:", errorv);
-  //   }
-  // }, [datav, errorv]);
 
   const handleSelectStudent = (id: string) => {
     setSelectedStudents((prev) =>

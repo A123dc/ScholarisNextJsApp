@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import PageHeader from "@/layout/PageHeader";
 import ContentLayout from "@/layout/ContentLayout";
@@ -26,11 +26,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import GenericModal from "@/components/modal/GenericModal";
+import { DialogConfirmLeaveAction } from "@/components/features/vacancy/modal/DialogConfirmLeaveAction";
+import { TransformedLeaveRequest } from "@/components/features/vacancy/Cards/PendingLeaveCard";
+import { LeaveDetailPageSkeleton } from "@/components/features/vacancy/skeleton/LeaveDetailPageSkeleton";
 import { showToast } from "@/components/ui/showToast";
 import { useHRApproveLeaveRequestMutation, useRejectLeaveRequestMutation } from "@/hooks/feature/requests/useLeaveRequestDataQuery";
 import { differenceInDays } from "date-fns";
-import { Loader2 } from "lucide-react";
 
 const formatDate = (dateString: string) => {
   try {
@@ -48,6 +49,46 @@ const typeConfig = {
   'SICK': { label: 'Congé maladie', color: '#ef4444', bgClass: 'bg-red-50', textClass: 'text-red-700', borderClass: 'border-red-200' },
   'UNPAID': { label: 'Congé sans solde', color: '#8b5cf6', bgClass: 'bg-purple-50', textClass: 'text-purple-700', borderClass: 'border-purple-200' },
 };
+
+function transformLeaveToTransformed(
+  leave: {
+    leave_code: string;
+    user_code: string;
+    type_code: "ANNUAL" | "SICK" | "UNPAID";
+    start_date: string;
+    end_date: string;
+    reason: string;
+    status_code: string;
+    dept_comment: string | null;
+    hr_user_code: string | null;
+    hr_comment: string | null;
+    dept_user_code: string | null;
+    created_at: string;
+    updated_at: string;
+    handle_start_time: string | null;
+    handle_end_time: string | null;
+  },
+  submiter: { first_name: string; last_name: string; email: string; phone_number?: string }
+): TransformedLeaveRequest {
+  const days = differenceInDays(new Date(leave.end_date), new Date(leave.start_date)) + 1;
+  const teacherName = `${submiter.first_name} ${submiter.last_name}`.trim();
+  const typeLabel = typeConfig[leave.type_code]?.label ?? leave.type_code;
+  return {
+    ...leave,
+    id: leave.leave_code,
+    teacherName,
+    department: "Département",
+    email: submiter.email,
+    type: typeLabel,
+    startDate: leave.start_date,
+    endDate: leave.end_date,
+    days,
+    status: leave.status_code.toLowerCase(),
+    requestDate: leave.created_at,
+    remainingDays: 0,
+    phoneNumber: submiter.phone_number ?? "",
+  };
+}
 
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -67,24 +108,37 @@ export default function LeaveDetailPage() {
   const approveMutation = useHRApproveLeaveRequestMutation();
   const rejectMutation = useRejectLeaveRequestMutation();
 
-  const [confirmApproveDialog, setConfirmApproveDialog] = useState(false);
-  const [confirmRejectDialog, setConfirmRejectDialog] = useState(false);
+  const [showApproveConfirm, setShowApproveConfirm] = useState(false);
+  const [showRejectConfirm, setShowRejectConfirm] = useState(false);
+  const [pendingAction, setPendingAction] = useState<{
+    type: "approve" | "reject";
+    leave: TransformedLeaveRequest;
+  } | null>(null);
+
+  const transformedLeave = useMemo(() => {
+    if (!leave || !submiter) return null;
+    return transformLeaveToTransformed(leave, submiter);
+  }, [leave, submiter]);
 
   const handleApprove = useCallback(() => {
-    setConfirmApproveDialog(true);
-  }, []);
+    if (!transformedLeave) return;
+    setPendingAction({ type: "approve", leave: transformedLeave });
+    setShowApproveConfirm(true);
+  }, [transformedLeave]);
 
   const handleReject = useCallback(() => {
-    setConfirmRejectDialog(true);
-  }, []);
+    if (!transformedLeave) return;
+    setPendingAction({ type: "reject", leave: transformedLeave });
+    setShowRejectConfirm(true);
+  }, [transformedLeave]);
 
-  const executeApprove = useCallback(async (comment?: string) => {
-    if (!leave) return;
+  const handleApproveConfirm = useCallback(async (comment?: string) => {
+    if (!pendingAction || pendingAction.type !== "approve") return;
 
     try {
       await approveMutation.mutateAsync({
-        leaveCode: leave.leave_code,
-        comment: comment || 'Demande approuvée',
+        leaveCode: pendingAction.leave.leave_code,
+        comment: comment || "Demande approuvée",
       });
       showToast({
         variant: "success-solid",
@@ -92,26 +146,27 @@ export default function LeaveDetailPage() {
         description: "La demande de congé a été approuvée.",
         position: "top-center",
       });
-      setConfirmApproveDialog(false);
+      setShowApproveConfirm(false);
+      setPendingAction(null);
       await refresh();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       showToast({
         variant: "error-solid",
         message: "Erreur",
-        description: error.message || "Impossible d'approuver la demande.",
+        description: error?.message || "Impossible d'approuver la demande.",
         position: "top-center",
       });
     }
-  }, [leave, approveMutation, refresh]);
+  }, [pendingAction, approveMutation, refresh]);
 
-  const executeReject = useCallback(async (comment?: string) => {
-    if (!leave) return;
+  const handleRejectConfirm = useCallback(async (comment?: string) => {
+    if (!pendingAction || pendingAction.type !== "reject") return;
 
     try {
       await rejectMutation.mutateAsync({
-        leaveCode: leave.leave_code,
-        comment: comment || 'Demande rejetée',
+        leaveCode: pendingAction.leave.leave_code,
+        comment: comment || "Demande rejetée",
       });
       showToast({
         variant: "success-solid",
@@ -119,18 +174,19 @@ export default function LeaveDetailPage() {
         description: "La demande de congé a été rejetée.",
         position: "top-center",
       });
-      setConfirmRejectDialog(false);
+      setShowRejectConfirm(false);
+      setPendingAction(null);
       await refresh();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       showToast({
         variant: "error-solid",
         message: "Erreur",
-        description: error.message || "Impossible de rejeter la demande.",
+        description: error?.message || "Impossible de rejeter la demande.",
         position: "top-center",
       });
     }
-  }, [leave, rejectMutation, refresh]);
+  }, [pendingAction, rejectMutation, refresh]);
 
   if (loading) {
     return (
@@ -142,11 +198,7 @@ export default function LeaveDetailPage() {
           loading={true}
           Icon={Calendar}
         />
-        <div className="p-6">
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-          </div>
-        </div>
+        <LeaveDetailPageSkeleton />
       </div>
     );
   }
@@ -164,7 +216,7 @@ export default function LeaveDetailPage() {
           <Alert className="max-w-4xl mx-auto">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
-              Impossible de charger les détails de cette demande.
+              Impossible d&apos;afficher les données de cette demande.
             </AlertDescription>
           </Alert>
         </div>
@@ -228,19 +280,9 @@ export default function LeaveDetailPage() {
                 <InfoRow label="Identifiant" value={submiter?.user_name ?? "—"} />
                 <InfoRow label="Email" value={submiter?.email ?? "—"} />
                 <InfoRow label="Téléphone" value={submiter?.phone_number ?? "—"} />
-                <InfoRow label="Type de congé" value={typeStyle.label} />
-                <InfoRow label="Durée" value={`${days} jours`} />
-                <InfoRow
-                  label="Date de début"
-                  value={format(new Date(leave.start_date), "dd MMM yyyy", { locale: fr })}
-                />
-                <InfoRow
-                  label="Date de fin"
-                  value={format(new Date(leave.end_date), "dd MMM yyyy", { locale: fr })}
-                />
+                <InfoRow label="Créée le" value={formatDate(leave.created_at)} />
               </div>
               <div className="space-y-3">
-                <InfoRow label="Créée le" value={formatDate(leave.created_at)} />
                 {leave.updated_at !== leave.created_at && (
                   <InfoRow label="Modifiée le" value={formatDate(leave.updated_at)} />
                 )}
@@ -251,6 +293,16 @@ export default function LeaveDetailPage() {
                 {leave.dept_comment && (
                   <InfoRow label="Commentaire Département" value={leave.dept_comment} />
                 )}
+                <InfoRow label="Type de congé" value={typeStyle.label} />
+                <InfoRow label="Durée" value={`${days} jours`} />
+                <InfoRow
+                  label="Date de début"
+                  value={format(new Date(leave.start_date), "dd MMM yyyy", { locale: fr })}
+                />
+                <InfoRow
+                  label="Date de fin"
+                  value={format(new Date(leave.end_date), "dd MMM yyyy", { locale: fr })}
+                />
               </div>
             </div>
           </ContentLayout>
@@ -273,101 +325,29 @@ export default function LeaveDetailPage() {
         </div>
       </div>
 
-      {/* Dialog: Confirmation d'approbation */}
-      <GenericModal
-        open={confirmApproveDialog}
-        onOpenChange={(open) => {
-          if (!approveMutation.isPending) {
-            setConfirmApproveDialog(open);
-          }
+      <DialogConfirmLeaveAction
+        open={showApproveConfirm}
+        onClose={() => {
+          setShowApproveConfirm(false);
+          setPendingAction(null);
         }}
-        title="Confirmer l'approbation"
-        description={
-          leave
-            ? `Êtes-vous sûr de vouloir approuver la demande de congé de ${fullName} ?`
-            : ""
-        }
-        enableComment={true}
-        commentLabel="Commentaire"
-        commentPlaceholder="Ajoutez un commentaire (optionnel)..."
-        commentRequired={false}
-        onCancel={() => {
-          setConfirmApproveDialog(false);
-        }}
-        onConfirm={executeApprove}
-        confirmText={
-          approveMutation.isPending ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Traitement...
-            </>
-          ) : (
-            <>
-              <CheckCircleIcon className="w-4 h-4 mr-2" />
-              Approuver
-            </>
-          )
-        }
-        cancelText="Annuler"
-        size="max-w-lg"
-        confirmButtonClassName="bg-green-600 hover:bg-green-700"
-      >
-        {leave && (
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p><strong>Type:</strong> {typeStyle.label}</p>
-            <p><strong>Période:</strong> {format(new Date(leave.start_date), "dd MMM yyyy", { locale: fr })} - {format(new Date(leave.end_date), "dd MMM yyyy", { locale: fr })}</p>
-            <p><strong>Durée:</strong> {days} jours</p>
-          </div>
-        )}
-      </GenericModal>
+        actionType="approve"
+        pendingAction={pendingAction}
+        onConfirm={handleApproveConfirm}
+        isSubmitting={approveMutation.isPending}
+      />
 
-      {/* Dialog: Confirmation de rejet */}
-      <GenericModal
-        open={confirmRejectDialog}
-        onOpenChange={(open) => {
-          if (!rejectMutation.isPending) {
-            setConfirmRejectDialog(open);
-          }
+      <DialogConfirmLeaveAction
+        open={showRejectConfirm}
+        onClose={() => {
+          setShowRejectConfirm(false);
+          setPendingAction(null);
         }}
-        title="Confirmer le rejet"
-        description={
-          leave
-            ? `Êtes-vous sûr de vouloir rejeter la demande de congé de ${fullName} ?`
-            : ""
-        }
-        enableComment={true}
-        commentLabel="Motif du refus"
-        commentPlaceholder="Ajoutez un motif de refus (optionnel)..."
-        commentRequired={false}
-        onCancel={() => {
-          setConfirmRejectDialog(false);
-        }}
-        onConfirm={executeReject}
-        confirmText={
-          rejectMutation.isPending ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Traitement...
-            </>
-          ) : (
-            <>
-              <XCircle className="w-4 h-4 mr-2" />
-              Rejeter
-            </>
-          )
-        }
-        cancelText="Annuler"
-        size="max-w-lg"
-        confirmButtonClassName="bg-red-600 hover:bg-red-700"
-      >
-        {leave && (
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p><strong>Type:</strong> {typeStyle.label}</p>
-            <p><strong>Période:</strong> {format(new Date(leave.start_date), "dd MMM yyyy", { locale: fr })} - {format(new Date(leave.end_date), "dd MMM yyyy", { locale: fr })}</p>
-            <p><strong>Durée:</strong> {days} jours</p>
-          </div>
-        )}
-      </GenericModal>
+        actionType="reject"
+        pendingAction={pendingAction}
+        onConfirm={handleRejectConfirm}
+        isSubmitting={rejectMutation.isPending}
+      />
     </div>
   );
 }

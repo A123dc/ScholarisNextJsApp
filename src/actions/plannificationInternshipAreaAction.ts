@@ -128,6 +128,31 @@ export async function verifyPartnerLocation(location_code: string) {
     }
 }
 
+export async function deletePartnerLocation (id: string) {
+    console.log('-->deletePartnerLocation', id)
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+        const response = await axios.delete(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/partner-locations/${id}`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->deletePartnerLocation.error');
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
 export async function getInternshipPlanningDetails(internship_code: string) {
     console.log('--> getInternshipPlanningDetails for:', internship_code);
     try {

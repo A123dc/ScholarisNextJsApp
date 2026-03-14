@@ -323,10 +323,10 @@ export function ChatTool({
       try {
         const result = await genericComment(requestCode, parentCode, payload);
         if (result.code === "success") {
-          showToast({
-            variant: "success-solid",
-            message: "Message envoyé",
-          });
+          // showToast({
+          //   variant: "success-solid",
+          //   message: "Message envoyé",
+          // });
           success = true;
           // Appeler le callback pour rafraîchir les messages
           if (onMessageSent) {
@@ -392,7 +392,9 @@ export function ChatTool({
   const canSendMessage = requestStatus !== "RESOLVED" && requestStatus !== "REJECTED" && requestStatus !== "APPROVED" && requestStatus !== "CANCELLED";
   const isLoading = sendingMessage || uploadingFile;
 
-  if (messagesLoading) {
+  // Skeleton uniquement au chargement initial (aucun message à afficher). Pas lors d'un refetch après envoi.
+  const isInitialLoad = messagesLoading && allMessages.length === 0;
+  if (isInitialLoad) {
     return <RequestChatSkeleton />;
   }
 

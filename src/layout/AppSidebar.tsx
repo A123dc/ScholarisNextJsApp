@@ -55,7 +55,7 @@ const navItems: NavItem[] = [
   },
   {
     icon: <Inbox className="w-5 h-5" />,
-    name: "Requêtes (AGENT ADMINISTRATIF)",
+    name: "Requêtes",
     path: "/dashboard/admin/requests",
     authorizedRoles: [
       "ADMIN_SUPER",

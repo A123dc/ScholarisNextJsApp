@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
-  Calendar, CheckCircle2, XCircle, Clock, Building, TrendingUp, Zap, Search, AlertCircle, Loader2
+  Calendar, CheckCircle2, XCircle, Clock, Building, TrendingUp, Zap, Search, AlertCircle, Loader2, Inbox
 } from 'lucide-react';
 import PageHeader from '@/layout/PageHeader';
 import FullCalendar from '@fullcalendar/react';
@@ -349,11 +349,16 @@ export default function LeaveManagementPage() {
                 </div>
               </div>
             ) : pendingLeaves.length === 0 ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="text-center">
-                  <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
-                  <p className="text-sm text-muted-foreground">Aucune demande en attente</p>
+              <div className="flex flex-col items-center justify-center py-16 px-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                <div className="w-20 h-20 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl flex items-center justify-center mb-6 shadow-sm">
+                  <Inbox className="w-10 h-10 text-blue-400 dark:text-blue-500" />
                 </div>
+                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                  Aucune donnée disponible
+                </h3>
+                <p className="text-gray-500 dark:text-gray-400 text-center max-w-sm">
+                  Il n&apos;y a actuellement aucune demande de congé en attente à afficher.
+                </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">

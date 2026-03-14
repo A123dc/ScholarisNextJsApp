@@ -539,16 +539,16 @@ export type request_status = "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "
 export enum RelationshipType {
   EMERGENCY_CONTACT = "EMERGENCY_CONTACT",
   GUARDIAN = "GUARDIAN",
-  FATHER = "FATHER",
-  MOTHER = "MOTHER",
-  SPOUSE = "SPOUSE",
+  // FATHER = "FATHER",
+  // MOTHER = "MOTHER",
+  // SPOUSE = "SPOUSE",
 }
 export const RelationshipLabels: Record<RelationshipType, string> = {
   [RelationshipType.EMERGENCY_CONTACT]: "Contact d'urgence",
-  [RelationshipType.GUARDIAN]: "Tuteur / Gardien",
-  [RelationshipType.FATHER]: "Père",
-  [RelationshipType.MOTHER]: "Mère",
-  [RelationshipType.SPOUSE]: "Conjoint(e)",
+  [RelationshipType.GUARDIAN]: "Gardien",
+  // [RelationshipType.FATHER]: "Père",
+  // [RelationshipType.MOTHER]: "Mère",
+  // [RelationshipType.SPOUSE]: "Conjoint(e)",
 };
 
 export enum InternshipType {

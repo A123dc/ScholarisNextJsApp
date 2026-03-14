@@ -16,8 +16,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Trash2, X, Star, CheckCircle2, Type, AlertCircle, Save } from "lucide-react";
 import { showToast } from "@/components/ui/showToast";
-import { createFeedbackForm } from "@/actions/feedbackAction";
-import { IAddQuestionsToForm } from "@/types/feedbackTypes";
 import type { IGetInternshipEvaluationForm } from "@/types/internshipAreaType";
 
 // Types
@@ -123,87 +121,16 @@ export function DialogCreateIntenshipForm({
           onOpenChange(false);
         }
       } else {
-        // Transform FormComponent[] to IAddQuestionsToForm[]
-        const questions: IAddQuestionsToForm[] = components
-          .filter((c) => c.type !== "section") // Skip section components
-          .map((component, index) => {
-            const baseQuestion = {
-              question_text: component.label,
-              display_order: index + 1,
-            };
+        // Création : un seul appel API et un seul toast dans la page (onSave)
+        const success = await onSave(
+          formData.name,
+          formData.description,
+          formData.isDefault,
+          components
+        );
 
-            // Map component types to feedback question types
-            switch (component.type) {
-              case "star_rating":
-                return {
-                  ...baseQuestion,
-                  question_type: "SCALE_1_5" as const,
-                  options_json: JSON.stringify({ min: 1, max: 5 }),
-                };
-              case "numeric_scale":
-                return {
-                  ...baseQuestion,
-                  question_type: "SCALE_1_5" as const,
-                  options_json: JSON.stringify({
-                    min: component.minValue || 0,
-                    max: component.maxValue || 20,
-                  }),
-                };
-              case "open_question":
-                return {
-                  ...baseQuestion,
-                  question_type: "TEXT" as const,
-                };
-              case "multiple_choice":
-                return {
-                  ...baseQuestion,
-                  question_type: "MULTIPLE_CHOICE" as const,
-                  options_json: JSON.stringify({
-                    options: component.options || [],
-                  }),
-                };
-              default:
-                return {
-                  ...baseQuestion,
-                  question_type: "TEXT" as const,
-                };
-            }
-          });
-
-        // Call createFeedbackForm action
-        const result = await createFeedbackForm({
-          title: formData.name,
-          description: formData.description || `Formulaire d'évaluation`,
-          target_level_code: "INTERNSHIPS",
-          is_default: formData.isDefault,
-          questions,
-        });
-
-        if (result.code === "success") {
-          // Call onSave to update local state in parent component
-          const success = await onSave(
-            formData.name,
-            formData.description,
-            formData.isDefault,
-            components
-          );
-
-          if (success) {
-            showToast({
-              variant: "success-solid",
-              message: "Formulaire créé",
-              description: `${formData.name} a été créé avec succès`,
-              position: "top-center",
-            });
-            onOpenChange(false);
-          }
-        } else {
-          showToast({
-            variant: "error-solid",
-            message: "Erreur",
-            description: result.error || "Une erreur est survenue lors de la création du formulaire",
-            position: "top-center",
-          });
+        if (success) {
+          onOpenChange(false);
         }
       }
     } catch (error) {
