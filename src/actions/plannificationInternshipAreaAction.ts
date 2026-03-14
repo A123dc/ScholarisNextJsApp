@@ -279,9 +279,7 @@ export async function generateInternshipFeedback({ internship_code, form_code }:
         const token = session.accessToken;
 
         // URL without the query parameter
-        const url = `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}/feedback/generate`;
-        // On utilise IFeedbackResponse pour le type de la donnée de retour (R)
-        // et IGenerateFeedback pour le type de la donnée envoyée (D)
+        const url = `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}/feedback/generate?form_code=${form_code}`;
         const response = await axios.post<IFeedbackResponse>(
             url,
             { form_code: form_code } as IGenerateFeedback, // Optionnel : typer le corps de la requête
