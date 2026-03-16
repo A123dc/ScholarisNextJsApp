@@ -67,7 +67,7 @@ const MyCoursesTab = () => {
                     </p>
                 </div>
             ) : (
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3">
                     {filteredCourses.map((course) => (
                         <Card key={uuidv4()} className="hover:shadow-lg transition-shadow">
                             <CardHeader>
@@ -89,9 +89,9 @@ const MyCoursesTab = () => {
                                 </div>
                             </CardHeader>
 
-                            <CardContent className="space-y-4">
+                            <CardContent className="space-y-3">
                                 {/* Progress */}
-                                <div className="space-y-2">
+                                {/* <div className="space-y-2">
                                     <div className="flex justify-between text-sm">
                                         <span>Progression</span>
                                         <span className="font-medium">10%</span>
@@ -103,10 +103,10 @@ const MyCoursesTab = () => {
                                     <div className="text-xs text-muted-foreground">
                                         10h / {course.lecture_hours}h
                                     </div>
-                                </div>
+                                </div> */}
 
                                 {/* Stats */}
-                                <div className="grid grid-cols-2 gap-4 text-sm">
+                                <div className="grid grid-cols-2 text-sm">
                                     <div className="flex items-center space-x-2">
                                         <Users className="h-4 w-4 text-muted-foreground" />
                                         <span>45 étudiants</span>

@@ -46,15 +46,24 @@ export default function StudentsPage() {
   const [isUpdateEnrollmentOpen, setIsUpdateEnrollmentOpen] = useState(false);
   const [selectedApplication, setSelectedApplication] = useState<IGetEnrollmentRequest | null>(null);
 
+  // C'est cette fonction qu'il faut passer au refresh
+  const handleFetchStudents = async () => {
+    setLoadingStudentList(true);
+    try {
+      await getStudentApplicationList()
+    } finally {
+      setLoadingStudentList(false);
+    }
+  };
 
-  
+
 
   const loadEnrollmentRequests = useCallback(async () => {
     try {
       setLoadingApplicationList(true);
       const result = await getStudentApplicationList();
       console.log('-->loadEnrollmentRequests.result', result)
-      if(result.code === 'success') {
+      if (result.code === 'success') {
         setEnrollmentRequests(result.data.body);
       } else {
         console.error('Error loading enrollment requests:', result.error);
@@ -75,7 +84,7 @@ export default function StudentsPage() {
       setLoadingApplicationList(false)
     }
   }, []);
-  
+
   useEffect(() => {
     init();
     loadEnrollmentRequests();
@@ -87,11 +96,11 @@ export default function StudentsPage() {
   const currentStudents = studentList.filter((student) => {
     return student_statuses[student.status_code as keyof typeof student_statuses] != student_statuses.GRADUATED;
   });
-  
+
 
   const handleCreateStudent = async (data: ICreateStudent) => {
     const result = await createUser(data);
-    
+
     if (result.code === 'success') {
       showToast({
         variant: 'success-solid',
@@ -120,7 +129,7 @@ export default function StudentsPage() {
 
     const result = await updateUser(payload);
     console.log('result-->', result);
-    
+
     if (result.code === 'success') {
       showToast({
         variant: 'success-solid',
@@ -138,7 +147,7 @@ export default function StudentsPage() {
         description: result.error || "Erreur lors de la mise à jour de l'étudiant",
       });
     }
-    
+
 
     return false
   };
@@ -146,9 +155,9 @@ export default function StudentsPage() {
   const init = async () => {
     setLoadingStudentList(true)
     const result = await getUserList();
-    if(result.code == 'success') {
-        setStudentList(result.data.body);
-    } 
+    if (result.code == 'success') {
+      setStudentList(result.data.body);
+    }
     console.log('getUserList.result', result)
     setLoadingStudentList(false)
   }
@@ -203,7 +212,7 @@ export default function StudentsPage() {
 
   return (
     <>
-      
+
       {/* Header */}
       <PageHeader
         title='Gestion des Étudiants'
@@ -214,8 +223,8 @@ export default function StudentsPage() {
 
       <div className="space-y-6 p-2 md:p-4 mx-auto">
         <Tabs defaultValue="etudiants" className="space-y-4" >
-          <TabsList 
-          className="bg-white rounded-xl border border-slate-200 p-1 flex flex-nowrap space-x-1 w-full overflow-x-auto scroll-smooth shadow-sm h-auto mb-2">
+          <TabsList
+            className="bg-white rounded-xl border border-slate-200 p-1 flex flex-nowrap space-x-1 w-full overflow-x-auto scroll-smooth shadow-sm h-auto mb-2">
             <TabsTrigger value="etudiants"
               className="inline-block text-center px-3 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
             >
@@ -227,36 +236,37 @@ export default function StudentsPage() {
               Demandes d'inscription ({enrollmentRequests.length})
             </TabsTrigger>
           </TabsList>
-            {/* Current Students Tab */}
-            <TabsContent value="etudiants" className="space-y-4">
-              <CurrentStudents
-                setAction={setAction}
-                setDeleteDialogOpen={setDeleteDialogOpen}
-                setIsStudentDialogOpen={setIsStudentModalOpen}
-                setFormData={setStudentFormData}
-                setStudentToDelete={setStudentToDelete}
-                studentList={currentStudents}
-                loading={loadingStudentList}
-              />
-            </TabsContent>
+          {/* Current Students Tab */}
+          <TabsContent value="etudiants" className="space-y-4">
+            <CurrentStudents
+              setAction={setAction}
+              setDeleteDialogOpen={setDeleteDialogOpen}
+              setIsStudentDialogOpen={setIsStudentModalOpen}
+              setFormData={setStudentFormData}
+              setStudentToDelete={setStudentToDelete}
+              studentList={currentStudents}
+              loading={loadingStudentList}
+              refresh={handleFetchStudents}
+            />
+          </TabsContent>
 
-            {/* Enrollment Requests Tab */}
-            <TabsContent value="inscriptions" className="space-y-4">
-              <EnrollmentRequests
-                enrollmentRequests={enrollmentRequests}
-                filterStatut={filterStatut}
-                handleApproveRequest={handleApproveRequest}
-                searchTerm={searchTerm}
-                setFilterStatut={setFilterStatut}
-                setSearchTerm={setSearchTerm}
-                onCreateEnrollment={handleCreateEnrollment}
-                onUpdateEnrollment={handleUpdateEnrollment}
-                loading={loadingApplicationList}
-              />
-            </TabsContent>
+          {/* Enrollment Requests Tab */}
+          <TabsContent value="inscriptions" className="space-y-4">
+            <EnrollmentRequests
+              enrollmentRequests={enrollmentRequests}
+              filterStatut={filterStatut}
+              handleApproveRequest={handleApproveRequest}
+              searchTerm={searchTerm}
+              setFilterStatut={setFilterStatut}
+              setSearchTerm={setSearchTerm}
+              onCreateEnrollment={handleCreateEnrollment}
+              onUpdateEnrollment={handleUpdateEnrollment}
+              loading={loadingApplicationList}
+            />
+          </TabsContent>
         </Tabs>
 
-        
+
 
         {/* Create / Update Student Dialog */}
         <DialogCreateStudent

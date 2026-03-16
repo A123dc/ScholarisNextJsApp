@@ -1,11 +1,10 @@
 "use client";
 
 import React from "react";
-import {  
-  TrendingUp, 
-  Users, 
-  AlertCircle, 
-  Banknote, 
+import {
+  TrendingUp,
+  Users,
+  Banknote,
   Calendar,
   ArrowUpRight,
   RefreshCw
@@ -14,6 +13,7 @@ import { useFinancialGlobalData } from "@/hooks/feature/dashboard/useDashboardDa
 import { Button } from "@/components/ui/button";
 import ContentLayout from "@/layout/ContentLayout";
 import CompactContentLayout from "@/layout/CompactContentLayout";
+import StatCard from '@/components/cards/StatCard';
 
 const FinancialAuditDashboard = () => {
   const { data, loading, error, refresh } = useFinancialGlobalData();
@@ -29,22 +29,22 @@ const FinancialAuditDashboard = () => {
     );
   }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const FinancialRow = ({ icon, label, value, loading }: any) => (
-  <div className="flex items-center justify-between border-b border-dashed border-slate-200 pb-3 last:border-0 last:pb-0">
-    <div className="flex items-center gap-3">
-      <div className="p-1.5 bg-slate-50 rounded-md">
-        {icon}
+    <div className="flex items-center justify-between border-b border-dashed border-slate-200 pb-3 last:border-0 last:pb-0">
+      <div className="flex items-center gap-3">
+        <div className="p-1.5 bg-slate-50 rounded-md">
+          {icon}
+        </div>
+        <span className="text-sm font-medium text-slate-600">{label}</span>
       </div>
-      <span className="text-sm font-medium text-slate-600">{label}</span>
+      {loading ? (
+        <div className="h-4 w-20 bg-slate-100 animate-pulse rounded" />
+      ) : (
+        <span className="text-sm font-bold text-slate-900">{value}</span>
+      )}
     </div>
-    {loading ? (
-      <div className="h-4 w-20 bg-slate-100 animate-pulse rounded" />
-    ) : (
-      <span className="text-sm font-bold text-slate-900">{value}</span>
-    )}
-  </div>
-);
+  );
 
   return (
     <ContentLayout
@@ -57,7 +57,7 @@ const FinancialRow = ({ icon, label, value, loading }: any) => (
       }
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4">
-        
+
         {/* Recouvrement et Flux */}
         <div className="lg:col-span-5 space-y-6">
           <CompactContentLayout
@@ -65,25 +65,25 @@ const FinancialRow = ({ icon, label, value, loading }: any) => (
             description="Suivi des collectes par période"
           >
             <div className="flex flex-col space-y-4 p-1">
-              <FinancialRow 
+              <FinancialRow
                 icon={<Calendar className="w-4 h-4 text-blue-500" />}
                 label="Aujourd'hui"
                 value={`${data?.collections.today.toLocaleString() || 0} FCFA`}
                 loading={loading}
               />
-              <FinancialRow 
+              <FinancialRow
                 icon={<TrendingUp className="w-4 h-4 text-indigo-500" />}
                 label="Cette Semaine"
                 value={`${data?.collections.thisWeek.toLocaleString() || 0} FCFA`}
                 loading={loading}
               />
-              <FinancialRow 
+              <FinancialRow
                 icon={<ArrowUpRight className="w-4 h-4 text-green-500" />}
                 label="Ce Mois"
                 value={`${data?.collections.thisMonth.toLocaleString() || 0} FCFA`}
                 loading={loading}
               />
-              <FinancialRow 
+              <FinancialRow
                 icon={<Banknote className="w-4 h-4 text-orange-500" />}
                 label="Virements en attente"
                 value={data?.pendingBankTransfers || 0}
@@ -94,16 +94,14 @@ const FinancialRow = ({ icon, label, value, loading }: any) => (
 
           <CompactContentLayout
             title="État des Impayés"
-            icon={<AlertCircle className="w-4 h-4 text-red-500" />}
           >
-            <div className="p-2 bg-red-50 rounded-lg border border-red-100">
-               <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium text-red-700">Total Impayés</span>
-                  <span className="text-lg font-bold text-red-700">
-                    {data ? `${data.unpaidAmount.toLocaleString()} FCFA` : "0 FCFA"}
-                  </span>
-               </div>
-            </div>
+            <StatCard
+              title="Total Impayés"
+              value={data ? `${data.unpaidAmount.toLocaleString()} FCFA` : "0 FCFA"}
+              variant="danger"
+              compact
+            ></StatCard>
+
           </CompactContentLayout>
         </div>
 
@@ -124,17 +122,17 @@ const FinancialRow = ({ icon, label, value, loading }: any) => (
                   <table className="w-full text-sm">
                     <thead className="bg-slate-50 text-slate-600">
                       <tr>
-                        <th className="text-left p-3 font-semibold">Étudiant</th>
-                        <th className="text-right p-3 font-semibold">Dette (FCFA)</th>
+                        <th className="text-left p-3">Étudiant</th>
+                        <th className="text-right p-3 font-medium">Dette (FCFA)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {data?.topDebtors.map((debtor, idx) => (
                         <tr key={idx} className="hover:bg-slate-50 transition-colors">
-                          <td className="p-3 text-slate-700 uppercase text-[12px] font-medium">
+                          <td className="p-3 font-medium">
                             {debtor.student_name}
                           </td>
-                          <td className="p-3 text-right font-bold text-red-600">
+                          <td className="p-3 text-right font-medium text-red-600">
                             {debtor.debt.toLocaleString()}
                           </td>
                         </tr>

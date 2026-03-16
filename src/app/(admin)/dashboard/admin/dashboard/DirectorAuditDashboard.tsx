@@ -14,7 +14,7 @@ import { useGlobalAudit } from "@/hooks/feature/dashboard/useDashboardData";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { EnrollmentEvolution } from "@/types/dashboardType";
 import { Button } from "@/components/ui/button";
-import ContentLayout from "@/layout/ContentLayout"; 
+import ContentLayout from "@/layout/ContentLayout";
 import CompactContentLayout from "@/layout/CompactContentLayout";
 
 const DirectorAuditDashboard = () => {
@@ -46,29 +46,34 @@ const DirectorAuditDashboard = () => {
         );
     }
 
-    
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const DataRow = ({ icon, label, value, loading }: any) => (
-    <div className="flex items-center justify-between border-b border-dashed border-slate-200 pb-3">
-        <div className="flex items-center gap-3">
-            <div className="p-1.5 bg-slate-50 rounded-md">
-                {icon}
+    const DataRow = ({ icon, label, value, loading }: any) => (
+        <div className="flex items-center justify-between border-b border-dashed border-slate-200 pb-3">
+            <div className="flex items-center gap-3">
+                <div className="p-1.5 bg-slate-50 rounded-md">
+                    {icon}
+                </div>
+                <span className="text-sm font-medium text-slate-600">{label}</span>
             </div>
-            <span className="text-sm font-medium text-slate-600">{label}</span>
+            {loading ? (
+                <div className="h-4 w-12 bg-slate-100 animate-pulse rounded" />
+            ) : (
+                <span className="font-medium">{value}</span>
+            )}
         </div>
-        {loading ? (
-            <div className="h-4 w-12 bg-slate-100 animate-pulse rounded" />
-        ) : (
-            <span className="font-medium">{value}</span>
-        )}
-    </div>
-);
+    );
 
 
     return (
         <ContentLayout
             title="Audit de Direction"
             description="Analyse des effectifs, performance académique et santé financière"
+            actions={
+                <Button onClick={refresh} variant="ghost" size="sm" disabled={loading}>
+                    <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                </Button>
+            }
         >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4">
 
@@ -80,11 +85,11 @@ const DataRow = ({ icon, label, value, loading }: any) => (
                     >
                         <div className="flex flex-col space-y-4 p-1">
                             {/*  Total Étudiants */}
-                            <DataRow 
-                                icon={<Users className="w-4 h-4 text-blue-600" />} 
-                                label="Total Étudiants" 
-                                value={data?.effectifs.total_etudiants_inscrits.toLocaleString()} 
-                                loading={loading} 
+                            <DataRow
+                                icon={<Users className="w-4 h-4 text-blue-600" />}
+                                label="Total Étudiants"
+                                value={data?.effectifs.total_etudiants_inscrits.toLocaleString()}
+                                loading={loading}
                             />
 
                             {/*  Taux de Remplissage */}
@@ -99,27 +104,27 @@ const DataRow = ({ icon, label, value, loading }: any) => (
                             </div>
 
                             {/*  Taux Réussite */}
-                            <DataRow 
-                                icon={<GraduationCap className="w-4 h-4 text-green-600" />} 
-                                label="Taux de Réussite" 
-                                value={`${data?.performance_academique.taux_reussite_moyen_annee_precedente || 0}%`} 
-                                loading={loading} 
+                            <DataRow
+                                icon={<GraduationCap className="w-4 h-4 text-green-600" />}
+                                label="Taux de Réussite"
+                                value={`${data?.performance_academique.taux_reussite_moyen_annee_precedente || 0}%`}
+                                loading={loading}
                             />
 
                             {/*  Recouvrement */}
-                            <DataRow 
-                                icon={<Wallet className="w-4 h-4 text-amber-600" />} 
-                                label="Recouvrement Global" 
-                                value={`${data?.sante_financiere.taux_recouvrement_global || 0}%`} 
-                                loading={loading} 
+                            <DataRow
+                                icon={<Wallet className="w-4 h-4 text-amber-600" />}
+                                label="Recouvrement Global"
+                                value={`${data?.sante_financiere.taux_recouvrement_global || 0}%`}
+                                loading={loading}
                             />
 
                             {/* Ratio RH */}
-                            <DataRow 
-                                icon={<Briefcase className="w-4 h-4 text-indigo-600" />} 
-                                label="Ratio Étudiant / Prof" 
-                                value={`1 : ${data?.ressources_humaines.ratio_etudiants_enseignant_permanent || 0}`} 
-                                loading={loading} 
+                            <DataRow
+                                icon={<Briefcase className="w-4 h-4 text-indigo-600" />}
+                                label="Ratio Étudiant / Prof"
+                                value={`1 : ${data?.ressources_humaines.ratio_etudiants_enseignant_permanent || 0}`}
+                                loading={loading}
                             />
                         </div>
                     </CompactContentLayout>
@@ -127,7 +132,7 @@ const DataRow = ({ icon, label, value, loading }: any) => (
                     {/* Répartition Géographique */}
                     <CompactContentLayout
                         title="Répartition Géographique"
-                        icon={<MapPin className="w-4 h-4" />}
+                    // icon={<MapPin className="w-4 h-4" />}
                     >
                         <div className="space-y-3 max-h-[200px] overflow-y-auto pr-2">
                             {data?.effectifs.repartition_geographique.map((item, idx) => (

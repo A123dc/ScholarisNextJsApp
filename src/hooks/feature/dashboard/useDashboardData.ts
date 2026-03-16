@@ -12,264 +12,12 @@ import {
   getDropoutGrade,
   getDifficultCourses,
   getAbsenceRate,
-  getAtRiskStudent
+  getAtRiskStudent,
+  StudentQueryParam,
+  getStudentEnrollmentReports
 } from '@/actions/dashboardAction';
-import { AbsenceRateBody, AbsenceRateResponse, AtRiskStudentsBody, AtRiskStudentsResponse, AttritionRateBody, AttritionRateResponse, DifficultUeBody, DifficultUeResponse, FinancialAuditBody, FinancialAuditResponse, GeneralAverageBody, GeneralAverageResponse, GlobalAuditBody, GlobalAuditResponse, IDirectorDataFromManagementDashboard, PerformanceMetricBody, SuccessRateResponse } from '@/types/dashboardType';
-
-export type DashboardDataType = 'director' | 'financial' | 'academic' | 'teacher' | 'student';
-
-interface DashboardLoadingState {
-  director: boolean;
-  financial: boolean;
-  academic: boolean;
-  teacher: boolean;
-  student: boolean;
-}
-
-export const useDashboardData = () => {
-  // Ref pour suivre si le composant est monté
-  const isMountedRef = useRef(true);
-
-  // États pour chaque type de données du dashboard
-  const [directorData, setDirectorData] = useState<IDirectorDataFromManagementDashboard | null>(null);
-  const [financialData, setFinancialData] = useState<any>(null);
-  const [academicData, setAcademicData] = useState<any>(null);
-  const [teacherData, setTeacherData] = useState<any>(null);
-  const [studentData, setStudentData] = useState<any>(null);
-
-  // États de chargement pour chaque type
-  const [loading, setLoading] = useState<DashboardLoadingState>({
-    director: false,
-    financial: false,
-    academic: false,
-    teacher: false,
-    student: false,
-  });
-
-  // État d'erreur global
-  const [error, setError] = useState<string | null>(null);
-
-  // Cleanup pour marquer le composant comme démonté
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
-
-  // Fonction générique pour mettre à jour l'état de chargement
-  const setLoadingState = useCallback((type: DashboardDataType, isLoading: boolean) => {
-    if (!isMountedRef.current) return;
-    setLoading(prev => ({ ...prev, [type]: isLoading }));
-  }, []);
-
-  // Charger les données du dashboard director
-  const loadDirectorData = useCallback(async () => {
-    if (!isMountedRef.current) return null;
-    
-    setLoadingState('director', true);
-    setError(null);
-
-    const result = await directorDataFromManagementDashboard();
-
-    if (!isMountedRef.current) return null;
-
-    if (result.code === 'success') {
-      setDirectorData(result.data.body);
-      setLoadingState('director', false);
-      return result.data.body;
-    } else {
-      setError(result.error || 'Erreur lors du chargement des données director');
-      showToast({
-        variant: 'error-solid',
-        message: 'Erreur',
-        description: 'Impossible de charger les données director.',
-      });
-      setLoadingState('director', false);
-      return null;
-    }
-  }, [setLoadingState]);
-
-  // Charger les données du dashboard financial
-  const loadFinancialData = useCallback(async () => {
-    if (!isMountedRef.current) return null;
-    
-    setLoadingState('financial', true);
-    setError(null);
-
-    const result = await financialDataFromManagementDashboard();
-
-    if (!isMountedRef.current) return null;
-
-    if (result.code === 'success') {
-      setFinancialData(result.data.body);
-      setLoadingState('financial', false);
-      return result.data.body;
-    } else {
-      setError(result.error || 'Erreur lors du chargement des données financières');
-      showToast({
-        variant: 'error-solid',
-        message: 'Erreur',
-        description: 'Impossible de charger les données financières.',
-      });
-      setLoadingState('financial', false);
-      return null;
-    }
-  }, [setLoadingState]);
-
-  // Charger les données du dashboard academic
-  const loadAcademicData = useCallback(async () => {
-    if (!isMountedRef.current) return null;
-    
-    setLoadingState('academic', true);
-    setError(null);
-
-    const result = await academicDataFromManagementDashboard();
-
-    if (!isMountedRef.current) return null;
-
-    if (result.code === 'success') {
-      setAcademicData(result.data.body);
-      setLoadingState('academic', false);
-      return result.data.body;
-    } else {
-      setError(result.error || 'Erreur lors du chargement des données académiques');
-      showToast({
-        variant: 'error-solid',
-        message: 'Erreur',
-        description: 'Impossible de charger les données académiques.',
-      });
-      setLoadingState('academic', false);
-      return null;
-    }
-  }, [setLoadingState]);
-
-  // Charger les données du dashboard teacher
-  const loadTeacherData = useCallback(async () => {
-    if (!isMountedRef.current) return null;
-    
-    setLoadingState('teacher', true);
-    setError(null);
-
-    const result = await teacherDataFromManagementDashboard();
-
-    if (!isMountedRef.current) return null;
-
-    if (result.code === 'success') {
-      setTeacherData(result.data.body);
-      setLoadingState('teacher', false);
-      return result.data.body;
-    } else {
-      setError(result.error || 'Erreur lors du chargement des données enseignants');
-      showToast({
-        variant: 'error-solid',
-        message: 'Erreur',
-        description: 'Impossible de charger les données enseignants.',
-      });
-      setLoadingState('teacher', false);
-      return null;
-    }
-  }, [setLoadingState]);
-
-  // Charger les données du dashboard student
-  const loadStudentData = useCallback(async () => {
-    if (!isMountedRef.current) return null;
-    
-    setLoadingState('student', true);
-    setError(null);
-
-    const result = await studentDataFromManagementDashboard();
-
-    if (!isMountedRef.current) return null;
-
-    if (result.code === 'success') {
-      setStudentData(result.data.body);
-      setLoadingState('student', false);
-      return result.data.body;
-    } else {
-      setError(result.error || 'Erreur lors du chargement des données étudiants');
-      showToast({
-        variant: 'error-solid',
-        message: 'Erreur',
-        description: 'Impossible de charger les données étudiants.',
-      });
-      setLoadingState('student', false);
-      return null;
-    }
-  }, [setLoadingState]);
-
-  // Fonction pour charger toutes les données en une seule fois
-  const loadAllDashboardData = useCallback(async () => {
-    await Promise.all([
-      loadDirectorData(),
-      loadFinancialData(),
-      loadAcademicData(),
-      loadTeacherData(),
-      loadStudentData(),
-    ]);
-  }, [loadDirectorData, loadFinancialData, loadAcademicData, loadTeacherData, loadStudentData]);
-
-  // Fonction pour rafraîchir un type de données spécifique
-  const refreshData = useCallback(async (type: DashboardDataType) => {
-    switch (type) {
-      case 'director':
-        return await loadDirectorData();
-      case 'financial':
-        return await loadFinancialData();
-      case 'academic':
-        return await loadAcademicData();
-      case 'teacher':
-        return await loadTeacherData();
-      case 'student':
-        return await loadStudentData();
-      default:
-        return null;
-    }
-  }, [loadDirectorData, loadFinancialData, loadAcademicData, loadTeacherData, loadStudentData]);
-
-  return {
-    // Données
-    directorData,
-    financialData,
-    academicData,
-    teacherData,
-    studentData,
-
-    // États de chargement
-    loading,
-    isLoading: Object.values(loading).some(isLoading => isLoading),
-
-    // Erreur
-    error,
-
-    // Fonctions de chargement
-    loadDirectorData,
-    loadFinancialData,
-    loadAcademicData,
-    loadTeacherData,
-    loadStudentData,
-    loadAllDashboardData,
-    refreshData,
-  };
-};
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+import { AbsenceRateBody, AbsenceRateResponse, AtRiskStudentsBody, AtRiskStudentsResponse, AttritionRateBody, AttritionRateResponse, DifficultUeBody, DifficultUeResponse, FinancialAuditBody, FinancialAuditResponse, GeneralAverageBody, GeneralAverageResponse, GlobalAuditBody, GlobalAuditResponse, IAcademicPerformanceBody, IAcademicPerformanceResponse, IDirectorDataFromManagementDashboard, IStudentDashboardBody, IStudentDashboardResponse, PerformanceMetricBody, SuccessRateResponse, TeacherDashboardBody, TeacherDashboardResponse } from '@/types/dashboardType';
+import { useAcademicYearStore } from '@/store/useAcademicYearStore';
 
 
 // Director-data
@@ -309,6 +57,7 @@ export const useGlobalAudit = () => {
     refresh: fetchGlobalAudit,
   };
 };
+
 // Financial-data
 export const useFinancialGlobalData = () => {
   const [data, setData] = useState<FinancialAuditBody | null>(null);
@@ -347,10 +96,193 @@ export const useFinancialGlobalData = () => {
   };
 };
 
+// Teacher-data
+export const useTeacherGlobalData = () => {
+  const [data, setData] = useState<TeacherDashboardBody | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
+  const fetchTeacherGlobalData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
 
+    try {
+      const result = await teacherDataFromManagementDashboard();
 
+      if (result.code === 'success') {
+        const teacherBody = (result.data as TeacherDashboardResponse).body;
+        setData(teacherBody);
+      } else {
+        setError(result.error || "Impossible de récupérer les données des enseignants global");
+      }
+    } catch (err) {
+      setError('Une erreur inattendue est survenue lors du chargement de l\'audit');
+      console.error("Hook useGlobalAudit Error:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    fetchTeacherGlobalData();
+  }, [fetchTeacherGlobalData]);
 
+  return {
+    data,
+    loading,
+    error,
+    refresh: fetchTeacherGlobalData,
+  };
+};
+
+// Student-data
+export const useStudentGlobalData = () => {
+  const [data, setData] = useState<IStudentDashboardBody | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchStudentGlobalData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const result = await studentDataFromManagementDashboard();
+
+      if (result.code === 'success') {
+        const studentBody = (result.data as IStudentDashboardResponse).body;
+        setData(studentBody);
+      } else {
+        setError(result.error || "Impossible de récupérer les données des etudiant global");
+      }
+    } catch (err) {
+      setError('Une erreur inattendue est survenue lors du chargement de l\'audit');
+      console.error("Hook useGlobalAudit Error:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    fetchStudentGlobalData();
+  }, [fetchStudentGlobalData]);
+
+  return {
+    data,
+    loading,
+    error,
+    refresh: fetchStudentGlobalData,
+  };
+};
+
+// Academic-data
+export const useAcademicGlobalData = () => {
+  const [data, setData] = useState<IAcademicPerformanceBody | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchAcademicGlobalData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const result = await academicDataFromManagementDashboard();
+
+      if (result.code === 'success') {
+        const academicBody = (result.data as IAcademicPerformanceResponse).body;
+        setData(academicBody);
+      } else {
+        setError(result.error || "Impossible de récupérer les données des Academique global");
+      }
+    } catch (err) {
+      setError('Une erreur inattendue est survenue lors du chargement de l\'audit');
+      console.error("Hook useGlobalAudit Error:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    fetchAcademicGlobalData();
+  }, [fetchAcademicGlobalData]);
+
+  return {
+    data,
+    loading,
+    error,
+    refresh: fetchAcademicGlobalData,
+  };
+};
+
+// report
+export function useStudentEnrollmentReport(
+  curriculumCode: string | undefined
+) {
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const { selectedAcademicYear } = useAcademicYearStore();
+
+  const fetchReport = useCallback(async () => {
+    if (!selectedAcademicYear || !curriculumCode) {
+      setPdfUrl(null);
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const params: StudentQueryParam = {
+        curriculum_code: curriculumCode,
+        academic_year_code: selectedAcademicYear,
+      };
+
+      const result = await getStudentEnrollmentReports(params);
+
+      if (result.code === 'success' && result.data) {
+        const byteCharacters = atob(result.data);
+        const byteNumbers = new Array(byteCharacters.length);
+        
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: 'application/pdf' });
+
+        const url = URL.createObjectURL(blob);
+
+        setPdfUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return url;
+        });
+      } else {
+        setError( "Impossible de générer le rapport d'inscription.");
+      }
+    } catch (err) {
+      console.error("useStudentEnrollmentReport Error:", err);
+      setError("Une erreur technique est survenue lors de la génération du rapport.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [selectedAcademicYear, curriculumCode]);
+
+  useEffect(() => {
+    fetchReport();
+
+    return () => {
+      setPdfUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+    };
+  }, [fetchReport]);
+
+  return {
+    pdfUrl,
+    isLoading,
+    error,
+    refresh: fetchReport,
+  };
+}
 
 
 

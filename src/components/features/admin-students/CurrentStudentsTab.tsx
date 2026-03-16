@@ -5,7 +5,7 @@ import React, { Dispatch, SetStateAction, useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import Badge from '@/components/custom-ui/Badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Edit, Eye, Plus, Download, Upload } from "lucide-react";
+import { MoreHorizontal, Edit, Eye, Plus, Download, Upload, RefreshCw } from "lucide-react";
 import { useRouter } from "@bprogress/next/app";
 import { ICreateStudent, IListStudent } from "@/types/staffType";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
@@ -14,6 +14,7 @@ import ApplicationImportWizard, { FieldMapping } from "../students/ApplicationIm
 import { Avatar } from "@/components/custom-ui/Avatar";
 import { useFactorizedProgramStore } from "@/store/programStore";
 import DialogExportStudentsByCurriculum from "./modals/exports/DialogStudentCurriculumViewerModal";
+import Link from "next/link";
 
 
 
@@ -25,6 +26,7 @@ type CurrentStudentsProps = {
   setAction: Dispatch<SetStateAction<"CREATE" | "UPDATE">>;
   setFormData: Dispatch<React.SetStateAction<Partial<ICreateStudent>>>;
   loading: boolean;
+  refresh: () => Promise<void>;
 };
 
 const CurrentStudents = ({
@@ -34,7 +36,8 @@ const CurrentStudents = ({
   setDeleteDialogOpen,
   studentList,
   setAction,
-  loading
+  loading,
+  refresh
 }: CurrentStudentsProps) => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const router = useRouter();
@@ -77,9 +80,12 @@ const CurrentStudents = ({
             />
           </div>
           <div className="flex flex-col">
-            <div className="font-semibold text-gray-900 text-sm">
+            <Link
+              href={`/dashboard/admin/students/annual-enrollment/${data.user_code}`}
+              className="font-semibold text-primary text-sm decoration-primary/50 underline-offset-2"
+            >
               {data.first_name} {data.last_name}
-            </div>
+            </Link>
             <div className="text-gray-500 text-xs">{data.student_number}</div>
           </div>
         </div>
@@ -138,6 +144,16 @@ const CurrentStudents = ({
         description="Liste des étudiants actuellement inscrits"
         actions={
           <div className="flex flex-col sm:flex-row gap-2 space-x-2 w-full space-y-2">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => refresh && refresh()}
+              disabled={loading || !refresh}
+              className="w-full md:w-auto px-4"
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+              Actualiser
+            </Button>
             <Button
               onClick={() => {
                 setAction("CREATE");

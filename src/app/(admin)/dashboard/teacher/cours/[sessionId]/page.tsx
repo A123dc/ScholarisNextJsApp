@@ -34,6 +34,8 @@ import {
   GraduationCap,
   FileText,
   LogOut,
+  LucideLock,
+  LucideTimer,
 } from "lucide-react";
 import { getStatusColor, formatDateToText, getWeekRange } from "@/lib/utils";
 import { showToast } from "@/components/ui/showToast";
@@ -105,6 +107,18 @@ export default function SessionDetailPage() {
   const [isTerminatingSession, setIsTerminatingSession] = useState(false);
   const [isAttendanceSaved, setIsAttendanceSaved] = useState(false);
   const [teacherSessions, setTeacherSessions] = useState<IGetSchedule | undefined>(undefined);
+  
+const durationInHours = useMemo(() => {
+    // 1. On vérifie si teacherSessions et la durée existent
+    if (!teacherSessions?.session_duration_minutes) {
+        return 0;
+    }
+
+    const hours = teacherSessions.session_duration_minutes / 60;
+    
+    // 2. On arrondit et on retourne le nombre
+    return parseFloat(hours.toFixed(1));
+}, [teacherSessions?.session_duration_minutes]);
 
   // Helper to determine if session is already finalized
   const isFinalized = teacherSessions?.status_code === "TERMINATED";
@@ -336,7 +350,7 @@ const courseUnitTitle = useMemo(() => {
                     </div>
 
                     <div className="flex items-start gap-3">
-                      <Clock className="h-4 w-4 text-gray-500 mt-0.5" />
+                      <LucideLock className="h-4 w-4 text-gray-500 mt-0.5" />
                       <div>
                         <p className="text-sm font-medium text-gray-900">Horaire</p>
                         <p className="text-sm text-gray-600">
@@ -344,7 +358,17 @@ const courseUnitTitle = useMemo(() => {
                         </p>
                       </div>
                     </div>
-
+                    
+                    <div className="flex items-start gap-3">
+                      <LucideTimer className="h-4 w-4 text-gray-500 mt-0.5" />
+                      <div>
+                         <p className="text-sm font-medium text-gray-900">Durée </p>
+                       <p className="text-sm text-gray-600">
+                         {durationInHours}h
+                        </p>
+                      </div>
+                    </div>
+                  
                     <div className="flex items-start gap-3">
                       <Building className="h-4 w-4 text-gray-500 mt-0.5" />
                       <div>
