@@ -1,24 +1,7 @@
 'use client'
 
-import React, { useState } from 'react';
-import { 
-  BookOpen, 
-  ChevronRight, 
-  Mail, 
-  Save, 
-  Target 
-} from 'lucide-react';
+import React from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogDescription, 
-  DialogFooter, 
-  DialogHeader, 
-  DialogTitle, 
-  DialogTrigger 
-} from '@/components/ui/dialog';
 import { ResponsiveTable, TableColumn } from '@/components/tables/ResponsiveTable';
 import ContentLayout from '@/layout/ContentLayout';
 import { UEDifficile } from '@/types/dashboardType';
@@ -28,8 +11,6 @@ interface DifficultUEOverviewProps {
 }
 
 const DifficultUEOverview: React.FC<DifficultUEOverviewProps> = ({ data }) => {
-  const [selectedUE, setSelectedUE] = useState<UEDifficile | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const ueColumns: TableColumn<UEDifficile>[] = [
     {

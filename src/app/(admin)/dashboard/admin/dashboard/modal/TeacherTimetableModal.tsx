@@ -9,7 +9,7 @@ import {
     DialogDescription,
     DialogFooter,
 } from "@/components/ui/dialog";
-import { Clock, MapPin, BookOpen } from "lucide-react";
+import { Clock, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { IDailySchedule } from "@/types/dashboardType";
@@ -43,7 +43,7 @@ export function TeacherTimetableModal({
             key: "subject",
             label: "Matière",
             priority: "high",
-            render: (value, row) => (
+            render: (value) => (
                 <div className="flex flex-col">
                     <div className="flex items-center gap-2">
                         <BookOpen className="w-4 h-4 text-slate-400" />

@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import ContentLayout from "@/layout/ContentLayout";
 import StatCard from '@/components/cards/StatCard';
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
-import { TeacherDashboardBody , IAcademicPerformanceBody} from "@/types/dashboardType";
+import { TeacherDashboardBody} from "@/types/dashboardType";
 import { TeacherTimetableModal } from "./modal/TeacherTimetableModal";
 
 const TeacherGlobalAudit = () => {

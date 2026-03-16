@@ -47,7 +47,10 @@ export default function GestionScolaritePage() {
     console.log('Test', selectedCurriculum)
     console.log('Test2', selectedAcademicYear)
     if(selectedCurriculum && selectedAcademicYear){
-      const result = await getStudentEnrollmentReports(selectedCurriculum, selectedAcademicYear);
+      const result = await getStudentEnrollmentReports({
+        curriculum_code: selectedCurriculum,
+        academic_year_code: selectedAcademicYear
+    } );
       console.log('result', result)
     }
   }
