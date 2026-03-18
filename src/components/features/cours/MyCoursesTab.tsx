@@ -67,7 +67,7 @@ const MyCoursesTab = () => {
                     </p>
                 </div>
             ) : (
-                <div className="grid md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 space-x-3 space-y-3">
                     {filteredCourses.map((course) => (
                         <Card key={uuidv4()} className="hover:shadow-lg transition-shadow">
                             <CardHeader>

@@ -92,7 +92,7 @@ export const PlacementEvaluationListSection: React.FC<PlacementEvaluationListSec
                     size="xs"
                     label={row.response_status === "OPEN" ? "Ouvert" : row.response_status}
                     value={row.response_status}
-                    variant={row.response_status === "OPEN" ? "warning" : "neutral"}
+                    variant={row.response_status === "OPEN" ? "warning" : "success"}
                 />
             ),
         },

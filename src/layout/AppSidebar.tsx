@@ -26,6 +26,7 @@ import {
   Clock,
   FileText,
   Briefcase,
+  Mail,
 } from 'lucide-react';
 import { useMemo } from "react";
 import { useUserStore } from "@/store/useAuthStore";
@@ -163,6 +164,12 @@ const navItems: NavItem[] = [
     name: "Recrutement (RH)",
     path: "/dashboard/admin/recrutement",
     authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+  },
+  {
+    icon: <Mail className="w-5 h-5" />,
+    name: "Messages",
+    path: "/dashboard/admin/cases",
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "ADMIN_ACADEMIC"],
   },
   {
     icon: <BarChart3 className="w-5 h-5" />,
