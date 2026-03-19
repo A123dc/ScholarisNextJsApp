@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { Eye, MoreHorizontal } from "lucide-react";
+import React, { useState } from "react";
+import { Download, Eye, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Badge from "@/components/custom-ui/Badge";
 import {
@@ -16,17 +16,28 @@ import ContentLayout from "@/layout/ContentLayout";
 import { useRouter } from "next/navigation";
 import { InternshipTypeOptions } from "@/constant";
 import { StudentInternshipItem } from "@/types/plannificationInternshipAreasTypes";
+import DialogAllStudentInternshipModalViewer from "./modal/DialogAllStudentInternshipModalViewer";
+import { IGetStudentDetail } from "@/types/userType";
 
 interface StudentInternshipListSectionProps {
   internships: StudentInternshipItem[];
   isLoading: boolean;
+  studentDetail: IGetStudentDetail;
 }
 
 export default function StudentInternshipListSection({
   internships,
   isLoading,
+  studentDetail,
 }: StudentInternshipListSectionProps) {
   const router = useRouter();
+  const [selectedStudent, setSelectedStudent] = useState<IGetStudentDetail | null>(null);
+  const [isOpenModal, setIsOpenModal] = useState(false);
+
+  const handleViewStudent = (student: IGetStudentDetail) => {
+    setSelectedStudent(student);
+    setIsOpenModal(true);
+  };
 
   const columns: TableColumn<StudentInternshipItem>[] = [
     {
@@ -122,6 +133,18 @@ export default function StudentInternshipListSection({
       <ContentLayout
         title="Historique des Stages"
         description="Consultez la liste de vos stages, formations et unités d'enseignement"
+        actions={
+          <Button
+            onClick={() => {
+              setSelectedStudent(studentDetail); // Set the data first!
+              setIsOpenModal(true);              // Then open the modal
+            }}
+            variant="outline"
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Exporter
+          </Button>
+        }
       >
         <ResponsiveTable<StudentInternshipItem>
           columns={columns}
@@ -136,6 +159,16 @@ export default function StudentInternshipListSection({
           locale="fr"
         />
       </ContentLayout>
-    </div>
+      {selectedStudent && (
+        <DialogAllStudentInternshipModalViewer
+          isOpen={isOpenModal}
+          onClose={() => {
+            setIsOpenModal(false);
+            setSelectedStudent(null); // Clear the student when closing
+          }}
+          data={selectedStudent}
+        />
+      )}
+    </div >
   );
 }

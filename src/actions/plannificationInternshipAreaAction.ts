@@ -420,6 +420,96 @@ export async function getStudentListInternships() {
     }
 }
 
+// STUDENT REPORTS
+export interface StudentQueryParam {
+    placementCode: string;
+    academicYear: string;
+    lang: string;
+}
+
+export async function getStudentInternshipReports(params: StudentQueryParam) {
+    const {placementCode, academicYear, lang } = params;
+
+    console.log('--> Fetching PDF for:', academicYear, lang);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.REPORT_WORKER_ENDPONT}/pdf/students/internship-conventions/placement/${placementCode}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                  academicYear: academicYear,
+                  lang: lang,
+                },
+                responseType: 'arraybuffer',
+
+            }
+        );
+
+        const base64 = Buffer.from(response.data).toString('base64');
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+
+        };
+
+    } catch (error: unknown) {
+        console.error('--> getStudentInternshipReports.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}
+
+export interface StudentAllQueryParam {
+    studentCode: string;
+    academicYear: string;
+    lang: string;
+}
+export async function getAllStudentInternshipReports(params: StudentAllQueryParam) {
+    const {studentCode, academicYear, lang } = params;
+
+    console.log('--> Fetching PDF for:', academicYear, lang);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.REPORT_WORKER_ENDPONT}/pdf/students/internship-conventions/${studentCode}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                  academicYear: academicYear,
+                  lang: lang,
+                },
+                responseType: 'arraybuffer',
+
+            }
+        );
+
+        const base64 = Buffer.from(response.data).toString('base64');
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+
+        };
+
+    } catch (error: unknown) {
+        console.error('--> getAllStudentInternshipReports.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}
+
 // TEACHER LOGIN ACTION
 export async function getTeacherListInternships() {
     console.log('-->getTeacherListInternships')
