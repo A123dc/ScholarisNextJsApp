@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Edit, Trash2, Shield, UserCheck, UserX, Eye, Pencil } from "lucide-react";
+import { MoreHorizontal, Edit, Trash2, Shield, UserCheck, UserX, Eye, Pencil, RefreshCcw } from "lucide-react";
 import { getRoleColor, getStatusColor } from "@/lib/utils";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import Link from "next/link";
@@ -126,7 +126,11 @@ export default function UserSection({ roles, userData }: MyProps) {
             size="sm"
           />
         <div>
-        <div className="font-medium text-sm">{user.first_name} {user.last_name}</div>
+        <Link
+          href={`/dashboard/admin/users/${user.user_code}`}
+        >
+          <div className="font-medium text-sm">{user.first_name} {user.last_name}</div>
+        </Link>
         <div className="text-xs text-muted-foreground">{user.email}</div>
         </div>
         </div>
@@ -246,7 +250,6 @@ export default function UserSection({ roles, userData }: MyProps) {
   const handleDelete = async () => {
     console.log("-->selectedUser", selectedUser)
     const result = await handleDeleteUser(selectedUser);
-    console.log("-->result", result)
     if (result.success) {
       setDeleteDialogOpen(false);
       showToast({
@@ -276,7 +279,17 @@ export default function UserSection({ roles, userData }: MyProps) {
         title={`Utilisateurs (${userList.filter((user: IGetUser) =>
                 !user.profiles?.some(profile => profile.role_code === "STUDENT")).length})`}
         description="Liste de tous les utilisateurs du système"
-        actions
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => fetchUserList()}
+            disabled={loadingUserData}
+          >
+            <RefreshCcw className="h-4 w-4 mr-2" />
+            Rafraîchir
+          </Button>
+        }
       >
 
         <ResponsiveTable

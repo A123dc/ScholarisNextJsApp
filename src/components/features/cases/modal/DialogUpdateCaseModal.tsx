@@ -20,8 +20,9 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-import { User, Mail, Phone, MessageSquare, Info, ShieldCheck, Save } from "lucide-react";
+import { Save } from "lucide-react";
 import { IUpdateCase } from "@/types/caseType";
+import { CASE_STATUS_LIST } from "@/constant";
 
 interface DialogUpdateCaseModalProps {
   isOpen: boolean;
@@ -160,13 +161,12 @@ const onSubmit = async (data: IUpdateCase) => {
                                 <SelectTrigger className="bg-white border-slate-200">
                                     <SelectValue placeholder="Sélectionner un statut" />
                                 </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="ACTIVE">Actif (ACTIVE)</SelectItem>
-                                    {/* <SelectItem value="PENDING">En cours (PENDING)</SelectItem> */}
-                                    <SelectItem value="CLOSED">Clôturé (CLOSED)</SelectItem>
-                                    <SelectItem value="INACTIVE">Inactif (INACTIVE)</SelectItem>
-                                     <SelectItem value="PENDING">En attente (PENDING)</SelectItem>
-                                    {/* <SelectItem value="ARCHIVED">Archivé (ARCHIVED)</SelectItem> */}
+                               <SelectContent>
+                                    {CASE_STATUS_LIST.map((status) => (
+                                      <SelectItem key={status.value} value={status.value}>
+                                        {status.label}
+                                      </SelectItem>
+                                    ))}
                                 </SelectContent>
                             </Select>
                         )}

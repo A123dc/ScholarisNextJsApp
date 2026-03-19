@@ -47,7 +47,6 @@ const STATUS_LABELS: Record<string, string> = {
 
 const formatDate = (dateString: string) => {
   try {
-    // Gérer le format "YYYY-MM-DD HH:mm:ss" ou ISO
     const date = new Date(dateString.replace(' ', 'T'));
     return format(date, "dd MMM yyyy à HH:mm", {
       locale: fr,

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
 import React from 'react';
@@ -88,7 +89,7 @@ const AtRiskStudentsModal = ({ students, isOpen, onOpenChange }: AtRiskStudentsM
             <div>
               <DialogTitle className="text-xl">Étudiants à Risque - Absentéisme Critique</DialogTitle>
               <DialogDescription>
-                {students.length} étudiants ont dépassé le seuil d'absences autorisées.
+                {students.length} étudiants ont dépassé le seuil d&apos;absences autorisées.
               </DialogDescription>
             </div>
           </div>

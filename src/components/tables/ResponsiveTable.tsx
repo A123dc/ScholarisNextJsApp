@@ -45,7 +45,7 @@ const SkeletonRow = React.memo(({ columnsCount }: { columnsCount: number }) => (
   <tr>
     {Array.from({ length: columnsCount }).map((_, index) => (
       <td key={uuidv4()} className="px-6 py-4">
-        <div className="h-4 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded animate-pulse"></div>
+        <div className="h-4 bg-gradient-to-r from-gray-100 to-gray-200 dark:from-gray-400 dark:to-gray-300 rounded animate-pulse"></div>
       </td>
     ))}
   </tr>

@@ -103,90 +103,84 @@ const TeacherTab = ({
     }
 
     const teacherColumns: TableColumn<Teacher>[] = [
-            {
-                key: "teacher",
-                label: "Enseignant",
-                render: (_, t) => (
-                <div>
-                    <div className="font-medium text-sm">{t.first_name} {t.last_name}</div>
-                    <div className="text-xs text-muted-foreground">{t.teacher_number}</div>
-                    <div className="text-xs text-muted-foreground">{t.email}</div>
-                </div>
-                ),
-                priority: "medium"
-            },
-            {
-                key: "specialty",
-                label: "Spécialité",
-                render: (_, t) => (
-                <div>
-                    <div className="font-medium text-sm">{t.specialty}</div>
-                    <div className="text-xs text-muted-foreground">{t.qualifications}</div>
-                </div>
-                ),
-                priority: "medium"
-            },
-            {
-                key: "type_code",
-                label: "Contrat",
-                render: (_, t) => t.type_code ? <Badge size="xs" value={t.type_code} label={t.type_code} /> : "-",
-                priority: "medium"
-            },
-            {
-                key: "hiring_date",
-                label: "Date d'embauche",
-                render: (_, t) => <div className="text-sm">{formatDateToText(t.hiring_date)}</div>,
-                priority: "medium"
-            },
-            {
-                key: "status_code",
-                label: "Statut",
-                render: (_, t) => <Badge size="xs" value={t.status_code} label={t.status_code} />,
-                priority: "low"
-            },
-            {
-                key: "actions",
-                label: "Actions",
-                render: (_, t) => (
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="h-8 w-8 p-0">
-                        <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuItem onClick={() => {/* Voir dossier */}}>
-                        <Eye className="mr-2 h-4 w-4" /> Voir dossier
+        {
+            key: "teacher",
+            label: "Enseignant",
+            render: (_, t) => (
+            <div>
+                <div className="font-medium text-sm">{t.first_name} {t.last_name}</div>
+                <div className="text-xs text-muted-foreground">{t.teacher_number}</div>
+                <div className="text-xs text-muted-foreground">{t.email}</div>
+            </div>
+            ),
+            priority: "medium"
+        },
+        {
+            key: "specialty",
+            label: "Spécialité",
+            render: (_, t) => (
+            <div>
+                <div className="font-medium text-sm">{t.specialty}</div>
+                <div className="text-xs text-muted-foreground">{t.qualifications}</div>
+            </div>
+            ),
+            priority: "medium"
+        },
+        {
+            key: "type_code",
+            label: "Contrat",
+            render: (_, t) => t.type_code ? <Badge size="xs" value={t.type_code} label={t.type_code} /> : "-",
+            priority: "medium"
+        },
+        {
+            key: "hiring_date",
+            label: "Date d'embauche",
+            render: (_, t) => <div className="text-sm">{formatDateToText(t.hiring_date)}</div>,
+            priority: "medium"
+        },
+        {
+            key: "status_code",
+            label: "Statut",
+            render: (_, t) => <Badge size="xs" value={t.status_code} label={t.status_code} />,
+            priority: "low"
+        },
+        {
+            key: "actions",
+            label: "Actions",
+            render: (_, t) => (
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                    <MoreHorizontal className="h-4 w-4" />
+                </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => {/* Voir dossier */}}>
+                    <Eye className="mr-2 h-4 w-4" /> Voir dossier
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => {/* Modifier */}}>
+                    <Edit className="mr-2 h-4 w-4" /> Modifier
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {t.status_code === "ACTIVE" ? (
+                    <DropdownMenuItem className="text-red-600" onClick={() => {/* Suspendre */}}>
+                    <Lock className="mr-2 h-4 w-4" /> Suspendre
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => {/* Modifier */}}>
-                        <Edit className="mr-2 h-4 w-4" /> Modifier
+                ) : (
+                    <DropdownMenuItem className="text-green-600" onClick={() => {/* Réactiver */}}>
+                    <Unlock className="mr-2 h-4 w-4" /> Réactiver
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => {/* Contrat */}}>
-                        <FileText className="mr-2 h-4 w-4" /> Contrat
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => {/* Planning */}}>
-                        <Calendar className="mr-2 h-4 w-4" /> Planning
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    {t.status_code === "ACTIVE" ? (
-                        <DropdownMenuItem className="text-red-600" onClick={() => {/* Suspendre */}}>
-                        <Lock className="mr-2 h-4 w-4" /> Suspendre
-                        </DropdownMenuItem>
-                    ) : (
-                        <DropdownMenuItem className="text-green-600" onClick={() => {/* Réactiver */}}>
-                        <Unlock className="mr-2 h-4 w-4" /> Réactiver
-                        </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem onClick={() => {/* Supprimer */}}>
-                        <Trash2 className="mr-2 h-4 w-4" /> Supprimer
-                    </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-                ),
-                priority: "high"
-            },
-        ];
+                )}
+                <DropdownMenuItem onClick={() => {/* Supprimer */}}>
+                    <Trash2 className="mr-2 h-4 w-4" /> Supprimer
+                </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+            ),
+            priority: "high"
+        },
+    ];
 
 
     return (

@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { FileText, Hash, Info, Activity, Save } from "lucide-react";
+import { Save } from "lucide-react";
 import { ICreateCaseType } from "@/types/caseType";
 
 interface DialogCreateCaseTypeModalProps {
@@ -87,11 +87,11 @@ export function DialogCreateCaseTypeModal({
               <Controller
                 name="case_type_code"
                 control={control}
-                rules={{ required: "Le code est requis (ex: REQUEST_DOC)" }}
+                rules={{ required: "Le code est requis (ex: SUPPORT)" }}
                 render={({ field }) => (
                   <Input 
                     {...field} 
-                    placeholder="Ex: Support" 
+                    placeholder="Ex: SUPPORT" 
                     // className="uppercase font-mono text-sm"
                   />
                 )}
@@ -111,7 +111,7 @@ export function DialogCreateCaseTypeModal({
                 control={control}
                 rules={{ required: "Le titre est requis" }}
                 render={({ field }) => (
-                  <Input {...field} placeholder="Ex: Demande de documents" />
+                  <Input {...field} placeholder="Ex: soutenir" />
                 )}
               />
               {errors.title && (

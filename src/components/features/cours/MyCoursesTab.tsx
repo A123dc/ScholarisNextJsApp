@@ -12,7 +12,6 @@ import {
 import { v4 as uuidv4 } from "uuid";
 import { Button } from "@/components/ui/button";
 import Badge from "@/components/custom-ui/Badge";
-import { Progress } from "@/components/ui/progress";
 import { Users, Edit, Eye, Target, Settings } from "lucide-react";
 import { useCoursData } from "@/hooks/feature/cours/useCoursData";
 import ContentLayout from "@/layout/ContentLayout";
@@ -22,13 +21,6 @@ import { Input } from "@/components/ui/input";
 const MyCoursesTab = () => {
     const { teacherCoures } = useCoursData();
     const [searchTerm, setSearchTerm] = useState("");
-
-    const getProgressColor = (progress: number) => {
-        if (progress >= 80) return "bg-green-500";
-        if (progress >= 60) return "bg-blue-500";
-        if (progress >= 40) return "bg-yellow-500";
-        return "bg-red-500";
-    };
 
     const filteredCourses = teacherCoures.filter((course) => {
         const text = `${course.course_unit_name} ${course.curriculum_name} ${course.study_level} ${course.description ?? ""}`.toLowerCase();

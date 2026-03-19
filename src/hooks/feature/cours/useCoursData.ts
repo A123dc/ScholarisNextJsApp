@@ -17,7 +17,6 @@ export function useCoursData() {
       setisTeacherCoursesLoading(true);
       try {
         const result = await getTeacherCoures(user.user.user_code);
-        console.log("-->result", result)
         if (result.code === "success") {
           setTeacherCoures(result.data.body || []);
         } else {

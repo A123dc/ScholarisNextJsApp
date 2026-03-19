@@ -2,14 +2,8 @@
 
 import React from "react";
 import {
-  Wallet,
-  CalendarClock,
-  User,
   RefreshCw,
-  Clock,
   Bell,
-  ShieldCheck,
-  CreditCard
 } from "lucide-react";
 import { useStudentGlobalData } from "@/hooks/feature/dashboard/useDashboardData";
 import { IStudentDashboardBody } from "@/types/dashboardType";

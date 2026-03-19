@@ -4,17 +4,14 @@ import React from "react";
 import {
     Users,
     GraduationCap,
-    TrendingUp,
     Wallet,
     Briefcase,
     RefreshCw,
-    MapPin,
     PieChart,
-    ShieldCheck
 } from "lucide-react";
 import { useGlobalAudit } from "@/hooks/feature/dashboard/useDashboardData";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
-import { EnrollmentEvolution, GeographicDistribution } from "@/types/dashboardType";
+import { EnrollmentEvolution } from "@/types/dashboardType";
 import { Button } from "@/components/ui/button";
 import ContentLayout from "@/layout/ContentLayout";
 import CompactContentLayout from "@/layout/CompactContentLayout";
@@ -49,6 +46,7 @@ const DirectorAuditDashboard = () => {
     }
 
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
     const DataRow = ({ icon, label, value, loading }: any) => (
         <div className="flex items-center justify-between border-b border-dashed border-slate-200 pb-3">
             <div className="flex items-center gap-3">

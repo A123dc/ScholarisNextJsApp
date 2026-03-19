@@ -3,16 +3,15 @@
 import React from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-    User, Mail, Phone, MessageSquare, 
-    Calendar, Clock, CheckCircle2, AlertCircle, Info
+    User, MessageSquare, Clock, CheckCircle2, Info
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDetailCaseData } from '@/hooks/feature/cases/useCasesData';
 import PageHeader from '@/layout/PageHeader';
-import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
 import Badge from "@/components/custom-ui/Badge";
 import CompactContentLayout from '@/layout/CompactContentLayout';
 import InfoCard from '@/layout/InfoCard';
+import CaseDetailSkeleton from '@/components/features/cases/CaseDetailSkeleton.tsx';
 
 const CaseDetailPage = () => {
     const params = useParams();
@@ -21,7 +20,7 @@ const CaseDetailPage = () => {
 
     const { dataCases: data, loadingCases: isLoading, errorCases: error } = useDetailCaseData(caseId);
 
-    if (isLoading) return <BoxedSkeleton />;
+   if (isLoading) return <CaseDetailSkeleton/>;
     
     if (error || !data) {
         return (

@@ -165,11 +165,6 @@ export default function StudentsPage() {
 
 
   const handleApproveRequest = (requestId: string) => {
-    // setEnrollmentRequests((requests) =>
-    //   requests.map((req) =>
-    //     req.id === requestId ? { ...req, statut: "approuve" as const } : req,
-    //   ),
-    // );
     showToast({
       variant: 'success-solid',
       message: 'Demande approuvée',

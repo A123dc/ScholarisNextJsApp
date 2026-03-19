@@ -154,6 +154,7 @@ export default function InternshipSitesManagement() {
     const targetId = updatedData.location_code;
     if (!targetId) return;
     const success = await handleUpdateInternshipArea(updatedData, targetId);
+    console.log('-->handleUpdateSubmit.success', success)
     if (success) {
       setIsUpdateModalOpen(false);
       setSelectedSite(null);
@@ -165,7 +166,7 @@ export default function InternshipSitesManagement() {
       <PageHeader title="Gestion des Terrains" description="Suivi des sites de stage" Icon={Building2}>
         <Button variant="info" onClick={() => setCreateDialog(true)}>
           <Plus className="h-5 w-5" /> Nouveau terrain
-              </Button>
+        </Button>
       </PageHeader>
 
       <div className="mx-auto p-4 md:p-6 space-y-6">
@@ -174,7 +175,7 @@ export default function InternshipSitesManagement() {
           <StatCard title="Total" value={stats.total} icon={Building2} variant="info" compact />
           <StatCard title="Actifs" value={stats.active} icon={Stethoscope} variant="success" compact />
           <StatCard title="Capacité" value={stats.totalCapacity} icon={Users} variant="neutral" compact />
-              </div>
+        </div>
 
         {/* Single ContentLayout with view toggle */}
         <ContentLayout
@@ -217,7 +218,7 @@ export default function InternshipSitesManagement() {
             <InternshipAreasTableView
               sites={sites}
               onEdit={(site) => {
-                              setSelectedSite(site);
+                setSelectedSite(site);
                 setIsUpdateModalOpen(true);
               }}
               onView={(site) => console.log("Viewing site:", site)}

@@ -11,19 +11,14 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { 
-  Phone, Mail, Briefcase, MapPin,  ShieldCheck 
-} from "lucide-react";
-
+import { Save } from "lucide-react";
 import { IUpdatePrimaryPersonRequest, IPersonPatch } from "@/types/internshipAreaType";
+import { cn } from "@/lib/utils";
 
 interface DialogChangePrimaryPersonModalProps {
   isOpen: boolean;
   onClose: () => void;
-  // This uses the action we created previously
   onSave: (data: IUpdatePrimaryPersonRequest) => Promise<boolean>;
-  // Optional: pass existing data to pre-fill the form
   currentPerson?: IPersonPatch | null;
 }
 
@@ -33,7 +28,6 @@ export function DialogChangeNewPrimaryPersonModal({
   onSave,
   currentPerson,
 }: DialogChangePrimaryPersonModalProps) {
-  
   const {
     handleSubmit,
     control,
@@ -48,17 +42,26 @@ export function DialogChangeNewPrimaryPersonModal({
         phone_number: "",
         occupation: "",
         address: "",
-      }
+      },
     },
+    mode: "onChange",
   });
 
-  // Pre-fill form if currentPerson is provided, otherwise reset
   useEffect(() => {
     if (isOpen) {
       if (currentPerson) {
         reset({ person: currentPerson });
       } else {
-        reset();
+        reset({
+          person: {
+            first_name: "",
+            last_name: "",
+            email: "",
+            phone_number: "",
+            occupation: "",
+            address: "",
+          },
+        });
       }
     }
   }, [isOpen, reset, currentPerson]);
@@ -72,149 +75,133 @@ export function DialogChangeNewPrimaryPersonModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-     <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 overflow-hidden flex flex-col">
-       <DialogHeader className="p-6 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 overflow-hidden flex flex-col">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10 gap-0">
           <DialogTitle className="text-2xl font-bold text-slate-900">
             Changer le Contact Principal (Superviseur)
           </DialogTitle>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Modifier les coordonnées de la personne ressource principale.
           </p>
         </DialogHeader>
 
-       <div className="flex-1 overflow-y-auto p-6">
-          <form id="change-person-form" onSubmit={handleSubmit(onSubmit)}  className="space-y-6">
-            
+        <div className="flex-1 overflow-y-auto px-6">
+          <form id="change-person-form" onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <section className="space-y-4">
-              <h3 className="text-[11px] font-bold tracking-[0.2em] text-indigo-600 uppercase flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4" /> Identité & Fonction
+              <h3 className="font-bold tracking-widest text-gray-800 uppercase">
+                Identité et fonction
               </h3>
-              
-              <div className="grid grid-cols-1 gap-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="first_name">Prénom *</Label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField label="Prénom" required error={errors.person?.first_name?.message}>
                   <Controller
                     name="person.first_name"
                     control={control}
                     rules={{ required: "Le prénom est requis" }}
-                    render={({ field }) => <Input {...field} id="first_name" placeholder="Pierre" />}
+                    render={({ field }) => <Input {...field} placeholder="Ex: Pierre" />}
                   />
-                  {errors.person?.first_name && (
-                    <p className="text-red-500 text-[10px] font-medium">{errors.person.first_name.message}</p>
-                  )}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="last_name">Nom *</Label>
+                </FormField>
+                <FormField label="Nom" required error={errors.person?.last_name?.message}>
                   <Controller
                     name="person.last_name"
                     control={control}
                     rules={{ required: "Le nom est requis" }}
-                    render={({ field }) => <Input {...field} id="last_name" placeholder="Ngassa" />}
+                    render={({ field }) => <Input {...field} placeholder="Ex: Ngassa" />}
                   />
-                  {errors.person?.last_name && (
-                    <p className="text-red-500 text-[10px] font-medium">{errors.person.last_name.message}</p>
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="occupation">Poste occupé *</Label>
-                <div className="relative">
-                  <Briefcase className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                </FormField>
+                <FormField label="Poste occupé" required error={errors.person?.occupation?.message} className="md:col-span-2">
                   <Controller
                     name="person.occupation"
                     control={control}
-                    rules={{ required: "L'occupation est requise" }}
-                    render={({ field }) => (
-                      <Input className="pl-9" {...field} id="occupation" placeholder="Chef de service" />
-                    )}
+                    rules={{ required: "Le poste est requis" }}
+                    render={({ field }) => <Input {...field} placeholder="Ex: Chef de service" />}
                   />
-                </div>
-                {errors.person?.occupation && (
-                  <p className="text-red-500 text-[10px] font-medium">{errors.person.occupation.message}</p>
-                )}
+                </FormField>
               </div>
             </section>
 
-            <section className="space-y-4 pt-2">
-              <h3 className="text-[11px] font-bold tracking-[0.2em] text-indigo-600 uppercase flex items-center gap-2">
-                <Mail className="w-4 h-4" /> Coordonnées de Contact
+            <section className="space-y-4">
+              <h3 className="font-bold tracking-widest text-gray-800 uppercase">
+                Coordonnées de contact
               </h3>
-
-              <div className="space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
-                <div className="space-y-1.5">
-                  <Label htmlFor="email">Email Professionnel *</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                    <Controller
-                      name="person.email"
-                      control={control}
-                      rules={{ 
-                        required: "Email requis",
-                        pattern: { value: /^\S+@\S+$/i, message: "Email invalide" }
-                      }}
-                      render={({ field }) => (
-                        <Input className="pl-9 bg-white" type="email" {...field} id="email" placeholder="pierre.ngassa@example.com" />
-                      )}
-                    />
-                  </div>
-                  {errors.person?.email && (
-                    <p className="text-red-500 text-[10px] font-medium">{errors.person.email.message}</p>
-                  )}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="phone">Téléphone</Label>
-                  <div className="relative">
-                    <Phone className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                    <Controller
-                      name="person.phone_number"
-                      control={control}
-                      render={({ field }) => (
-                        <Input className="pl-9 bg-white" {...field} id="phone" placeholder="+237..." />
-                      )}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="address">Adresse Locale</Label>
-                  <div className="relative">
-                    <MapPin className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                    <Controller
-                      name="person.address"
-                      control={control}
-                      render={({ field }) => (
-                        <Input className="pl-9 bg-white" {...field} id="address" placeholder="Quartier Sud" />
-                      )}
-                    />
-                  </div>
-                </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField label="Email professionnel" required error={errors.person?.email?.message}>
+                  <Controller
+                    name="person.email"
+                    control={control}
+                    rules={{
+                      required: "L'email est requis",
+                      pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Format d'email invalide" },
+                    }}
+                    render={({ field }) => (
+                      <Input type="email" {...field} placeholder="pierre.ngassa@example.com" />
+                    )}
+                  />
+                </FormField>
+                <FormField label="Téléphone" error={errors.person?.phone_number?.message}>
+                  <Controller
+                    name="person.phone_number"
+                    control={control}
+                    render={({ field }) => <Input {...field} placeholder="+237..." />}
+                  />
+                </FormField>
+                <FormField label="Adresse locale" error={errors.person?.address?.message} className="md:col-span-2">
+                  <Controller
+                    name="person.address"
+                    control={control}
+                    render={({ field }) => <Input {...field} placeholder="Quartier Sud" />}
+                  />
+                </FormField>
               </div>
             </section>
           </form>
         </div>
 
-       <DialogFooter className="p-6 border-t bg-slate-50 gap-3">
-          <Button 
-            variant="ghost" 
-            onClick={onClose} 
-            disabled={isSubmitting}
-            className="text-slate-500 hover:text-slate-700"
-          >
+        <DialogFooter className="p-4 border-t bg-slate-50 gap-3">
+          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
             Annuler
           </Button>
-          <Button 
-            type="submit" 
-            form="change-person-form" 
+          <Button
+            type="submit"
+            form="change-person-form"
+            variant="info"
             disabled={isSubmitting}
-            className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
-              >
-            {isSubmitting ? "Mise à jour..." : "Mettre à jour"}
+            className="gap-2"
+          >
+            {isSubmitting ? (
+              "Mise à jour..."
+            ) : (
+              <>
+                <Save className="h-4 w-4" />
+                Mettre à jour
+              </>
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function FormField({
+  label,
+  required,
+  error,
+  className,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  error?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={cn("space-y-2", className)}>
+      <label className="block">
+        {label} {required && <span className="text-red-500">*</span>}
+      </label>
+      {children}
+      {error && <p className="text-red-500 text-xs mt-0.5">{error}</p>}
+    </div>
   );
 }

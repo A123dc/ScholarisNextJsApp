@@ -63,13 +63,16 @@ export const useLeaveDetails = (
   const [leave, setLeave] = useState<ILeaveDetail | null>(null);
   const [submiter, setSubmiter] = useState<ILeaveSubmiter | null>(null);
   const [messages, setMessages] = useState<IGetMessage[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(!!leaveCode);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sendingMessage, setSendingMessage] = useState(false);
 
   const fetchLeaveDetails = useCallback(async () => {
-    if (!leaveCode) return;
+    if (!leaveCode) {
+      setLoading(false);
+      return;
+    }
 
     setLoading(true);
     setError(null);

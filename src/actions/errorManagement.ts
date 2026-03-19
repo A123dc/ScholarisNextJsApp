@@ -1,5 +1,6 @@
 export function actionErrorHandler(error: unknown) {
-  console.log('-->actionErrorHandler.error', error)
+  // const errx:any = error
+  //  console.log('-->actionErrorHandler', errx.response?.data?.body.fieldErrors)
     let isRedirect = false;
     interface AxiosError {
       code?: string;
@@ -24,7 +25,7 @@ export function actionErrorHandler(error: unknown) {
       };
     }
     const err = error as AxiosError;
-    console.log('-->actionErrorHandler', err.response?.data)
+    // console.log('-->actionErrorHandler', err.response?.data?.body)
     const code = typeof error === 'object' && error !== null && 'response' in error && err.response?.data?.error_code ? err.response!.data!.error_code! : typeof error === 'object' && error !== null && 'response' in error && err.response?.data?.message ? err.response!.data!.message! : "An unexpected error occurred"
     return {
       code: code,

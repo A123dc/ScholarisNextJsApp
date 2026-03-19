@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Badge from '@/components/custom-ui/Badge';
 import {
@@ -79,16 +79,16 @@ export default function ExpensesSection() {
     const [expenseToDelete, setExpenseToDelete] = useState<IExpense | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    const handleEditClick = (expense: IExpense) => {
+    const handleEditClick = useCallback((expense: IExpense) => {
         setSelectedExpense(expense);
         setIsUpdateModalOpen(true);
-    };
+    }, []);
 
     // Trigger Delete Dialog
-    const handleDeleteClick = (expense: IExpense) => {
+    const handleDeleteClick = useCallback((expense: IExpense) => {
         setExpenseToDelete(expense);
         setIsDeleteDialogOpen(true);
-    };
+    }, []);
 
     const onUpdateSave = async (data: IUpdateExpense) => {
         console.log("Updating expense:", data);

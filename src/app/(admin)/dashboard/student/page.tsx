@@ -17,7 +17,7 @@ import StatCard from '@/components/cards/StatCard';
 import { useUserStore } from '@/store/useAuthStore';
 import FullCalendar from '@fullcalendar/react';
 import { OverviewTab } from '@/components/features/student-schedule/OverviewTab';
-import { CalendarEvent, ScheduleTab } from '@/components/features/student-schedule/ScheduleTab';
+import {  ScheduleTab } from '@/components/features/student-schedule/ScheduleTab';
 import { FinancialTab } from '@/components/features/student-schedule/FinancialTab';
 import { useStudentFinancialSummary } from '@/hooks/feature/student-schedule/useStudentScheduleData';
 import { IFinancialSummaryBody } from '@/types/studentScheduleType';
@@ -189,33 +189,6 @@ const StudentProfileDashboard: React.FC = () => {
     ]
   };
 
-  // Conversion des sessions en events FullCalendar
- const calendarEvents: CalendarEvent[] = studentProfile.nextSessions.map(session => {
-    const sessionTypeColors: Record<string, { bg: string; border: string }> = {
-      'COURS_MAGISTRAL': { bg: '#3B82F6', border: '#2563EB' },
-      'TRAVAUX_DIRIGES': { bg: '#10B981', border: '#059669' },
-      'TRAVAUX_PRATIQUES': { bg: '#8B5CF6', border: '#7C3AED' },
-      'EXAMEN': { bg: '#EF4444', border: '#DC2626' }
-    };
-
-    const colors = sessionTypeColors[session.type] || { bg: '#6B7280', border: '#4B5563' };
-
-    return {
-      id: session.id,
-      title: session.title,
-      start: `${session.date}T${session.startTime}:00`,
-      end: `${session.date}T${session.endTime}:00`,
-      backgroundColor: colors.bg,
-      borderColor: colors.border,
-      extendedProps: {
-        teacher: session.teacher,
-        room: session.room,
-        type: session.type,
-        course: session.course
-      }
-    };
-  });
-
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
       style: 'currency',
@@ -368,17 +341,18 @@ const StudentProfileDashboard: React.FC = () => {
         </TabsContent>
 
         <TabsContent value="sessions" className="p-2 -ml-2">
-          <ScheduleTab
-            calendarRef={calendarRef}
-            calendarEvents={calendarEvents}
-            calendarView={calendarView}
-            handlePrevious={handlePrevious}
-            handleNext={handleNext}
-            handleToday={handleToday}
-            handleViewChange={handleViewChange}
-            studentCode={session?.user?.user_code || ""} 
-            studentName={`${session?.user?.first_name || ""} ${session?.user?.last_name || ""}`}
-          />
+          <TabsContent value="sessions" className="p-2 -ml-2">
+            <ScheduleTab
+              calendarRef={calendarRef}
+              calendarView={calendarView}
+              handlePrevious={handlePrevious}
+              handleNext={handleNext}
+              handleToday={handleToday}
+              handleViewChange={handleViewChange}
+              studentCode={session?.user?.user_code || ""} 
+              studentName={`${session?.user?.first_name || ""} ${session?.user?.last_name || ""}`}
+            />
+          </TabsContent>
         </TabsContent>
         {/* <TabsContent value="financial"  className="p-2 -ml-2">
           <FinancialTab

@@ -52,7 +52,6 @@ export async function createTeacher(teacherData: CreateTeacherRequest) {
                 },
             }
         );
-        console.log('-->result', response);
         
         return {
             code: 'success',

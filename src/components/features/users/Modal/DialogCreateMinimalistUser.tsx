@@ -1,0 +1,351 @@
+"use client";
+
+import { useState } from "react";
+import { useForm, Controller } from "react-hook-form";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { IHireExistingStaff } from "@/types/userType";
+import { DatePicker } from "@/components/DatePicker";
+import { Eye, EyeOff } from "lucide-react";
+
+interface DialogCreateMinimalistUserProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSave: (user: IHireExistingStaff) => Promise<boolean>;
+}
+
+export function DialogCreateMinimalistUser({
+  open,
+  onOpenChange,
+  onSave,
+}: DialogCreateMinimalistUserProps) {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+    watch,
+    control,
+    setValue,
+  } = useForm<IHireExistingStaff>();
+
+  const watchedValues = watch();
+
+  const onSubmit = async (data: IHireExistingStaff) => {
+    setIsSubmitting(true);
+    try {
+      const success = await onSave(data);
+
+      if (success) {
+        reset();
+        setCurrentStep(1);
+        onOpenChange(false);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCancel = () => {
+    reset();
+    setCurrentStep(1);
+    onOpenChange(false);
+  };
+
+  const renderStepContent = () => {
+    if (currentStep === 1) {
+      return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div className="space-y-2">
+            <Label>
+              Prénom <span className="text-red-500">*</span>
+            </Label>
+            <Input
+              {...register("first_name", { required: true })}
+              placeholder="Jean"
+              disabled={isSubmitting}
+            />
+            {errors.first_name && (
+              <p className="text-xs text-red-500">Prénom requis</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label>
+              Nom <span className="text-red-500">*</span>
+            </Label>
+            <Input
+              {...register("last_name", { required: true })}
+            autoComplete="off"
+              placeholder="Dupont"
+              disabled={isSubmitting}
+            />
+            {errors.last_name && (
+              <p className="text-xs text-red-500">Nom requis</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label>
+              Genre <span className="text-red-500">*</span>
+            </Label>
+            <Select
+              value={watchedValues.gender || undefined}
+              onValueChange={(value) => setValue("gender", value as IHireExistingStaff["gender"])}
+              disabled={isSubmitting}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Sélectionner" />
+              </SelectTrigger>
+              <SelectContent className="w-full">
+                <SelectItem value="MALE">Masculin</SelectItem>
+                <SelectItem value="FEMALE">Féminin</SelectItem>
+              </SelectContent>
+            </Select>
+            {errors.gender && (
+              <p className="text-xs text-red-500">Genre requis</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label>
+              Email <span className="text-red-500">*</span>
+            </Label>
+            <Input
+              type="email"
+              {...register("email", { required: true })}
+              placeholder="user@efspa.edu"
+              disabled={isSubmitting}
+            />
+            {errors.email && (
+              <p className="text-xs text-red-500">Email requis</p>
+            )}
+          </div>
+
+          <div className="space-y-2 sm:col-span-2">
+            <Label>
+              Téléphone <span className="text-red-500">*</span>
+            </Label>
+            <Input
+              {...register("phone_number", { required: true })}
+              placeholder="+237 6 77 12 34 00"
+              disabled={isSubmitting}
+            />
+            {errors.phone_number && (
+              <p className="text-xs text-red-500">Téléphone requis</p>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // Étape 2 : informations professionnelles et sécurité
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div className="space-y-2 sm:col-span-2">
+          <Label>
+            Titre du poste <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            {...register("job_title", { required: true })}
+            autoComplete="off"
+            placeholder="Administrateur système"
+            disabled={isSubmitting}
+          />
+          {errors.job_title && (
+            <p className="text-xs text-red-500">Titre requis</p>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <Label>
+            Date d&apos;embauche <span className="text-red-500">*</span>
+          </Label>
+          <Controller
+            control={control}
+            name="hiring_date"
+            rules={{ required: "Date d'embauche requise" }}
+            render={({ field }) => (
+              <DatePicker
+                label=""
+                disabled={isSubmitting}
+                selected={field.value ? new Date(field.value) : undefined}
+                onChange={(date) => {
+                  if (date) {
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, "0");
+                    const day = String(date.getDate()).padStart(2, "0");
+                    field.onChange(`${year}-${month}-${day}`);
+                  } else {
+                    field.onChange(undefined);
+                  }
+                }}
+              />
+            )}
+          />
+          {errors.hiring_date && (
+            <p className="text-xs text-red-500">
+              {errors.hiring_date.message as string}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <Label>
+            Salaire mensuel (FCFA) <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            type="number"
+            {...register("salary", { required: true, valueAsNumber: true })}
+            placeholder="150000"
+            disabled={isSubmitting}
+          />
+          {errors.salary && (
+            <p className="text-xs text-red-500">Salaire requis</p>
+          )}
+        </div>
+
+        <div className="space-y-2 sm:col-span-2">
+          <Label>
+            Mot de passe <span className="text-red-500">*</span>
+          </Label>
+          <div className="relative">
+            <Input
+              type={showPassword ? "text" : "password"}
+              {...register("password_plaintext", {
+                required: true,
+                minLength: 8,
+              })}
+              placeholder="Minimum 8 caractères"
+              disabled={isSubmitting}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 hover:text-slate-700"
+              aria-label={
+                showPassword
+                  ? "Masquer le mot de passe"
+                  : "Afficher le mot de passe"
+              }
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+          {errors.password_plaintext && (
+            <p className="text-xs text-red-500">
+              Mot de passe requis (min. 8 caractères)
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleCancel}>
+      <DialogContent className="sm:max-w-xl w-full max-h-[95vh] sm:max-h-[90vh] p-0 gap-0 overflow-hidden flex flex-col">
+        <DialogHeader className="p-3 sm:p-4 border-b border-slate-200 bg-slate-50 shrink-0 gap-0">
+          <DialogTitle className="text-left text-xl sm:text-2xl font-bold text-slate-900">
+            Créer un utilisateur (minimal)
+          </DialogTitle>
+          <DialogDescription className="text-left text-xs sm:text-sm text-slate-500 mt-1">
+            Renseignez uniquement les informations obligatoires pour créer l&apos;utilisateur.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="p-3 sm:p-4 space-y-4 sm:space-y-6 overflow-y-auto flex-1">
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="space-y-4"
+            autoComplete="off"
+          >
+            {renderStepContent()}
+          </form>
+        </div>
+
+        <DialogFooter className="p-3 sm:p-4 border-t border-slate-200 bg-slate-50 shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="flex w-full items-center justify-between gap-2">
+            <div className="text-xs sm:text-sm text-slate-600">
+              Étape {currentStep}/2
+            </div>
+
+            <div className="flex items-center gap-2 ml-auto">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCancel}
+                disabled={isSubmitting}
+                className="hidden sm:inline-flex"
+              >
+                Annuler
+              </Button>
+
+              {currentStep > 1 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isSubmitting}
+                  onClick={() => setCurrentStep((step) => Math.max(1, step - 1))}
+                >
+                  Précédent
+                </Button>
+              )}
+
+              {currentStep < 2 ? (
+                <Button
+                  type="button"
+                  variant="info"
+                  disabled={isSubmitting}
+                  onClick={() => setCurrentStep(2)}
+                >
+                  Suivant
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  onClick={handleSubmit(onSubmit)}
+                  disabled={isSubmitting}
+                  variant="info"
+                >
+                  {isSubmitting ? "Création..." : "Créer"}
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleCancel}
+            disabled={isSubmitting}
+            className="w-full sm:hidden"
+          >
+            Annuler
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+

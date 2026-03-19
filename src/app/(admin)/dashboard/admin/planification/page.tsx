@@ -160,7 +160,7 @@ const handleCalendarRangeChange = useCallback(async (start: string, end: string)
           title="Plannficiation des cours"
           description="Dates de début et fin de chaque séquence par filière et niveau"
       />
-      <div className="p-6">
+      <div className="p-2 md:p-4 xl:p-6">
         <ContentLayout
           title="Calendrier de plannification"
           actions={

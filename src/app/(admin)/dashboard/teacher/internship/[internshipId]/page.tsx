@@ -36,12 +36,14 @@ const InternshipTeacherDetailPage = () => {
     const [formLoading, setFormLoading] = useState(false);
 
     const loadSharedForm = useCallback(async () => {
+        console.log('-->loadSharedForm.placements', placements);
         if (placements.length === 0) return;
         const firstResponseCode = placements[0].response_code;
         setFormLoading(true);
         setSharedEvaluationForm(null);
         try {
             const result = await getFeedbackFormFromResponse(firstResponseCode);
+            console.log('-->getFeedbackFormFromResponse.result', result);
             if (result.code === 'success' && result.data) {
                 const body = (result.data as { body?: IGetFeedbackFormFromResponse }).body ?? result.data;
                 console.log('-->getFeedbackFormFromResponse.body', body);

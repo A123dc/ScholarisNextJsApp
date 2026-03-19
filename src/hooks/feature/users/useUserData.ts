@@ -11,7 +11,7 @@ import {
   updateUser,
 } from "@/actions/userAction";
 import { IGetUserDetail, IUpdateUserForm, IGetUser } from "@/types/staffType";
-import { IHireExistingStaff } from "@/types/userType";
+import { IHireExistingStaff, ICreatedStaffUser } from "@/types/userType";
 
 export type OperationResult<T = void> = {
   success: boolean;
@@ -71,17 +71,32 @@ export function useUserData() {
   );
   
   const handleCreateUser = useCallback(
-    async (payload: IHireExistingStaff): Promise<OperationResult> => {
+    async (payload: IHireExistingStaff): Promise<OperationResult<ICreatedStaffUser>> => {
       setIsProcessing(true);
       const result = await hireExistingStaff(payload);
       setIsProcessing(false);
     
       
       if (result.code === "success") {
-        setLoadingUserData(true);
-        await fetchUserList();
-        setLoadingUserData(false);
-        return { success: true, data: result.data.body };
+        const createdUser = result.data?.body as ICreatedStaffUser;
+
+        // Mise à jour locale de la liste sans rechargement ni skeleton visible
+        setUserList(prev => [
+          {
+            user_code: createdUser.user_code,
+            first_name: createdUser.first_name,
+            last_name: createdUser.last_name,
+            email: createdUser.email,
+            created_at: Date.now(),
+            updated_at: Date.now(),
+            last_login_at: null,
+            status_code: "ACTIVE",
+            profiles: [],
+          },
+          ...prev,
+        ]);
+
+        return { success: true, data: createdUser };
       } else {
         return { 
           success: false, 

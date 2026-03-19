@@ -105,7 +105,7 @@ export function DialogAssociateLocationModal({
         onPointerDownOutside={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
       >
-        <DialogHeader className="p-6 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
           <DialogTitle className="text-2xl font-bold text-slate-900 flex items-center gap-2">
             <MapPin className="w-6 h-6 text-indigo-600" />
             Assigner un Terrain de Stage
@@ -195,7 +195,7 @@ export function DialogAssociateLocationModal({
           </form>
         </div>
 
-        <DialogFooter className="p-6 border-t bg-slate-50 gap-3">
+        <DialogFooter className="p-4 border-t bg-slate-50 gap-3">
           <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
             Annuler
           </Button>

@@ -25,7 +25,6 @@ import {
   CheckSquare,
   Type,
   Eye,
-  AlertCircle,
   BookOpen,
   ClipboardList,
 } from "lucide-react";
@@ -37,10 +36,11 @@ import { InternshipTypeTab } from "@/components/features/internship-configuratio
 import PageHeader from "@/layout/PageHeader";
 import { StatCard } from "@/components/cards/StatCard";
 import { DialogCreateIntenshipForm } from "@/components/features/internship-configuration/modal/DialogCreateInternshipForm";
+import GenericModal from "@/components/modal/GenericModal";
 import { getInternshipFormList, getInternshipTypeList } from "@/actions/internshipAction";
 import type { IGetInternshipEvaluationForm, IGetInternshipType } from "@/types/internshipAreaType";
 import { IAddQuestionsToForm } from "@/types/feedbackTypes";
-import { createFeedbackForm } from "@/actions/feedbackAction";
+import { createFeedbackForm, deleteFeedbackForm } from "@/actions/feedbackAction";
 
 // ============================================================================
 // TYPES
@@ -163,6 +163,7 @@ export default function InternshipConfiguration() {
         target_level_codes: "INTERNSHIPS",
         include_total: true,
       });
+
       console.log("-->result", result)
 
       if (result.code === "success" && result.data) {
@@ -225,7 +226,6 @@ export default function InternshipConfiguration() {
     components: FormComponent[]
   ): Promise<boolean> => {
     if (editingForm) {
-      // TODO: Implémenter la mise à jour du formulaire
       setEvaluationForms((prev) =>
         prev.map((f) =>
           f.form_code === editingForm.form_code
@@ -246,54 +246,57 @@ export default function InternshipConfiguration() {
       });
       return true;
     } else {
-      // Transform FormComponent[] to IAddQuestionsToForm[]
       const questions: IAddQuestionsToForm[] = components
-        .filter((c) => c.type !== "section") // Skip section components
-        .map((component, index) => {
-          const baseQuestion = {
-            question_text: component.label,
-            display_order: index + 1,
-          };
+      .filter((c) => c.type !== "section")
+      .map((component, index) => {
+        const baseQuestion = {
+          question_text: component.label,
+          display_order: index + 1,
+        };
 
-          // Map component types to feedback question types
-          switch (component.type) {
-            case "star_rating":
-              return {
-                ...baseQuestion,
-                question_type: "SCALE_1_5" as const,
-                options_json: JSON.stringify({ min: 1, max: 5 }),
-              };
-            case "numeric_scale":
-              return {
-                ...baseQuestion,
-                question_type: "SCALE_1_5" as const,
-                options_json: JSON.stringify({
-                  min: component.minValue || 0,
-                  max: component.maxValue || 20,
-                }),
-              };
-            case "open_question":
-              return {
-                ...baseQuestion,
-                question_type: "TEXT" as const,
-              };
-            case "multiple_choice":
-              return {
-                ...baseQuestion,
-                question_type: "MULTIPLE_CHOICE" as const,
-                options_json: JSON.stringify({
-                  options: component.options || [],
-                }),
-              };
-            default:
-              return {
-                ...baseQuestion,
-                question_type: "TEXT" as const,
-              };
-          }
-        });
-
-      // Call createFeedbackForm action with INTERNSHIPS as target_level_code
+        switch (component.type) {
+          case "star_rating":
+            return {
+              ...baseQuestion,
+              question_type: "SCALE_1_5" as const,
+              options_json: JSON.stringify({ min: 1, max: 5 }),
+            };
+          case "numeric_scale":
+            return {
+              ...baseQuestion,
+              question_type: "SCALE_1_5" as const,
+              options_json: JSON.stringify({
+                min: component.minValue || 0,
+                max: component.maxValue || 20,
+              }),
+            };
+          case "open_question":
+            return {
+              ...baseQuestion,
+              question_type: "TEXT" as const,
+            };
+          case "multiple_choice":
+            return {
+              ...baseQuestion,
+              question_type: "MULTIPLE_CHOICE" as const,
+              options_json: JSON.stringify({
+                options: component.options || [],
+              }),
+            };
+          default:
+            return {
+              ...baseQuestion,
+              question_type: "TEXT" as const,
+            };
+        }
+      });
+      console.log('payload', {
+        title: name,
+        description: description || `Formulaire d'évaluation`,
+        target_level_code: "INTERNSHIPS",
+        is_default: isDefault,
+        questions,
+      })
       const result = await createFeedbackForm({
         title: name,
         description: description || `Formulaire d'évaluation`,
@@ -301,6 +304,7 @@ export default function InternshipConfiguration() {
         is_default: isDefault,
         questions,
       });
+      console.log("-->result", result)
 
       if (result.code === "success") {
         // Reload forms from API to get the latest data
@@ -336,18 +340,28 @@ export default function InternshipConfiguration() {
 
   const handleConfirmDeleteForm = async () => {
     if (!formToDelete) return;
-    // TODO: Call API to delete form
-    setEvaluationForms((prev) => prev.filter((f) => f.form_code !== formToDelete.form_code));
-    showToast({
-      variant: "error",
-      message: "Formulaire supprimé",
-      description: `${formToDelete.title} a été supprimé`,
-      position: "top-center",
-    });
-    setDeleteFormDialog(false);
-    setFormToDelete(null);
-    // Reload forms to ensure consistency
-    await loadEvaluationForms();
+
+    const result = await deleteFeedbackForm(formToDelete.form_code);
+
+    if (result.code === "success") {
+      setEvaluationForms((prev) => prev.filter((f) => f.form_code !== formToDelete.form_code));
+      showToast({
+        variant: "success-solid",
+        message: "Formulaire supprimé",
+        description: `${formToDelete.title} a été supprimé`,
+        position: "top-center",
+      });
+      setDeleteFormDialog(false);
+      setFormToDelete(null);
+      await loadEvaluationForms();
+    } else {
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: result.error || "Impossible de supprimer le formulaire",
+        position: "top-center",
+      });
+    }
   };
 
   const handleDuplicateForm = (form: IGetInternshipEvaluationForm) => {
@@ -570,41 +584,39 @@ export default function InternshipConfiguration() {
         </Dialog>
 
         {/* Modal: Supprimer Form */}
-        <Dialog open={deleteFormDialog} onOpenChange={setDeleteFormDialog}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl">
-                <AlertCircle className="w-6 h-6 text-red-600" />
-                Supprimer le Formulaire
-              </DialogTitle>
-            </DialogHeader>
-            <Alert className="border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800">
-              <AlertDescription className="text-red-800 dark:text-red-200">
-                <p className="font-semibold mb-2">Action irréversible</p>
-                Le formulaire{" "}
-                <span className="font-bold">{formToDelete?.title}</span> sera
-                définitivement supprimé. Cette action ne peut pas être annulée.
-              </AlertDescription>
-            </Alert>
-            <DialogFooter className="gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setDeleteFormDialog(false)}
-                size="lg"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={handleConfirmDeleteForm}
-                className="bg-red-600 hover:bg-red-700"
-                size="lg"
-              >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Supprimer définitivement
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <GenericModal
+          open={deleteFormDialog}
+          onOpenChange={(open) => {
+            setDeleteFormDialog(open);
+            if (!open) setFormToDelete(null);
+          }}
+          title="Supprimer le Formulaire"
+          description={
+            formToDelete
+              ? `Le formulaire "${formToDelete.title}" sera définitivement supprimé. Cette action ne peut pas être annulée.`
+              : undefined
+          }
+          cancelText="Annuler"
+          confirmText={
+            <>
+              <Trash2 className="w-4 h-4 mr-2 inline" />
+              Supprimer définitivement
+            </>
+          }
+          onCancel={() => {
+            setDeleteFormDialog(false);
+            setFormToDelete(null);
+          }}
+          onConfirm={handleConfirmDeleteForm}
+          confirmButtonClassName="bg-red-600 hover:bg-red-700"
+          size="max-w-lg"
+        >
+          <Alert className="border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800">
+            <AlertDescription className="text-red-800 dark:text-red-200">
+              <span className="font-semibold">Action irréversible.</span>
+            </AlertDescription>
+          </Alert>
+        </GenericModal>
       </div>
     </div>
   );

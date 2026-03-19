@@ -536,7 +536,10 @@ span.flatpickr-weekday,
 .fc .fc-toolbar.fc-header-toolbar {
   @apply flex-col gap-4 px-6 pt-6 sm:flex-row;
 }
-.fc-button-group {
+.fc-b
+.fc-event .fc-event-start .fc-event-end .fc-event-past .fc-timegrid-event .fc-v-event {
+  @apply flex-col gap-4 px-6 pt-6 sm:flex-row;
+}utton-group {
   @apply gap-2;
 }
 .fc-button-group .fc-button {

@@ -56,11 +56,29 @@ export function useJobOffersList() {
         fetchData();
     }, [fetchData]);
     
-    // Fonction d'actualisation manuelle
+    // Fonction d'actualisation manuelle (affiche le loading)
     const refresh = useCallback(() => {
-        fetchData(); 
+        fetchData();
     }, [fetchData]);
 
+    // Rafraîchissement en arrière-plan sans afficher le loading (pour après création/MAJ)
+    const refreshSilent = useCallback(async () => {
+        try {
+            const result = await GetJobOffersList();
+            if (result.code === "success" && result.data) {
+                const body = result.data.body;
+                setData({
+                    items: body.items,
+                    pagination: body.pagination,
+                });
+                setError(null);
+            }
+        } catch (err) {
+            console.error("-->useJobOffersList.refreshSilent.error", err);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
     return {
         jobs: data.items,
@@ -68,6 +86,7 @@ export function useJobOffersList() {
         loading,
         error,
         refresh,
+        refreshSilent,
     };
 }
 

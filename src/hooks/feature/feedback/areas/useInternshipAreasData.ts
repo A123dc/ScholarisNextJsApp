@@ -20,7 +20,7 @@ export function useInternshipAreaDetails(locationCode: string) {
     setIsLoading(true);
     try {
       const result = await getInternshipAreaDetails(locationCode);
-      
+      console.log('-->fetchDetails.result', result)
       if (result.code === "success") {
         // We set the body directly to state for easier access
         setData(result.data.body); 

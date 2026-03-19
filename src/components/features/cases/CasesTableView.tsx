@@ -8,16 +8,8 @@ import {
     MoreHorizontal, Edit,
     CheckCircle2, Clock,
     Calendar, Eye, Trash2,
-    User, Mail, RefreshCw, Filter
+    User, Mail, RefreshCw
 } from "lucide-react";
-// Import Select components for the filter UI
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -53,21 +45,31 @@ export function CasesTableView({
     const [selectedCase, setSelectedCase] = useState<IGetCases | null>(null);
     const [isUpdating, setIsUpdating] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
-    const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
     const { dataCases, loadingCases, refreshCases } = useListCasesData();
 
-    // --- Filtering Logic ---
-    const filteredData = useMemo(() => {
-        if (categoryFilter === "all") return data;
-        return data.filter((item) => item.case_type_title === categoryFilter);
-    }, [data, categoryFilter]);
+    // 1. Prepare unique categories for the table's filter dropdown
+    const categoryFilterOptions = useMemo(() => {
+        const categories = data
+            .map(item => item.case_type_title)
+            .filter(Boolean);
 
-    // Get unique categories for the filter dropdown
-    const uniqueCategories = useMemo(() => {
-        const categories = data.map(item => item.case_type_title).filter(Boolean);
-        return Array.from(new Set(categories));
+        const unique = Array.from(new Set(categories));
+
+        return unique.map(cat => ({
+            label: cat as string,
+            value: cat as string
+        }));
     }, [data]);
+
+    // 2. Define the filter configuration for the ResponsiveTable
+    const tableFilters = [
+        {
+            key: "case_type_title", // This must match the key in your data
+            label: "Catégorie",
+            values: categoryFilterOptions
+        }
+    ];
 
     const handleEditClick = (row: IGetCases) => {
         setSelectedCase(row);
@@ -239,33 +241,41 @@ export function CasesTableView({
             key: "actions",
             label: "Actions",
             priority: "high",
-            render: (_, row: IGetCases) => (
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button
-                            variant="ghost"
-                            className="h-8 w-8 p-0 hover:bg-slate-100"
-                        >
-                            <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48">
-                        <DropdownMenuItem onClick={() => router.push(`/dashboard/admin/cases/${row.case_code}`)}>
-                            <Eye className="mr-2 h-4 w-4" /> Détail
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleEditClick(row)}>
-                            <Edit className="mr-2 h-4 w-4" /> Modifier
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                            onClick={() => handleDeleteClick(row)}
-                            className="text-red-600 focus:text-red-600 focus:bg-red-50"
-                        >
-                            <Trash2 className="mr-2 h-4 w-4" /> Supprimer
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            ),
+            render: (_, row: IGetCases) => {
+                const isPending = row.status_code === "PENDING";
+
+                return (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="ghost"
+                                className="h-8 w-8 p-0 hover:bg-slate-100"
+                            >
+                                <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuItem onClick={() => router.push(`/dashboard/admin/cases/${row.case_code}`)}>
+                                <Eye className="mr-2 h-4 w-4" /> Détail
+                            </DropdownMenuItem>
+                            {isPending && (
+                                <>
+                                    <DropdownMenuItem onClick={() => handleEditClick(row)}>
+                                        <Edit className="mr-2 h-4 w-4" /> Modifier
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                        onClick={() => handleDeleteClick(row)}
+                                        className="text-red-600 focus:text-red-600 focus:bg-red-50"
+                                    >
+                                        <Trash2 className="mr-2 h-4 w-4" /> Supprimer
+                                    </DropdownMenuItem>
+                                </>
+                            )}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                );
+            },
         },
     ];
 
@@ -273,34 +283,25 @@ export function CasesTableView({
         <ContentLayout
             title="Messages"
             description="Consultez les Messages envoyés via la page Contact"
-           actions={
-                <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-2 bg-white border rounded-lg px-2 h-9">
-                        <Filter className="w-4 h-4 text-slate-400" />
-                        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                            <SelectTrigger className="border-none focus:ring-0 w-[180px] h-8 shadow-none">
-                                <SelectValue placeholder="Filtrer par catégorie" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">Toutes les catégories</SelectItem>
-                                {uniqueCategories.map((cat) => (
-                                    <SelectItem key={cat} value={cat}>
-                                        {cat}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    <Button onClick={refreshCases} variant="outline" size="sm" disabled={loadingCases}>
-                        <RefreshCw className={`w-4 h-4 mr-2 ${loadingCases ? 'animate-spin' : ''}`} />Actualiser
-                    </Button>
-                </div>
+            actions={
+               <Button 
+            onClick={() => {
+                refreshCases();
+                onRefresh();    
+            }} 
+            variant="outline" 
+            size="sm" 
+            disabled={loadingCases || isLoading} 
+        >
+            <RefreshCw className={`w-3.5 h-3.5 mr-2 ${loadingCases ? 'animate-spin' : ''}`} />
+            Actualiser
+        </Button>
             }
         >
             <ResponsiveTable
                 columns={tableColumns}
-                data={filteredData}
+                data={data}
+                filters={tableFilters}
                 searchKey={["full_name", "email", "subject", "message"]}
                 paginate={10}
                 isLoading={isLoading}

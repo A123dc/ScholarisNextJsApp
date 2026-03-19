@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useCallback, useRef, useEffect } from 'react';
-import { showToast } from '@/components/ui/showToast';
+import { useState, useCallback, useEffect } from 'react';
 import {
   directorDataFromManagementDashboard,
   financialDataFromManagementDashboard,
@@ -16,7 +14,7 @@ import {
   StudentQueryParam,
   getStudentEnrollmentReports
 } from '@/actions/dashboardAction';
-import { AbsenceRateBody, AbsenceRateResponse, AtRiskStudentsBody, AtRiskStudentsResponse, AttritionRateBody, AttritionRateResponse, DifficultUeBody, DifficultUeResponse, FinancialAuditBody, FinancialAuditResponse, GeneralAverageBody, GeneralAverageResponse, GlobalAuditBody, GlobalAuditResponse, IAcademicPerformanceBody, IAcademicPerformanceResponse, IDirectorDataFromManagementDashboard, IStudentDashboardBody, IStudentDashboardResponse, PerformanceMetricBody, SuccessRateResponse, TeacherDashboardBody, TeacherDashboardResponse } from '@/types/dashboardType';
+import { AbsenceRateBody, AbsenceRateResponse, AtRiskStudentsBody, AtRiskStudentsResponse, AttritionRateBody, AttritionRateResponse, DifficultUeBody, DifficultUeResponse, FinancialAuditBody, FinancialAuditResponse, GeneralAverageBody, GeneralAverageResponse, GlobalAuditBody, GlobalAuditResponse, IAcademicPerformanceBody, IAcademicPerformanceResponse, IStudentDashboardBody, IStudentDashboardResponse, PerformanceMetricBody, SuccessRateResponse, TeacherDashboardBody, TeacherDashboardResponse } from '@/types/dashboardType';
 import { useAcademicYearStore } from '@/store/useAcademicYearStore';
 
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import Badge from '@/components/custom-ui/Badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -21,6 +21,8 @@ interface JobOffersTabProps {
     loading: boolean;
     error: string | null;
     refresh: () => void;
+    /** Rafraîchit la liste en arrière-plan sans afficher le loading (après création/MAJ) */
+    refreshSilent?: () => void | Promise<void>;
 }
 
 const OffersJobTab: React.FC<JobOffersTabProps> = ({
@@ -28,22 +30,12 @@ const OffersJobTab: React.FC<JobOffersTabProps> = ({
     loading,
     error,
     refresh,
+    refreshSilent,
 }) => {
 
     // Les données de la table viennent maintenant des props
     const jobData: IGetJobOffer[] = jobs;
 
-    useEffect(() => {
-        if (!loading && !error && jobData.length > 0) {
-            console.log("--- DEBUGGING TABLE DATA ---");
-            console.log("JobData Count:", jobData.length);
-            console.log("First Job Item:", jobData[0]); 
-            console.log("First Job Title:", jobData[0]?.job_title);
-            console.log("First Job Deadline:", jobData[0]?.deadline);
-            console.log("----------------------------");
-        }
-    }, [loading, error, jobData]);
-    
     // NOUVEL ÉTAT pour la modale de mise à jour
     const [isUpdateFormOpen, setIsUpdateFormOpen] = useState(false);
     // Ancien état pour la modale de création
@@ -112,15 +104,14 @@ const OffersJobTab: React.FC<JobOffersTabProps> = ({
         setIsUpdateFormOpen(true); 
     }, []);
 
-    // LOGIQUE DE SAUVEGARDE DE CRÉATION (reste inchangée)
+    // LOGIQUE DE SAUVEGARDE DE CRÉATION
     const handleSaveJob = async (data: IJobOfferCreate) => {
-        const jobAction = 'Création'; 
         const payload: IJobOfferCreate = {
             ...data,
-            offer_code: data.offer_code || '', 
+            offer_code: data.offer_code || '',
             offer_status: data.offer_status || 'INACTIVE',
         };
-        
+
         const finalPayloadToSend = (Object.keys(payload).reduce((acc, key) => {
             if (key === 'offer_code' && payload[key as keyof IJobOfferCreate] === '') {
                 return acc;
@@ -129,101 +120,87 @@ const OffersJobTab: React.FC<JobOffersTabProps> = ({
             return acc;
         }, {} as Partial<IJobOfferCreate>) as IJobOfferCreate);
 
-        console.log(`--- API CALL: ${jobAction} Job Offer ---`);
-        console.log("Payload SENT to Backend:", finalPayloadToSend);
-        console.log("-----------------------------------------");
-        
-        const result = await createJobOffer(finalPayloadToSend); 
-        console.log(`--- API RESPONSE: ${jobAction} Job Offer ---`);
-        console.log("Result RECEIVED from Backend:", result);
-        console.log("-------------------------------------------");
-        try{ 
-                if (result.code === 'success' && result.data) {
-                    refresh(); 
-                    setIsFormOpen(false); // Ferme la modale de création
-                    showToast({
-                        variant: "success-solid",
-                        message: `Création de l'offre réussie`,
-                        description: `L'offre pour "${data.job_title}" a été créée avec succès.`,
-                        position: 'top-center',
-                    });
-                    return true;
-                }else {
-                    
-                    showToast({
-                        variant: "error-solid",
-                        message: `Impossible de réaliser la création`,
-                        description: result.code,
-                        position: 'top-center',
-                    });
-                    
+        try {
+            const result = await createJobOffer(finalPayloadToSend);
 
-                    return false;
-                } 
-        } catch (error) {
+            if (result.code === 'success' && result.data) {
+                setIsFormOpen(false);
                 showToast({
-                    variant: 'error-solid',
-                    message: 'error',
-                    description: "Une erreur inattendue s'est produite"
+                    variant: "success-solid",
+                    message: `Création de l'offre réussie`,
+                    description: `L'offre pour "${data.job_title}" a été créée avec succès.`,
+                    position: 'top-center',
                 });
-                console.error(error);
-            }finally {
-                setProcessingAction(false);
+                if (refreshSilent) {
+                    await refreshSilent();
+                } else {
+                    refresh();
+                }
+                return true;
             }
-          
-    };
 
-    // NOUVELLE LOGIQUE DE SAUVEGARDE DE MISE À JOUR
-    // NOTE: Le paramètre `data` est de type IUpdateJobOfferBody ici
-    const handleUpdateJob = async (data: IUpdateJobOfferBody) => {
-        const jobAction = 'Modification'; 
-        
-        // C'est votre payload direct pour la mise à jour
-        const finalPayloadToSend = data;
-
-        console.log(`--- API CALL: ${jobAction} Job Offer ---`);
-        console.log("Payload SENT to Backend:", finalPayloadToSend);
-        console.log("-----------------------------------------");
-        
-        // REMPLACEZ `createJobOffer` par votre fonction `updateJobOffer` si elle est différente
-        // Si `createJobOffer` gère à la fois la création et la mise à jour (via la présence de offer_code), 
-        // vous pouvez la réutiliser. J'assume que vous avez `updateJobOffer`.
-        const result = await updateJobOffer(finalPayloadToSend); 
-        
-        console.log(`--- API RESPONSE: ${jobAction} Job Offer ---`);
-        console.log("Result RECEIVED from Backend:", result);
-        console.log("-------------------------------------------");
-
-        if (result.code === 'success') {
-            refresh(); 
-            setIsUpdateFormOpen(false); // Ferme la modale de mise à jour
             showToast({
-                variant: "success-solid",
-                message: `Modification de l'offre réussie`,
-                description: `L'offre pour "${data.job_title}" a été modifiée avec succès.`,
+                variant: "error-solid",
+                message: `Impossible de réaliser la création`,
+                description: typeof result.error === 'string' ? result.error : result.code,
                 position: 'top-center',
             });
-            return true;
-        } 
-        else {
-            const rawError = result.error;
-            let errorMsg: string;
+            return false;
+        } catch (err) {
+            showToast({
+                variant: 'error-solid',
+                message: 'Erreur',
+                description: "Une erreur inattendue s'est produite",
+                position: 'top-center',
+            });
+            console.error(err);
+            return false;
+        }
+    };
 
-            if (typeof rawError === 'string') {
-                errorMsg = rawError;
-            } else if (rawError && typeof rawError === 'object' && 'message' in rawError) {
-                errorMsg = (rawError as { message: string }).message;
-            } else {
-                errorMsg = `Une erreur est survenue lors de la modification de l'offre.`;
+    // LOGIQUE DE SAUVEGARDE DE MISE À JOUR
+    const handleUpdateJob = async (data: IUpdateJobOfferBody) => {
+        try {
+            const result = await updateJobOffer(data);
+
+            if (result.code === 'success') {
+                setIsUpdateFormOpen(false);
+                showToast({
+                    variant: "success-solid",
+                    message: `Modification de l'offre réussie`,
+                    description: `L'offre pour "${data.job_title}" a été modifiée avec succès.`,
+                    position: 'top-center',
+                });
+                if (refreshSilent) {
+                    await refreshSilent();
+                } else {
+                    refresh();
+                }
+                return true;
             }
-            
+
+            const rawError = result.error;
+            const errorMsg = typeof rawError === 'string'
+                ? rawError
+                : rawError && typeof rawError === 'object' && 'message' in rawError
+                    ? (rawError as { message: string }).message
+                    : "Une erreur est survenue lors de la modification de l'offre.";
+
             showToast({
                 variant: "error-solid",
                 message: `Impossible de réaliser la modification`,
                 description: errorMsg,
                 position: 'top-center',
             });
-
+            return false;
+        } catch (err) {
+            console.error(err);
+            showToast({
+                variant: "error-solid",
+                message: "Erreur",
+                description: "Une erreur inattendue s'est produite",
+                position: 'top-center',
+            });
             return false;
         }
     };
@@ -344,10 +321,14 @@ const OffersJobTab: React.FC<JobOffersTabProps> = ({
             setProcessingAction(false);
         }
         if (actionSuccessful) {
-            setIsConfirmOpen(false); 
-            refresh();
+            setIsConfirmOpen(false);
+            if (refreshSilent) {
+                await refreshSilent();
+            } else {
+                refresh();
+            }
         } else {
-            setIsConfirmOpen(false); 
+            setIsConfirmOpen(false);
         }
         setSelectedJob(null);
         setActionType(null);

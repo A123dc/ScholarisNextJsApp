@@ -128,6 +128,31 @@ export async function verifyPartnerLocation(location_code: string) {
     }
 }
 
+export async function deletePartnerLocation (id: string) {
+    console.log('-->deletePartnerLocation', id)
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+        const response = await axios.delete(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/partner-locations/${id}`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->deletePartnerLocation.error');
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
 export async function getInternshipPlanningDetails(internship_code: string) {
     console.log('--> getInternshipPlanningDetails for:', internship_code);
     try {
@@ -254,9 +279,7 @@ export async function generateInternshipFeedback({ internship_code, form_code }:
         const token = session.accessToken;
 
         // URL without the query parameter
-        const url = `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}/feedback/generate`;
-        // On utilise IFeedbackResponse pour le type de la donnée de retour (R)
-        // et IGenerateFeedback pour le type de la donnée envoyée (D)
+        const url = `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}/feedback/generate?form_code=${form_code}`;
         const response = await axios.post<IFeedbackResponse>(
             url,
             { form_code: form_code } as IGenerateFeedback, // Optionnel : typer le corps de la requête

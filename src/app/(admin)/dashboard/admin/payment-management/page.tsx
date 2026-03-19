@@ -47,14 +47,17 @@ export default function GestionScolaritePage() {
     console.log('Test', selectedCurriculum)
     console.log('Test2', selectedAcademicYear)
     if(selectedCurriculum && selectedAcademicYear){
-      const result = await getStudentEnrollmentReports(selectedCurriculum, selectedAcademicYear);
+      const result = await getStudentEnrollmentReports({
+        curriculum_code: selectedCurriculum,
+        academic_year_code: selectedAcademicYear
+    } );
       console.log('result', result)
     }
   }
   const handleRecordDeposit = async (deposit: IRecordDeposit) => {
     console.log("-->deposit", deposit)
     const result = await recordDeposite(deposit);
-    console.log('-->result', result)
+    
     if(result.code == "success") {
       showToast({
         variant: "success-solid",
@@ -91,6 +94,7 @@ export default function GestionScolaritePage() {
   const init = async () => {
     setLoadingStudentList(true)
     const result = await getUserList();
+    console.log('-->init.result', result)
     if(result.code == 'success') {
         setStudentList(result.data.body);
     } 

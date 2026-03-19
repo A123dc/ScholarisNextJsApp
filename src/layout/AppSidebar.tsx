@@ -22,11 +22,10 @@ import {
   FileSpreadsheet,
   Inbox,
   UserPlus,
-  BarChart3,
   Clock,
-  FileText,
   Briefcase,
   Mail,
+  BarChart3,
 } from 'lucide-react';
 import { useMemo } from "react";
 import { useUserStore } from "@/store/useAuthStore";
@@ -44,47 +43,28 @@ const navItems: NavItem[] = [
   {
     icon: <LayoutDashboard className="w-5 h-5" />,
     name: "Dashboard",
-    path: "/dashboard//admin",
+    path: "/dashboard/admin",
     authorizedRoles: [
       "ADMIN_SUPER",
       "ADMIN_ACADEMIC",
     ],
   },
   {
-    icon: <FileText className="w-5 h-5" />,
+    icon: <Briefcase className="w-5 h-5" />,
+    name: "Vacances",
+    path: "/dashboard/admin/vacancy",
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+  },
+  {
+    icon: <Inbox className="w-5 h-5" />,
     name: "Requêtes",
+    path: "/dashboard/admin/requests",
     authorizedRoles: [
       "ADMIN_SUPER",
       "ADMIN_ACADEMIC",
       "ADMIN_HR",
     ],
-    subItems: [
-      {
-        name: "Vacances (RH)",
-        path: "/dashboard/admin/vacancy",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
-      },
-      {
-        name: "Requêtes (AGENT ADMINISTRATIF)",
-        path: "/dashboard/admin/requests",
-        authorizedRoles: [
-          "ADMIN_SUPER",
-          "ADMIN_ACADEMIC",
-        ],
-      },
-    ],
   },
-  /*
-  {
-    icon: <LayoutDashboard className="w-5 h-5" />,
-    name: "Requetes dashboard (SUPERVISEUR)",
-    path: "/dashboard/admin/requests-dashboard",
-    authorizedRoles: [
-      "ADMIN_SUPER",
-      "ADMIN_ACADEMIC",
-    ],
-  },
-  */
   {
     icon: <GraduationCap className="w-5 h-5" />,
     name: "Stage",
@@ -161,9 +141,9 @@ const navItems: NavItem[] = [
   },
   {
     icon: <UserPlus className="w-5 h-5" />,
-    name: "Recrutement (RH)",
+    name: "Recrutement",
     path: "/dashboard/admin/recrutement",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+    authorizedRoles: ["ADMIN_HR"],
   },
   {
     icon: <Mail className="w-5 h-5" />,

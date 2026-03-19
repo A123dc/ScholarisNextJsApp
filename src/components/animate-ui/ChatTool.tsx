@@ -7,6 +7,7 @@ import { showToast } from "@/components/ui/showToast";
 import { Button } from "@/components/ui/button";
 import { RequestChatSkeleton } from "../features/requests/RequestChatSkeleton"; 
 import { uploadMessageAttachments, uploadLeaveMessageAttachments, genericComment } from "@/actions/requestSubmissionActions";
+import { useUserStore } from "@/store/useAuthStore";
 import { cn } from "@/lib/utils";
 
 interface RequestChatProps {
@@ -78,34 +79,34 @@ const MessageBubble = ({
       "flex gap-2 max-w-[85%] sm:max-w-[70%]",
       isStudent ? "ml-auto flex-row-reverse" : "mr-auto"
     )}>
-      {/* Avatar compact */}
-      <div className={cn(
-        "w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-white",
-        isStudent
-          ? "bg-primary/80"
-          : "bg-muted-foreground/60"
-      )}>
-        <User className="w-3 h-3" />
-      </div>
+      {/* Avatar compact (uniquement pour les messages reçus) */}
+      {!isStudent && (
+        <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-white bg-muted-foreground/60">
+          <User className="w-3 h-3" />
+        </div>
+      )}
 
       {/* Bulle de message */}
       <div className={cn(
         "rounded-2xl px-3 py-2 max-w-full",
         isStudent
-          ? "bg-primary text-primary-foreground rounded-tr-sm"
+          ? "bg-blue-500 text-white rounded-tr-sm"
           : "bg-muted rounded-tl-sm",
         isOptimistic && "opacity-70"
       )}>
-        {/* Nom de l'auteur (seulement pour admin) */}
+        {/* Nom de l'auteur (seulement pour admin / messages reçus) */}
         {!isStudent && (
-          <p className="text-[10px] font-medium opacity-70 mb-0.5">
+          <p className="text-[10px] font-medium text-foreground/80 mb-0.5">
             {authorName}
           </p>
         )}
 
         {/* Contenu du message */}
         {message.content && (
-          <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
+          <p className={cn(
+            "text-sm whitespace-pre-wrap break-words leading-relaxed",
+            isStudent ? "text-white" : "text-foreground"
+          )}>
             {message.content}
           </p>
         )}
@@ -122,8 +123,8 @@ const MessageBubble = ({
                 className={cn(
                   "flex items-center gap-2 text-xs px-2 py-1.5 rounded-lg transition-colors",
                   isStudent
-                    ? "bg-primary-foreground/10 hover:bg-primary-foreground/20"
-                    : "bg-background hover:bg-background/80"
+                    ? "bg-white/20 hover:bg-white/30 text-white"
+                    : "bg-background hover:bg-background/80 text-foreground"
                 )}
               >
                 <FileText className="w-3.5 h-3.5 flex-shrink-0" />
@@ -141,7 +142,7 @@ const MessageBubble = ({
         )}>
           <span className={cn(
             "text-[10px]",
-            isStudent ? "text-primary-foreground/60" : "text-muted-foreground"
+            isStudent ? "text-white/70" : "text-muted-foreground"
           )}>
             {formatTime(message.sent_at)}
           </span>
@@ -171,6 +172,9 @@ export function ChatTool({
   const [inputValue, setInputValue] = useState("");
   const [optimisticMessages, setOptimisticMessages] = useState<IGetMessage[]>([]);
   const [sendingMessage, setSendingMessage] = useState(false);
+
+  const sessionUser = useUserStore((s) => s.user);
+  const currentUserCode = sessionUser?.user?.user_code ?? null;
 
   const messagesLoading = externalMessagesLoading
 
@@ -224,19 +228,20 @@ export function ChatTool({
       return;
     }
 
-    // Créer message optimiste
+    // Créer message optimiste (auteur = utilisateur connecté pour cohérence après refetch)
     const optimisticId = `optimistic-${Date.now()}`;
+    const authorCode = currentUserCode ?? studentUserCode;
     const optimisticMessage: IGetMessage = {
       message_code: optimisticId,
       channel_code: "",
-      author_user_code: studentUserCode,
+      author_user_code: authorCode,
       parent_message_code: null,
       content: content,
       sent_at: new Date().toISOString(),
       edited_at: null,
       status: "SENT",
       author: {
-        user_code: studentUserCode,
+        user_code: authorCode,
         first_name: "Moi",
         last_name: "",
         email: "",
@@ -318,10 +323,10 @@ export function ChatTool({
       try {
         const result = await genericComment(requestCode, parentCode, payload);
         if (result.code === "success") {
-          showToast({
-            variant: "success-solid",
-            message: "Message envoyé",
-          });
+          // showToast({
+          //   variant: "success-solid",
+          //   message: "Message envoyé",
+          // });
           success = true;
           // Appeler le callback pour rafraîchir les messages
           if (onMessageSent) {
@@ -350,7 +355,7 @@ export function ChatTool({
         setSelectedFile(currentFile);
       }
     }
-  }, [inputValue, selectedFile, studentUserCode, requestCode, parentCode, onMessageSent]);
+  }, [inputValue, selectedFile, currentUserCode, studentUserCode, requestCode, parentCode, onMessageSent]);
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -387,7 +392,9 @@ export function ChatTool({
   const canSendMessage = requestStatus !== "RESOLVED" && requestStatus !== "REJECTED" && requestStatus !== "APPROVED" && requestStatus !== "CANCELLED";
   const isLoading = sendingMessage || uploadingFile;
 
-  if (messagesLoading) {
+  // Skeleton uniquement au chargement initial (aucun message à afficher). Pas lors d'un refetch après envoi.
+  const isInitialLoad = messagesLoading && allMessages.length === 0;
+  if (isInitialLoad) {
     return <RequestChatSkeleton />;
   }
 
@@ -410,9 +417,9 @@ export function ChatTool({
                 </span>
               </div>
 
-              {/* Messages du groupe */}
+              {/* Messages du groupe : current user = à droite en bleu, reçus = à gauche en gris */}
               {msgs.map((message) => {
-                const isStudent = message.author_user_code === studentUserCode;
+                const isCurrentUser = currentUserCode != null && message.author_user_code === currentUserCode;
                 const authorName = message.author
                   ? `${message.author.first_name} ${message.author.last_name}`.trim()
                   : "Admin";
@@ -422,7 +429,7 @@ export function ChatTool({
                   <MessageBubble
                     key={message.message_code}
                     message={message}
-                    isStudent={isStudent}
+                    isStudent={isCurrentUser}
                     authorName={authorName}
                     isOptimistic={isOptimistic}
                   />
@@ -434,7 +441,7 @@ export function ChatTool({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Zone de saisie */}
+      {/* Zone de saisie - style barre unique arrondie comme sur l'image */}
       {canSendMessage && (
         <div className="border-t bg-background p-3">
           {/* Fichier sélectionné */}
@@ -453,9 +460,8 @@ export function ChatTool({
             </div>
           )}
 
-          {/* Input area */}
-          <div className="flex items-end gap-2">
-            {/* Bouton fichier */}
+          {/* Barre de saisie : conteneur gris clair arrondi, bouton envoi bleu */}
+          <div className="flex items-end gap-1 rounded-2xl bg-muted/80 border border-border/50 overflow-hidden">
             <input
               ref={fileInputRef}
               type="file"
@@ -469,41 +475,42 @@ export function ChatTool({
               onClick={() => fileInputRef.current?.click()}
               disabled={isLoading}
               className={cn(
-                "p-2 rounded-full transition-colors flex-shrink-0",
-                "text-muted-foreground hover:text-foreground hover:bg-muted",
+                "p-2.5 flex-shrink-0 transition-colors",
+                "text-muted-foreground hover:text-foreground hover:bg-muted/50",
                 "disabled:opacity-50 disabled:cursor-not-allowed"
               )}
             >
               <Paperclip className="w-5 h-5" />
             </button>
 
-            {/* Textarea */}
-            <div className="flex-1 relative">
+            <div className="flex-1 min-w-0 flex items-end">
               <textarea
                 ref={textareaRef}
                 value={inputValue}
                 onChange={handleInputChange}
                 onKeyDown={handleKeyDown}
-                placeholder="Votre message..."
+                placeholder="Écrire un message..."
                 disabled={isLoading}
                 rows={1}
                 className={cn(
-                  "w-full resize-none rounded-2xl border bg-muted/50 px-4 py-2.5",
+                  "w-full resize-none bg-transparent border-0 px-2 py-2.5",
                   "text-sm placeholder:text-muted-foreground",
-                  "focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent",
+                  "focus:outline-none focus:ring-0",
                   "disabled:opacity-50 disabled:cursor-not-allowed",
                   "min-h-[40px] max-h-[120px] overflow-y-auto"
                 )}
               />
             </div>
 
-            {/* Bouton envoyer */}
             <Button
               type="button"
               size="icon"
               onClick={handleSubmitMessage}
               disabled={isLoading || (!inputValue.trim() && !selectedFile)}
-              className="h-10 w-10 rounded-full flex-shrink-0"
+              className={cn(
+                "h-9 w-9 rounded-full flex-shrink-0 m-1",
+                "bg-blue-500 hover:bg-blue-600 text-white border-0"
+              )}
             >
               {isLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
