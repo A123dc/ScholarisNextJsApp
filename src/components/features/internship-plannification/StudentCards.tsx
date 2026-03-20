@@ -2,18 +2,20 @@
 "use client";
 
 import React from "react";
-import { MapPin, Mail, Phone, CheckCircle2 } from "lucide-react";
+import { MapPin, Mail, Phone, CheckCircle2, Edit2, Edit } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/custom-ui/Avatar";
 import { InternshipCandidate } from "@/types/plannificationInternshipAreasTypes";
 import Badge from "@/components/custom-ui/Badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 interface StudentCardProps {
   candidate: InternshipCandidate;
   allLocations: any[];
   isSelected: boolean;
   onSelect: (userCode: string) => void;
+  onEdit?: (candidate: InternshipCandidate) => void; 
 }
 
 export const StudentCards: React.FC<StudentCardProps> = ({
@@ -21,6 +23,7 @@ export const StudentCards: React.FC<StudentCardProps> = ({
   allLocations,
   isSelected,
   onSelect,
+  onEdit,
 }) => {
   const { student, assigned, assignment } = candidate;
   const fullName = `${student.first_name} ${student.last_name}`;
@@ -32,7 +35,7 @@ export const StudentCards: React.FC<StudentCardProps> = ({
     );
     return locationDetail?.location?.name || assignment.internship_location_code;
   }, [assigned, assignment, allLocations]);
-
+  
   return (
     <Card
       className={cn(
@@ -54,7 +57,6 @@ export const StudentCards: React.FC<StudentCardProps> = ({
           
           <div className="flex-1 min-w-0">
             <div className="flex justify-between items-start gap-2">
-              {/* Infos Gauche: Nom et Email/Tel */}
               <div className="flex-1 min-w-0">
                 <h4 className="font-medium truncate uppercase text-sm md:text-base">
                   {fullName}
@@ -73,24 +75,36 @@ export const StudentCards: React.FC<StudentCardProps> = ({
                 </div>
               </div>
 
-              {/* Infos Droite: Status et Lieu */}
               <div className="flex flex-col items-end gap-1.5 shrink-0">
                 {assigned ? (
-                  <>
-                    <Badge
-                      size="sm"
-                      icon={CheckCircle2}
-                      label="Affecté"
-                      value="ACTIVE"
-                    />
+                  <div className="flex flex-col items-end gap-1.5">
+                    <div className="flex items-center gap-2">
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-7 w-7 rounded-full border-blue-200 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors shadow-sm"
+                            onClick={(e) => {
+                                e.stopPropagation(); // Avoid the click on the card
+                                onEdit?.(candidate);
+                            }}
+                        >
+                            <Edit className="h-3.5 w-3.5" />
+                        </Button>
+                        <Badge
+                            size="sm"
+                            icon={CheckCircle2}
+                            label="Affecté"
+                            value="ACTIVE"
+                        />
+                    </div>
                     <Badge
                       variant="info"
                       size="sm"
                       icon={MapPin}
-                      className="max-w-[120px] md:max-w-[180px]" // Limite la largeur pour éviter de casser le layout
+                      className="max-w-[120px] md:max-w-[180px] bg-white"
                       label={assignedLocationName || "Chargement..."}
                     />
-                  </>
+                  </div>
                 ) : (
                   <Badge
                     size="sm"

@@ -6,7 +6,8 @@ import { actionErrorHandler } from "./errorManagement";
 import {
     IAssociateLocationToInternship, ICreateInternship,
     IFeedbackResponse, IGenerateFeedback, IUpdateInternshipPlanning, ICreateAffectation,
-    FeedbackGenerationResponse
+    FeedbackGenerationResponse,
+    ICreateMultipleAffectation
 } from "@/types/plannificationInternshipAreasTypes";
 
 
@@ -128,19 +129,19 @@ export async function verifyPartnerLocation(location_code: string) {
     }
 }
 
-export async function deletePartnerLocation (id: string) {
+export async function deletePartnerLocation(id: string) {
     console.log('-->deletePartnerLocation', id)
     try {
         const session = await verifySession();
-        
+
         const token = session.accessToken;
-        
+
         const response = await axios.delete(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/partner-locations/${id}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
         });
-        
+
         return {
             code: 'success',
             error: null,
@@ -393,6 +394,69 @@ export async function CreateAffectationInternshipLocation(affectationData: ICrea
     }
 }
 
+export async function createMultipleAffectationInternshipLocation(
+    internship_location_code: string,
+    payload: ICreateMultipleAffectation
+) {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.post(
+            `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/placements/location/${internship_location_code}`,
+            payload,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                },
+            }
+        );
+
+        return {
+            code: "success",
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.error("--> createMultipleAffectationInternshipLocation.error", error);
+        return actionErrorHandler(error);
+    }
+}
+
+export async function updatePlacementLocation(
+    placementCode: string,
+    locationCode: string
+) {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const payload = {
+            internship_location_code: locationCode,
+        };
+
+        console.log("PAYLOAD:", JSON.stringify(payload, null, 2));
+
+        const response = await axios.put(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/placements/${placementCode}/location`
+            , payload, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+            },
+        });
+
+        return {
+            code: "success",
+            error: null,
+            data: response.data,
+        };
+    } catch (error: unknown) {
+        console.error("--> updatePlacementLocation.error", error);
+        return actionErrorHandler(error);
+    }
+}
+
 //  STUDENT LOGIN ACTION
 export async function getStudentListInternships() {
     console.log('-->getListInternships')
@@ -428,7 +492,7 @@ export interface StudentQueryParam {
 }
 
 export async function getStudentInternshipReports(params: StudentQueryParam) {
-    const {placementCode, academicYear, lang } = params;
+    const { placementCode, academicYear, lang } = params;
 
     console.log('--> Fetching PDF for:', academicYear, lang);
 
@@ -443,8 +507,8 @@ export async function getStudentInternshipReports(params: StudentQueryParam) {
                     Authorization: `Bearer ${token}`,
                 },
                 params: {
-                  academicYear: academicYear,
-                  lang: lang,
+                    academicYear: academicYear,
+                    lang: lang,
                 },
                 responseType: 'arraybuffer',
 
@@ -472,7 +536,7 @@ export interface StudentAllQueryParam {
     lang: string;
 }
 export async function getAllStudentInternshipReports(params: StudentAllQueryParam) {
-    const {studentCode, academicYear, lang } = params;
+    const { studentCode, academicYear, lang } = params;
 
     console.log('--> Fetching PDF for:', academicYear, lang);
 
@@ -487,8 +551,8 @@ export async function getAllStudentInternshipReports(params: StudentAllQueryPara
                     Authorization: `Bearer ${token}`,
                 },
                 params: {
-                  academicYear: academicYear,
-                  lang: lang,
+                    academicYear: academicYear,
+                    lang: lang,
                 },
                 responseType: 'arraybuffer',
 
@@ -537,10 +601,10 @@ export async function getTeacherListInternships() {
     }
 }
 
- 
+
 export async function generatesInternshipFeedback(internship_code: string) {
     console.log('--> generateInternshipFeedback,  ID:', internship_code);
-    
+
     try {
         const session = await verifySession();
         const token = session.accessToken;
@@ -548,7 +612,7 @@ export async function generatesInternshipFeedback(internship_code: string) {
         const url = `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/${internship_code}/feedback/generate`;
 
         const response = await axios.post<FeedbackGenerationResponse>(
-            url, 
+            url,
             {},
             {
                 params: {
@@ -565,7 +629,7 @@ export async function generatesInternshipFeedback(internship_code: string) {
         return {
             code: 'success',
             error: null,
-            data: response.data.body 
+            data: response.data.body
         };
 
     } catch (error: unknown) {

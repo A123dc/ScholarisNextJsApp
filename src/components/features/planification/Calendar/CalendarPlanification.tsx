@@ -53,6 +53,7 @@ export function convertIntoFullCalendarFormat(sessions: IGetSchedule[]): IFullCa
       schedule_code: session.schedule_code,
       teacher_user_code: session.teacher_user_code,
       resource_code: session.resource_code,
+      room: session.resource_name
     },
   }));
 }
@@ -71,7 +72,7 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
   useEffect(() => {
     if (propsEvents && propsEvents.length > 0) {
       setEvents(propsEvents);
-    } else{
+    } else {
       setEvents([]);
     }
   }, [propsEvents]);
@@ -80,7 +81,7 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
     console.log('session', session)
     const result = await createSession(
       {
-        ...session, 
+        ...session,
         end_time: session.end_time + 'Z',
         start_time: session.start_time + 'Z',
       }
@@ -102,7 +103,7 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
       showToast({
         variant: "error-solid",
         message: "Impossible de créer la salle de classe",
-        description:result.error ?? "Une erreur est survenue, essayez encore ou veuillez contacter l'administrateur",
+        description: result.error ?? "Une erreur est survenue, essayez encore ou veuillez contacter l'administrateur",
         position: 'top-center',
       });
     }
@@ -126,7 +127,7 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
   };
 
   const handleCancelEvent = async () => {
-    if(selectedEvent) {
+    if (selectedEvent) {
       console.log('session canceled', selectedEvent.id)
       const result = await cancelSession(selectedEvent.id);
       console.log("Create Session result:", result);
@@ -146,12 +147,12 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
         showToast({
           variant: "error-solid",
           message: "Echec de l'action",
-          description:result.error ?? "Une erreur est survenue. Essayer encore ou veillez contacter l'administrateur",
+          description: result.error ?? "Une erreur est survenue. Essayer encore ou veillez contacter l'administrateur",
           position: 'top-center',
         });
       }
     }
-      return false
+    return false
   };
 
   const handleSaveEvent = async (session: IUpdateSessionForm) => {
@@ -168,7 +169,7 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
       end_time: addZ(session.end_time),
     };
 
-    if(selectedEvent) {
+    if (selectedEvent) {
       const result = await updateSession(payload, selectedEvent.id);
       console.log("handleSaveEvent result:", result);
 
@@ -187,7 +188,7 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
         showToast({
           variant: "error-solid",
           message: "Impossible de créer la salle de classe",
-          description:result.error ?? "Une erreur est survenue, essayez encore ou veuillez contacter l'administrateur",
+          description: result.error ?? "Une erreur est survenue, essayez encore ou veuillez contacter l'administrateur",
           position: 'top-center',
         });
       }
@@ -218,7 +219,7 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
             minute: '2-digit',
             hour12: false // Format 24h
           }}
-          
+
           headerToolbar={{
             left: "prev,next addEventButton",
             center: "title",
@@ -240,7 +241,7 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
             console.log("Nouvelle plage :", start, end);
 
             // Notify parent of view change (e.g., 'timeGridWeek')
-    if (onViewChange) onViewChange(dateInfo.view.type);
+            if (onViewChange) onViewChange(dateInfo.view.type);
             await onDateChange(start, end);
           }}
         />
@@ -261,8 +262,8 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
         onOpenChange={setIsUpdateOpen}
         onSave={handleSaveEvent}
         open={isUpdateOpen}
-      
-      
+
+
       />
     </div>
   );
@@ -281,23 +282,35 @@ const getColorForTitle = (title: string) => {
 
 export const renderEventContent = (eventInfo: EventContentArg) => {
   const colorClass = `fc-bg-${getColorForTitle(eventInfo.event.title)}`;
+  // Extracting from extendedProps
+  const { teacher, room } = eventInfo.event.extendedProps;
 
   return (
     <div
-      className={`event-fc-color fc-event-main ${colorClass} rounded-md p-2 h-full flex flex-col`}
+      className={`event-fc-color fc-event-main ${colorClass} rounded-md p-2 h-full flex flex-col justify-between overflow-hidden shadow-sm border-l-4`}
     >
-      <div className="font-semibold text-gray-900 text-sm leading-tight break-words whitespace-normal px-2 pt-2">
+      <div  className="font-bold text-gray-900 text-[13px] leading-tight break-words whitespace-normal px-1">
         {eventInfo.event.title}
       </div>
-      {eventInfo.event.extendedProps.teacher && (
-        <div className="text-xs text-gray-700 capitalize leading-tight break-words flex items-center px-2 pt-2">
-          <span className="truncate">{eventInfo.event.extendedProps.teacher}</span>
-        </div>
-      )}
+
+      <div className="mt-1 flex flex-col gap-0.5 border-t border-black/5 pt-1 px-1">
+        {teacher && (
+          <div className="text-[11px] text-gray-700 capitalize flex items-center gap-1">
+            <span className="truncate font-medium">{teacher}</span>
+          </div>
+        )}
+
+        {room && (
+          <div className="text-[10px] text-gray-600 uppercase tracking-wider flex items-center">
+            <span className=" px-1 truncate">
+              {room}
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
-
 
 
 export default CalendarPlanification;

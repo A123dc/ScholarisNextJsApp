@@ -49,9 +49,9 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
     return scheduleData.map((session) => {
       return {
         id: session.session_code,
-        title: session.session_title, 
-        start: session.start_time,    
-        end: session.end_time,       
+        title: session.session_title,
+        start: session.start_time,
+        end: session.end_time,
         extendedProps: {
           teacher: `${session.teacher_first_name} ${session.teacher_last_name}`,
           room: session.resource_name,
@@ -113,7 +113,7 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
 
         <CardContent>
           <div className="fullcalendar-wrapper">
-            
+
             <FullCalendar
               ref={calendarRef}
               plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
@@ -148,14 +148,26 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
                 const colorClass = `fc-bg-${getColorForTitle(arg.event.title)}`;
 
                 return (
-                  <div className={`event-fc-color fc-event-main ${colorClass} rounded-md p-2 h-full flex flex-col`}>
-                  <div className="font-semibold text-gray-900 text-sm leading-tight break-words whitespace-normal px-2 pt-2">
+                  <div className={`event-fc-color fc-event-main ${colorClass} rounded-md p-2 h-full flex flex-col justify-between overflow-hidden shadow-sm border-l-4`}>
+                    <div className="font-bold text-gray-900 text-[13px] leading-tight break-words whitespace-normal px-1">
                       {arg.event.title}
                     </div>
 
-                    {arg.event.extendedProps.teacher && (
-                     <div className="text-xs text-gray-700 capitalize leading-tight break-words flex items-center px-2 pt-2">
-                        <span className="truncate">{arg.event.extendedProps.teacher}</span>
+                    {(arg.event.extendedProps.teacher || arg.event.extendedProps.room) && (
+                      <div className="mt-1 flex flex-col gap-0.5 border-t border-black/5 pt-1 px-1">
+                        {arg.event.extendedProps.teacher && (
+                          <div className="text-[11px] text-gray-700 capitalize flex items-center gap-1">
+                            <span className="truncate font-medium">{arg.event.extendedProps.teacher}</span>
+                          </div>
+                        )}
+
+                        {arg.event.extendedProps.room && (
+                          <div className="text-[10px] text-gray-600 uppercase tracking-wider flex items-center">
+                            <span className="bg-white/50 px-1 truncate">
+                              {arg.event.extendedProps.room}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

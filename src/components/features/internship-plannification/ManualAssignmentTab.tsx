@@ -21,11 +21,14 @@ import { Combobox } from "@/components/ui/Combobox";
 import { Button } from "@/components/ui/button";
 import { showToast } from "@/components/ui/showToast";
 
-// Import the Modal and the Action
-import { DialogCreateAffectationModal } from "./modal/DialogCreateAffectationModal";
-import { CreateAffectationInternshipLocation } from "@/actions/plannificationInternshipAreaAction";
-import { ICreateAffectation } from "@/types/plannificationInternshipAreasTypes";
 import CompactContentLayout from "@/layout/CompactContentLayout";
+import { DialogCreateMultipleAffectationModal } from "./modal/DialogCreateMultipleAffectationModal";
+import {
+  createMultipleAffectationInternshipLocation,
+  updatePlacementLocation
+} from "@/actions/plannificationInternshipAreaAction";
+import { ICreateMultipleAffectation, InternshipCandidate } from "@/types/plannificationInternshipAreasTypes";
+import DialogUpdateStudentPlacementModal from "./modal/DialogUpdateStudentPlacementModal";
 
 interface ManualAssignmentTabProps {
   selectedStudents: string[];
@@ -59,15 +62,49 @@ export function ManualAssignmentTab({
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
   const [selectedSiteId, setSelectedSiteId] = useState<string>("");
 
+  const [editingCandidate, setEditingCandidate] = useState<InternshipCandidate | null>(null);
+  const [isUpdatingSingle, setIsUpdatingSingle] = useState(false);
+
+  const handleUpdateSinglePlacement = async (newLocationCode: string) => {
+ if (!editingCandidate?.assignment?.internship_placement_code) {
+    console.error("Missing internship_placement_code", editingCandidate?.assignment);
+    return;
+  }
+    setIsUpdatingSingle(true);
+    try {
+      const result = await updatePlacementLocation(
+        editingCandidate.assignment.internship_placement_code,
+        newLocationCode
+      );
+
+      if (result.code === "success") {
+        showToast({
+          variant: "success-solid",
+          message: "Succès",
+          description: "L'affectation a été mise à jour.",
+        });
+        setEditingCandidate(null);
+        refresh(); // Rafraîchit les candidats et les badges
+      } else {
+        showToast({
+          variant: "error-solid",
+          message: "Erreur",
+          description: "Erreur",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsUpdatingSingle(false);
+    }
+  };
 
   const filteredCandidates = useMemo(() => {
     return candidates.filter((c) => {
-      // 1. Search Filter
       const fullName = `${c.student.first_name} ${c.student.last_name}`.toLowerCase();
       const search = searchStudent.toLowerCase();
       const matchesSearch = fullName.includes(search) || c.student.student_number.toLowerCase().includes(search);
 
-      // 2. Assignment Status Filter
       const matchesStatus =
         filterStatus === "ALL" ? true :
           filterStatus === "AFFECTE" ? c.assigned === true :
@@ -75,38 +112,49 @@ export function ManualAssignmentTab({
 
       return matchesSearch && matchesStatus;
     });
-  }, [candidates, searchStudent, filterStatus]); // Add filterStatus to dependency array
+  }, [candidates, searchStudent, filterStatus]);
 
-  // --- MODAL STATE ---
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => { fetchPrograms(); }, [fetchPrograms]);
 
-  // Find selected student details for the modal
-  const selectedStudentData = useMemo(() => {
-    if (selectedStudents.length === 0) return null;
-    return candidates.find(c => c.student.user_code === selectedStudents[0]);
-  }, [selectedStudents, candidates]);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const currentInternship = allInternships.find(i => i.internship.internship_code === internship_code);
 
-  // --- HANDLER: Save Affectation ---
-  const handleSaveAffectation = async (formData: ICreateAffectation) => {
-    const result = await CreateAffectationInternshipLocation(formData);
+  // Data for Modal (get enrollment codes for 1 or more students)
+  const selectedEnrollmentCodes = useMemo(() => {
+    return candidates
+      .filter(c => selectedStudents.includes(c.student.user_code))
+      .map(c => c.enrollment.enrollment_code);
+  }, [selectedStudents, candidates]);
+
+  // --- HANDLER UNIQUE: Multiple Affectation ---
+  const handleSaveMultipleAffectation = async (
+    locationCode: string,
+    payload: ICreateMultipleAffectation
+  ) => {
+    setIsSubmitting(true);
+
+    const result = await createMultipleAffectationInternshipLocation(locationCode, payload);
+
+    setIsSubmitting(false);
 
     if (result.code === "success") {
       showToast({
         variant: "success-solid",
-        message: "Validation terminée",
-        description: "L'affectation a été créée avec succès.",
+        message: "Succès",
+        description: "L'affectation a été réalisée avec succès.",
       });
-      refresh(); // Refresh the candidates list to show the new status
+      setIsModalOpen(false);
+      refresh();
       return true;
     } else {
       showToast({
         variant: "error-solid",
-        message: "Validation terminée",
-        description: "Une erreur est survenue lors de l'affectation.",
+        message: "Erreur d'affectation",
+        description: result.error || "Une erreur est survenue.",
       });
       return false;
     }
@@ -154,6 +202,10 @@ export function ManualAssignmentTab({
     <div className="py-20 flex flex-col items-center justify-center"><Loader2 className={`animate-spin ${color}`} /></div>
   );
 
+  const currentInternshipData = useMemo(() => {
+    return allInternships.find(i => i.internship.internship_code === internship_code)?.internship;
+  }, [allInternships, internship_code]);
+
   return (
     <div className="space-y-4">
       <ContentLayout
@@ -165,17 +217,14 @@ export function ManualAssignmentTab({
             variant="info"
           >
             <Plus className="w-4 h-4 mr-2" />
-            Affectation
+            {selectedStudents.length > 1 ? "Affectation Groupée" : "Affectation"}
           </Button>
         }
         className="p-0"
       >
-        {/* Adjusted padding: p-2 for mobile, md:p-4 for larger screens */}
         <div className="p-2 md:p-4">
           <div className="flex flex-col md:flex-row md:items-end gap-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
-
-              {/* 1. Curriculum Selection */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2 font-medium">
                   <GraduationCap className="w-4 h-4 text-blue-500" /> Choisir le Curriculum
@@ -192,7 +241,6 @@ export function ManualAssignmentTab({
                 />
               </div>
 
-              {/* 2. Session de Stage (Deactivated until activeCurriculum exists) */}
               <div
                 className={`space-y-2 transition-all duration-300 ${!activeCurriculum
                   ? "opacity-40 pointer-events-none grayscale-[50%]"
@@ -215,26 +263,18 @@ export function ManualAssignmentTab({
                   }
                 />
               </div>
-
             </div>
           </div>
         </div>
       </ContentLayout>
 
-      {/* GRID COLUMNS */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
-        {/* COL 1: STUDENTS */}
         <CompactContentLayout
           title="Étudiants"
           icon={<Users className="w-5 h-5 text-blue-600" />}
-          /* Actions container mapping to the 'actions' prop */
           actions={
             <div className="flex flex-col sm:flex-row items-center gap-2 w-full max-w-md">
-              {/* Status Filter */}
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                {/* Applied h-9 (standard height), text-sm, and sm:w-48 
-          to match the input container 
-      */}
                 <SelectTrigger className="h-9 w-full sm:w-48 bg-white">
                   <SelectValue placeholder="Statut" />
                 </SelectTrigger>
@@ -245,23 +285,18 @@ export function ManualAssignmentTab({
                 </SelectContent>
               </Select>
 
-              {/* Search Input */}
               <div className="relative w-full sm:w-64">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   placeholder="Rechercher un étudiant..."
                   value={searchStudent}
                   onChange={(e) => setSearchStudent(e.target.value)}
-                  /* Changed h-8 to h-9 and text-[11px] to text-sm 
-                     to match the Select component 
-                  */
                   className="pl-9 h-9 bg-white w-full"
                 />
               </div>
             </div>
           }
         >
-          {/* Children area with scroll logic */}
           <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
             {!internship_code ? (
               <EmptyState message="Veuillez sélectionner une session pour charger les candidats." />
@@ -269,12 +304,7 @@ export function ManualAssignmentTab({
               <LoadingState color="text-blue-500" />
             ) : filteredCandidates.length === 0 ? (
               <EmptyState
-                message={`Aucun étudiant ${filterStatus === "AFFECTE"
-                  ? "affecté"
-                  : filterStatus === "NON_AFFECTE"
-                    ? "non affecté"
-                    : ""
-                  } trouvé.`}
+                message={`Aucun étudiant ${filterStatus === "AFFECTE" ? "affecté" : "non affecté"} trouvé.`}
               />
             ) : (
               filteredCandidates.map((c) => (
@@ -284,16 +314,16 @@ export function ManualAssignmentTab({
                   allLocations={locations}
                   isSelected={selectedStudents.includes(c.student.user_code)}
                   onSelect={handleSelectStudent}
+                  onEdit={(candidate) => setEditingCandidate(candidate)} // On passe le candidat à éditer
                 />
               ))
             )}
           </div>
         </CompactContentLayout>
-        {/* COL 2: TERRAINS */}
+
         <CompactContentLayout
           title="Terrains d'affectation"
           icon={<Building2 className="w-5 h-5 text-indigo-600" />}
-          // Optional: you can add a description or actions here if needed
           contentClassName="p-0"
         >
           <div className="space-y-3 max-h-[600px] overflow-y-auto p-3 custom-scrollbar">
@@ -318,27 +348,38 @@ export function ManualAssignmentTab({
         </CompactContentLayout>
       </div>
 
-      {isModalOpen && selectedStudentData && (
-        <DialogCreateAffectationModal
+      {/* MODAL UNIQUE POUR TOUS LES CAS (1 OU PLUSIEURS ÉTUDIANTS) */}
+      {isModalOpen && selectedStudents.length > 0 && (
+        <DialogCreateMultipleAffectationModal
           isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          onSave={handleSaveAffectation}
+          onOpenChange={setIsModalOpen}
+          selectedEnrollmentCodes={selectedEnrollmentCodes}
+          students={candidates
+            .filter(c => selectedStudents.includes(c.student.user_code))
+            .map(c => ({
+              enrollment_code: c.enrollment.enrollment_code,
+              name: `${c.student.first_name} ${c.student.last_name}`
+            }))}
           internshipCode={internship_code}
-          enrollmentCode={selectedStudentData.enrollment.enrollment_code}
-          studentName={`${selectedStudentData.student.first_name} ${selectedStudentData.student.last_name}`}
-          defaultDates={{
-            start: currentInternship?.internship.start_date || "",
-            end: currentInternship?.internship.end_date || ""
-          }}
+          isSubmitting={isSubmitting}
+          onConfirm={handleSaveMultipleAffectation}
+          defaultStartDate={currentInternshipData?.start_date}
+          defaultEndDate={currentInternshipData?.end_date}
         />
       )}
+
+      {/* MODAL DE MISE À JOUR INDIVIDUELLE */}
+      <DialogUpdateStudentPlacementModal
+        isOpen={!!editingCandidate}
+        onOpenChange={(open) => !open && setEditingCandidate(null)}
+        candidate={editingCandidate}
+        internshipCode={internship_code}
+        isSubmitting={isUpdatingSingle}
+        onConfirm={handleUpdateSinglePlacement}
+      />
     </div>
   );
 }
-
-
-
-
 
 
 
