@@ -64,7 +64,7 @@ const StudentProfilePage: React.FC = () => {
       setIsLoading(true);
       // Simuler un petit délai pour montrer le loader (tu peux l'enlever si tu fetch depuis l'API)
       await new Promise(resolve => setTimeout(resolve, 500));
-      
+
       setPersonalInfo({
         firstName: user?.user.first_name || '',
         lastName: user?.user.last_name || '',
@@ -76,7 +76,7 @@ const StudentProfilePage: React.FC = () => {
         city: user?.userDetailled?.city || '',
         addressDetails: user?.userDetailled?.address_details || '',
       });
-      
+
       setIsLoading(false);
     };
 
@@ -340,8 +340,8 @@ const StudentProfilePage: React.FC = () => {
 
           {/* Onglet Informations Personnelles */}
           <TabsContent value="personal">
-            <ContentLayout 
-              title='Informations Personnelles' 
+            <ContentLayout
+              title='Informations Personnelles'
               description='Gérez vos informations personnelles et vos préférences'
               actions={
                 !isLoading && !isEditing ? (
@@ -388,7 +388,7 @@ const StudentProfilePage: React.FC = () => {
 
                   {/* Informations de base */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
+                    {/* <div className="space-y-2">
                       <Label htmlFor="firstName">Prénom *</Label>
                       <Input
                         id="firstName"
@@ -397,6 +397,16 @@ const StudentProfilePage: React.FC = () => {
                         disabled={!isEditing}
                         className={!isEditing ? 'bg-gray-50' : ''}
                       />
+                    </div> */}
+                    <div className="space-y-2">
+                      <Label htmlFor="firstName">Prénom *</Label>
+                      <Input
+                        id="firstName"
+                        value={personalInfo.firstName}
+                        onChange={() => { }}
+                        readOnly
+                        className="bg-slate-100 cursor-not-allowed border-slate-200"
+                      />
                     </div>
 
                     <div className="space-y-2">
@@ -404,9 +414,9 @@ const StudentProfilePage: React.FC = () => {
                       <Input
                         id="lastName"
                         value={personalInfo.lastName}
-                        onChange={(e) => handlePersonalInfoChange('lastName', e.target.value)}
-                        disabled={!isEditing}
-                        className={!isEditing ? 'bg-gray-50' : ''}
+                        onChange={() => { }}
+                        readOnly
+                        className="bg-slate-100 cursor-not-allowed border-slate-200"
                       />
                     </div>
 
@@ -446,12 +456,14 @@ const StudentProfilePage: React.FC = () => {
                         <DatePicker
                           label=""
                           minDate={new Date(1900, 0, 1)}
-                          onChange={(e) => {
-                            if(e){
-                              handlePersonalInfoChange("dateOfBirth", e?.toJSON().split('T')[0])
-                              }
-                          }}
-                          selected={personalInfo.dateOfBirth ? new Date(personalInfo.dateOfBirth) : undefined}
+                          // onChange={(e) => {
+                          //   if (e) {
+                          //     handlePersonalInfoChange("dateOfBirth", e?.toJSON().split('T')[0])
+                          //   }
+                          // }}
+                          onChange={() => { }}
+                          disabled
+                          // selected={personalInfo.dateOfBirth ? new Date(personalInfo.dateOfBirth) : undefined}
                         />
                       </div>
                     </div>
@@ -461,9 +473,10 @@ const StudentProfilePage: React.FC = () => {
                       <Input
                         id="placeOfBirth"
                         value={personalInfo.placeOfBirth}
-                        onChange={(e) => handlePersonalInfoChange('placeOfBirth', e.target.value)}
-                        disabled={!isEditing}
-                        className={!isEditing ? 'bg-gray-50' : ''}
+                        // onChange={(e) => handlePersonalInfoChange('placeOfBirth', e.target.value)}
+                         onChange={() => { }}
+                        readOnly
+                        className="bg-slate-100 cursor-not-allowed border-slate-200"
                       />
                     </div>
 
@@ -631,13 +644,13 @@ const StudentProfilePage: React.FC = () => {
 
                     {passwordData.newPassword && passwordData.confirmPassword &&
                       passwordData.newPassword !== passwordData.confirmPassword && (
-                      <Alert className="bg-red-50 border-red-200">
-                        <AlertCircle className="h-4 w-4 text-red-600" />
-                        <AlertDescription className="text-red-800">
-                          Les mots de passe ne correspondent pas
-                        </AlertDescription>
-                      </Alert>
-                    )}
+                        <Alert className="bg-red-50 border-red-200">
+                          <AlertCircle className="h-4 w-4 text-red-600" />
+                          <AlertDescription className="text-red-800">
+                            Les mots de passe ne correspondent pas
+                          </AlertDescription>
+                        </Alert>
+                      )}
 
                     <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
                       <Button

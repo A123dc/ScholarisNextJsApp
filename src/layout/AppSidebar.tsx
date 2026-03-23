@@ -291,6 +291,12 @@ const navItems: NavItem[] = [
     name: "Profile",
     path: "/dashboard/student/profile",
     authorizedRoles: ["STUDENT"],
+  },
+  {
+    icon: <UserCircle className="w-5 h-5" />,
+    name: "Profile",
+    path: "/dashboard/teacher/profile",
+    authorizedRoles: ["TEACHER"],
   }
 ];
 
