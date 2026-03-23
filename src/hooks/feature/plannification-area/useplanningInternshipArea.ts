@@ -65,7 +65,7 @@ export function useInternshipLocations(internshipCode?: string) {
 
         try {
             const result = await getInternshipAssignedLocations(internshipCode);
-
+            console.log('-->useInternshipLocations.result', result);
             if (result.code === 'success' && result.data) {
                 setLocations(result.data);
             } else {

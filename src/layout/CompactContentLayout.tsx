@@ -30,7 +30,7 @@ const CompactContentLayout: React.FC<CustomCardsProps> = ({
       <Card className={cn("w-full pb-1 pt-0 overflow-hidden gap-3", cardClassName)}>
         {(title || icon || description || actions) && (
           <CardHeader className={cn(
-              "flex flex-col md:flex-row md:items-center justify-between space-y-0 pt-4 px-3 md:px-4 border-b bg-gray-50", 
+              "flex flex-col md:flex-row md:items-center justify-between space-y-0px-3 md:px-4 border-b bg-gray-50 pb-0 py-3 [.border-b]:pb-2", 
             headerClassName
           )}>
             <div className="flex items-center gap-2"> 
@@ -58,7 +58,7 @@ const CompactContentLayout: React.FC<CustomCardsProps> = ({
           </CardHeader>
         )}
 
-        <CardContent className={cn("p-3", contentClassName)}> {/* Reduced padding from md:px-6 to p-3 */}
+        <CardContent className={cn("px-3 md:px-4 pb-2.5", contentClassName)}> {/* Reduced padding from md:px-6 to p-3 */}
           {children}
         </CardContent>
       </Card>

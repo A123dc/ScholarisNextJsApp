@@ -1,5 +1,5 @@
 'use server'
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { actionErrorHandler } from "./errorManagement";
 import { CreateApplicantRequest, Document } from "@/types/requestSubmissionTypes";
 import { uploadFile } from "@/lib/fileUpload";
@@ -595,78 +595,79 @@ export async function enrichStudentRequest (request_code: string, payload: IEnri
 }
 
 export async function searchMessages (request_code: string) {
-    try {
-      const session = await verifySession();
-      const token = session.accessToken;
-  
-      const response = await axios.get(
-        `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/conversations/channels/${request_code}/messages/search`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-  
-      return {
-        code: "success" as const,
-        error: null,
-        data: response.data,
-      };
-    } catch (error: unknown) {
-      console.log("-->requestSubmissionActions.searchMessages.error");
-      const errResult = actionErrorHandler(error);
-      return errResult;
-    }
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.get(
+      `${process.env.COMMUNICATION_WORKER_ENDPOINT}/api/conversations/channels/${request_code}/messages/search`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return {
+      code: "success" as const,
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->requestSubmissionActions.searchMessages.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
 }
 
 export async function assignATeacherToACourseUnit(request_code: string) {
-    try {
+  try {
+    const session = await verifySession();
+    
+    const token = session.accessToken;
+    
+    const response = await axios.patch(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/student-requests/${request_code}/assign`,
+      {headers: {Authorization: `Bearer ${token}`}}
+    );
+    
+    
+    return {
+      code: 'success',
+      error: null,
+      data: response.data
+    }
+  } catch (error: unknown) {
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+export async function manageRequest(request_code: string, status: "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "RESOLVED" | "REJECTED") {
+  try {
       const session = await verifySession();
       
       const token = session.accessToken;
       
-      const response = await axios.patch(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/student-requests/${request_code}/assign`,
-        {headers: {Authorization: `Bearer ${token}`}}
+      const response = await axios.patch(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/${request_code}/status`,
+          {
+              "status": status
+          },
+          {headers: {Authorization: `Bearer ${token}`}}
       );
       
       
       return {
-        code: 'success',
-        error: null,
-        data: response.data
+          code: 'success',
+          error: null,
+          data: response.data
       }
-    } catch (error: unknown) {
-      const errResult = actionErrorHandler(error);
-      return errResult;
-    }
-}
-
-export async function manageRequest(request_code: string, status: "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "RESOLVED" | "REJECTED") {
-    try {
-        const session = await verifySession();
-        
-        const token = session.accessToken;
-        
-        const response = await axios.patch(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/student-requests/${request_code}/status`,
-            {
-                "status": status
-            },
-            {headers: {Authorization: `Bearer ${token}`}}
-        );
-        
-        
-        return {
-            code: 'success',
-            error: null,
-            data: response.data
-        }
-    } catch (error: unknown) {
-        console.log("-->requestSubmissionActions.manageRequest.error", error);
-        const errResult = actionErrorHandler(error);
-        return errResult;
-    }
+  } catch (error: unknown) {
+    const err = error as AxiosError;
+    console.log("-->requestSubmissionActions.manageRequest.error", err.response);
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
 }
 
 /* ADMIN */

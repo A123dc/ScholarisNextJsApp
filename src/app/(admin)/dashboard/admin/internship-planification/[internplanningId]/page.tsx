@@ -199,8 +199,8 @@ const InternshipPlanningDetailPage = () => {
                 </div>
             </PageHeader>
 
-            <div className="p-2 md:p-4 space-y-6">
-                <div className="p-2 md:p-4 grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <div className="p-2 md:p-4 space-y-4">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                     {/* 1. Détails et Période */}
                     <CompactContentLayout
                         title="Détails et Période"

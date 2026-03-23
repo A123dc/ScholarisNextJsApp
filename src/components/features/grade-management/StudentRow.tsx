@@ -1,4 +1,5 @@
 import React from "react";
+import { TableRow, TableCell } from "@/components/ui/table";
 import Badge from "@/components/custom-ui/Badge";
 import { IStudentEvaluationInfo } from "@/types/examTypes";
 import { ScoreInput } from "./ScoreInput";
@@ -9,28 +10,29 @@ interface StudentRowProps {
   currentScore: number | null | undefined;
   isModified: boolean;
   onScoreChange: (studentCode: string, score: number) => void;
+  compact?: boolean;
 }
 
 export const StudentRow = React.memo<StudentRowProps>(
-  ({ student, maxScore, currentScore, isModified, onScoreChange }) => {
+  ({ student, maxScore, currentScore, isModified, onScoreChange, compact = true }) => {
     return (
-      <tr className="border-b hover:bg-gray-50">
-        <td className="px-4 py-3">
+      <TableRow className={compact ? "h-10" : undefined}>
+        <TableCell>
           <div className="font-mono text-sm font-medium">{student.student_number}</div>
-        </td>
-        <td className="px-4 py-3">
+        </TableCell>
+        <TableCell>
           <div className="font-medium">
             {student.first_name} {student.last_name}
           </div>
-        </td>
-        <td className="px-4 py-3">
+        </TableCell>
+        <TableCell>
           <Badge
             value={student.graded ? "APPROVED" : "PENDING"}
             label={student.graded ? "APPROVED" : "PENDING"}
             size="sm"
           />
-        </td>
-        <td className="px-4 py-3">
+        </TableCell>
+        <TableCell>
           <div className="flex items-center space-x-2">
             <ScoreInput
               enrollmentCode={student.enrollment_code}
@@ -43,8 +45,8 @@ export const StudentRow = React.memo<StudentRowProps>(
             />
             <span className="text-sm text-muted-foreground">/ {maxScore}</span>
           </div>
-        </td>
-      </tr>
+        </TableCell>
+      </TableRow>
     );
   },
   (prevProps, nextProps) => {

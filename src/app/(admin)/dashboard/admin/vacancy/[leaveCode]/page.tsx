@@ -9,16 +9,15 @@ import {
   Calendar,
   AlertCircle,
   CheckCircle,
-  MoreHorizontal,
   CheckCircle as CheckCircleIcon,
   XCircle,
+  MoreVertical,
 } from "lucide-react";
 import { useLeaveDetails } from "@/hooks/feature/requests/useLeaveDetails";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import Badge from "@/components/custom-ui/Badge";
 import { ChatTool } from "@/components/animate-ui/ChatTool";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,6 +31,7 @@ import { LeaveDetailPageSkeleton } from "@/components/features/vacancy/skeleton/
 import { showToast } from "@/components/ui/showToast";
 import { useHRApproveLeaveRequestMutation, useRejectLeaveRequestMutation } from "@/hooks/feature/requests/useLeaveRequestDataQuery";
 import { differenceInDays } from "date-fns";
+import { getLeaveStatusUI } from "@/components/features/vacancy/leaveStatusConfig";
 
 const formatDate = (dateString: string) => {
   try {
@@ -227,6 +227,13 @@ export default function LeaveDetailPage() {
   const days = differenceInDays(new Date(leave.end_date), new Date(leave.start_date)) + 1;
   const typeStyle = typeConfig[leave.type_code] || typeConfig.ANNUAL;
   const fullName = submiter ? `${submiter.first_name} ${submiter.last_name}`.trim() : 'Utilisateur';
+  const leaveStatusUi = getLeaveStatusUI(leave.status_code);
+  const StatusIcon =
+    leave.status_code === "REJECTED"
+      ? XCircle
+      : leave.status_code === "SUBMITTED"
+        ? AlertCircle
+        : CheckCircle;
 
   return (
     <div>
@@ -235,18 +242,21 @@ export default function LeaveDetailPage() {
         backUrl="/dashboard/admin/vacancy"
         Icon={Calendar}
         status={
-          <Badge size="sm" value={leave.status_code} label={leave.status_code} icon={CheckCircle} />
+          <Badge
+            size="sm"
+            value={leave.status_code}
+            label={leaveStatusUi.label}
+            variant={leaveStatusUi.customBadgeVariant}
+            icon={StatusIcon}
+          />
         }
       >
         <div className="flex items-center">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="h-9 px-3 gap-2">
-                <MoreHorizontal className="h-4 w-4" />
-                <span className="hidden sm:inline">
-                  Actions
-                </span>
-              </Button>
+              <span>
+                <MoreVertical className="h-4 w-4" />
+              </span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
@@ -281,11 +291,11 @@ export default function LeaveDetailPage() {
                 <InfoRow label="Email" value={submiter?.email ?? "—"} />
                 <InfoRow label="Téléphone" value={submiter?.phone_number ?? "—"} />
                 <InfoRow label="Créée le" value={formatDate(leave.created_at)} />
-              </div>
-              <div className="space-y-3">
                 {leave.updated_at !== leave.created_at && (
                   <InfoRow label="Modifiée le" value={formatDate(leave.updated_at)} />
                 )}
+              </div>
+              <div className="space-y-3">
                 <InfoRow label="Motif" value={leave.reason} />
                 {leave.hr_comment && (
                   <InfoRow label="Commentaire HR" value={leave.hr_comment} />
@@ -316,6 +326,7 @@ export default function LeaveDetailPage() {
               requestCode={leaveCode}
               studentUserCode={submiter?.user_code || ''}
               requestStatus={leave.status_code}
+              disable={leave.status_code !== "SUBMITTED"}
               parentCode="LEAVE_REQUEST"
               messages={messages}
               messagesLoading={messagesLoading}

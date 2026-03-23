@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useEffect, useState, useCallback, useMemo } from "react";
-import { Send, Loader2, FileText, Paperclip, X, Download, User, MessageCircle } from "lucide-react";
+import { Send, Loader2, FileText, Paperclip, X, Download, User, MessageCircle, AlertCircle, RotateCcw } from "lucide-react";
 import { IEnrichRequestType, IGetContent, IGetMessage } from "@/types/requestType";
 import { showToast } from "@/components/ui/showToast";
 import { Button } from "@/components/ui/button";
-import { RequestChatSkeleton } from "../features/requests/RequestChatSkeleton"; 
+import { RequestChatSkeleton } from "../features/requests/RequestChatSkeleton";
 import { uploadMessageAttachments, uploadLeaveMessageAttachments, genericComment } from "@/actions/requestSubmissionActions";
 import { useUserStore } from "@/store/useAuthStore";
 import { cn } from "@/lib/utils";
@@ -18,15 +18,23 @@ interface RequestChatProps {
   messages?: IGetMessage[];
   messagesLoading?: boolean;
   onMessageSent?: () => void;
+  disable?: boolean;
 }
 
-// Fonction utilitaire pour formater l'heure
+type OptimisticStatus = "sending" | "sent" | "failed";
+
+interface OptimisticEntry {
+  message: IGetMessage;
+  status: OptimisticStatus;
+  content: string;
+  uploadedFile?: { title: string; content_url: string; type_code: "DOCUMENT" };
+}
+
 function formatTime(dateString: string): string {
   const date = new Date(dateString);
   return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 }
 
-// Fonction pour grouper les messages par date
 function groupMessagesByDate(messages: IGetMessage[]): Map<string, IGetMessage[]> {
   const groups = new Map<string, IGetMessage[]>();
 
@@ -45,7 +53,7 @@ function groupMessagesByDate(messages: IGetMessage[]): Map<string, IGetMessage[]
       dateKey = date.toLocaleDateString("fr-FR", {
         day: "numeric",
         month: "long",
-        year: date.getFullYear() !== today.getFullYear() ? "numeric" : undefined
+        year: date.getFullYear() !== today.getFullYear() ? "numeric" : undefined,
       });
     }
 
@@ -58,60 +66,63 @@ function groupMessagesByDate(messages: IGetMessage[]): Map<string, IGetMessage[]
   return groups;
 }
 
-// Composant Message Bubble optimisé
 const MessageBubble = ({
   message,
   isStudent,
   authorName,
-  isOptimistic = false
+  optimisticStatus,
+  onRetry,
 }: {
   message: IGetMessage;
   isStudent: boolean;
   authorName: string;
-  isOptimistic?: boolean;
+  optimisticStatus?: OptimisticStatus;
+  onRetry?: () => void;
 }) => {
-  const activeContents = message.contents?.filter(
-    (content: IGetContent) => content.status_code === "ACTIVE" && content.is_active === 1
-  ) || [];
+  const activeContents =
+    message.contents?.filter(
+      (content: IGetContent) => content.status_code === "ACTIVE" && content.is_active === 1
+    ) || [];
+
+  const isSending = optimisticStatus === "sending";
+  const isFailed = optimisticStatus === "failed";
 
   return (
-    <div className={cn(
-      "flex gap-2 max-w-[85%] sm:max-w-[70%]",
-      isStudent ? "ml-auto flex-row-reverse" : "mr-auto"
-    )}>
-      {/* Avatar compact (uniquement pour les messages reçus) */}
+    <div
+      className={cn(
+        "flex gap-2 max-w-[85%] sm:max-w-[70%]",
+        isStudent ? "ml-auto flex-row-reverse" : "mr-auto"
+      )}
+    >
       {!isStudent && (
         <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-white bg-muted-foreground/60">
           <User className="w-3 h-3" />
         </div>
       )}
 
-      {/* Bulle de message */}
-      <div className={cn(
-        "rounded-2xl px-3 py-2 max-w-full",
-        isStudent
-          ? "bg-blue-500 text-white rounded-tr-sm"
-          : "bg-muted rounded-tl-sm",
-        isOptimistic && "opacity-70"
-      )}>
-        {/* Nom de l'auteur (seulement pour admin / messages reçus) */}
+      <div
+        className={cn(
+          "rounded-2xl px-3 py-2 max-w-full",
+          isStudent ? "bg-blue-500 text-white rounded-tr-sm" : "bg-muted rounded-tl-sm",
+          isFailed && "ring-1 ring-red-400/60"
+        )}
+      >
         {!isStudent && (
-          <p className="text-[10px] font-medium text-foreground/80 mb-0.5">
-            {authorName}
-          </p>
+          <p className="text-[10px] font-medium text-foreground/80 mb-0.5">{authorName}</p>
         )}
 
-        {/* Contenu du message */}
         {message.content && (
-          <p className={cn(
-            "text-sm whitespace-pre-wrap break-words leading-relaxed",
-            isStudent ? "text-white" : "text-foreground"
-          )}>
+          <p
+            className={cn(
+              "text-sm whitespace-pre-wrap break-words leading-relaxed",
+              isStudent ? "text-white" : "text-foreground",
+              (isSending || isFailed) && "opacity-80"
+            )}
+          >
             {message.content}
           </p>
         )}
 
-        {/* Fichiers joints */}
         {activeContents.length > 0 && (
           <div className={cn("space-y-1", message.content && "mt-2")}>
             {activeContents.map((content: IGetContent) => (
@@ -135,19 +146,30 @@ const MessageBubble = ({
           </div>
         )}
 
-        {/* Heure */}
-        <div className={cn(
-          "flex items-center gap-1 mt-1",
-          isStudent ? "justify-end" : "justify-start"
-        )}>
-          <span className={cn(
-            "text-[10px]",
-            isStudent ? "text-white/70" : "text-muted-foreground"
-          )}>
+        <div
+          className={cn(
+            "flex items-center gap-1 mt-1",
+            isStudent ? "justify-end" : "justify-start"
+          )}
+        >
+          <span className={cn("text-[10px]", isStudent ? "text-white/70" : "text-muted-foreground")}>
             {formatTime(message.sent_at)}
           </span>
-          {isOptimistic && (
-            <Loader2 className="w-2.5 h-2.5 animate-spin opacity-60" />
+
+          {isSending && <Loader2 className="w-2.5 h-2.5 animate-spin text-white/70" />}
+
+          {isFailed && (
+            <>
+              <AlertCircle className="w-2.5 h-2.5 text-red-300 flex-shrink-0" />
+              <button
+                type="button"
+                onClick={onRetry}
+                className="flex items-center gap-0.5 text-[10px] text-red-300 hover:text-red-200 transition-colors"
+                title="Renvoyer"
+              >
+                <RotateCcw className="w-2.5 h-2.5" />
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -155,14 +177,15 @@ const MessageBubble = ({
   );
 };
 
-export function ChatTool({ 
-  requestCode, 
-  studentUserCode, 
+export function ChatTool({
+  requestCode,
+  studentUserCode,
   requestStatus,
   parentCode,
   messages: externalMessages,
   messagesLoading: externalMessagesLoading,
-  onMessageSent
+  onMessageSent,
+  disable = false,
 }: RequestChatProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -170,40 +193,39 @@ export function ChatTool({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadingFile, setUploadingFile] = useState(false);
   const [inputValue, setInputValue] = useState("");
-  const [optimisticMessages, setOptimisticMessages] = useState<IGetMessage[]>([]);
-  const [sendingMessage, setSendingMessage] = useState(false);
+  const [optimisticEntries, setOptimisticEntries] = useState<OptimisticEntry[]>([]);
 
   const sessionUser = useUserStore((s) => s.user);
   const currentUserCode = sessionUser?.user?.user_code ?? null;
 
-  const messagesLoading = externalMessagesLoading
+  const messagesLoading = externalMessagesLoading;
 
   const allMessages = useMemo(() => {
     const messages = externalMessages ?? [];
-    const combined = [...messages, ...optimisticMessages];
+    const combined = [...messages, ...optimisticEntries.map((e) => e.message)];
     return combined.sort(
       (a, b) => new Date(a.sent_at).getTime() - new Date(b.sent_at).getTime()
     );
-  }, [externalMessages, optimisticMessages]);
+  }, [externalMessages, optimisticEntries]);
 
-  // Grouper les messages par date
   const groupedMessages = useMemo(() => groupMessagesByDate(allMessages), [allMessages]);
 
-  // Scroll vers le bas
+  // Quand les vrais messages arrivent (après refetch), supprimer uniquement les entrées
+  // 'sent'. Les 'sending' (API en cours) et 'failed' (retry) restent intacts.
+  useEffect(() => {
+    setOptimisticEntries((prev) => prev.filter((e) => e.status !== "sent"));
+  }, [externalMessages]);
+
   const scrollToBottom = useCallback((smooth = true) => {
     if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({
-        behavior: smooth ? "smooth" : "instant"
-      });
+      messagesEndRef.current.scrollIntoView({ behavior: smooth ? "smooth" : "instant" });
     }
   }, []);
 
-  // Scroll quand les messages changent
   useEffect(() => {
     scrollToBottom();
   }, [allMessages.length, scrollToBottom]);
 
-  // Auto-resize du textarea
   const adjustTextareaHeight = useCallback(() => {
     const textarea = textareaRef.current;
     if (textarea) {
@@ -217,6 +239,58 @@ export function ChatTool({
     adjustTextareaHeight();
   }, [inputValue, adjustTextareaHeight]);
 
+  // Logique d'envoi partagée entre envoi initial et retry
+  const sendMessage = useCallback(
+    async (
+      optimisticId: string,
+      content: string,
+      uploadedFile?: { title: string; content_url: string; type_code: "DOCUMENT" }
+    ) => {
+      if (!parentCode) {
+        setOptimisticEntries((prev) =>
+          prev.map((e) =>
+            e.message.message_code === optimisticId ? { ...e, status: "failed" as OptimisticStatus } : e
+          )
+        );
+        showToast({ variant: "error-solid", message: "Impossible d'envoyer le message" });
+        return;
+      }
+
+      const payload: IEnrichRequestType = {
+        content: content || "",
+        ...(uploadedFile && { file: uploadedFile }),
+      };
+
+      try {
+        const result = await genericComment(requestCode, parentCode, payload);
+        if (result.code === "success") {
+          setOptimisticEntries((prev) =>
+            prev.map((e) =>
+              e.message.message_code === optimisticId ? { ...e, status: "sent" as OptimisticStatus } : e
+            )
+          );
+          onMessageSent?.();
+        } else {
+          setOptimisticEntries((prev) =>
+            prev.map((e) =>
+              e.message.message_code === optimisticId ? { ...e, status: "failed" as OptimisticStatus } : e
+            )
+          );
+          showToast({ variant: "error-solid", message: result.error || "Erreur lors de l'envoi" });
+        }
+      } catch (err: unknown) {
+        setOptimisticEntries((prev) =>
+          prev.map((e) =>
+            e.message.message_code === optimisticId ? { ...e, status: "failed" as OptimisticStatus } : e
+          )
+        );
+        const errorMessage = err instanceof Error ? err.message : "Erreur lors de l'envoi";
+        showToast({ variant: "error-solid", message: errorMessage });
+      }
+    },
+    [requestCode, parentCode, onMessageSent]
+  );
+
   const handleSubmitMessage = useCallback(async () => {
     const content = inputValue.trim();
 
@@ -228,7 +302,6 @@ export function ChatTool({
       return;
     }
 
-    // Créer message optimiste (auteur = utilisateur connecté pour cohérence après refetch)
     const optimisticId = `optimistic-${Date.now()}`;
     const authorCode = currentUserCode ?? studentUserCode;
     const optimisticMessage: IGetMessage = {
@@ -248,35 +321,30 @@ export function ChatTool({
         created_at: 0,
         updated_at: 0,
         last_login_at: 0,
-        status_code: "ACTIVE"
+        status_code: "ACTIVE",
       },
-      contents: []
+      contents: [],
     };
 
-    // Ajouter le message optimiste immédiatement
-    setOptimisticMessages(prev => [...prev, optimisticMessage]);
+    // Afficher immédiatement avec le statut 'sending'
+    setOptimisticEntries((prev) => [
+      ...prev,
+      { message: optimisticMessage, status: "sending", content },
+    ]);
 
-    // Reset le formulaire immédiatement
+    // Reset le formulaire
     setInputValue("");
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-    }
-
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
     const currentFile = selectedFile;
     setSelectedFile(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
 
     let uploadedFile: { title: string; content_url: string; type_code: "DOCUMENT" } | undefined;
 
-    // Upload du fichier si présent
     if (currentFile) {
       setUploadingFile(true);
       try {
-        // Utiliser uploadLeaveMessageAttachments si parentCode est fourni (pour les leaves)
-        // Sinon utiliser uploadMessageAttachments (pour les requests)
-        const uploadResult = parentCode 
+        const uploadResult = parentCode
           ? await uploadLeaveMessageAttachments([currentFile], requestCode)
           : await uploadMessageAttachments([currentFile], requestCode);
 
@@ -285,7 +353,11 @@ export function ChatTool({
             variant: "error-solid",
             message: uploadResult.error || "Erreur lors de l'upload",
           });
-          setOptimisticMessages(prev => prev.filter(m => m.message_code !== optimisticId));
+          setOptimisticEntries((prev) =>
+            prev.map((e) =>
+              e.message.message_code === optimisticId ? { ...e, status: "failed" as OptimisticStatus } : e
+            )
+          );
           setUploadingFile(false);
           return;
         }
@@ -294,14 +366,22 @@ export function ChatTool({
         uploadedFile = {
           title: attachment.file_name || currentFile.name,
           content_url: attachment.file_url || "",
-          type_code: "DOCUMENT"
+          type_code: "DOCUMENT",
         };
+
+        // Stocker le fichier uploadé pour un éventuel retry
+        setOptimisticEntries((prev) =>
+          prev.map((e) =>
+            e.message.message_code === optimisticId ? { ...e, uploadedFile } : e
+          )
+        );
       } catch {
-        showToast({
-          variant: "error-solid",
-          message: "Erreur lors de l'upload du fichier",
-        });
-        setOptimisticMessages(prev => prev.filter(m => m.message_code !== optimisticId));
+        showToast({ variant: "error-solid", message: "Erreur lors de l'upload du fichier" });
+        setOptimisticEntries((prev) =>
+          prev.map((e) =>
+            e.message.message_code === optimisticId ? { ...e, status: "failed" as OptimisticStatus } : e
+          )
+        );
         setUploadingFile(false);
         return;
       } finally {
@@ -309,53 +389,23 @@ export function ChatTool({
       }
     }
 
-    // Envoyer le message
-    const payload: IEnrichRequestType = {
-      content: content || "",
-      ...(uploadedFile && { file: uploadedFile }),
-    };
+    await sendMessage(optimisticId, content, uploadedFile);
+  }, [inputValue, selectedFile, currentUserCode, studentUserCode, requestCode, parentCode, sendMessage]);
 
-    let success = false;
-
-    // Si parentCode est fourni, utiliser genericComment
-    if (parentCode) {
-      setSendingMessage(true);
-      try {
-        const result = await genericComment(requestCode, parentCode, payload);
-        if (result.code === "success") {
-          // showToast({
-          //   variant: "success-solid",
-          //   message: "Message envoyé",
-          // });
-          success = true;
-          // Appeler le callback pour rafraîchir les messages
-          if (onMessageSent) {
-            onMessageSent();
-          }
-        } else {
-          showToast({
-            variant: "error-solid",
-            message: result.error || "Erreur lors de l'envoi",
-          });
-        }
-      } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : "Erreur lors de l'envoi";
-        showToast({ variant: "error-solid", message: errorMessage });
-      } finally {
-        setSendingMessage(false);
-      }
-    }
-
-    // Retirer le message optimiste (il sera remplacé par le vrai message)
-    setOptimisticMessages(prev => prev.filter(m => m.message_code !== optimisticId));
-
-    if (!success) {
-      // Si échec, restaurer le fichier sélectionné
-      if (currentFile) {
-        setSelectedFile(currentFile);
-      }
-    }
-  }, [inputValue, selectedFile, currentUserCode, studentUserCode, requestCode, parentCode, onMessageSent]);
+  // Retry : remet en 'sending' et renvoie avec le même contenu
+  const handleRetry = useCallback(
+    async (entry: OptimisticEntry) => {
+      setOptimisticEntries((prev) =>
+        prev.map((e) =>
+          e.message.message_code === entry.message.message_code
+            ? { ...e, status: "sending" as OptimisticStatus }
+            : e
+        )
+      );
+      await sendMessage(entry.message.message_code, entry.content, entry.uploadedFile);
+    },
+    [sendMessage]
+  );
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -363,10 +413,7 @@ export function ChatTool({
 
     const maxSize = 5 * 1024 * 1024;
     if (file.size > maxSize) {
-      showToast({
-        variant: "error-solid",
-        message: "Fichier trop volumineux (max 5MB)",
-      });
+      showToast({ variant: "error-solid", message: "Fichier trop volumineux (max 5MB)" });
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
@@ -382,17 +429,25 @@ export function ChatTool({
     setInputValue(e.target.value);
   }, []);
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmitMessage();
-    }
-  }, [handleSubmitMessage]);
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSubmitMessage();
+      }
+    },
+    [handleSubmitMessage]
+  );
 
-  const canSendMessage = requestStatus !== "RESOLVED" && requestStatus !== "REJECTED" && requestStatus !== "APPROVED" && requestStatus !== "CANCELLED";
-  const isLoading = sendingMessage || uploadingFile;
+  const canSendMessage =
+    !disable &&
+    requestStatus !== "RESOLVED" &&
+    requestStatus !== "REJECTED" &&
+    requestStatus !== "APPROVED" &&
+    requestStatus !== "CANCELLED";
 
-  // Skeleton uniquement au chargement initial (aucun message à afficher). Pas lors d'un refetch après envoi.
+  const isLoading = uploadingFile;
+
   const isInitialLoad = messagesLoading && allMessages.length === 0;
   if (isInitialLoad) {
     return <RequestChatSkeleton />;
@@ -410,20 +465,21 @@ export function ChatTool({
         ) : (
           Array.from(groupedMessages.entries()).map(([date, msgs]) => (
             <div key={date} className="space-y-3">
-              {/* Séparateur de date */}
               <div className="flex items-center justify-center">
                 <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
                   {date}
                 </span>
               </div>
 
-              {/* Messages du groupe : current user = à droite en bleu, reçus = à gauche en gris */}
               {msgs.map((message) => {
-                const isCurrentUser = currentUserCode != null && message.author_user_code === currentUserCode;
+                const isCurrentUser =
+                  currentUserCode != null && message.author_user_code === currentUserCode;
                 const authorName = message.author
                   ? `${message.author.first_name} ${message.author.last_name}`.trim()
                   : "Admin";
-                const isOptimistic = message.message_code.startsWith("optimistic-");
+                const optimisticEntry = optimisticEntries.find(
+                  (e) => e.message.message_code === message.message_code
+                );
 
                 return (
                   <MessageBubble
@@ -431,7 +487,12 @@ export function ChatTool({
                     message={message}
                     isStudent={isCurrentUser}
                     authorName={authorName}
-                    isOptimistic={isOptimistic}
+                    optimisticStatus={optimisticEntry?.status}
+                    onRetry={
+                      optimisticEntry?.status === "failed"
+                        ? () => handleRetry(optimisticEntry)
+                        : undefined
+                    }
                   />
                 );
               })}
@@ -441,10 +502,9 @@ export function ChatTool({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Zone de saisie - style barre unique arrondie comme sur l'image */}
+      {/* Zone de saisie */}
       {canSendMessage && (
         <div className="border-t bg-background p-3">
-          {/* Fichier sélectionné */}
           {selectedFile && (
             <div className="flex items-center gap-2 mb-2 px-3 py-1.5 bg-muted rounded-lg text-sm">
               <FileText className="w-4 h-4 text-muted-foreground flex-shrink-0" />
@@ -460,7 +520,6 @@ export function ChatTool({
             </div>
           )}
 
-          {/* Barre de saisie : conteneur gris clair arrondi, bouton envoi bleu */}
           <div className="flex items-end gap-1 rounded-2xl bg-muted/80 border border-border/50 overflow-hidden">
             <input
               ref={fileInputRef}
@@ -524,4 +583,3 @@ export function ChatTool({
     </div>
   );
 }
-

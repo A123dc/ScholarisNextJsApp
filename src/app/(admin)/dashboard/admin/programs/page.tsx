@@ -17,28 +17,6 @@ import FilieresTab from "@/components/features/programs/FilieresTab";
 import MaquettesTab from "@/components/features/programs/MaquettesTab";
 import CalendrierTab from "@/components/features/programs/CalendrierTab";
 
-// const stats = [
-//   {
-//     title: 'Filières actives',
-//     value: '2',
-//     description: 'Programmes proposés'
-//   },
-//   {
-//     title: 'Maquettes validées',
-//     value: '1',
-//     description: 'Structures pédagogiques'
-//   },
-//   {
-//     title: 'Modules enseignés',
-//     value: '4',
-//     description: "Unités d'enseignement"
-//   },
-//   {
-//     title: "Capacité d'accueil",
-//     value: 200,
-//     description: 'Étudiants maximum'
-//   },
-// ]
 
 
 export default function ProgramsPage() {

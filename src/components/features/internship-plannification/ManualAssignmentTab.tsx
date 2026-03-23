@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import ContentLayout from "@/layout/ContentLayout";
 import {
   useInternshipCandidates,
   useInternships,
@@ -44,7 +43,6 @@ export function ManualAssignmentTab({
   selectedStudents,
   searchStudent,
   setSearchStudent,
-  filterSpecialty,
   handleSelectStudent,
   internship_code,
   setInternshipCode,
@@ -139,12 +137,6 @@ export function ManualAssignmentTab({
       }));
   }, [allInternships, activeCurriculum]);
 
-  const localFilteredSites = useMemo(() => {
-    return locations.filter((item) => {
-      const spec = item.location.availability || "Général";
-      return filterSpecialty === "Tous" || spec === filterSpecialty;
-    });
-  }, [locations, filterSpecialty]);
 
   const EmptyState = ({ message }: { message: string }) => (
     <div className="py-20 text-center text-sm text-muted-foreground italic bg-gray-50/50 rounded-xl border border-dashed">{message}</div>
@@ -156,7 +148,7 @@ export function ManualAssignmentTab({
 
   return (
     <div className="space-y-4">
-      <ContentLayout
+      <CompactContentLayout
         title="Configuration de l'Affectation"
         actions={
           <Button
@@ -170,8 +162,7 @@ export function ManualAssignmentTab({
         }
         className="p-0"
       >
-        {/* Adjusted padding: p-2 for mobile, md:p-4 for larger screens */}
-        <div className="p-2 md:p-4">
+        <div className="px-2 md:px-4">
           <div className="flex flex-col md:flex-row md:items-end gap-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
 
@@ -219,7 +210,7 @@ export function ManualAssignmentTab({
             </div>
           </div>
         </div>
-      </ContentLayout>
+      </CompactContentLayout>
 
       {/* GRID COLUMNS */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
@@ -293,18 +284,17 @@ export function ManualAssignmentTab({
         <CompactContentLayout
           title="Terrains d'affectation"
           icon={<Building2 className="w-5 h-5 text-indigo-600" />}
-          // Optional: you can add a description or actions here if needed
           contentClassName="p-0"
         >
-          <div className="space-y-3 max-h-[600px] overflow-y-auto p-3 custom-scrollbar">
+          <div className="space-y-3 max-h-[600px] overflow-y-auto  pb-2 custom-scrollbar">
             {!internship_code ? (
               <EmptyState message="Veuillez sélectionner une session pour charger les terrains." />
             ) : loadingSites ? (
               <LoadingState color="text-indigo-500" />
-            ) : localFilteredSites.length === 0 ? (
+            ) : locations.length === 0 ? (
               <EmptyState message="Aucun terrain d'affectation trouvé." />
             ) : (
-              localFilteredSites.map((site) => (
+              locations.map((site) => (
                 <PlanningInternshipAreasCard
                   key={site.internship_location_code}
                   data={site}

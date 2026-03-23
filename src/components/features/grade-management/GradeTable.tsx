@@ -1,6 +1,14 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { Search, ChevronLeft, ChevronRight, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -59,11 +67,11 @@ export const GradeTable: React.FC<GradeTableProps> = ({
   }, [searchQuery]);
 
   return (
-    <Card className="w-full pt-0 overflow-hidden my-6">
+    <Card className="w-full pt-0 overflow-hidden">
       {/* Header */}
-      <CardHeader className="flex flex-col space-y-4 pt-4 border-b bg-gray-50 px-4 md:px-6">
+      <CardHeader className="flex flex-col space-y-2 pt-4 border-b bg-gray-50 px-4 md:px-4">
         {/* Ligne 1: Titre et Badge de statut */}
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex justify-between gap-3 mb-0">
           <div className="flex items-center gap-2 flex-wrap min-w-0">
             <CardTitle className="text-xl lg:text-2xl font-bold tracking-tight">
               {examSheet.evaluation.title}
@@ -113,11 +121,11 @@ export const GradeTable: React.FC<GradeTableProps> = ({
       </CardHeader>
 
       {/* Table */}
-      <CardContent className="px-2 md:px-6 pt-6">
+      <CardContent>
         {/* Barre de recherche */}
         <div className="mb-4 flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type="text"
               placeholder="Rechercher par nom ou numéro d'étudiant..."
@@ -126,58 +134,52 @@ export const GradeTable: React.FC<GradeTableProps> = ({
               className="pl-10"
             />
           </div>
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-muted-foreground">
             {filteredStudents.length} étudiant{filteredStudents.length > 1 ? "s" : ""}
           </div>
         </div>
 
         {/* Tableau */}
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b">
-              <tr>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">
-                  N° Étudiant
-                </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">
-                  Nom Complet
-                </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">Statut</th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">
-                  Note (/{examSheet.evaluation.max_score})
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+        <div className="rounded-md border mb-2 overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/50">
+                <TableHead>N° Étudiant</TableHead>
+                <TableHead>Nom Complet</TableHead>
+                <TableHead>Statut</TableHead>
+                <TableHead>Note (/{examSheet.evaluation.max_score})</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {isLoadingExamDetail || isSaving ? (
-                <tr>
-                  <td colSpan={4} className="px-4 py-12 text-center">
+                <TableRow>
+                  <TableCell colSpan={4} className="h-32 text-center">
                     <div className="flex flex-col justify-center items-center gap-3">
-                      <div className="w-8 h-8 border-3 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                      <p className="text-sm text-gray-600 font-medium">
+                      <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin" />
+                      <p className="text-sm text-muted-foreground font-medium">
                         {isSaving ? "Enregistrement en cours..." : "Chargement des données..."}
                       </p>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : paginatedStudents.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-4 py-12 text-center">
+                <TableRow>
+                  <TableCell colSpan={4} className="h-32 text-center">
                     <div className="flex flex-col items-center gap-3">
-                      <AlertCircle className="w-12 h-12 text-gray-400" />
+                      <AlertCircle className="w-12 h-12 text-muted-foreground" />
                       <div>
-                        <p className="text-gray-700 font-medium">
+                        <p className="font-medium">
                           {searchQuery ? "Aucun étudiant trouvé" : "Aucun étudiant"}
                         </p>
                         {searchQuery && (
-                          <p className="text-sm text-gray-500 mt-1">
+                          <p className="text-sm text-muted-foreground mt-1">
                             Essayez avec d&apos;autres critères de recherche
                           </p>
                         )}
                       </div>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : (
                 paginatedStudents.map((student) => (
                   <StudentRow
@@ -187,11 +189,12 @@ export const GradeTable: React.FC<GradeTableProps> = ({
                     currentScore={studentGrades.get(student.enrollment_code) ?? student.score}
                     isModified={modifiedStudents.has(student.enrollment_code)}
                     onScoreChange={onScoreChange}
+                    compact
                   />
                 ))
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
 
         {/* Pagination */}
