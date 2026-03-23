@@ -52,6 +52,7 @@ import {
   Plane,
   Archive,
   CheckCircle,
+  RefreshCw,
 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { showToast } from "@/components/ui/showToast";
@@ -414,9 +415,6 @@ export default function AdminRequestsManagement() {
 
     const agent = agents.find((a) => a.id === assignForm.agentId);
     if (!agent) return;
-
-    // TODO: Implémenter l'assignation à un agent via l'API
-    // Pour l'instant, on simule juste la mise à jour locale
     setAssignDialog(false);
     setAssignForm({ agentId: "", comment: "" });
     showToast({
@@ -731,33 +729,47 @@ export default function AdminRequestsManagement() {
             variant="purple"
             compact
           />
-          </div>
-          <ContentLayout
-            title="Liste des requêtes étudiantes"
-            description="Gérez et traitez les requêtes des étudiants"
-          >
-            <ResponsiveTable
-              columns={requestColumns}
-              data={requests}
-              searchKey={["ticket_number", "subject", "type_code"]}
-              paginate={10}
-              isLoading={loading}
-              locale="fr"
-              keyField="request_code"
-              filters={[
-                {
-                  key: "status_code",
-                  label: "Statut",
-                  values: [
-                    { label: "En attente", value: "SUBMITTED" },
-                    { label: "En cours", value: "IN_PROGRESS" },
-                    { label: "Résolue", value: "RESOLVED" },
-                    { label: "Refusée", value: "REJECTED" },
-                  ],
-                },
-              ]}
-            />
-          </ContentLayout>
+        </div>
+        <ContentLayout
+          title="Liste des requêtes étudiantes"
+          description="Gérez et traitez les requêtes des étudiants"
+          actions={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={loadRequests}
+              disabled={loading}
+              className="flex items-center gap-2 px-3"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+              />
+              <span>Rafraîchir</span>
+            </Button>
+          }
+        >
+          <ResponsiveTable
+            columns={requestColumns}
+            data={requests}
+            searchKey={["ticket_number", "subject", "type_code"]}
+            paginate={10}
+            isLoading={loading}
+            locale="fr"
+            keyField="request_code"
+            filters={[
+              {
+                key: "status_code",
+                label: "Statut",
+                values: [
+                  { label: "En attente", value: "SUBMITTED" },
+                  { label: "En cours", value: "IN_PROGRESS" },
+                  { label: "Résolue", value: "RESOLVED" },
+                  { label: "Refusée", value: "REJECTED" },
+                ],
+              },
+            ]}
+          />
+        </ContentLayout>
       </div>
 
       {/* Dialog: Détails de la requête */}

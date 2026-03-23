@@ -31,10 +31,6 @@ const MaquettesTab = ({curriculumList, refresh, isLoading}: MyComponentProps) =>
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
-
-
-  
-
   const handleCreateCurriculum = async (curriculum: ICreateCurriculum) => {
     const result = await createCurriculum(curriculum);
     console.log("Create curriculum result:", result);

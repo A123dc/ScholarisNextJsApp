@@ -3,6 +3,7 @@
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Avatar } from '@/components/custom-ui/Avatar';
 import {
   Calendar,
@@ -19,6 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { getLeaveStatusUI } from '../leaveStatusConfig';
 
 export type TransformedLeaveRequest = {
   leave_code: string;
@@ -54,11 +56,6 @@ export type TransformedLeaveRequest = {
   rejectionReason?: string;
 };
 
-const typeConfig = {
-  'ANNUAL': { label: 'Congé annuel', color: '#3b82f6', bgClass: 'bg-blue-50', textClass: 'text-blue-700', borderClass: 'border-blue-200' },
-  'SICK': { label: 'Congé maladie', color: '#ef4444', bgClass: 'bg-red-50', textClass: 'text-red-700', borderClass: 'border-red-200' },
-  'UNPAID': { label: 'Congé sans solde', color: '#8b5cf6', bgClass: 'bg-purple-50', textClass: 'text-purple-700', borderClass: 'border-purple-200' },
-};
 
 interface PendingLeaveCardProps {
   leave: TransformedLeaveRequest;
@@ -68,11 +65,12 @@ interface PendingLeaveCardProps {
 }
 
 export function PendingLeaveCard({ leave, onApprove, onReject, onView }: PendingLeaveCardProps) {
-  const typeStyle = typeConfig[leave.type_code as keyof typeof typeConfig] || typeConfig.ANNUAL;
+  const leaveStatusUi = getLeaveStatusUI(leave.status_code);
+  const canApproveReject = leaveStatusUi.canApproveReject;
 
   return (
-    <Card className="group border hover:shadow-xl transition-all duration-75 py-0">
-      <CardContent className="p-5">
+    <Card>
+      <CardContent>
         {/* Header */}
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -81,7 +79,14 @@ export function PendingLeaveCard({ leave, onApprove, onReject, onView }: Pending
               <h3 className="font-semibold text-base truncate group-hover:text-blue-600 transition-colors">
                 {leave.teacherName}
               </h3>
-              <p className="text-xs text-muted-foreground truncate">{leave.phoneNumber}</p>
+              <p className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground truncate">{leave.phoneNumber}</span>
+                <div >
+                  <Badge variant="outline" className={leaveStatusUi.badgeClassName}>
+                    {leaveStatusUi.label}
+                  </Badge>
+                </div>
+              </p>
             </div>
           </div>
           <DropdownMenu>
@@ -98,21 +103,25 @@ export function PendingLeaveCard({ leave, onApprove, onReject, onView }: Pending
                 <Mail className="w-4 h-4 mr-2" />Contacter
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={onApprove} className="text-green-600">
-                <CheckCircle2 className="w-4 h-4 mr-2" />Approuver
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={onReject} className="text-red-600">
-                <XCircle className="w-4 h-4 mr-2" />Refuser
-              </DropdownMenuItem>
+              {canApproveReject && (
+                <>
+                  <DropdownMenuItem onClick={onApprove} className="text-green-600">
+                    <CheckCircle2 className="w-4 h-4 mr-2" />Approuver
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={onReject} className="text-red-600">
+                    <XCircle className="w-4 h-4 mr-2" />Rejeter
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
 
         {/* Type & Duration */}
         <div className="grid grid-cols-2 gap-3 mb-4">
-          <div className={`${typeStyle.bgClass} rounded-lg p-3`}>
+          <div className={`rounded-lg p-3 bg-slate-50`}>
             <p className="text-xs text-muted-foreground font-medium mb-1">Type de congé</p>
-            <p className={`font-semibold text-sm ${typeStyle.textClass}`}>{leave.type}</p>
+            <p className={`font-semibold text-sm`}>{leave.type}</p>
           </div>
           <div className="bg-slate-50 rounded-lg p-3">
             <p className="text-xs text-muted-foreground font-medium mb-1">Durée</p>
@@ -121,7 +130,7 @@ export function PendingLeaveCard({ leave, onApprove, onReject, onView }: Pending
         </div>
 
         {/* Period */}
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 mb-4">
+        <div className="bg-blue-50 rounded-lg p-3 mb-4">
           <div className="flex items-center gap-2 mb-1">
             <Calendar className="w-3.5 h-3.5 text-blue-600" />
             <p className="text-xs text-blue-900 font-medium">Période demandée</p>
@@ -137,34 +146,6 @@ export function PendingLeaveCard({ leave, onApprove, onReject, onView }: Pending
         <div className="mb-4">
           <p className="text-xs text-muted-foreground font-medium mb-2">Motif</p>
           <p className="text-sm text-slate-700 line-clamp-2 leading-relaxed">{leave.reason}</p>
-        </div>
-
-        {/* Actions */}
-        <div className="flex gap-2">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={onView}
-            className="flex-1 hover:bg-slate-50"
-          >
-            <Eye className="w-4 h-4 mr-2" />
-            Détails
-          </Button>
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={onReject}
-            className="hover:bg-red-50 hover:text-red-600 hover:border-red-200"
-          >
-            <XCircle className="w-4 h-4" />
-          </Button>
-          <Button 
-            size="sm"
-            onClick={onApprove}
-            className="bg-green-600 hover:bg-green-700"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-          </Button>
         </div>
 
         {/* Footer metadata */}

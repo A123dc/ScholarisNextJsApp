@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import ContentLayout from "@/layout/ContentLayout";
 import {
   useInternshipCandidates,
   useInternships,
@@ -47,7 +46,6 @@ export function ManualAssignmentTab({
   selectedStudents,
   searchStudent,
   setSearchStudent,
-  filterSpecialty,
   handleSelectStudent,
   internship_code,
   setInternshipCode,
@@ -191,12 +189,6 @@ const handleUpdateSinglePlacement = async (formData: IUpdateAffectation, placeme
       }));
   }, [allInternships, activeCurriculum]);
 
-  const localFilteredSites = useMemo(() => {
-    return locations.filter((item) => {
-      const spec = item.location.availability || "Général";
-      return filterSpecialty === "Tous" || spec === filterSpecialty;
-    });
-  }, [locations, filterSpecialty]);
 
   const EmptyState = ({ message }: { message: string }) => (
     <div className="py-20 text-center text-sm text-muted-foreground italic bg-gray-50/50 rounded-xl border border-dashed">{message}</div>
@@ -212,7 +204,7 @@ const handleUpdateSinglePlacement = async (formData: IUpdateAffectation, placeme
 
   return (
     <div className="space-y-4">
-      <ContentLayout
+      <CompactContentLayout
         title="Configuration de l'Affectation"
         actions={
           <Button
@@ -271,7 +263,7 @@ const handleUpdateSinglePlacement = async (formData: IUpdateAffectation, placeme
             </div>
           </div>
         </div>
-      </ContentLayout>
+      </CompactContentLayout>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
         <CompactContentLayout
@@ -331,15 +323,15 @@ const handleUpdateSinglePlacement = async (formData: IUpdateAffectation, placeme
           icon={<Building2 className="w-5 h-5 text-indigo-600" />}
           contentClassName="p-0"
         >
-          <div className="space-y-3 max-h-[600px] overflow-y-auto p-3 custom-scrollbar">
+          <div className="space-y-3 max-h-[600px] overflow-y-auto  pb-2 custom-scrollbar">
             {!internship_code ? (
               <EmptyState message="Veuillez sélectionner une session pour charger les terrains." />
             ) : loadingSites ? (
               <LoadingState color="text-indigo-500" />
-            ) : localFilteredSites.length === 0 ? (
+            ) : locations.length === 0 ? (
               <EmptyState message="Aucun terrain d'affectation trouvé." />
             ) : (
-              localFilteredSites.map((site) => (
+              locations.map((site) => (
                 <PlanningInternshipAreasCard
                   key={site.internship_location_code}
                   data={site}

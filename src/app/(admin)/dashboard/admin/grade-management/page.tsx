@@ -13,10 +13,10 @@ import { getListAcademicYearsSchedulesForCurriculum } from "@/actions/programsAc
 import { IGetAcademicYearsSchedulesForCurriculum } from "@/types/planificationType";
 import PageHeader from "@/layout/PageHeader";
 import ContentLayout from "@/layout/ContentLayout";
-import { FilterSection } from "./components/FilterSection";
-import { EvaluationInfo } from "./components/EvaluationInfo";
-import ResultsExportFlowModal from "./components/ResultsExportFlowModal";
-import { GradeTable } from "./components/GradeTable";
+import { FilterSection } from "@/components/features/grade-management";
+import { EvaluationInfo } from "@/components/features/grade-management";
+import ResultsExportFlowModal from "@/components/features/grade-management/ResultsExportFlowModal";
+import { GradeTable } from "@/components/features/grade-management";
 
 
 const Page = () => {
@@ -145,10 +145,8 @@ const Page = () => {
     }
   }, [selectedExam]);
 
-  // Gestion cohérente des filtres en cascade
   const handleCurriculumChange = (value: string) => {
     setSelectedCurriculum(value);
-    // Réinitialiser les filtres dépendants
     setSelectedSchedule("");
     setSelectedExam("");
     setScheduleList([]);
@@ -188,7 +186,7 @@ const Page = () => {
   return (
     <>
       {/* Header */}
-      <PageHeader title="Saisie des Notes" description="Module de gestion des évaluations" Icon={Award}>
+      <PageHeader title="Publication des notes" description="Module de gestion de la publication des notes" Icon={Award}>
         <div className="flex items-center space-x-3 w-full">
           <Button
             variant="outline"
@@ -219,7 +217,7 @@ const Page = () => {
         </div>
       </PageHeader>
 
-      <div className="px-2 pb-2 mt-4 md:px-6 md:pb-6 md:pt-0 mx-auto">
+      <div className="px-2 pb-2 mt-4 md:px-4 md:pb-4 md:pt-0 mx-auto">
         {/* Selection Panel */}
         <ContentLayout title="Curriculum">
           <>

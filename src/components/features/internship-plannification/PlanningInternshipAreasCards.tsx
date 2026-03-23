@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Building2, MapPin, UserCheck } from "lucide-react";
+import { Building2, MapPin } from "lucide-react";
 import { IAssignedLocation } from "@/types/plannificationInternshipAreasTypes";
 import { useTeacherStore } from "@/store/useTeacherStore";
 import Badge from "@/components/custom-ui/Badge";
@@ -17,12 +17,10 @@ interface PlanningInternshipAreasCardProps {
 export function PlanningInternshipAreasCard({
   data,
 }: PlanningInternshipAreasCardProps) {
-  const { location, evaluator_code, default_capacity } = data;
+  const { location, evaluator_code, default_capacity, placements_count } = data;
 
-  // 1. Get the global teacher list to resolve the evaluator name
   const { teacherList } = useTeacherStore();
 
-  // 2. Match the evaluator_code to a teacher name (matches PlannificationItem logic)
   const displayEvaluatorName = useMemo(() => {
     if (!evaluator_code) return "Non assigné";
 
@@ -30,21 +28,12 @@ export function PlanningInternshipAreasCard({
 
     return teacher
       ? `${teacher.first_name} ${teacher.last_name}`
-      : evaluator_code; // Fallback to code if teacher not in store yet
+      : evaluator_code;
   }, [evaluator_code, teacherList]);
 
-  // Occupancy logic
-  const currentOccupancy = 0;
 
   return (
     <Card
-      // onClick={() => onSelect?.(data.internship_location_code)}
-      // className={cn(
-      //   "shadow-md border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all cursor-pointer group",
-      //   isSelected
-      //     ? "ring-2 ring-indigo-500 border-transparent bg-indigo-50/30"
-      //     : "bg-white"
-      // )}
       className="p-2 md:p-4 md:pl-3 md:pr-3 "
     >
       <CardContent className="p-0 md:pl-0.5 md:pr-0.5">
@@ -62,20 +51,9 @@ export function PlanningInternshipAreasCard({
             {/* EVALUATOR */}
             <div className="flex items-center gap-2">
               <span className=" text-slate-600">
-                Évaluateur:
+                Évaluateur :
               </span>
-
-              {/* <div className="inline-flex items-center px-2 py-0.5 rounded-md font-medium bg-blue-100 text-blue-600">
-                <UserCheck className="w-3 h-3 mr-1" />
-                {displayEvaluatorName}
-              </div> */}
-              <Badge
-                variant="info"
-                size="sm"
-                icon={UserCheck}
-                label={displayEvaluatorName}
-                className="font-medium"
-              />
+              {displayEvaluatorName}
             </div>
 
           </div>
@@ -85,15 +63,18 @@ export function PlanningInternshipAreasCard({
 
             {/* OCCUPANCY */}
             <div className="font-medium text-slate-600 whitespace-nowrap">
-              {currentOccupancy} / {default_capacity} places occupées
+              {placements_count} / {default_capacity} places occupée(s)
             </div>
 
             {/* ADDRESS */}
             <div className="flex items-center gap-1 text-muted-foreground">
-              <MapPin className="w-3.5 h-3.5 text-slate-600" />
-              <span className="max-w-[180px] truncate">
-                {location.address}
-              </span>
+              <Badge
+                variant="info"
+                size="sm"
+                icon={MapPin}
+                label={location.address}
+                className="font-medium"
+              />
             </div>
 
           </div>

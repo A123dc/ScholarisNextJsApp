@@ -225,11 +225,7 @@ export default function InternshipConfigurationTab({
       priority: 'medium',
       render: (_, row) => (
         <div className="flex flex-col gap-1">
-          <div className="leading-tight text-sm">
-            {row.curriculum?.curriculum_name || "N/A"}
-          </div>
           <div className="flex items-center gap-1.5">
-            {/* <Badge size="sm" variant="info" label={row.curriculum?.study_level || "N/A"}/> */}
             <Badge size="xs" variant="purple" label={InternshipTypeOptions.find(opt => opt.value === row.internship.internship_type_code)?.label || row.internship.internship_type_code} />
           </div>
         </div>

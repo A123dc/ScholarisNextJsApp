@@ -7,8 +7,16 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
-  Calendar, CheckCircle2, XCircle, Clock, Building, TrendingUp, Zap, Search, AlertCircle, Loader2, Inbox
+  Calendar, CheckCircle2, XCircle, Clock, Building, TrendingUp, Zap, Loader2
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import PageHeader from '@/layout/PageHeader';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -24,8 +32,8 @@ import {
 import { ILeaveRequestItem } from '@/types/requestType';
 import { showToast } from '@/components/ui/showToast';
 import { differenceInDays } from 'date-fns';
-import { PendingLeaveCard, TransformedLeaveRequest } from '@/components/features/vacancy/Cards/PendingLeaveCard';
-import { PendingLeaveCardSkeleton } from '@/components/features/vacancy/skeleton/PendingLeaveCardSkeleton';
+import { TransformedLeaveRequest } from '@/components/features/vacancy/Cards/PendingLeaveCard';
+import { PendingLeaveRequestsView } from '@/components/features/vacancy/PendingLeaveRequestsView';
 import { DialogConfirmLeaveAction } from '@/components/features/vacancy/modal/DialogConfirmLeaveAction';
 import { useRouter } from "@bprogress/next/app"; 
 
@@ -97,6 +105,19 @@ export default function LeaveManagementPage() {
   const pendingLeaves = leaves.filter((l: TransformedLeaveRequest) => l.status_code === 'SUBMITTED');
   console.log('-->Pending Leaves:', pendingLeaves);
 
+  const [selectedTeacher, setSelectedTeacher] = useState<string>('all');
+  const [selectedType, setSelectedType] = useState<string>('all');
+
+  const teacherOptions = useMemo<string[]>(() => {
+    const names = leaves.map((leave: TransformedLeaveRequest) => leave.teacherName);
+    return Array.from(new Set<string>(names)).sort();
+  }, [leaves]);
+
+  const typeOptions = useMemo<string[]>(() => {
+    const types = leaves.map((leave: TransformedLeaveRequest) => leave.type);
+    return Array.from(new Set<string>(types)).sort();
+  }, [leaves]);
+
   const calendarEvents = useMemo(() => {
     return leaves.map((leave: TransformedLeaveRequest) => {
       const color = getRandomEventColor();
@@ -107,10 +128,21 @@ export default function LeaveManagementPage() {
         end: new Date(new Date(leave.endDate).setDate(new Date(leave.endDate).getDate() + 1)).toISOString().split('T')[0],
         backgroundColor: color,
         borderColor: color,
-        extendedProps: leave
+        extendedProps: leave,
       };
     });
   }, [leaves]);
+
+  const filteredEvents = useMemo(() => {
+    return calendarEvents.filter((event: any) => {
+      const leave = event.extendedProps as TransformedLeaveRequest;
+      const matchTeacher =
+        selectedTeacher === 'all' || leave.teacherName === selectedTeacher;
+      const matchType =
+        selectedType === 'all' || leave.type === selectedType;
+      return matchTeacher && matchType;
+    });
+  }, [calendarEvents, selectedTeacher, selectedType]);
 
   const handleEventClick = (info: any) => {
     const leave = info.event.extendedProps as TransformedLeaveRequest;
@@ -227,26 +259,90 @@ export default function LeaveManagementPage() {
           />
           
         </div>
-        <Tabs defaultValue="calendar" className="gap-0">
+        <Tabs defaultValue="pending" className="gap-0">
 
-            <TabsList className="bg-white rounded-xl border border-slate-200 p-1 flex flex-nowrap space-x-1 shadow-sm h-auto w-full mt-2 mb-2 overflow-x-auto">
-              <TabsTrigger value="calendar"
-                className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
-              >
-                <Calendar className="w-4 h-4 mr-2" />Calendrier
-              </TabsTrigger>
+          <TabsList className="bg-white rounded-xl border border-slate-200 p-1 flex flex-nowrap space-x-1 shadow-sm h-auto w-full mt-2 mb-2 overflow-x-auto">
               <TabsTrigger value="pending"
                 className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
               >
                 <Zap className="w-4 h-4 mr-2" />À traiter
                 {stats.pending > 0 && <Badge className="ml-2 bg-amber-600">{stats.pending}</Badge>}
               </TabsTrigger>
+              <TabsTrigger value="calendar"
+                className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              >
+                <Calendar className="w-4 h-4 mr-2" />Calendrier
+              </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="pending">
+            <PendingLeaveRequestsView
+              leaves={leaves}
+              isLoading={isLoading}
+              error={error}
+              onViewDetails={handleViewDetails}
+              onApprove={handleApproveClick}
+              onReject={handleRejectClick}
+            />
+          </TabsContent>
 
           <TabsContent value="calendar" className="space-y-4">
             {/* Calendar */}
-            <Card className="border-2 shadow-lg py-0">
+            <Card className="border py-0">
               <CardContent className="p-0 md:px-0">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 px-3 pt-3 pb-1">
+                  <div className="flex flex-wrap gap-2">
+                    <div className="w-full sm:w-52">
+                      <Select
+                        value={selectedTeacher}
+                        onValueChange={(value) => setSelectedTeacher(value)}
+                      >
+                        <SelectTrigger className="h-9">
+                          <SelectValue placeholder="Filtrer par enseignant" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Tous les enseignants</SelectItem>
+                          {teacherOptions.map((name) => (
+                            <SelectItem key={name} value={name}>
+                              {name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="w-full sm:w-52">
+                      <Select
+                        value={selectedType}
+                        onValueChange={(value) => setSelectedType(value)}
+                      >
+                        <SelectTrigger className="h-9">
+                          <SelectValue placeholder="Filtrer par type de congé" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Tous les types</SelectItem>
+                          {typeOptions.map((type) => (
+                            <SelectItem key={type} value={type}>
+                              {type}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  {(selectedTeacher !== 'all' || selectedType !== 'all') && (
+                    <Button
+                      variant="info"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedTeacher('all');
+                        setSelectedType('all');
+                      }}
+                      className="self-start"
+                    >
+                      Réinitialiser les filtres
+                    </Button>
+                  )}
+                </div>
                 <div className="relative min-h-[500px]">
                   {isLoading && (
                     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center space-y-4 bg-white/80 backdrop-blur-sm rounded-md">
@@ -315,7 +411,7 @@ export default function LeaveManagementPage() {
                     plugins={[dayGridPlugin, interactionPlugin]}
                     initialView="dayGridMonth"
                     locale={frLocale}
-                    events={calendarEvents}
+                    events={filteredEvents}
                     eventClick={handleEventClick}
                     height="auto"
                     headerToolbar={{
@@ -332,47 +428,6 @@ export default function LeaveManagementPage() {
                 </div>
               </CardContent>
             </Card>
-          </TabsContent>
-
-          <TabsContent value="pending">
-            {isLoading ? (
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-                {[...Array(6)].map((_, index) => (
-                  <PendingLeaveCardSkeleton key={index} />
-                ))}
-              </div>
-            ) : error ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="text-center">
-                  <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-                  <p className="text-sm text-red-600">Erreur lors du chargement des demandes</p>
-                </div>
-              </div>
-            ) : pendingLeaves.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 px-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-                <div className="w-20 h-20 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl flex items-center justify-center mb-6 shadow-sm">
-                  <Inbox className="w-10 h-10 text-blue-400 dark:text-blue-500" />
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                  Aucune donnée disponible
-                </h3>
-                <p className="text-gray-500 dark:text-gray-400 text-center max-w-sm">
-                  Il n&apos;y a actuellement aucune demande de congé en attente à afficher.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-                {pendingLeaves.map((leave: TransformedLeaveRequest) => (
-                  <PendingLeaveCard
-                    key={leave.leave_code}
-                    leave={leave}
-                    onView={() => handleViewDetails(leave)}
-                    onApprove={() => handleApproveClick(leave)}
-                    onReject={() => handleRejectClick(leave)}
-                  />
-                ))}
-              </div>
-            )}
           </TabsContent>
         </Tabs>
       </div>

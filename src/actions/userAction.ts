@@ -2,7 +2,7 @@
 'use server'
 
 import { verifySession } from "@/lib/session";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { actionErrorHandler } from "./errorManagement";
 import { uploadFile } from "@/lib/fileUpload";
 import { ICreateUser, IUpdateUserForm } from "@/types/staffType";
@@ -448,8 +448,10 @@ export async function deleteUser (userCode: string) {
             data: response.data
         }
     } catch (error: unknown) {
-        const errResult = actionErrorHandler(error);
-        return errResult;
+      const err = error as AxiosError;
+      console.log("-->deleteUser.error", err.response);
+      const errResult = actionErrorHandler(error);
+      return errResult;
     }
 }
 

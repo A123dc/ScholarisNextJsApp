@@ -11,7 +11,6 @@ import {
   BookOpen,
   GraduationCap,
   Calendar,
-  Award,
   DollarSign,
   MessageSquare,
   CalendarCheck,
@@ -202,7 +201,7 @@ const navItems: NavItem[] = [
   {
     icon: <Calendar className="w-5 h-5" />,
     name: "Planing & Ressources",
-    authorizedRoles: ["ADMIN_SUPER", "FINANCE"],
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
     subItems: [
       {
         name: "Planification des Cours",
@@ -210,13 +209,30 @@ const navItems: NavItem[] = [
         authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
       },
       {
+        name: "Ressources matérielles",
+        path: "/dashboard/admin/classroom",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+      },
+    ],
+  },
+  {
+    icon: <Calendar className="w-5 h-5" />,
+    name: "Planing des evaluations",
+    authorizedRoles: ["ADMIN_SUPER"],
+    subItems: [
+      {
         name: "Planification des Évaluations",
         path: "/dashboard/admin/exam-planning",
         authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
       },
       {
-        name: "Ressources matérielles",
-        path: "/dashboard/admin/classroom",
+        name: "Gestion des notes",
+        path: "/dashboard/admin/grade-management",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+      },
+      {
+        name: "Publication",
+        path: "/dashboard/admin/grade-publishment",
         authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
       },
     ],
@@ -244,12 +260,6 @@ const navItems: NavItem[] = [
     name: "Mes heures",
     path: "/dashboard/teacher/hours",
     authorizedRoles: ["TEACHER"],
-  },
-  {
-    icon: <Award className="w-5 h-5" />,
-    name: "Gestion des notes",
-    path: "/dashboard/admin/grade-management",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
   },
   {
     icon: <DollarSign className="w-5 h-5" />,
