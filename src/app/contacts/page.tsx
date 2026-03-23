@@ -4,11 +4,10 @@ import React from "react";
 import LandingHeader from '@/components/website/LandingHeader';
 import LandingFooter from '@/components/website/LandingFooter';
 import french from "@/i18next/french";
-import useContactFormLogic from "@/hooks/feature/websitepage/useContactsForm";
 import ContactFormSection from "@/components/features/cases/modal/ContactFormSection";
 
 const Contacts: React.FC = () => {
-    const { formData, handleChange, handleSubmit } = useContactFormLogic();
+    // const { handleChange, handleSubmit } = useContactFormLogic();
 
     return (
         <div className="landing-page">

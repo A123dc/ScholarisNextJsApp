@@ -2,7 +2,7 @@
 "use client";
 
 import React from "react";
-import { MapPin, Mail, Phone, CheckCircle2, Edit2, Edit } from "lucide-react";
+import { MapPin, Mail, Phone, CheckCircle2, Edit } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/custom-ui/Avatar";
 import { InternshipCandidate } from "@/types/plannificationInternshipAreasTypes";

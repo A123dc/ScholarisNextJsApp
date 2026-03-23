@@ -7,7 +7,8 @@ import {
     IAssociateLocationToInternship, ICreateInternship,
     IFeedbackResponse, IGenerateFeedback, IUpdateInternshipPlanning, ICreateAffectation,
     FeedbackGenerationResponse,
-    ICreateMultipleAffectation
+    ICreateMultipleAffectation,
+    IUpdateAffectation
 } from "@/types/plannificationInternshipAreasTypes";
 
 
@@ -424,39 +425,91 @@ export async function createMultipleAffectationInternshipLocation(
     }
 }
 
+// UPDATE AFFECTATION STTUDENT.
 export async function updatePlacementLocation(
-    placementCode: string,
-    locationCode: string
+    payload: IUpdateAffectation,
+    placement_code: string
 ) {
+    // If placement_code is null, undefined, or an empty string, abort immediately
+    if (!placement_code || placement_code === "undefined") {
+        return {
+            code: "error",
+            error: "Le placement_code fourni est invalide ou inexistant.",
+            data: null
+        };
+    }
+
     try {
         const session = await verifySession();
         const token = session.accessToken;
 
-        const payload = {
-            internship_location_code: locationCode,
+        const cleanPayload = {
+            internship_location_code: payload.internship_location_code.trim()
         };
 
-        console.log("PAYLOAD:", JSON.stringify(payload, null, 2));
-
-        const response = await axios.put(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/placements/${placementCode}/location`
-            , payload, {
+        const response = await axios.put(
+        `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/placements/${placement_code}/location`,
+         cleanPayload, {
+            
             headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json",
-            },
+                Authorization: `Bearer ${session.accessToken}`,
+                "Content-Type": "application/json"
+            }
         });
 
         return {
             code: "success",
             error: null,
-            data: response.data,
+            data: response.data
         };
-    } catch (error: unknown) {
-        console.error("--> updatePlacementLocation.error", error);
+    } catch (error: any) {
+        console.error('--> updatePlacementLocation.error', error.response?.status, error.config?.url);
+        console.error("Backend Error Data:", error.response?.data);
+        console.error("Backend Status:", error.response?.status);
+
+        console.error("Failed Payload:", payload);
+        console.error("Failed Placement Code:", placement_code);
         return actionErrorHandler(error);
     }
 }
+// export async function updatePlacementLocation(
+//     payload: IUpdateAffectation,
+//     placement_code: string
+// ) {
+//     if (!placement_code || placement_code === "undefined") {
+//         return { code: "error", error: "Code invalide.", data: null };
+//     }
 
+//     try {
+//         const session = await verifySession();
+        
+//         // EXPLICIT PAYLOAD: Ensure only the string is sent
+//         const body = {
+//             internship_location_code: String(payload.internship_location_code).trim()
+//         };
+
+//         const response = await axios.put(
+//             `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/placements/${placement_code}/location`,
+//             body, // Use the explicit body here
+//             {
+//                 headers: {
+//                     Authorization: `Bearer ${session.accessToken}`,
+//                     "Content-Type": "application/json"
+//                 }
+//             }
+//         );
+
+//         return { code: "success", error: null, data: response.data };
+//     } catch (error: any) {
+//         // Log the exact data sent to see if it matches the curl
+//          console.error('--> updatePlacementLocation.error', error.response?.status, error.config?.url);
+// //         // This will tell us if the backend sent a specific message like "Placement not found"
+//         console.error("Backend Error Data:", error.response?.data);
+//         console.error("Backend Status:", error.response?.status);
+//         console.error("Payload sent was:", payload); 
+//         return actionErrorHandler(error);
+//     }
+// }
 //  STUDENT LOGIN ACTION
 export async function getStudentListInternships() {
     console.log('-->getListInternships')

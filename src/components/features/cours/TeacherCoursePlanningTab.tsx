@@ -2,15 +2,13 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, Download, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import listPlugin from '@fullcalendar/list';
 import frLocale from '@fullcalendar/core/locales/fr';
-import DialogStudentWeeklyTimetableModal from '../student-schedule/modal/DialogStudentWeeklyTimetableModal';
-import { useStudentSchedule } from '@/hooks/feature/student-schedule/useStudentScheduleData';
 import { CALENDAR_COLORS } from "@/constant";
 import { useTeacherSchedule } from '@/hooks/feature/teacher-timesheet/useTeacherTimesheetData';
 
@@ -24,15 +22,14 @@ interface TeacherCoursePlanningTabProps {
   handleToday: () => void;
   handleViewChange: (view: CalendarViewType) => void;
   teacherUserCode: string;
-  teacher_first_name: string;
 }
 
 export const TeacherCoursePlanningTab: React.FC<TeacherCoursePlanningTabProps> = ({
   calendarRef, calendarView,
   handlePrevious, handleNext, handleToday, handleViewChange,
-  teacherUserCode, teacher_first_name
+  teacherUserCode, 
 }) => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  // const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [currentRange, setCurrentRange] = useState({
     start: new Date().toISOString().split('T')[0],
@@ -81,7 +78,7 @@ export const TeacherCoursePlanningTab: React.FC<TeacherCoursePlanningTabProps> =
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <CardTitle>Planification des cours</CardTitle>
-              <CardDescription>Vue d'ensemble de vos enseignements</CardDescription>
+              <CardDescription>Vue d&apos;ensemble de vos enseignements</CardDescription>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -91,7 +88,7 @@ export const TeacherCoursePlanningTab: React.FC<TeacherCoursePlanningTabProps> =
 
               <div className="flex items-center gap-1 border rounded-lg p-1 bg-slate-50">
                 <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-8 w-8 p-0"><ChevronLeft className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="sm" onClick={handleToday} className="h-8 px-3 text-xs">Aujourd'hui</Button>
+                <Button variant="ghost" size="sm" onClick={handleToday} className="h-8 px-3 text-xs">Aujourd&apos;hui</Button>
                 <Button variant="ghost" size="sm" onClick={handleNext} className="h-8 w-8 p-0"><ChevronRight className="h-4 w-4" /></Button>
               </div>
 
@@ -170,71 +167,4 @@ export const TeacherCoursePlanningTab: React.FC<TeacherCoursePlanningTabProps> =
     </>
   );
 };
-
-
-// import React from 'react'
-
-// const TeacherCoursePlanningTab = () => {
-//     return (
-//   <ContentLayout
-//     title="Planification des cours"
-//     description="Vue d'ensemble de vos enseignements"
-//     contentClassName="p-4"
-//   >
-   
-//       <div className="text-center py-10 text-gray-500">
-//         <p className="font-medium text-gray-700">
-//           Aucune planification disponible
-//         </p>
-//         <p className="text-sm mt-1">
-//           Vos séances apparaîtront ici dès qu&apos;elles seront programmées.
-//         </p>
-
-//       </div>
-   
-
-   
-//   </ContentLayout>
-// );
-
-// }
-
-// export default TeacherCoursePlanningTab
-
-
-
-
-
-
-
-
-
-// import ContentLayout from '@/layout/ContentLayout'
-// import React from 'react'
-
-// const TeacherCoursePlanningTab = () => {
-//     return (
-//   <ContentLayout
-//     title="Planification des cours"
-//     description="Vue d'ensemble de vos enseignements"
-//     contentClassName="p-4"
-//   >
-   
-//       <div className="text-center py-10 text-gray-500">
-//         <p className="font-medium text-gray-700">
-//           Aucune planification disponible
-//         </p>
-//         <p className="text-sm mt-1">
-//           Vos séances apparaîtront ici dès qu&apos;elles seront programmées.
-//         </p>
-
-//       </div>
-   
-
-   
-//   </ContentLayout>
-// );
-
-// }
-
-// export default TeacherCoursePlanningTab
+export default TeacherCoursePlanningTab;

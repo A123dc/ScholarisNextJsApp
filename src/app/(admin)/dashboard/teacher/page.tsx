@@ -352,7 +352,7 @@ export default function TeacherCourses() {
                       handleToday={handleToday}
                       handleViewChange={handleViewChange}
                       teacherUserCode={session?.user?.user_code || ""} 
-                      teacher_first_name={`${session?.user?.first_name || ""} ${session?.user?.last_name || ""}`}
+                      // teacher_first_name={`${session?.user?.first_name || ""} ${session?.user?.last_name || ""}`}
                             
                     />
                   </TabsContent>

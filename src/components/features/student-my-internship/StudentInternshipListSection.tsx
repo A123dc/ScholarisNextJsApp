@@ -34,11 +34,6 @@ export default function StudentInternshipListSection({
   const [selectedStudent, setSelectedStudent] = useState<IGetStudentDetail | null>(null);
   const [isOpenModal, setIsOpenModal] = useState(false);
 
-  const handleViewStudent = (student: IGetStudentDetail) => {
-    setSelectedStudent(student);
-    setIsOpenModal(true);
-  };
-
   const columns: TableColumn<StudentInternshipItem>[] = [
     {
       key: "internship.title",

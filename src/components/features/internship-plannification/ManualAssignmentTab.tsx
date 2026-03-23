@@ -27,7 +27,7 @@ import {
   createMultipleAffectationInternshipLocation,
   updatePlacementLocation
 } from "@/actions/plannificationInternshipAreaAction";
-import { ICreateMultipleAffectation, InternshipCandidate } from "@/types/plannificationInternshipAreasTypes";
+import { ICreateMultipleAffectation, InternshipCandidate, IUpdateAffectation } from "@/types/plannificationInternshipAreasTypes";
 import DialogUpdateStudentPlacementModal from "./modal/DialogUpdateStudentPlacementModal";
 
 interface ManualAssignmentTabProps {
@@ -64,40 +64,44 @@ export function ManualAssignmentTab({
 
   const [editingCandidate, setEditingCandidate] = useState<InternshipCandidate | null>(null);
   const [isUpdatingSingle, setIsUpdatingSingle] = useState(false);
-
-  const handleUpdateSinglePlacement = async (newLocationCode: string) => {
- if (!editingCandidate?.assignment?.internship_placement_code) {
-    console.error("Missing internship_placement_code", editingCandidate?.assignment);
-    return;
-  }
+// --- HANDLER: Update Single Placement Location ---
+// Now matches: (formData, code)
+const handleUpdateSinglePlacement = async (formData: IUpdateAffectation, placementCode: string) => {
     setIsUpdatingSingle(true);
-    try {
-      const result = await updatePlacementLocation(
-        editingCandidate.assignment.internship_placement_code,
-        newLocationCode
-      );
 
-      if (result.code === "success") {
+    try {
+        const result = await updatePlacementLocation(formData, placementCode);
+
+        if (result.code === "success") {
+            showToast({
+                variant: "success-solid",
+                message: 'Succès',
+                description: 'Le terrain d\'affectation a été mis à jour avec succès.',
+                position: 'top-center'
+            });
+
+            setEditingCandidate(null);
+            refresh(); 
+        } else {
+            showToast({
+                variant: "error-solid",
+                message: 'Erreur',
+                description: result.error || 'Erreur lors de la mise à jour.',
+                position: 'top-center'
+            });
+        }
+    } catch (err) {
+        console.error("handleUpdateSinglePlacement error:", err);
         showToast({
-          variant: "success-solid",
-          message: "Succès",
-          description: "L'affectation a été mise à jour.",
+            variant: "error-solid",
+            message: 'Erreur',
+            description: "Une erreur inattendue est survenue",
+            position: 'top-center'
         });
-        setEditingCandidate(null);
-        refresh(); // Rafraîchit les candidats et les badges
-      } else {
-        showToast({
-          variant: "error-solid",
-          message: "Erreur",
-          description: "Erreur",
-        });
-      }
-    } catch (error) {
-      console.error(error);
     } finally {
-      setIsUpdatingSingle(false);
+        setIsUpdatingSingle(false);
     }
-  };
+};
 
   const filteredCandidates = useMemo(() => {
     return candidates.filter((c) => {
@@ -217,7 +221,8 @@ export function ManualAssignmentTab({
             variant="info"
           >
             <Plus className="w-4 h-4 mr-2" />
-            {selectedStudents.length > 1 ? "Affectation Groupée" : "Affectation"}
+            {/* {selectedStudents.length > 1 ? "Affectation Groupée" : "Affectation"} */}
+            Affectation
           </Button>
         }
         className="p-0"

@@ -46,7 +46,7 @@ export function CasesTableView({
     const [isUpdating, setIsUpdating] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    const { dataCases, loadingCases, refreshCases } = useListCasesData();
+    const { loadingCases, refreshCases } = useListCasesData();
 
     // 1. Prepare unique categories for the table's filter dropdown
     const categoryFilterOptions = useMemo(() => {
@@ -107,6 +107,7 @@ export function CasesTableView({
                 return false;
             }
         } catch (error) {
+            console.log("error", error);
             showToast({
                 variant: 'error-solid',
                 message: "Erreur lors de l'envoi",
@@ -145,6 +146,7 @@ export function CasesTableView({
                 });
             }
         } catch (error) {
+            console.log("Error", error);
             showToast({
                 variant: 'error-solid',
                 message: "Erreur",
@@ -182,7 +184,7 @@ export function CasesTableView({
                 <div className="flex flex-col gap-1 max-w-[250px]">
                     <span className="font-medium truncate">{row.subject}</span>
                     <p className="text-xs text-slate-600 line-clamp-1">
-                        "{row.message}"
+                        &quot;{row.message}&quot;
                     </p>
                 </div>
             ),

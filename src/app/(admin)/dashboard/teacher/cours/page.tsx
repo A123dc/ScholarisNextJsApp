@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client'
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Card,
   CardContent,
@@ -20,7 +20,8 @@ import {
 import MyCoursesTab from "@/components/features/cours/MyCoursesTab";
 import TeacherCoursePlanningTab from "@/components/features/cours/TeacherCoursePlanningTab";
 import TeacherSessionTab from "@/components/features/cours/TeacherSessionTab";
-import { useCoursData } from "@/hooks/feature/cours/useCoursData";
+import { useUserStore } from '@/store/useAuthStore';
+import FullCalendar from "@fullcalendar/react";
 
 interface Course {
   id: string;
@@ -193,16 +194,48 @@ const mockCourses: Course[] = [
 
 export default function TeacherCourses() {
   const [searchTerm, setSearchTerm] = useState("");
+  
+    const { user: session } = useUserStore();
+  
+    // 1. Add Calendar State and Ref
+    const [calendarView, setCalendarView] = useState<'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek'>('timeGridWeek');
+    const calendarRef = useRef<FullCalendar>(null);
+  
+    // 2. Define Handlers
+    
+    const handlePrevious = () => {
+      const calendarApi = calendarRef.current?.getApi();
+      if (calendarApi) {
+        calendarApi.prev();
+      }
+    };
+  
+    const handleNext = () => {
+      const calendarApi = calendarRef.current?.getApi();
+      if (calendarApi) {
+        calendarApi.next();
+      }
+    };
+  
+    const handleToday = () => {
+      const calendarApi = calendarRef.current?.getApi();
+      if (calendarApi) {
+        calendarApi.today();
+      }
+    };
+  
+    const handleViewChange = (view: 'timeGridWeek' | 'timeGridDay' | 'dayGridMonth' | 'listWeek') => {
+      setCalendarView(view);
+      const calendarApi = calendarRef.current?.getApi();
+      if (calendarApi) {
+        calendarApi.changeView(view);
+      }
+    };
+  
 
 
 
-  const filteredCourses = mockCourses.filter(
-    (course) =>
-      course.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      course.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      course.filiere.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
-
+  
   const activeCourses = mockCourses.filter(
     (course) => course.status === "active",
   );
@@ -222,7 +255,7 @@ export default function TeacherCourses() {
   );
 
 
-  
+
 
   const upcomingSessions = mockCourses
     .flatMap((course) => course.sessions)
@@ -238,7 +271,7 @@ export default function TeacherCourses() {
           <CardHeader>
             <CardTitle><h2 className="text-3xl font-bold tracking-tight">Mes Cours</h2></CardTitle>
             <CardDescription>
-             <p className="text-muted-foreground">
+              <p className="text-muted-foreground">
                 Gestion et suivi de vos enseignements assignés par l&apos;administration
               </p>
             </CardDescription>
@@ -309,18 +342,18 @@ export default function TeacherCourses() {
 
         <Card>
           <CardHeader>
-              {/* Search */}
-              <div className="flex justify-between items-center">
-                <div className="relative w-64">
-                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Rechercher un cours..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-8"
-                  />
-                </div>
+            {/* Search */}
+            <div className="flex justify-between items-center">
+              <div className="relative w-64">
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Rechercher un cours..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-8"
+                />
               </div>
+            </div>
           </CardHeader>
           <CardContent>
             {/* Main Content */}
@@ -336,11 +369,19 @@ export default function TeacherCourses() {
                 </TabsContent>
 
                 <TabsContent value="sessions" className="space-y-4">
-                  <TeacherSessionTab sessionList={upcomingSessions} courseList={mockCourses}/>
+                  <TeacherSessionTab sessionList={upcomingSessions} courseList={mockCourses} />
                 </TabsContent>
 
                 <TabsContent value="planning" className="space-y-4">
-                  <TeacherCoursePlanningTab />
+                  <TeacherCoursePlanningTab
+                    calendarRef={calendarRef}
+                    calendarView={calendarView}
+                    handlePrevious={handlePrevious}
+                    handleNext={handleNext}
+                    handleToday={handleToday}
+                    handleViewChange={handleViewChange}
+                    teacherUserCode={session?.user?.user_code || ""}
+                  />
                 </TabsContent>
               </TabsContents>
             </Tabs>

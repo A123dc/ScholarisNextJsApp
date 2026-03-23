@@ -9,16 +9,16 @@ import { CaseTypeCard } from "./CaseTypeCard";
 interface CasesTypeGridCardsBodyProps {
   data: ICaseType[];
   isLoading?: boolean;
-  onEdit?: (item: ICaseType) => void;
-  onDelete?: (item: ICaseType) => void;
+  // onEdit?: (item: ICaseType) => void;
+  // onDelete?: (item: ICaseType) => void;
   onRefresh: () => Promise<void>;
 }
 
 export function CasesTypeGridCardsBody({
   data,
   isLoading = false,
-  onEdit,
-  onDelete,
+  // onEdit,
+  // onDelete,
   onRefresh,
 }: CasesTypeGridCardsBodyProps) {
   return (
@@ -45,8 +45,8 @@ export function CasesTypeGridCardsBody({
             <CaseTypeCard
               key={item.case_type_code}
               item={item}
-              onEditClick={onEdit}
-              onDeleteClick={onDelete}
+              // onEditClick={onEdit}
+              // onDeleteClick={onDelete}
                onRefresh={onRefresh}
             />
           ))

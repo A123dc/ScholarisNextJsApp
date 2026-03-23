@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useCallback, useEffect, useState } from 'react';
-import { Save, Download, Loader2 } from 'lucide-react';
+import { Save, Loader2 } from 'lucide-react';
 import { useEvaluationData } from '@/hooks/feature/exam/useEvaluationData';
 import { getEvaluationSheet, submitGrades } from '@/actions/examAction';
 import { EvaluationSheet } from '@/types/examTypes';

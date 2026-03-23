@@ -65,7 +65,7 @@ return (
                         <div className="w-full space-y-4">
                             <div className="flex items-center gap-2 text-slate-600 font-semibold text-sm uppercase tracking-wider">
                                 <User size={14} />
-                                <span>Informations de l'expéditeur</span>
+                                <span>Informations de l&apos;expéditeur</span>
                             </div>
                             <div className="flex flex-col space-y-3 w-full px-2">
                                 <div className="w-full flex items-baseline gap-2">
@@ -106,7 +106,7 @@ return (
                             </div>
                             <div className="flex flex-col space-y-3 w-full px-2">
                                 <div className="w-full flex items-baseline gap-2">
-                                    <p className="font-medium">Date d'ouverture :</p>
+                                    <p className="font-medium">Date d&apos;ouverture :</p>
                                     <p>
                                         {new Date(data.created_at).toLocaleDateString("fr-FR", { dateStyle: 'long' })}
                                     </p>

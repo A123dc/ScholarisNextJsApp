@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useMemo } from 'react';
-import { Activity, CheckCircle2, Clock, FileText, MessageSquare } from "lucide-react";
+import { CheckCircle2, Clock, FileText, MessageSquare } from "lucide-react";
 import StatCard from '@/components/cards/StatCard';
-import { useListCasesData, useListCasesTypeData } from '@/hooks/feature/cases/useCasesData';
 import { IGetCases, ICaseType } from '@/types/caseType';
 
 interface CasesStatsCardsProps {

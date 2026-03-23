@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Grid3x3, List} from "lucide-react";
 import ContentLayout from "@/layout/ContentLayout";
 import { CasesTypeGridCardsBody } from "./CasesTypeGridCardsBody";
 import { CaseTypesTableView } from "./CaseTypesTableView";
-import { useListCasesTypeData } from "@/hooks/feature/cases/useCasesData"; 
 import { ICaseType } from "@/types/caseType";
 
 interface CaseTypesTabProps {

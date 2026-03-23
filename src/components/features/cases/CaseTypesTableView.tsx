@@ -5,10 +5,8 @@ import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTabl
 import { Button } from "@/components/ui/button";
 import Badge from "@/components/custom-ui/Badge";
 import {
-  Settings, MoreHorizontal, Edit,
-  CheckCircle2, XCircle, Hash,
-  FileText, Trash2, Calendar,
-  Eye
+   MoreHorizontal, Edit,
+  CheckCircle2, XCircle, Trash2, Calendar
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -76,6 +74,7 @@ export function CaseTypesTableView({
         });
       }
     } catch (error) {
+      console.log("Error", error);
       showToast({
         variant: 'error-solid',
         message: "Erreur",
@@ -113,6 +112,7 @@ export function CaseTypesTableView({
         return false;
       }
     } catch (error) {
+      console.log("Error", error);
       showToast({
         variant: 'error-solid',
         message: "Erreur lors de l'envoi",

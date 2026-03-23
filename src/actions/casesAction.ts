@@ -158,7 +158,7 @@ export async function updateCase(case_code: string, data: Partial<IUpdateCase>) 
     // Create a clean payload: only include keys that have actual values
     // This avoids sending "closed_date: null" which might trigger validation errors
     const payload = Object.fromEntries(
-      Object.entries(data).filter(([_, value]) => value !== null && value !== undefined)
+      Object.entries(data).filter(([, value]) => value !== null && value !== undefined)
     );
 
     const response = await axios.put(
@@ -254,7 +254,7 @@ export async function updateCaseType(
 
     // Create a clean payload to avoid JSON parsing issues
     const payload = Object.fromEntries(
-      Object.entries(data).filter(([_, value]) => value !== null && value !== undefined)
+      Object.entries(data).filter(([, value]) => value !== null && value !== undefined)
     );
 
     const response = await axios.put(

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Edit, Trash2, Calendar, FileText, Activity, Eye, CheckCircle2, XCircle } from "lucide-react";
+import { MoreHorizontal, Edit, Trash2, Calendar, FileText, Activity, CheckCircle2, XCircle } from "lucide-react";
 import {
     DropdownMenu, DropdownMenuContent, DropdownMenuItem,
     DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger
@@ -18,12 +18,10 @@ import { DialogUpdateCaseTypeModal } from "./modal/DialogUpdateCaseTypeModal";
 
 interface CaseTypeCardProps {
     item: ICaseType;
-    onEditClick?: (item: ICaseType) => void;
-    onDeleteClick?: (item: ICaseType) => void;
     onRefresh: () => Promise<void>;
 }
 
-export function CaseTypeCard({ item, onEditClick, onDeleteClick, onRefresh }: CaseTypeCardProps) {
+export function CaseTypeCard({ item, onRefresh }: CaseTypeCardProps) {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isUpdating, setIsUpdating] = useState(false);
@@ -65,6 +63,7 @@ export function CaseTypeCard({ item, onEditClick, onDeleteClick, onRefresh }: Ca
                 });
             }
         } catch (error) {
+            console.log("Error", error);
             showToast({
                 variant: 'error-solid',
                 message: "Erreur",
@@ -102,6 +101,7 @@ export function CaseTypeCard({ item, onEditClick, onDeleteClick, onRefresh }: Ca
                 return false;
             }
         } catch (error) {
+            console.log("Error", error);
             showToast({
                 variant: 'error-solid',
                 message: "Erreur lors de l'envoi",

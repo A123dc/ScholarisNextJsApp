@@ -313,6 +313,12 @@ export interface ICreateMultipleAffectation {
   final_notes: string | null;
 }
 
+// UPDATE STUDENT INTERNSHIP AFFECTATION. 
+// type.ts
+export interface IUpdateAffectation {
+    internship_location_code: string; // Changed from ccode to code
+}
+
 
 //  STUDENT LOGIN GET AFFECTATION Table
 export interface InternshipDetails {

@@ -1,5 +1,5 @@
 import { getDetailCase, getListCases, getListCasesType } from "@/actions/casesAction";
-import { ICaseResponseBody, ICaseType, IDetailCase, IGetCaseTypeResponse } from "@/types/caseType";
+import { ICaseResponseBody, ICaseType, IDetailCase} from "@/types/caseType";
 import { useCallback, useEffect, useState } from "react";
 
 // List Cases_Type
@@ -55,7 +55,8 @@ export const useListCasesData = () => {
             const result = await getListCases();
             console.log("case code ", result);
             if (result.code === 'success') {
-                const studentBody = (result.data).body;
+                // const studentBody = (result.data).body;
+                const studentBody = result.data?.body || [];
                 setData(studentBody);
             } else {
                 setError(result.error || "Impossible de récupérer les données des Messages");
@@ -86,6 +87,9 @@ export const useDetailCaseData = (case_code: string) => {
     const [errorCases, setError] = useState<string | null>(null);
 
     const fetchDetailCaseData = useCallback(async () => {
+        // If there's no code, don't attempt to fetch
+        if (!case_code) return;
+
         setLoading(true);
         setError(null);
 
@@ -104,7 +108,7 @@ export const useDetailCaseData = (case_code: string) => {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [case_code]);
     useEffect(() => {
         fetchDetailCaseData();
     }, [fetchDetailCaseData]);

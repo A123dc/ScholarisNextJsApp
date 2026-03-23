@@ -1,6 +1,4 @@
 'use client'
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable react/no-unescaped-entities */
 import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { showToast } from "@/components/ui/showToast";
@@ -19,7 +17,7 @@ import { CasesTableView } from "@/components/features/cases/CasesTableView";
 export default function CasesPage() {
     const [activeTab, setActiveTab] = useState("cases");
     const { data, loading, refresh } = useListCasesTypeData();
-    const {dataCases, loadingCases, refreshCases } = useListCasesData();
+    const {dataCases, refreshCases } = useListCasesData();
     const [createDialog, setCreateDialog] = useState(false);
 
     const handleSave = async (formData: ICreateCaseType): Promise<boolean> => {
@@ -47,12 +45,14 @@ export default function CasesPage() {
         }
     };
 
-const caseTypesArray = Array.isArray(data) 
-    ? data 
-    : (data && typeof data === 'object' && 'body' in data) 
-        ? (data as any).body 
-        : [];
+// const caseTypesArray = Array.isArray(data) 
+//     ? data 
+//     : (data && typeof data === 'object' && 'body' in data) 
+//         ? (data as any).body 
+//         : [];
 
+
+const caseTypesArray = Array.isArray(data) ? data : [];
 const casesArray = dataCases?.items || [];
 
     return (

@@ -90,7 +90,7 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
 
               <div className="flex items-center gap-1 border rounded-lg p-1 bg-slate-50">
                 <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-8 w-8 p-0"><ChevronLeft className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="sm" onClick={handleToday} className="h-8 px-3 text-xs">Aujourd'hui</Button>
+                <Button variant="ghost" size="sm" onClick={handleToday} className="h-8 px-3 text-xs">Aujourd&apos;hui</Button>
                 <Button variant="ghost" size="sm" onClick={handleNext} className="h-8 w-8 p-0"><ChevronRight className="h-4 w-4" /></Button>
               </div>
 
@@ -163,7 +163,7 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
 
                         {arg.event.extendedProps.room && (
                           <div className="text-[10px] text-gray-600 uppercase tracking-wider flex items-center">
-                            <span className="bg-white/50 px-1 truncate">
+                            <span className="px-1 truncate">
                               {arg.event.extendedProps.room}
                             </span>
                           </div>

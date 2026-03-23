@@ -15,7 +15,6 @@ import {
 import StudentInternshipListSection from "@/components/features/student-my-internship/StudentInternshipListSection";
 import StatCard from "@/components/cards/StatCard";
 import { IGetStudentDetail } from "@/types/userType";
-import { useStudentDetails } from "@/hooks/feature/students/useStudentDetailsData";
 import { useUserStore } from "@/store/useAuthStore";
 
 export default function StudentInternshipPage() {

@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { useAlltudentInternshipReport } from '@/hooks/feature/plannification-area/useplanningInternshipArea';
 import { IGetStudentDetail } from '@/types/userType';
 import { AlertCircle, Loader2, X } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 
 export interface DialogAllStudentInternshipModalViewerProps {
     isOpen: boolean;

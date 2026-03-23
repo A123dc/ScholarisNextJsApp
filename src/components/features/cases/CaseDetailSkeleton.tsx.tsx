@@ -29,7 +29,7 @@ const CaseDetailSkeleton = () => {
                         <div className="w-full space-y-4">
                             <div className="flex items-center gap-2 text-slate-300 font-semibold text-sm uppercase">
                                 <User size={14} />
-                                <span>Informations de l'expéditeur</span>
+                                <span>Informations de l&apos;expéditeur</span>
                             </div>
                             <div className="flex flex-col space-y-4 px-2">
                                 <div className="flex gap-2 items-center">
