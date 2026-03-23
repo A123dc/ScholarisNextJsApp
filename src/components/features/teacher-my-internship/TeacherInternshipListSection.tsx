@@ -18,7 +18,7 @@ import { ITeacherInternshipItem } from "@/types/plannificationInternshipAreasTyp
 import { InternshipTypeOptions } from "@/constant";
 
 interface TeacherInternshipListSectionProps {
-  items: ITeacherInternshipItem[]; 
+  items: ITeacherInternshipItem[];
   isLoading: boolean;
 }
 
@@ -34,19 +34,17 @@ export default function TeacherInternshipListSection({
       label: "Stage & UE",
       render: (_, row) => (
         <div className="flex flex-col">
-          <span className="leading-relaxed font-medium mb-1">
-            {row.internship.title}
+          <span className="leading-relaxed font-medium text-slate-900 dark:text-white mb-0.5">
+            Stage de {row.ue?.course_unit_name || "UE non définie"}
           </span>
-
-          <span className="truncate text-sm">
-            {row.ue?.course_unit_name || "UE non définie"}
+          <span className="truncate text-sm text-slate-600 dark:text-slate-500">
+            {row.internship.title}
           </span>
         </div>
       ),
       priority: "medium"
     },
-
-   {
+    {
       key: "curriculum.curriculum_name",
       label: "Formation",
       priority: "medium",
@@ -106,7 +104,7 @@ export default function TeacherInternshipListSection({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions Enseignant</DropdownMenuLabel>
-            <DropdownMenuItem 
+            <DropdownMenuItem
               onClick={() => router.push(`/dashboard/teacher/internship/${row.internship.internship_code}`)}
               className="cursor-pointer"
             >
@@ -129,9 +127,9 @@ export default function TeacherInternshipListSection({
           columns={columns}
           data={items}
           searchKey={[
-            "internship.title", 
-            "curriculum.curriculum_name", 
-            "ue.course_unit_name", 
+            "internship.title",
+            "curriculum.curriculum_name",
+            "ue.course_unit_name",
             "curriculum.program_code"
           ]}
           isLoading={isLoading}

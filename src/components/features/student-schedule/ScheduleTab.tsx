@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+'use client'
+import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, Download, FileText } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Loader2 } from 'lucide-react';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -9,30 +10,13 @@ import interactionPlugin from '@fullcalendar/interaction';
 import listPlugin from '@fullcalendar/list';
 import frLocale from '@fullcalendar/core/locales/fr';
 import DialogStudentWeeklyTimetableModal from './modal/DialogStudentWeeklyTimetableModal';
-import { EventSourceInput } from '@fullcalendar/core/index.js';
-
-// Define the shape of your calendar events based on your page.tsx logic
-export interface CalendarEvent {
-  id: string;
-  title: string;
-  start: string;
-  end: string;
-  backgroundColor: string;
-  borderColor: string;
-  extendedProps: {
-    teacher: string;
-    room: string;
-    type: string;
-    course: string;
-  };
-}
+import { useStudentSchedule } from '@/hooks/feature/student-schedule/useStudentScheduleData';
+import { CALENDAR_COLORS } from "@/constant";
 
 type CalendarViewType = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek';
 
 interface ScheduleTabProps {
   calendarRef: React.RefObject<FullCalendar | null>;
-  // EventSourceInput is the official FullCalendar type for the events array
-  calendarEvents: EventSourceInput;
   calendarView: CalendarViewType;
   handlePrevious: () => void;
   handleNext: () => void;
@@ -43,127 +27,165 @@ interface ScheduleTabProps {
 }
 
 export const ScheduleTab: React.FC<ScheduleTabProps> = ({
-  calendarRef, calendarEvents, calendarView,
+  calendarRef, calendarView,
   handlePrevious, handleNext, handleToday, handleViewChange,
   studentCode, studentName
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Helper to get dates from the active calendar view
-  const getActiveDates = () => {
-    const calendarApi = calendarRef.current?.getApi();
-    if (!calendarApi) return { start: '', end: '' };
+  const [currentRange, setCurrentRange] = useState({
+    start: new Date().toISOString().split('T')[0],
+    end: new Date().toISOString().split('T')[0],
+  });
 
-    const activeStart = calendarApi.view.activeStart;
-    const activeEnd = calendarApi.view.activeEnd;
+  const { scheduleData, isLoading, error } = useStudentSchedule(
+    studentCode,
+    currentRange.start,
+    currentRange.end
+  );
 
-    // Adjusting for FullCalendar's exclusive end date logic
-    const adjustedEnd = new Date(activeEnd);
-    adjustedEnd.setDate(adjustedEnd.getDate() - 1);
+  // 3. Transform API Data into FullCalendar Events
+  const calendarEvents = useMemo(() => {
+    return scheduleData.map((session) => {
+      return {
+        id: session.session_code,
+        title: session.session_title,
+        start: session.start_time,
+        end: session.end_time,
+        extendedProps: {
+          teacher: `${session.teacher_first_name} ${session.teacher_last_name}`,
+          room: session.resource_name,
+          type: session.status_code,
+          course: session.course_unit_code,
+        }
+      };
+    });
+  }, [scheduleData]);
 
-    return {
-      start: activeStart.toISOString().split('T')[0],
-      end: adjustedEnd.toISOString().split('T')[0],
-    };
-  };
-
-  const { start, end } = getActiveDates();
+  // Debug
+  useEffect(() => {
+    console.log(`[ScheduleTab] Loaded ${scheduleData.length} sessions for ${currentRange.start} to ${currentRange.end}`);
+  }, [scheduleData, currentRange]);
 
   return (
     <>
-      <Card>
+      <Card className="relative overflow-hidden">
+        {isLoading && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/60 backdrop-blur-[1px]">
+            <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
+          </div>
+        )}
+
         <CardHeader>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center justify-between w-full sm:w-auto">
-              <div>
-                <CardTitle>Emploi du Temps</CardTitle>
-                <CardDescription>Vos cours et sessions</CardDescription>
-              </div>
-
-              {/* Export Button for Mobile (visible only on small screens) */}
-              <Button
-                variant="outline"
-                size="sm"
-                className="sm:hidden flex items-center gap-2"
-                onClick={() => setIsModalOpen(true)}
-              >
-                <FileText className="h-4 w-4" /> PDF
-              </Button>
+            <div>
+              <CardTitle>Emploi du Temps</CardTitle>
+              <CardDescription>Vos cours et sessions en temps réel</CardDescription>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {/* Desktop Export Button */}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setIsModalOpen(true)}
-              >
-                <Download className="h-4 w-4" /> Exporter
+              <Button variant="outline" size="sm" onClick={() => setIsModalOpen(true)}>
+                <Download className="h-4 w-4 mr-2" /> Exporter PDF
               </Button>
 
-              <div className="flex items-center gap-1 border border-gray-200 rounded-lg p-1 bg-slate-50">
+              <div className="flex items-center gap-1 border rounded-lg p-1 bg-slate-50">
                 <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-8 w-8 p-0"><ChevronLeft className="h-4 w-4" /></Button>
                 <Button variant="ghost" size="sm" onClick={handleToday} className="h-8 px-3 text-xs">Aujourd&apos;hui</Button>
                 <Button variant="ghost" size="sm" onClick={handleNext} className="h-8 w-8 p-0"><ChevronRight className="h-4 w-4" /></Button>
               </div>
 
-              <div className="flex items-center gap-1 border border-gray-200 rounded-lg p-1 bg-slate-50">
-                {(['dayGridMonth', 'timeGridWeek', 'timeGridDay', 'listWeek'] as const).map((view) => (
+              <div className="flex items-center gap-1 border rounded-lg p-1 bg-slate-50">
+                {(['dayGridMonth', 'timeGridWeek', 'listWeek'] as const).map((view) => (
                   <Button
                     key={view}
                     variant={calendarView === view ? 'default' : 'ghost'}
                     size="sm"
-                    onClick={() => handleViewChange(view)} // Now 'view' is correctly typed
+                    onClick={() => handleViewChange(view)}
                     className="h-8 px-3 text-xs capitalize"
                   >
-                    {view.includes('Month') ? 'Mois' : view.includes('Week') ? 'Semaine' : view.includes('Day') ? 'Jour' : 'Liste'}
+                    {view.includes('Month') ? 'Mois' : view.includes('Week') ? 'Semaine' : 'Liste'}
                   </Button>
                 ))}
               </div>
             </div>
           </div>
         </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap items-center gap-4 mb-4 pb-4 border-b border-gray-100">
-            <div className="flex items-center gap-2 text-xs text-slate-600">
-              <div className="w-3 h-3 rounded bg-blue-600"></div> Cours Magistral
-              <div className="w-3 h-3 rounded bg-green-600 ml-2"></div> TD
-              <div className="w-3 h-3 rounded bg-purple-600 ml-2"></div> TP
-            </div>
-          </div>
 
+        <CardContent>
           <div className="fullcalendar-wrapper">
+
             <FullCalendar
               ref={calendarRef}
               plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
-              initialView="timeGridWeek"
+              initialView={calendarView}
               locale={frLocale}
               headerToolbar={false}
               events={calendarEvents}
               height="auto"
-              slotMinTime="07:00:00"
-              slotMaxTime="20:00:00"
+              slotMinTime="07:30:00"
+              slotMaxTime="19:30:00"
               allDaySlot={false}
               weekends={false}
-              eventContent={(arg) => (
-                <div className="p-1 overflow-hidden">
-                  <div className="font-semibold text-[10px] leading-tight truncate">{arg.event.title}</div>
-                  <div className="text-[9px] opacity-90 truncate">{arg.event.extendedProps.room}</div>
-                </div>
-              )}
+
+              // 4. Update the hook whenever the user navigates the calendar
+              datesSet={(dateInfo) => {
+                setCurrentRange({
+                  start: dateInfo.startStr.split('T')[0],
+                  end: dateInfo.endStr.split('T')[0]
+                });
+              }}
+
+              eventContent={(arg) => {
+                const titleColorMap: Record<string, string> = {};
+
+                const getColorForTitle = (title: string) => {
+                  if (!titleColorMap[title]) {
+                    const randomColor = CALENDAR_COLORS[Math.floor(Math.random() * CALENDAR_COLORS.length)];
+                    titleColorMap[title] = randomColor;
+                  }
+                  return titleColorMap[title];
+                };
+                const colorClass = `fc-bg-${getColorForTitle(arg.event.title)}`;
+
+                return (
+                  <div className={`event-fc-color fc-event-main ${colorClass} rounded-md p-2 h-full flex flex-col justify-between overflow-hidden shadow-sm border-l-4`}>
+                    <div className="font-bold text-gray-900 text-[13px] leading-tight break-words whitespace-normal px-1">
+                      {arg.event.title}
+                    </div>
+
+                    {(arg.event.extendedProps.teacher || arg.event.extendedProps.room) && (
+                      <div className="mt-1 flex flex-col gap-0.5 border-t border-black/5 pt-1 px-1">
+                        {arg.event.extendedProps.teacher && (
+                          <div className="text-[11px] text-gray-700 capitalize flex items-center gap-1">
+                            <span className="truncate font-medium">{arg.event.extendedProps.teacher}</span>
+                          </div>
+                        )}
+
+                        {arg.event.extendedProps.room && (
+                          <div className="text-[10px] text-gray-600 uppercase tracking-wider flex items-center">
+                            <span className="px-1 truncate">
+                              {arg.event.extendedProps.room}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              }}
             />
           </div>
+          {error && <p className="text-destructive text-sm mt-4 font-medium">{error}</p>}
         </CardContent>
       </Card>
 
-      {/* The Viewer Modal */}
       <DialogStudentWeeklyTimetableModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         studentCode={studentCode}
         studentName={studentName}
-        startDate={start}
-        endDate={end}
+        startDate={currentRange.start}
+        endDate={currentRange.end}
       />
     </>
   );

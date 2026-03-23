@@ -4,7 +4,11 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { getListInternships, verifyPartnerLocation, getInternshipAssignedLocations,
-  getInternshipPlanningDetails, getListInternshipCandidates, getStudentListInternships, getTeacherListInternships
+  getInternshipPlanningDetails, getListInternshipCandidates, getStudentListInternships, getTeacherListInternships,
+  getStudentInternshipReports,
+  StudentQueryParam,
+  getAllStudentInternshipReports,
+  StudentAllQueryParam
 } from "@/actions/plannificationInternshipAreaAction";
 import { getInternshipPlacementForEvaluations } from "@/actions/internshipAction";
 import { IVerifiedPartnerLocation, PlannificationItem, IAssignedLocation, InternshipCandidate,
@@ -12,6 +16,7 @@ import { IVerifiedPartnerLocation, PlannificationItem, IAssignedLocation, Intern
   IPlacementForEvaluation, IGetPlacementsForEvaluationResponse
 } from "@/types/plannificationInternshipAreasTypes";
 import { showToast } from "@/components/ui/showToast";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 
 export const useInternships = () => {
   const [data, setData] = useState<PlannificationItem[]>([]);
@@ -323,6 +328,159 @@ export const useStudentInternships = () => {
 
   return { internships: data, isLoading, error, refresh: fetchInternships };
 };
+
+// STUDENT REPORTs:
+
+export function useStudentInternshipReport(
+  placementCode: string | undefined,
+  lang: string = 'fr'
+) {
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const { selectedAcademicYear } = useAcademicYearStore();
+
+  const fetchStudentInternshipReport= useCallback(async () => {
+
+    if (!selectedAcademicYear || !placementCode) {
+      setPdfUrl(null);
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const params: StudentQueryParam = {
+        placementCode: placementCode,
+        academicYear: selectedAcademicYear,
+        lang: lang,
+      };
+
+      const result = await getStudentInternshipReports(params);
+
+      if (result.code === 'success' && result.data) {
+        const byteCharacters = atob(result.data);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: 'application/pdf' });
+
+        const url = URL.createObjectURL(blob);
+
+        setPdfUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return url;
+        });
+      } else {
+        const msg = "Impossible de générer l'emploi du temps hebdomadaire.";
+        setError(msg);
+      }
+    } catch (err) {
+      console.log("Error", err);
+      setError("Une erreur technique est survenue lors de la génération du PDF.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [selectedAcademicYear, placementCode, lang]);
+
+  useEffect(() => {
+    fetchStudentInternshipReport();
+
+    return () => {
+      setPdfUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+    };
+  }, [fetchStudentInternshipReport]);
+
+  return {
+    pdfUrl,
+    isLoading,
+    error,
+    refresh: fetchStudentInternshipReport,
+  };
+}
+
+
+export function useAlltudentInternshipReport(
+  studentCode: string | undefined,
+  lang: string = 'fr'
+) {
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const { selectedAcademicYear } = useAcademicYearStore();
+
+  const fetchAllStudentInternshipReport= useCallback(async () => {
+
+    if (!selectedAcademicYear || !studentCode) {
+      setPdfUrl(null);
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const params: StudentAllQueryParam = {
+        studentCode: studentCode,
+        academicYear: selectedAcademicYear,
+        lang: lang,
+      };
+
+      const result = await getAllStudentInternshipReports(params);
+
+      if (result.code === 'success' && result.data) {
+        const byteCharacters = atob(result.data);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: 'application/pdf' });
+
+        const url = URL.createObjectURL(blob);
+
+        setPdfUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return url;
+        });
+      } else {
+        const msg = "Impossible de générer l'emploi du temps hebdomadaire.";
+        setError(msg);
+      }
+    } catch (err) {
+      console.log("Error", err);
+      setError("Une erreur technique est survenue lors de la génération du PDF.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [selectedAcademicYear, studentCode, lang]);
+
+  useEffect(() => {
+    fetchAllStudentInternshipReport();
+
+    return () => {
+      setPdfUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+    };
+  }, [fetchAllStudentInternshipReport]);
+
+  return {
+    pdfUrl,
+    isLoading,
+    error,
+    refresh: fetchAllStudentInternshipReport,
+  };
+}
 
 // TEACHER LOGIN HOOKS:
 export function useTeacherInternshipList() {

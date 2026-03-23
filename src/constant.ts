@@ -577,3 +577,12 @@ export const ACADEMIC_RESULTS_STATUS = [
     { value: "PROMOTED", label: "PROMOTED" },
     { value: "REPEATING", label: "REPEATING" },
 ];
+
+// Add this to your constant.ts
+export const CASE_STATUS_LIST = [
+  // { value: "PENDING", label: "En attente", color: "warning" },
+  { value: "ACTIVE", label: "Actif", color: "success" },
+  { value: "CLOSED", label: "Clôturé", color: "neutral" },
+  // { value: "ARCHIVED", label: "Archivé", color: "neutral" },
+  // { value: "INACTIVE", label: "Inactif", color: "danger" },
+];

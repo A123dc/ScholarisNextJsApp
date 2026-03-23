@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client'
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Card,
   CardContent,
@@ -19,10 +19,13 @@ import {
 import StatCard  from "@/components/cards/StatCard"; 
 
 import MyCoursesTab from "@/components/features/cours/MyCoursesTab";
-import TeacherCoursePlanningTab from "@/components/features/cours/TeacherCoursePlanningTab";
+import { TeacherCoursePlanningTab } from "@/components/features/cours/TeacherCoursePlanningTab";
 import TeacherSessionTab from "@/components/features/cours/TeacherSessionTab";
 import { useCoursData } from "@/hooks/feature/cours/useCoursData";
 import PageHeader from "@/layout/PageHeader";
+import FullCalendar from "@fullcalendar/react";
+import { useUserStore } from "@/store/useAuthStore";
+import { useStudentDetails } from "@/hooks/feature/students/useStudentDetailsData";
 
 // --- INTERFACES AND MOCK DATA (KEPT AS IS) ---
 
@@ -198,7 +201,40 @@ const mockCourses: Course[] = [
 // --- TEACHER COURSES COMPONENT ---
 
 export default function TeacherCourses() {
- 
+    const [calendarView, setCalendarView] = useState<'timeGridWeek' | 'timeGridDay' | 'dayGridMonth' | 'listWeek'>('timeGridWeek');
+    const calendarRef = useRef<FullCalendar>(null);
+  
+  const { user: session } = useUserStore();
+   
+    
+  const handlePrevious = () => {
+    const calendarApi = calendarRef.current?.getApi();
+    if (calendarApi) {
+      calendarApi.prev();
+    }
+  };
+
+  const handleNext = () => {
+    const calendarApi = calendarRef.current?.getApi();
+    if (calendarApi) {
+      calendarApi.next();
+    }
+  };
+
+  const handleToday = () => {
+    const calendarApi = calendarRef.current?.getApi();
+    if (calendarApi) {
+      calendarApi.today();
+    }
+  };
+
+  const handleViewChange = (view: 'timeGridWeek' | 'timeGridDay' | 'dayGridMonth' | 'listWeek') => {
+    setCalendarView(view);
+    const calendarApi = calendarRef.current?.getApi();
+    if (calendarApi) {
+      calendarApi.changeView(view);
+    }
+  };
 
   const activeCourses = mockCourses.filter(
     (course) => course.status === "active",
@@ -308,7 +344,17 @@ export default function TeacherCourses() {
                   </TabsContent>
 
                   <TabsContent value="planning" className="space-y-4">
-                    <TeacherCoursePlanningTab />
+                    <TeacherCoursePlanningTab
+                      calendarRef={calendarRef}
+                      calendarView={calendarView}
+                      handlePrevious={handlePrevious}
+                      handleNext={handleNext}
+                      handleToday={handleToday}
+                      handleViewChange={handleViewChange}
+                      teacherUserCode={session?.user?.user_code || ""} 
+                      // teacher_first_name={`${session?.user?.first_name || ""} ${session?.user?.last_name || ""}`}
+                            
+                    />
                   </TabsContent>
                 </TabsContents>
               </Tabs>

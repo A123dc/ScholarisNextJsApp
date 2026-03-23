@@ -2,6 +2,77 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAcademicYearStore } from '@/store/useAcademicYearStore';
 import { getMyFinancialSummary, getMyWeeklyTimetable, WeeklyTimetableQueryParam } from '@/actions/studentScheduleAction';
 import { IFinancialSummaryBody } from '@/types/studentScheduleType';
+import { IGetSchedule } from '@/types/planificationType';
+import { getStudentCurriculumSchedule } from '@/actions/planificationAction';
+
+
+// student schedule
+
+export function useStudentSchedule(
+  studentUserCode: string | undefined,
+  startDate: string | undefined,
+  endDate: string | undefined
+) {
+  const [scheduleData, setScheduleData] = useState<IGetSchedule[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchSchedule = useCallback(async () => {
+    // Only fetch if we have all necessary parameters
+    if (!studentUserCode || !startDate || !endDate) {
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const result = await getStudentCurriculumSchedule(studentUserCode, startDate, endDate);
+
+      if (result.code === 'success' && result.data) {
+        console.log("Hook: API Data Received ->", result.data.body);
+        // Assuming the API returns the sessions in result.data.body based on your Admin code
+        setScheduleData(result.data.body || []);
+      } else {
+        setError("Impossible de récupérer l'emploi du temps.");
+      }
+    } catch (err) {
+      console.error("Schedule Fetch Error:", err);
+      setError("Une erreur technique est survenue.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [studentUserCode, startDate, endDate]);
+
+  // Re-fetch automatically when parameters change
+  useEffect(() => {
+    fetchSchedule();
+  }, [fetchSchedule]);
+
+  return {
+    scheduleData,
+    isLoading,
+    error,
+    refresh: fetchSchedule,
+  };
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 export function useStudentFinancialSummary() {
   const [data, setData] = useState<IFinancialSummaryBody | null>(null);
@@ -143,3 +214,4 @@ export function useMyWeeklyTimetable(
     refresh: fetchTimetable,
   };
 }
+

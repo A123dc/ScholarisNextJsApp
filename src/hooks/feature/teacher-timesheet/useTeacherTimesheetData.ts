@@ -5,6 +5,8 @@ import { showToast } from "@/components/ui/showToast";
 import { AdminTimesheetQueryParams, getTeacherListTimesheet, getTimesheetDetails, getUserListTimesheet } from "@/actions/teacherTimesheetAction";
 import { TeacherTimesheet, TeacherTimesheetDetail } from "@/types/teacherTimesheetTypes";
 import { useAcademicYearStore } from "@/store/useAcademicYearStore";
+import { IGetSchedule } from "@/types/planificationType";
+import { getTeacherSchedule } from "@/actions/planificationAction";
 
 
 // TEACHER LOGIN 
@@ -78,6 +80,56 @@ export function useTeacherInternshipList() {
     refresh: fetchTimesheets,
   };
 }
+
+
+
+export function useTeacherSchedule(
+  teacherUserCode: string | undefined,
+  startDate: string | undefined,
+  endDate: string | undefined
+) {
+  const [scheduleData, setScheduleData] = useState<IGetSchedule[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchSchedule = useCallback(async () => {
+    if (!teacherUserCode || !startDate || !endDate) {
+      setScheduleData([]);
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const result = await getTeacherSchedule(teacherUserCode, startDate, endDate);
+
+      if (result.code === 'success' && result.data) {
+        const sessions = result.data.body || result.data || [];
+        setScheduleData(sessions);
+      } else {
+        setError(result.error || "Impossible de récupérer l'emploi du temps de l'enseignant.");
+      }
+    } catch (err) {
+      console.error("Teacher Schedule Hook Error:", err);
+      setError("Une erreur technique est survenue lors du chargement de l'emploi du temps.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [teacherUserCode, startDate, endDate]);
+
+  useEffect(() => {
+    fetchSchedule();
+  }, [fetchSchedule]);
+
+  return {
+    scheduleData,
+    isLoading,
+    error,
+    refresh: fetchSchedule,
+  };
+}
+
 
 
 

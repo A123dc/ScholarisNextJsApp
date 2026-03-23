@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useCallback, useEffect, useState } from 'react';
-import { Save, Download, Loader2 } from 'lucide-react';
+import { Save, Loader2 } from 'lucide-react';
 import { useEvaluationData } from '@/hooks/feature/exam/useEvaluationData';
 import { getEvaluationSheet, submitGrades } from '@/actions/examAction';
 import { EvaluationSheet } from '@/types/examTypes';
@@ -126,13 +126,14 @@ const Page = () => {
                 description='Interface de gestion des évaluations'
             >
                 <div className="flex items-center gap-3">
-                    <Button variant="outline" disabled={!examSheet}>
+                    {/* <Button variant="outline" disabled={!examSheet}>
                         <Download className="w-4 h-4 mr-2" />
                         Exporter
-                    </Button>
+                    </Button> */}
                     <Button
                         onClick={handleSaveGrades}
                         disabled={modifiedStudents.size === 0 || isSaving}
+                        variant={"info"}
                     >
                         {isSaving ? (
                             <>

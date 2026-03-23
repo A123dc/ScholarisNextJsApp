@@ -1,18 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // CREATE A SPECIFIC INSTERNSHIP
 export interface ICreateInternship {
-    academic_year_code: string;
-    course_unit_code: string | null;
-    curriculum_code: string;
-    end_date: string; 
-    evaluator_code: string;
-    internship_type_code: string;
-    is_mandatory: number; 
-    notes: string;
-    objectives: string;
-    skills_to_acquire: string;
-    start_date: string; 
-    title: string;
+  academic_year_code: string;
+  course_unit_code: string | null;
+  curriculum_code: string;
+  end_date: string;
+  evaluator_code: string;
+  internship_type_code: string;
+  is_mandatory: number;
+  notes: string;
+  objectives: string;
+  skills_to_acquire: string;
+  start_date: string;
+  title: string;
 }
 
 // UPDATE 
@@ -58,7 +58,7 @@ export interface InternshipDetails {
   notes: string;
   start_date: string;
   end_date: string;
-  is_mandatory: number; 
+  is_mandatory: number;
   created_at: string;
   updated_at: string;
 }
@@ -73,7 +73,7 @@ export interface CourseUnit {
 export interface PlannificationItem {
   academic_year: AcademicYear;
   curriculum: Curriculum;
-  evaluator: any | null; 
+  evaluator: any | null;
   internship: InternshipDetails;
   stats: InternshipStats;
   ue: CourseUnit;
@@ -89,32 +89,32 @@ export interface PlannificationListResponse {
 
 // GET INTERNSHIP LOCATION(S)
 export interface ILocationDetails {
-    location_code: string;
-    name: string;
-    address: string;
-    availability: string;
-    emails: string;
-    default_capacity: number;
-    is_active: number;
-    [property: string]: any;
+  location_code: string;
+  name: string;
+  address: string;
+  availability: string;
+  emails: string;
+  default_capacity: number;
+  is_active: number;
+  [property: string]: any;
 }
 export interface IAssignedLocation {
-    internship_location_code: string;
-    internship_code: string;
-    location_code: string;
-    evaluator_code: string;
-    default_capacity: number;
-    submitted_at: string;
-    location: ILocationDetails;
-    [property: string]: any;
+  internship_location_code: string;
+  internship_code: string;
+  location_code: string;
+  evaluator_code: string;
+  default_capacity: number;
+  submitted_at: string;
+  location: ILocationDetails;
+  [property: string]: any;
 }
 export interface IInternshipLocationsResponse {
-    code: string;
-    error_code: string;
-    message: string;
-    exit: string;
-    body: IAssignedLocation[];
-    [property: string]: any;
+  code: string;
+  error_code: string;
+  message: string;
+  exit: string;
+  body: IAssignedLocation[];
+  [property: string]: any;
 }
 
 //  GET VERIFY INTTERNSHIP SITE
@@ -134,7 +134,7 @@ export interface IPartnerLocationDetails {
   availability: string;
   default_capacity: number;
   emails: string;
-  is_active: number; 
+  is_active: number;
   notes: string | null;
   primary_person_code: string;
   created_at: string;
@@ -229,7 +229,7 @@ export interface IInternshipPlanningBody {
 // CREATE GENERATE INTERNSHIP FEEDBACK
 export interface IGenerateFeedback {
   internship_code: string;
-  form_code?: string; 
+  form_code?: string;
 }
 export interface IFeedbackResponse {
   message: string;
@@ -256,8 +256,8 @@ export interface CandidateEnrollment {
 export interface InternshipCandidate {
   student: CandidateStudent;
   enrollment: CandidateEnrollment;
-  assigned: boolean; 
-  assignment: any | null; 
+  assigned: boolean;
+  assignment: any | null;
 }
 export interface GetCandidatesResponse {
   code: string;
@@ -291,16 +291,32 @@ export interface IGetPlacementsForEvaluationResponse {
   body: IPlacementForEvaluation[];
 }
 
-// CREATE AFFECTATION
+// CREATE SINGLE AFFECTATION
 export interface ICreateAffectation {
-    end_date: string;
-    enrollment_code: string;
-    final_notes: string | null;
-    internship_location_code: string;
-    placement_date: string;
-    start_date: string;
-    status: string;
-    [property: string]: any;
+  end_date: string;
+  enrollment_code: string;
+  final_notes: string | null;
+  internship_location_code: string;
+  placement_date: string;
+  start_date: string;
+  status: string;
+  [property: string]: any;
+}
+
+// CREATE MULTIPLE AFFECTATIOM
+export interface ICreateMultipleAffectation {
+  enrollment_codes: string[]; 
+  placement_date: string;
+  start_date: string;
+  end_date: string;
+  status: "PLANNED" | "PUBLISHED" | string;
+  final_notes: string | null;
+}
+
+// UPDATE STUDENT INTERNSHIP AFFECTATION. 
+// type.ts
+export interface IUpdateAffectation {
+    internship_location_code: string; // Changed from ccode to code
 }
 
 
@@ -311,14 +327,14 @@ export interface InternshipDetails {
   title: string;
   objectives: string;
   skills_to_acquire: string;
-  is_mandatory: number; 
+  is_mandatory: number;
   notes: string;
   evaluator_code: string | null;
   course_unit_code: string;
   curriculum_code: string;
   academic_year_code: string;
   start_date: string; // ISO Date string
-  end_date: string;   
+  end_date: string;
   created_at: string;
   updated_at: string;
 
@@ -369,7 +385,7 @@ export interface StudentInternshipItem {
   curriculum: CurriculumInfo;
   academic_year: AcademicYearInfo;
   ue: CourseUnitInfo;
-  evaluator: any | null; 
+  evaluator: any | null;
   stats: InternshipStats;
 }
 export interface InternshipApiResponse {

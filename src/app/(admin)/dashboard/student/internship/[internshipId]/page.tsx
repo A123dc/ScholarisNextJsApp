@@ -1,10 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useRouter } from "next/navigation";
 import {
-    BookOpen, Briefcase, Target, MapPin, Info
+    BookOpen, Briefcase, Target, MapPin, Info,
+    Download
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,11 +17,13 @@ import Badge from "@/components/custom-ui/Badge";
 import CompactContentLayout from '@/layout/CompactContentLayout';
 import InfoCard from '@/layout/InfoCard';
 import { InternshipTypeOptions } from '@/constant';
+import DialogStudentInternshipModalViewer from '@/components/features/student-my-internship/modal/DialogStudentInternshipModalViewer';
 
 const InternshipStudentDetailPage = () => {
     const params = useParams();
     const router = useRouter();
     const internshipCode = params.internshipId as string;
+    const [ispenModal,setIsOpenModal] = useState(false);
 
     const { data, isLoading, error } = useInternshipPlanningDetails(internshipCode);
   
@@ -60,6 +63,11 @@ const InternshipStudentDetailPage = () => {
                 }
                 description={getInternshipTypeLabel(internship.internship_type_code)}
             >
+
+                <Button onClick={() =>{setIsOpenModal(true)}} variant="outline">
+                    <Download className="h-4 w-4 mr-2" />
+                    Exporter
+                </Button>
             </PageHeader>
 
             <div className="p-2">
@@ -226,6 +234,13 @@ const InternshipStudentDetailPage = () => {
 
                 </div>
             </div>
+
+            <DialogStudentInternshipModalViewer
+            isOpen={ispenModal}
+            onClose={() =>setIsOpenModal(false)}
+            data={data}
+            
+            />
         </>
     );
 };

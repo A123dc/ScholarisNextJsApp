@@ -216,6 +216,23 @@ export async function getCurriculumSchedule(curriculum_code: string, start_date:
   }
 }
 
+// Student
+
+export async function getStudentCurriculumSchedule(student_user_code: string, start_date: string, end_date: string) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+    console.log('-->url', `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/schedule?student_user_code=${student_user_code}&start_date=${start_date}&end_date=${end_date}`)
+    const response = await axios.get(
+      `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/schedule?student_user_code=${student_user_code}&start_date=${start_date}&end_date=${end_date}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    return { code: "success", error: null, data: response.data };
+  } catch (error: unknown) {
+    return actionErrorHandler(error);
+  }
+}
 
 // Teacher
 export async function getTeacherSchedule(teacher_user_code: string, start_date: string, end_date: string) {

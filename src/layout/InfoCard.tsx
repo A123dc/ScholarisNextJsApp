@@ -10,7 +10,7 @@ type InfoCardVariant = 'success' | 'danger' | 'warning' | 'info' | 'neutral' | '
 
 interface InfoCardProps {
   title: string;
-  value: string | number;
+  value: React.ReactNode;
   icon?: LucideIcon;
   variant?: InfoCardVariant;
   main?: boolean;
