@@ -88,6 +88,7 @@ export function DialogUpdateTeacher({
     if (open && teacher) {
       reset({
         ...teacher,
+        gender: teacher.gender ? (teacher.gender.toUpperCase() as "MALE" | "FEMALE") : "MALE",
         // Convert any null fields to empty strings so the form/API doesn't complain
         other_email: teacher.other_email ?? "",
         other_phone: teacher.other_phone ?? "",
@@ -143,9 +144,9 @@ export function DialogUpdateTeacher({
           <form id="update-teacher-form" onSubmit={handleSubmit(handleSubmitForm, onInvalid)} className="space-y-6">
 
             {/* --- 1. Identité --- */}
-            <Card className="shadow-none border-slate-200">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg font-semibold text-blue-700">Informations personnelles</CardTitle>
+            <Card className="gap-1">
+              <CardHeader>
+                <CardTitle className="text-lg">Informations personnelles</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
@@ -198,9 +199,9 @@ export function DialogUpdateTeacher({
             </Card>
 
             {/* --- 2. Contact & Localisation --- */}
-            <Card className="shadow-none border-slate-200">
+            <Card className="gap-1">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg font-semibold text-blue-700">Contact & Localisation</CardTitle>
+                <CardTitle className="text-lg">Contact & Localisation</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
@@ -235,9 +236,9 @@ export function DialogUpdateTeacher({
             </Card>
 
             {/* --- 3. Documents Officiels --- */}
-            <Card className="shadow-none border-slate-200">
+            <Card className="gap-1">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg font-semibold text-blue-700">Documents Officiels (CNI)</CardTitle>
+                <CardTitle className="text-lg">Documents Officiels (CNI)</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
@@ -266,9 +267,9 @@ export function DialogUpdateTeacher({
             </Card>
 
             {/* --- 4. Détails Professionnels --- */}
-            <Card className="shadow-none border-slate-200">
+            <Card className="gap-1">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg font-semibold text-blue-700">Détails Professionnels</CardTitle>
+                <CardTitle className="text-lg">Détails Professionnels</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
@@ -298,9 +299,9 @@ export function DialogUpdateTeacher({
                         <SelectTrigger><SelectValue placeholder="Sélectionner le type" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="PERMANENT">Permanent</SelectItem>
-                          <SelectItem value="PART_TIME">Vacataire (Part Time)</SelectItem>
+                          <SelectItem value="PART_TIME">Vacataire</SelectItem>
                           <SelectItem value="CONTRACTOR">Contractuel</SelectItem>
-                          <SelectItem value="GUEST">Invité (Guest)</SelectItem>
+                          <SelectItem value="GUEST">Invité</SelectItem>
                         </SelectContent>
                       </Select>
                     )}
@@ -342,6 +343,7 @@ export function DialogUpdateTeacher({
               type="submit"
               form="update-teacher-form"
               disabled={isSubmitting || loading}
+              variant={"info"}
               className="min-w-[120px] bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
             >
               <Save className="w-4 h-4 mr-2" />
