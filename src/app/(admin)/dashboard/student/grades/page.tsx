@@ -16,7 +16,7 @@ import { ModuleCard } from "@/components/features/grades/ModuleCard"
 import { useFactorizedProgramStore } from "@/store/programStore"
 import { ICurriculumDetail } from "@/types/programTypes"
 import { IGetAcademicYearsSchedulesForCurriculum } from "@/types/planificationType"
-import ResultsExportFlowModal from "@/components/features/grade-management/ResultsExportFlowModal"
+import ResultsExportFlowModal from "@/components/features/grade-management/modal/ResultsExportFlowModal"
 
 const getDecisionStyle = (decision: string) => {
   switch (decision?.toUpperCase()) {
