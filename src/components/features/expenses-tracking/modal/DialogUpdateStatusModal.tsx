@@ -68,7 +68,7 @@ export function DialogUpdateStatusModal({
                         Modifier le statut
                     </DialogTitle>
                     <DialogDescription className="text-left text-sm text-slate-500 mt-1">
-                        Changer l'état de la dépense : <span className="font-semibold text-slate-700">{transactionLabel}</span>
+                        Changer l&apos;état de la dépense : <span className="font-semibold text-slate-700">{transactionLabel}</span>
                     </DialogDescription>
                 </DialogHeader>
 

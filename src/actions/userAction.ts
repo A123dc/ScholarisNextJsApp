@@ -7,7 +7,6 @@ import { actionErrorHandler } from "./errorManagement";
 import { uploadFile } from "@/lib/fileUpload";
 import { ICreateUser, IUpdateUserForm } from "@/types/staffType";
 import { IHireExistingStaff, IResetPassword, ISelfUpdate } from "@/types/userType";
-import { IUpdateTeacherPayload, Teacher } from "@/types/teacherTypes";
 
 function sanitizeFileName(name: string): string {
   const ext = name.includes(".") ? name.slice(name.lastIndexOf(".")) : "";

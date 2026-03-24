@@ -13,7 +13,7 @@ import { PageLoadingSkeleton } from "@/components/features/grades/skeleton/Grade
 import { EmptyState } from "@/components/common/EmptyState"
 import { SidebarInfo } from "@/components/features/grades/SidebarInfo"
 import { ModuleCard } from "@/components/features/grades/ModuleCard"
-import ResultsExportFlowModal from "../../admin/grade-management/components/ResultsExportFlowModal"
+import ResultsExportFlowModal from "@/components/features/grade-management/modal/ResultsExportFlowModal"
 import { useFactorizedProgramStore } from "@/store/programStore"
 import { ICurriculumDetail } from "@/types/programTypes"
 import { IGetAcademicYearsSchedulesForCurriculum } from "@/types/planificationType"

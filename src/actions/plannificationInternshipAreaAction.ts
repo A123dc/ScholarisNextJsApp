@@ -441,7 +441,6 @@ export async function updatePlacementLocation(
 
     try {
         const session = await verifySession();
-        const token = session.accessToken;
 
         const cleanPayload = {
             internship_location_code: payload.internship_location_code.trim()
@@ -462,11 +461,7 @@ export async function updatePlacementLocation(
             error: null,
             data: response.data
         };
-    } catch (error: any) {
-        console.error('--> updatePlacementLocation.error', error.response?.status, error.config?.url);
-        console.error("Backend Error Data:", error.response?.data);
-        console.error("Backend Status:", error.response?.status);
-
+    } catch (error) {
         console.error("Failed Payload:", payload);
         console.error("Failed Placement Code:", placement_code);
         return actionErrorHandler(error);

@@ -3,7 +3,7 @@
 import { verifySession } from "@/lib/session";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
-import { CreateTeacherRequest, IUpdateTeacherPayload, UpdateTeacherRequest } from "@/types/teacherTypes";
+import { CreateTeacherRequest, IUpdateTeacherPayload } from "@/types/teacherTypes";
 
 export async function getTeachers(){
     try {
@@ -92,8 +92,9 @@ export async function updateTeacher(teacher: IUpdateTeacherPayload, userCode: st
       data: response.data,
     };
   } catch (error: unknown) {
-    const err = error as any;
-    console.log("-->updateTeacher.error", err.response.data);
+    // const err = error as any;
+    // console.log("-->updateTeacher.error", err.response.data);
+    console.log("error", error)
     const errResult = actionErrorHandler(error);
     return errResult;
   }

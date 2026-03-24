@@ -31,8 +31,9 @@ export function useExpensesList(transaction_type_code: string) {
           position: "top-center",
         });
       }
-    } catch (err: any) {
-      const msg = err.message || "Une erreur inattendue est survenue";
+    } catch (err) {
+      console.log("error", err);
+      const msg = "Une erreur inattendue est survenue";
       setError(msg);
     } finally {
       setIsLoading(false);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Badge from '@/components/custom-ui/Badge';
 import {
@@ -11,13 +11,12 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Trash2, Eye, Edit, Settings2 } from "lucide-react";
+import { MoreHorizontal, Trash2, Edit, Settings2 } from "lucide-react";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import CompactContentLayout from "@/layout/CompactContentLayout";
 import { IExpense, IUpdateExpense, IUpdateStatus } from "@/types/expensesTrackingType";
 import { DialogUpdateExpensesModal } from "./modal/DialogUpdateExpensesModal";
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
-import { useRouter } from "@bprogress/next/app";
 import { handleDeleteExpense, handleUpdateExpense, handleUpdateExpenseStatus } from "@/actions/expensesTrackingAction";
 import { showToast } from "@/components/ui/showToast";
 import { DialogUpdateStatusModal } from "./modal/DialogUpdateStatusModal";
@@ -29,7 +28,6 @@ interface ExpensesSectionProps {
     refresh: () => void;
 }
 export default function ExpensesSection({ expenses, isLoading, refresh }: ExpensesSectionProps) {
-    const router = useRouter();
 
     // States for Update and Delete
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -276,7 +274,7 @@ export default function ExpensesSection({ expenses, isLoading, refresh }: Expens
             },
             priority: "high"
         },
-    ], [router]);
+    ], []);
 
     return (
         <>

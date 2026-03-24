@@ -124,10 +124,6 @@ export function DialogUpdateTeacher({
     }
   };
 
-  const onInvalid = (errors: any) => {
-    console.error("Form Validation Errors:", errors);
-  };
-
   return (
     <Dialog open={open} onOpenChange={handleCancel}>
       <DialogContent className="md:max-w-4xl max-h-[95vh] p-0 gap-0 overflow-hidden">
@@ -141,7 +137,7 @@ export function DialogUpdateTeacher({
         </DialogHeader>
 
         <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
-          <form id="update-teacher-form" onSubmit={handleSubmit(handleSubmitForm, onInvalid)} className="space-y-6">
+          <form id="update-teacher-form" onSubmit={handleSubmit(handleSubmitForm)} className="space-y-6">
             <fieldset 
                 disabled={isSubmitting || loading} 
                 className="space-y-6 transition-opacity duration-200 data-[disabled=true]:opacity-60"
