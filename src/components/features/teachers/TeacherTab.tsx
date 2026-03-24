@@ -9,14 +9,14 @@ import {
     Trash2,
     Unlock,
 } from "lucide-react";
-import { CreateTeacherRequest, Teacher } from "../../../types/teacherTypes";
+import { CreateTeacherRequest, IUpdateTeacherPayload, Teacher } from "../../../types/teacherTypes";
 import Badge from '@/components/custom-ui/Badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { formatDateToText} from "@/lib/utils";
+import { formatDateToText } from "@/lib/utils";
 import { DialogCreateTeacher } from "./modal/DialogCreateTeacher";
 import { DialogUpdateTeacher } from "./modal/DialogUpdateTeacher";
-import { createTeacher } from "@/actions/teacherActions";
+import { createTeacher, updateTeacher } from "@/actions/teacherActions";
 import { toast } from "sonner";
 import { showToast } from "@/components/ui/showToast";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
@@ -99,40 +99,60 @@ const TeacherTab = ({
             })
         }
     }
-  
-    const handlerUpdateUser = async (data: Teacher): Promise<boolean> => {
-        console.log('Teacher', data)
+
+    const handleUpdateTeacherSubmit = async (data: IUpdateTeacherPayload): Promise<boolean> => {
         if (!selectedTeacher?.user_code) {
             showToast({
                 variant: "error-solid",
-                message: "Erreur",
-                description: "Code utilisateur introuvable."
+                message: "Erreur d'identification",
+                description: "Impossible de mettre à jour : Code utilisateur manquant.",
+                position: 'top-center'
             });
             return false;
         }
 
         try {
-        const result = await updateUser(data, selectedTeacher.user_code);
-            console.log("SERVER ACTION RESULT:", result);
+
+            const cleanedData = Object.fromEntries(
+                Object.entries(data).filter(([_, value]) => {
+                    // Only keep values that are NOT empty strings, NOT null, and NOT undefined
+                    return value !== "" && value !== null && value !== undefined;
+                })
+            ) as IUpdateTeacherPayload;
+
+            // 2. Ensure gender is preserved
+            if (!cleanedData.gender && selectedTeacher.gender) {
+                cleanedData.gender = selectedTeacher.gender;
+            }
+
+            const result = await updateTeacher(cleanedData, selectedTeacher.user_code);
+
+            // const result = await updateTeacher(data, selectedTeacher.user_code);
 
             if (result.code === "success") {
                 showToast({
                     variant: "success-solid",
-                    message: 'Mise à jour effectuée',
-                    description: `${data.first_name} ${data.last_name} a été mis à jour.`,
+                    message: 'Mise à jour réussie',
+                    description: `Le profil de ${data.first_name || 'l\'enseignant'} a été mis à jour avec succès.`,
                     position: 'top-center',
                 });
-                setIsUpdateModalOpen(false);
                 refresh();
                 return true;
             }
-            return false;
-        } catch (error) {
-            console.error("handleUpdateSubmit error:", error);
             showToast({
                 variant: "error-solid",
-                message: 'Erreur',
-                description: "Une erreur inattendue est survenue",
+                message: 'Échec de la mise à jour',
+                description: "Échec de la mise à jour.",
+                position: 'top-center'
+            });
+            return false;
+
+        } catch (error) {
+            console.error("Critical Error in handleUpdateTeacherSubmit:", error);
+            showToast({
+                variant: "error-solid",
+                message: 'Erreur technique',
+                description: "Une erreur inattendue est survenue lors de la communication avec le serveur.",
                 position: 'top-center'
             });
             return false;
@@ -253,7 +273,7 @@ const TeacherTab = ({
                     open={isUpdateModalOpen}
                     onOpenChange={setIsUpdateModalOpen}
                     teacher={selectedTeacher}
-                    onSave={handlerUpdateUser}
+                    onSave={handleUpdateTeacherSubmit}
                     loading={processing}
                 />
             )}

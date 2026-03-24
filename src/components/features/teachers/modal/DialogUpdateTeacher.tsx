@@ -1,4 +1,5 @@
 "use client";
+
 import React, { useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import {
@@ -14,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Save } from "lucide-react";
+import { IUpdateTeacherPayload } from "@/types/teacherTypes";
 import { Teacher } from "@/types/teacherTypes";
 import { DatePicker } from "@/components/DatePicker";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,7 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 interface DialogUpdateTeacherProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (data: Teacher) => Promise<boolean>;
+  onSave: (data: IUpdateTeacherPayload) => Promise<boolean>;
   teacher: Teacher | null;
   loading?: boolean;
 }
@@ -39,7 +41,7 @@ export function DialogUpdateTeacher({
     control,
     reset,
     formState: { isSubmitting },
-  } = useForm<Teacher>({
+  } = useForm<IUpdateTeacherPayload>({
     defaultValues: {
       first_name: "",
       last_name: "",
@@ -52,7 +54,6 @@ export function DialogUpdateTeacher({
       qualifications: "",
       hiring_date: "",
       salary: 0,
-      // Initialize new fields
       other_email: "",
       other_phone: "",
       country: "",
@@ -71,13 +72,41 @@ export function DialogUpdateTeacher({
     },
   });
 
+  // useEffect(() => {
+  //   if (open && teacher) {
+  //     reset({
+  //       ...teacher,
+  //       // Ensure dates are string-formatted for the inputs
+  //       hiring_date: teacher.hiring_date ? new Date(teacher.hiring_date).toISOString().split("T")[0] : "",
+  //       date_of_birth: teacher.date_of_birth ? new Date(teacher.date_of_birth).toISOString().split("T")[0] : "",
+  //       cni_issue_date: teacher.cni_issue_date ? new Date(teacher.cni_issue_date).toISOString().split("T")[0] : "",
+  //     });
+  //   }
+  // }, [open, teacher, reset]);
+
   useEffect(() => {
     if (open && teacher) {
       reset({
         ...teacher,
-        hiring_date: teacher.hiring_date ? teacher.hiring_date.split("T")[0] : "",
-        date_of_birth: teacher.date_of_birth ? teacher.date_of_birth.split("T")[0] : "",
-        cni_issue_date: teacher.cni_issue_date ? teacher.cni_issue_date.split("T")[0] : "",
+        // Convert any null fields to empty strings so the form/API doesn't complain
+        other_email: teacher.other_email ?? "",
+        other_phone: teacher.other_phone ?? "",
+        country: teacher.country ?? "",
+        city: teacher.city ?? "",
+        address_details: teacher.address_details ?? "",
+        avatar_url: teacher.avatar_url ?? "",
+        place_of_birth: teacher.place_of_birth ?? "",
+        ethnicity_code: teacher.ethnicity_code ?? "",
+        marital_status_code: teacher.marital_status_code ?? "",
+        cni_number: teacher.cni_number ?? "",
+        cni_issue_location: teacher.cni_issue_location ?? "",
+        job_title: teacher.job_title ?? "",
+        department: teacher.department ?? "",
+
+        // Keep your date logic
+        hiring_date: teacher.hiring_date ? new Date(teacher.hiring_date).toISOString().split("T")[0] : "",
+        date_of_birth: teacher.date_of_birth ? new Date(teacher.date_of_birth).toISOString().split("T")[0] : "",
+        cni_issue_date: teacher.cni_issue_date ? new Date(teacher.cni_issue_date).toISOString().split("T")[0] : "",
       });
     }
   }, [open, teacher, reset]);
@@ -87,14 +116,8 @@ export function DialogUpdateTeacher({
     onOpenChange(false);
   };
 
-  const handleSubmitForm = async (data: Teacher) => {
-    // Transform null/undefined to empty strings ""
-    const sanitizedData = Object.entries(data).reduce((acc, [key, value]) => {
-      acc[key] = (value === null || value === undefined) ? "" : value;
-      return acc;
-    }, {} as any);
-
-    const result = await onSave(sanitizedData);
+  const handleSubmitForm = async (data: IUpdateTeacherPayload) => {
+    const result = await onSave(data);
     if (result) {
       onOpenChange(false);
     }
@@ -120,18 +143,18 @@ export function DialogUpdateTeacher({
           <form id="update-teacher-form" onSubmit={handleSubmit(handleSubmitForm, onInvalid)} className="space-y-6">
 
             {/* --- 1. Identité --- */}
-            <Card className="gap-1">
-              <CardHeader>
-                <CardTitle className="text-lg">Informations personnelles</CardTitle>
+            <Card className="shadow-none border-slate-200">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg font-semibold text-blue-700">Informations personnelles</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="first_name">Prénom</Label>
-                  <Input id="first_name" {...register("first_name", { required: "Requis" })} disabled={loading} />
+                  <Input id="first_name" {...register("first_name")} disabled={loading} />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="last_name">Nom de famille</Label>
-                  <Input id="last_name" {...register("last_name", { required: "Requis" })} disabled={loading} />
+                  <Input id="last_name" {...register("last_name")} disabled={loading} />
                 </div>
                 <div className="space-y-1">
                   <Controller
@@ -141,7 +164,7 @@ export function DialogUpdateTeacher({
                       <DatePicker
                         label="Date de naissance"
                         selected={field.value ? new Date(field.value) : undefined}
-                        onChange={(date) => field.onChange(date?.toISOString())}
+                        onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
                         disabled={loading}
                       />
                     )}
@@ -175,14 +198,14 @@ export function DialogUpdateTeacher({
             </Card>
 
             {/* --- 2. Contact & Localisation --- */}
-            <Card className="gap-1">
+            <Card className="shadow-none border-slate-200">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Contact & Localisation</CardTitle>
+                <CardTitle className="text-lg font-semibold text-blue-700">Contact & Localisation</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="email">Email Professionnel</Label>
-                  <Input id="email" type="email" {...register("email", { required: "Requis" })} disabled={loading} />
+                  <Input id="email" type="email" {...register("email")} disabled={loading} />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="other_email">Email Secondaire</Label>
@@ -190,7 +213,7 @@ export function DialogUpdateTeacher({
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="phone_number">Téléphone</Label>
-                  <Input id="phone_number" {...register("phone_number", { required: "Requis" })} disabled={loading} />
+                  <Input id="phone_number" {...register("phone_number")} disabled={loading} />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="other_phone">Téléphone Secondaire</Label>
@@ -212,9 +235,9 @@ export function DialogUpdateTeacher({
             </Card>
 
             {/* --- 3. Documents Officiels --- */}
-            <Card className="gap-1">
+            <Card className="shadow-none border-slate-200">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Documents Officiels (CNI)</CardTitle>
+                <CardTitle className="text-lg font-semibold text-blue-700">Documents Officiels (CNI)</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
@@ -229,13 +252,13 @@ export function DialogUpdateTeacher({
                       <DatePicker
                         label="Date délivrance CNI"
                         selected={field.value ? new Date(field.value) : undefined}
-                        onChange={(date) => field.onChange(date?.toISOString())}
+                        onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
                         disabled={loading}
                       />
                     )}
                   />
                 </div>
-                <div className="space-y-1">
+                <div className="md:col-span-2 space-y-1">
                   <Label htmlFor="cni_issue_location">Lieu de délivrance</Label>
                   <Input id="cni_issue_location" {...register("cni_issue_location")} disabled={loading} />
                 </div>
@@ -243,14 +266,14 @@ export function DialogUpdateTeacher({
             </Card>
 
             {/* --- 4. Détails Professionnels --- */}
-            <Card className="gap-1">
+            <Card className="shadow-none border-slate-200">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Détails Professionnels</CardTitle>
+                <CardTitle className="text-lg font-semibold text-blue-700">Détails Professionnels</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="teacher_number">Matricule</Label>
-                  <Input id="teacher_number" {...register("teacher_number", { required: "Requis" })} disabled={loading} />
+                  <Input id="teacher_number" {...register("teacher_number")} disabled={loading} />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="job_title">Titre du poste</Label>
@@ -262,8 +285,9 @@ export function DialogUpdateTeacher({
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="specialty">Spécialité</Label>
-                  <Input id="specialty" {...register("specialty", { required: "Requis" })} disabled={loading} />
+                  <Input id="specialty" {...register("specialty")} disabled={loading} />
                 </div>
+                {/* --- 4. Détails Professionnels (Inside DialogUpdateTeacher) --- */}
                 <div className="space-y-1">
                   <Label>Type de Contrat</Label>
                   <Controller
@@ -271,11 +295,12 @@ export function DialogUpdateTeacher({
                     control={control}
                     render={({ field }) => (
                       <Select onValueChange={field.onChange} value={field.value}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger><SelectValue placeholder="Sélectionner le type" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="PERMANENT">Permanent</SelectItem>
-                          <SelectItem value="TEMPORARY">Vacataire</SelectItem>
-                          <SelectItem value="CONTRACT">Contractuel</SelectItem>
+                          <SelectItem value="PART_TIME">Vacataire (Part Time)</SelectItem>
+                          <SelectItem value="CONTRACTOR">Contractuel</SelectItem>
+                          <SelectItem value="GUEST">Invité (Guest)</SelectItem>
                         </SelectContent>
                       </Select>
                     )}
@@ -293,7 +318,7 @@ export function DialogUpdateTeacher({
                       <DatePicker
                         label="Date d'embauche"
                         selected={field.value ? new Date(field.value) : undefined}
-                        onChange={(date) => field.onChange(date?.toISOString())}
+                        onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
                         disabled={loading}
                       />
                     )}
@@ -317,7 +342,6 @@ export function DialogUpdateTeacher({
               type="submit"
               form="update-teacher-form"
               disabled={isSubmitting || loading}
-              variant={"info"}
               className="min-w-[120px] bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
             >
               <Save className="w-4 h-4 mr-2" />
@@ -329,10 +353,6 @@ export function DialogUpdateTeacher({
     </Dialog>
   );
 }
-
-
-
-
 
 
 
