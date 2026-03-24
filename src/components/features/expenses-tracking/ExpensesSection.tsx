@@ -38,15 +38,16 @@ export default function ExpensesSection({ expenses, isLoading, refresh }: Expens
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [expenseToDelete, setExpenseToDelete] = useState<IExpense | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
+
     const handleEditClick = (expense: IExpense) => {
         setSelectedExpense(expense);
         setIsUpdateModalOpen(true);
-    }, []);
+    };
 
     const handleDeleteClick = (expense: IExpense) => {
         setExpenseToDelete(expense);
         setIsDeleteDialogOpen(true);
-    }, []);
+    };
 
     const handleStatusClick = (expense: IExpense) => {
         setSelectedExpense(expense);
