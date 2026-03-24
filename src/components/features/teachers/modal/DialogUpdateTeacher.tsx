@@ -142,195 +142,201 @@ export function DialogUpdateTeacher({
 
         <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
           <form id="update-teacher-form" onSubmit={handleSubmit(handleSubmitForm, onInvalid)} className="space-y-6">
-
-            {/* --- 1. Identité --- */}
-            <Card className="gap-1">
-              <CardHeader>
-                <CardTitle className="text-lg">Informations personnelles</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <Label htmlFor="first_name">Prénom</Label>
-                  <Input id="first_name" {...register("first_name")} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="last_name">Nom de famille</Label>
-                  <Input id="last_name" {...register("last_name")} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Controller
-                    name="date_of_birth"
-                    control={control}
-                    render={({ field }) => (
-                      <DatePicker
-                        label="Date de naissance"
-                        selected={field.value ? new Date(field.value) : undefined}
-                        onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
-                        disabled={loading}
+            <fieldset 
+                disabled={isSubmitting || loading} 
+                className="space-y-6 transition-opacity duration-200 data-[disabled=true]:opacity-60"
+                data-disabled={isSubmitting || loading}
+            >
+                {/* --- 1. Identité --- */}
+                <Card className="gap-1">
+                  <CardHeader>
+                    <CardTitle className="text-lg">Informations personnelles</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="first_name">Prénom</Label>
+                      <Input id="first_name" {...register("first_name")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="last_name">Nom de famille</Label>
+                      <Input id="last_name" {...register("last_name")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Controller
+                        name="date_of_birth"
+                        control={control}
+                        render={({ field }) => (
+                          <DatePicker
+                            label="Date de naissance"
+                            selected={field.value ? new Date(field.value) : undefined}
+                            onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
+                            disabled={loading}
+                          />
+                        )}
                       />
-                    )}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="place_of_birth">Lieu de naissance</Label>
-                  <Input id="place_of_birth" {...register("place_of_birth")} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Label>Genre</Label>
-                  <Controller
-                    name="gender"
-                    control={control}
-                    render={({ field }) => (
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <SelectTrigger><SelectValue placeholder="Genre" /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="MALE">Masculin</SelectItem>
-                          <SelectItem value="FEMALE">Féminin</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="marital_status_code">État Civil</Label>
-                  <Input id="marital_status_code" {...register("marital_status_code")} placeholder="Ex: SINGLE" disabled={loading} />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* --- 2. Contact & Localisation --- */}
-            <Card className="gap-1">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Contact & Localisation</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <Label htmlFor="email">Email Professionnel</Label>
-                  <Input id="email" type="email" {...register("email")} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="other_email">Email Secondaire</Label>
-                  <Input id="other_email" type="email" {...register("other_email")} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="phone_number">Téléphone</Label>
-                  <Input id="phone_number" {...register("phone_number")} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="other_phone">Téléphone Secondaire</Label>
-                  <Input id="other_phone" {...register("other_phone")} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="country">Pays</Label>
-                  <Input id="country" {...register("country")} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="city">Ville</Label>
-                  <Input id="city" {...register("city")} disabled={loading} />
-                </div>
-                <div className="md:col-span-2 space-y-1">
-                  <Label htmlFor="address_details">Adresse détaillée</Label>
-                  <Input id="address_details" {...register("address_details")} disabled={loading} />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* --- 3. Documents Officiels --- */}
-            <Card className="gap-1">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Documents Officiels (CNI)</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <Label htmlFor="cni_number">Numéro CNI</Label>
-                  <Input id="cni_number" {...register("cni_number")} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Controller
-                    name="cni_issue_date"
-                    control={control}
-                    render={({ field }) => (
-                      <DatePicker
-                        label="Date délivrance CNI"
-                        selected={field.value ? new Date(field.value) : undefined}
-                        onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
-                        disabled={loading}
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="place_of_birth">Lieu de naissance</Label>
+                      <Input id="place_of_birth" {...register("place_of_birth")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Genre</Label>
+                      <Controller
+                        name="gender"
+                        control={control}
+                        render={({ field }) => (
+                          <Select onValueChange={field.onChange} value={field.value} disabled={isSubmitting || loading}>
+                            <SelectTrigger><SelectValue placeholder="Genre" /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="MALE">Masculin</SelectItem>
+                              <SelectItem value="FEMALE">Féminin</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
                       />
-                    )}
-                  />
-                </div>
-                <div className="md:col-span-2 space-y-1">
-                  <Label htmlFor="cni_issue_location">Lieu de délivrance</Label>
-                  <Input id="cni_issue_location" {...register("cni_issue_location")} disabled={loading} />
-                </div>
-              </CardContent>
-            </Card>
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="marital_status_code">État Civil</Label>
+                      <Input id="marital_status_code" {...register("marital_status_code")} placeholder="Ex: SINGLE" disabled={loading} />
+                    </div>
+                  </CardContent>
+                </Card>
 
-            {/* --- 4. Détails Professionnels --- */}
-            <Card className="gap-1">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Détails Professionnels</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <Label htmlFor="teacher_number">Matricule</Label>
-                  <Input id="teacher_number" {...register("teacher_number")} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="job_title">Titre du poste</Label>
-                  <Input id="job_title" {...register("job_title")} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="department">Département</Label>
-                  <Input id="department" {...register("department")} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="specialty">Spécialité</Label>
-                  <Input id="specialty" {...register("specialty")} disabled={loading} />
-                </div>
-                {/* --- 4. Détails Professionnels (Inside DialogUpdateTeacher) --- */}
-                <div className="space-y-1">
-                  <Label>Type de Contrat</Label>
-                  <Controller
-                    name="type_code"
-                    control={control}
-                    render={({ field }) => (
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <SelectTrigger><SelectValue placeholder="Sélectionner le type" /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="PERMANENT">Permanent</SelectItem>
-                          <SelectItem value="PART_TIME">Vacataire</SelectItem>
-                          <SelectItem value="CONTRACTOR">Contractuel</SelectItem>
-                          <SelectItem value="GUEST">Invité</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="salary">Salaire Mensuel</Label>
-                  <Input id="salary" type="number" {...register("salary", { valueAsNumber: true })} disabled={loading} />
-                </div>
-                <div className="space-y-1">
-                  <Controller
-                    name="hiring_date"
-                    control={control}
-                    render={({ field }) => (
-                      <DatePicker
-                        label="Date d'embauche"
-                        selected={field.value ? new Date(field.value) : undefined}
-                        onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
-                        disabled={loading}
+                {/* --- 2. Contact & Localisation --- */}
+                <Card className="gap-1">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg">Contact & Localisation</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="email">Email Professionnel</Label>
+                      <Input id="email" type="email" {...register("email")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="other_email">Email Secondaire</Label>
+                      <Input id="other_email" type="email" {...register("other_email")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="phone_number">Téléphone</Label>
+                      <Input id="phone_number" {...register("phone_number")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="other_phone">Téléphone Secondaire</Label>
+                      <Input id="other_phone" {...register("other_phone")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="country">Pays</Label>
+                      <Input id="country" {...register("country")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="city">Ville</Label>
+                      <Input id="city" {...register("city")} disabled={loading} />
+                    </div>
+                    <div className="md:col-span-2 space-y-1">
+                      <Label htmlFor="address_details">Adresse détaillée</Label>
+                      <Input id="address_details" {...register("address_details")} disabled={loading} />
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* --- 3. Documents Officiels --- */}
+                <Card className="gap-1">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg">Documents Officiels (CNI)</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="cni_number">Numéro CNI</Label>
+                      <Input id="cni_number" {...register("cni_number")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Controller
+                        name="cni_issue_date"
+                        control={control}
+                        render={({ field }) => (
+                          <DatePicker
+                            label="Date délivrance CNI"
+                            selected={field.value ? new Date(field.value) : undefined}
+                            onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
+                            disabled={loading}
+                          />
+                        )}
                       />
-                    )}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="qualifications">Qualifications</Label>
-                  <Input id="qualifications" {...register("qualifications")} disabled={loading} />
-                </div>
-              </CardContent>
-            </Card>
+                    </div>
+                    <div className="md:col-span-2 space-y-1">
+                      <Label htmlFor="cni_issue_location">Lieu de délivrance</Label>
+                      <Input id="cni_issue_location" {...register("cni_issue_location")} disabled={loading} />
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* --- 4. Détails Professionnels --- */}
+                <Card className="gap-1">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg">Détails Professionnels</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="teacher_number">Matricule</Label>
+                      <Input id="teacher_number" {...register("teacher_number")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="job_title">Titre du poste</Label>
+                      <Input id="job_title" {...register("job_title")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="department">Département</Label>
+                      <Input id="department" {...register("department")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="specialty">Spécialité</Label>
+                      <Input id="specialty" {...register("specialty")} disabled={loading} />
+                    </div>
+                    {/* --- 4. Détails Professionnels (Inside DialogUpdateTeacher) --- */}
+                    <div className="space-y-1">
+                      <Label>Type de Contrat</Label>
+                      <Controller
+                        name="type_code"
+                        control={control}
+                        render={({ field }) => (
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <SelectTrigger><SelectValue placeholder="Sélectionner le type" /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="PERMANENT">Permanent</SelectItem>
+                              <SelectItem value="PART_TIME">Vacataire</SelectItem>
+                              <SelectItem value="CONTRACTOR">Contractuel</SelectItem>
+                              <SelectItem value="GUEST">Invité</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="salary">Salaire Mensuel</Label>
+                      <Input id="salary" type="number" {...register("salary", { valueAsNumber: true })} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Controller
+                        name="hiring_date"
+                        control={control}
+                        render={({ field }) => (
+                          <DatePicker
+                            label="Date d'embauche"
+                            selected={field.value ? new Date(field.value) : undefined}
+                            onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
+                            disabled={loading}
+                          />
+                        )}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="qualifications">Qualifications</Label>
+                      <Input id="qualifications" {...register("qualifications")} disabled={loading} />
+                    </div>
+                  </CardContent>
+                </Card>
+
+            </fieldset>
           </form>
         </div>
 
