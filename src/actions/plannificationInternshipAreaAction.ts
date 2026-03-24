@@ -443,7 +443,7 @@ export async function updatePlacementLocation(
         const session = await verifySession();
 
         const cleanPayload = {
-            internship_location_code: payload.inteadrnship_location_code.trim()
+            internship_location_code: payload.internship_location_code.trim()
         };
 
         const response = await axios.put(
