@@ -45,11 +45,6 @@ export default function CasesPage() {
         }
     };
 
-// const caseTypesArray = Array.isArray(data) 
-//     ? data 
-//     : (data && typeof data === 'object' && 'body' in data) 
-//         ? (data as any).body 
-//         : [];
 
 
 const caseTypesArray = Array.isArray(data) ? data : [];
@@ -111,7 +106,7 @@ const casesArray = dataCases?.items || [];
                         />
                     </TabsContent>
                     {/* Enrollment Requests Tab */}
-                   <TabsContent value="cases" className="space-y-4">
+                    <TabsContent value="cases" className="space-y-4">
                         <CasesTableView 
                             data={dataCases?.items || []}
                             isLoading={loading} 

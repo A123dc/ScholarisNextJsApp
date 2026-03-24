@@ -28,12 +28,15 @@ import { DialogGenerateFeedbackModal } from "./modal/DialogGenerateFeedbackModal
 type InternshipConfigurationTabProps = {
   internships: PlannificationItem[];
   loading: boolean;
-  refresh: () => void;
+  /** Refetch en arrière-plan (liste déjà affichée) */
+  isRefetching?: boolean;
+  refresh: () => void | Promise<unknown>;
 };
 
 export default function InternshipConfigurationTab({
   internships = [],
   loading,
+  isRefetching = false,
   refresh,
 }: InternshipConfigurationTabProps) {
   const router = useRouter();
@@ -209,11 +212,11 @@ export default function InternshipConfigurationTab({
       priority: 'medium',
       render: (_, row) => (
         <div className="flex flex-col">
-          <span className="leading-relaxed font-medium mb-1 text-sm">
+          <span className="leading-relaxed font-medium mb-1 ">
             {row.internship.title}
           </span>
 
-          <span className="truncate text-xs">
+          <span className="truncate text-sm">
             {row.ue?.course_unit_name || "UE non définie"}
           </span>
         </div>
@@ -226,7 +229,7 @@ export default function InternshipConfigurationTab({
       render: (_, row) => (
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-1.5">
-            <Badge size="xs" variant="purple" label={InternshipTypeOptions.find(opt => opt.value === row.internship.internship_type_code)?.label || row.internship.internship_type_code} />
+            <Badge size="sm" variant="purple" label={InternshipTypeOptions.find(opt => opt.value === row.internship.internship_type_code)?.label || row.internship.internship_type_code} />
           </div>
         </div>
       )
@@ -238,11 +241,11 @@ export default function InternshipConfigurationTab({
       render: (_, row) => (
         <div className="whitespace-nowrap">
           <div className="flex items-center gap-1">
-            <span className=" text-slate-600 uppercase text-sm">Du</span>
+            <span className=" text-slate-600">Du</span>
             {new Date(row.internship.start_date).toLocaleDateString()}
           </div>
           <div className="flex items-center gap-1">
-            <span className=" text-slate-600 uppercase text-sm">Au</span>
+            <span className=" text-slate-600">Au</span>
             {new Date(row.internship.end_date).toLocaleDateString()}
           </div>
         </div>
@@ -272,7 +275,7 @@ export default function InternshipConfigurationTab({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-[180px]">
-            <DropdownMenuLabel className="text-sm">Options</DropdownMenuLabel>
+            <DropdownMenuLabel className="">Options</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => router.push(`/dashboard/admin/internship-planification/${row.internship.internship_code}`)}>
               <Eye className="mr-2 h-3.5 w-3.5" /> <span>Détails</span>
             </DropdownMenuItem>
@@ -287,17 +290,17 @@ export default function InternshipConfigurationTab({
                 setAssociateDialog(true);
               }}
             >
-              <MapPin className="mr-2 h-3.5 w-3.5" /> <span className="text-sm">Assigner Terrain</span>
+              <MapPin className="mr-2 h-3.5 w-3.5" /> <span className="">Assigner Terrain</span>
             </DropdownMenuItem>
             {/* <DropdownMenuItem onClick={() => setFeedbackModal({ open: true, code: row.internship.internship_code, title: row.internship.title })}>
-              <FileText className="mr-2 h-3.5 w-3.5 text-green-600" /> <span className="text-sm">Feedback</span>
+              <FileText className="mr-2 h-3.5 w-3.5 text-green-600" /> <span className="">Feedback</span>
             </DropdownMenuItem> */}
             <Separator className="my-1" />
             <DropdownMenuItem
               className="text-red-600 focus:text-red-600 focus:bg-red-50"
               onClick={() => { setInternshipToDelete(row); setIsDeleteDialogOpen(true); }}
             >
-              <Trash2 className="mr-2 h-3.5 w-3.5" /> <span className="text-sm">Supprimer</span>
+              <Trash2 className="mr-2 h-3.5 w-3.5" /> <span className="">Supprimer</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -314,9 +317,9 @@ export default function InternshipConfigurationTab({
           <Button
             variant="outline"
             onClick={handleRefresh}
-            disabled={loading || isRefreshing}
+            disabled={loading || isRefreshing || isRefetching}
           >
-            <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`} /> Rafraîchir
+            <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing || isRefetching ? "animate-spin" : ""}`} /> Rafraîchir
           </Button>
         )}
       >

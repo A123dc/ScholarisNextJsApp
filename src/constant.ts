@@ -539,27 +539,29 @@ export type request_status = "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "
 export enum RelationshipType {
   EMERGENCY_CONTACT = "EMERGENCY_CONTACT",
   GUARDIAN = "GUARDIAN",
-  // FATHER = "FATHER",
-  // MOTHER = "MOTHER",
-  // SPOUSE = "SPOUSE",
+  FATHER = "FATHER",
+  MOTHER = "MOTHER",
+  SPOUSE = "SPOUSE",
+  CONTACT_POINT = "CONTACT_POINT",
+  CONTACT = "CONTACT",
 }
+
+
 export const RelationshipLabels: Record<RelationshipType, string> = {
   [RelationshipType.EMERGENCY_CONTACT]: "Contact d'urgence",
   [RelationshipType.GUARDIAN]: "Gardien",
-  // [RelationshipType.FATHER]: "Père",
-  // [RelationshipType.MOTHER]: "Mère",
-  // [RelationshipType.SPOUSE]: "Conjoint(e)",
+  [RelationshipType.FATHER]: "Père",
+  [RelationshipType.MOTHER]: "Mère",
+  [RelationshipType.SPOUSE]: "Conjoint(e)",
+  [RelationshipType.CONTACT_POINT]: "Point de contact",
+  [RelationshipType.CONTACT]: "Contact",
 };
 
 export enum InternshipType {
   ACADEMIC = "ACADEMIQUE",
-  // PROFESSIONAL = "PROFESSIONNEL",
-  // RESEARCH = "RECHERCHE",
 }
 export const InternshipTypeOptions = [
   { label: "Stage Académique", value: InternshipType.ACADEMIC },
-  // { label: "Stage Professionnel", value: InternshipType.PROFESSIONAL },
-  // { label: "Stage de Recherche", value: InternshipType.RESEARCH },
 ];
 
 
@@ -578,11 +580,7 @@ export const ACADEMIC_RESULTS_STATUS = [
     { value: "REPEATING", label: "REPEATING" },
 ];
 
-// Add this to your constant.ts
 export const CASE_STATUS_LIST = [
-  // { value: "PENDING", label: "En attente", color: "warning" },
   { value: "ACTIVE", label: "Actif", color: "success" },
   { value: "CLOSED", label: "Clôturé", color: "neutral" },
-  // { value: "ARCHIVED", label: "Archivé", color: "neutral" },
-  // { value: "INACTIVE", label: "Inactif", color: "danger" },
 ];

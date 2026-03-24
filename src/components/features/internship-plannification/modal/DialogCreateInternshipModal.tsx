@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import {
   Dialog,
@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Combobox, Option } from "@/components/ui/Combobox";
 import {
-  Briefcase, Lock, Loader2,
+  Briefcase, Lock, Loader2, Save,
 } from "lucide-react";
 
 import { ICreateInternship } from "@/types/plannificationInternshipAreasTypes";
@@ -23,7 +23,9 @@ import { useFactorizedProgramStore } from "@/store/programStore";
 import { useTeacherStore } from "@/store/useTeacherStore";
 import { DatePicker } from "@/components/DatePicker";
 import { Textarea } from "@/components/ui/textarea";
-import { InternshipType, InternshipTypeOptions } from "@/constant";
+import { showToast } from "@/components/ui/showToast";
+import { getInternshipTypeList } from "@/actions/internshipAction";
+import type { IGetInternshipType } from "@/types/internshipAreaType";
 
 interface DialogCreateInternshipModalProps {
   isOpen: boolean;
@@ -47,6 +49,8 @@ export function DialogCreateInternshipModal({
   const { teacherList, fetchTeacher } = useTeacherStore();
 
   const [isFetchingUE, setIsFetchingUE] = useState(false);
+  const [internshipTypes, setInternshipTypes] = useState<IGetInternshipType[]>([]);
+  const [loadingInternshipTypes, setLoadingInternshipTypes] = useState(false);
   const [currentStep, setCurrentStep] = useState<1 | 2>(1);
   const [stepAttempted, setStepAttempted] = useState<{ 1: boolean; 2: boolean }>({
     1: false,
@@ -58,6 +62,7 @@ export function DialogCreateInternshipModal({
     control,
     reset,
     setValue,
+    getValues,
     trigger,
     clearErrors,
     formState: { errors, isSubmitting, touchedFields, submitCount },
@@ -69,7 +74,7 @@ export function DialogCreateInternshipModal({
       academic_year_code: "",
       curriculum_code: "",
       course_unit_code: null,
-      internship_type_code: "ACADEMIQUE" as ICreateInternship["internship_type_code"],
+      internship_type_code: "",
       evaluator_code: "",
       start_date: "",
       end_date: "",
@@ -96,37 +101,6 @@ export function DialogCreateInternshipModal({
     return options;
   }, [factorizedPrograms]);
 
-  // 2. NEW: Generate Title Options based on Selected Curriculum and its Semesters
-  const titleOptions = useMemo(() => {
-    if (!selectedCurriculum) return [];
-
-    const options: Option[] = [];
-
-    // Find the selected curriculum details from the store
-    for (const prog of factorizedPrograms) {
-      const curriculum = prog.curriculums.find(c => c.curriculum_code === selectedCurriculum);
-
-      if (curriculum) {
-        // If the curriculum has training sequences (semesters), create a title for each
-        if (curriculum.training_sequences && curriculum.training_sequences.length > 0) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          curriculum.training_sequences.forEach((seq: any) => {
-            const generatedTitle = `Stage ${curriculum.curriculum_name} - ${seq.sequence_name || `Semestre ${seq.ordré}`}`;
-            options.push({
-              label: generatedTitle,
-              value: generatedTitle,
-            });
-          });
-        } else {
-          // Fallback if no sequences are found
-          const defaultTitle = `Stage ${curriculum.curriculum_name}`;
-          options.push({ label: defaultTitle, value: defaultTitle });
-        }
-        break;
-      }
-    }
-    return options;
-  }, [selectedCurriculum, factorizedPrograms]);
 
   // 3. Fetch UEs & Reset Title when curriculum changes
   useEffect(() => {
@@ -151,6 +125,38 @@ export function DialogCreateInternshipModal({
     }));
   }, [selectedCurriculum, UEPerCurriculumList]);
 
+  const loadInternshipTypes = useCallback(async () => {
+    setLoadingInternshipTypes(true);
+    const result = await getInternshipTypeList();
+    setLoadingInternshipTypes(false);
+    if (result.code === "success" && result.data != null) {
+      const raw = (result.data as { body?: IGetInternshipType[] }).body ?? result.data;
+      const list = Array.isArray(raw) ? raw : (raw as { data?: IGetInternshipType[] })?.data ?? [];
+      setInternshipTypes(list);
+    } else if (result.code !== "success") {
+      setInternshipTypes([]);
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: result.error ?? "Impossible de charger les types de stage",
+        position: "top-center",
+      });
+    }
+  }, []);
+
+  /** Types affichés : actifs d'abord ; si aucun actif, liste complète pour ne pas bloquer la saisie. */
+  const selectableInternshipTypes = useMemo(() => {
+    const active = internshipTypes.filter((t) => t.is_active === 1);
+    return active.length > 0 ? active : internshipTypes;
+  }, [internshipTypes]);
+
+  const internshipTypeOptions = useMemo<Option[]>(() => {
+    return selectableInternshipTypes.map((t) => ({
+      label: t.title,
+      value: t.internship_type_code,
+    }));
+  }, [selectableInternshipTypes]);
+
   // 5. Generate Teacher (Evaluator) Options
   const teacherOptions = useMemo(() => {
     return teacherList.map((teacher) => ({
@@ -165,7 +171,7 @@ export function DialogCreateInternshipModal({
       reset();
       setCurrentStep(1);
       setStepAttempted({ 1: false, 2: false });
-      setValue("internship_type_code", InternshipType.ACADEMIC);
+      void loadInternshipTypes();
 
       if (factorizedPrograms.length === 0) fetchPrograms();
       if (teacherList.length === 0) fetchTeacher();
@@ -177,7 +183,20 @@ export function DialogCreateInternshipModal({
         setValue("evaluator_code", teacherList[0].user_code);
       }
     }
-  }, [isOpen, reset, setValue, selectedAcademicYear, getCurrentAcademicYear, factorizedPrograms.length, fetchPrograms, teacherList, fetchTeacher]);
+  }, [isOpen, reset, setValue, selectedAcademicYear, getCurrentAcademicYear, factorizedPrograms.length, fetchPrograms, teacherList, fetchTeacher, loadInternshipTypes]);
+
+  useEffect(() => {
+    if (!isOpen || loadingInternshipTypes) return;
+    const codes = selectableInternshipTypes.map((t) => t.internship_type_code);
+    if (codes.length === 0) {
+      setValue("internship_type_code", "");
+      return;
+    }
+    const current = getValues("internship_type_code");
+    if (!current || !codes.includes(current)) {
+      setValue("internship_type_code", codes[0], { shouldValidate: false });
+    }
+  }, [isOpen, loadingInternshipTypes, selectableInternshipTypes, setValue, getValues]);
 
   const onSubmit = async (data: ICreateInternship) => {
     console.log("Submitting data:", data);
@@ -271,24 +290,21 @@ export function DialogCreateInternshipModal({
                     {/* Title Selection SECOND (now a Combobox) */}
                     <div className="space-y-1.5">
                       <Label className="flex items-center gap-2">
-                        Séquence du Stage <span className="text-red-500">*</span>
+                        Titre du stage <span className="text-red-500">*</span>
                       </Label>
                       <Controller
                         name="title"
                         control={control}
                         rules={{ required: "Le titre est requis" }}
                         render={({ field }) => (
-                          <Combobox
-                            options={titleOptions}
-                            value={field.value}
-                            onChange={(val) => {
-                              field.onChange(val);
-                              clearErrors("title");
-                            }}
-                            disabled={!selectedCurriculum}
-                            placeholder={selectedCurriculum ? "Sélectionner le titre (ex: Semestre 1)..." : "Sélectionnez d'abord un curriculum"}
-                            emptyMessage="Aucun titre généré."
-                          />
+                            <Input
+                              id="title"
+                              value={field.value}
+                              onChange={(e) => field.onChange(e.target.value)}
+                              placeholder="Renseignez le titre du stage..."
+                              disabled={isSubmitting}
+                              className={errors.title ? 'border-red-500' : ''}
+                            />
                         )}
                       />
                       {errors.title && shouldShowError("title") && (
@@ -393,21 +409,37 @@ export function DialogCreateInternshipModal({
                       </div>
 
                       <div className="space-y-1.5">
-                        <Label>
-                          Type de Stage <span className="text-red-500">*</span>
+                        <Label className="flex items-center gap-2">
+                          Type de stage <span className="text-red-500">*</span>
+                          {loadingInternshipTypes && (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-500" aria-hidden />
+                          )}
                         </Label>
                         <Controller
                           name="internship_type_code"
                           control={control}
-                          rules={{ required: "Requis" }}
+                          rules={{ required: "Veuillez sélectionner un type de stage" }}
                           render={({ field }) => (
                             <Combobox
-                              options={InternshipTypeOptions}
+                              options={internshipTypeOptions}
                               value={field.value}
                               onChange={(val) => {
                                 field.onChange(val);
                                 clearErrors("internship_type_code");
                               }}
+                              disabled={loadingInternshipTypes || internshipTypeOptions.length === 0}
+                              placeholder={
+                                loadingInternshipTypes
+                                  ? "Chargement des types..."
+                                  : internshipTypeOptions.length === 0
+                                    ? "Aucun type disponible"
+                                    : "Sélectionner un type de stage"
+                              }
+                              emptyMessage={
+                                loadingInternshipTypes
+                                  ? "Chargement..."
+                                  : "Aucun type de stage configuré. Créez-en dans Configuration → Stages."
+                              }
                             />
                           )}
                         />
@@ -564,7 +596,7 @@ export function DialogCreateInternshipModal({
                 className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
                 onClick={() => setStepAttempted((prev) => ({ ...prev, 2: true }))}
               >
-                {isSubmitting ? "Création..." : "Créer le stage"}
+                <Save className="w-4 h-4 mr-2" /> {isSubmitting ? "Création..." : "Créer le stage"}
               </Button>
             )}
           </div>

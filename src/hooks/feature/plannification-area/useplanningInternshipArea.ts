@@ -3,6 +3,7 @@
 'use client';
 
 import { useState, useCallback, useEffect } from "react";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { getListInternships, verifyPartnerLocation, getInternshipAssignedLocations,
   getInternshipPlanningDetails, getListInternshipCandidates, getStudentListInternships, getTeacherListInternships,
   getStudentInternshipReports,
@@ -11,99 +12,123 @@ import { getListInternships, verifyPartnerLocation, getInternshipAssignedLocatio
   StudentAllQueryParam
 } from "@/actions/plannificationInternshipAreaAction";
 import { getInternshipPlacementForEvaluations } from "@/actions/internshipAction";
-import { IVerifiedPartnerLocation, PlannificationItem, IAssignedLocation, InternshipCandidate,
+import { IVerifiedPartnerLocation, PlannificationItem, PlannificationListResponse, IAssignedLocation, InternshipCandidate,
   GetCandidatesResponse, IInternshipPlanningBody, StudentInternshipItem, InternshipApiResponse, ITeacherInternshipItem, ITeacherInternshipsResponse,
   IPlacementForEvaluation, IGetPlacementsForEvaluationResponse
 } from "@/types/plannificationInternshipAreasTypes";
 import { showToast } from "@/components/ui/showToast";
 import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 
+function normalizePlannificationListPayload(data: unknown): PlannificationItem[] {
+  if (data == null) return [];
+  if (Array.isArray(data)) return data as PlannificationItem[];
+  if (typeof data === "object" && "items" in (data as PlannificationListResponse)) {
+    return (data as PlannificationListResponse).items ?? [];
+  }
+  return [];
+}
+
+/** Clés de cache pour la liste des planifications de stages (modèles). */
+export const internshipPlanningListQueryKeys = {
+  all: ["internship-planning", "model-list"] as const,
+  list: () => [...internshipPlanningListQueryKeys.all] as const,
+};
+
+/**
+ * Liste des stages planifiés (cache partagé, refetch sans vider le tableau).
+ */
 export const useInternships = () => {
-  const [data, setData] = useState<PlannificationItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchInternships = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
+  const query = useQuery({
+    queryKey: internshipPlanningListQueryKeys.list(),
+    queryFn: async () => {
       const result = await getListInternships();
-
-      if (result.code === 'success') {
-        // According to your action, data is in result.data
-        // Ensure we are accessing the 'items' array from your PlannificationListResponse
-        const items = result.data?.items || [];
-        setData(items);
-      } else {
-        setError(result.error || 'Failed to fetch internships');
+      if (result.code === "success") {
+        return normalizePlannificationListPayload(result.data);
       }
-    } catch (err) {
-      setError('An unexpected error occurred');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      throw new Error(result.error || "Échec du chargement des stages");
+    },
+    staleTime: 60 * 1000,
+  });
 
-  useEffect(() => {
-    fetchInternships();
-  }, [fetchInternships]);
+  const message =
+    query.error instanceof Error ? query.error.message : query.error ? String(query.error) : null;
 
   return {
-    data,
-    loading,
-    error,
-    refresh: fetchInternships, // Useful for "Pull to refresh" or manual reload
+    data: query.data ?? [],
+    /** true uniquement au premier chargement (pas pendant un refetch) */
+    loading: query.isPending,
+    isFetching: query.isFetching,
+    error: query.isError ? message : null,
+    refresh: () => query.refetch(),
   };
 };
 
+export function useInvalidateInternshipPlanningList() {
+  const queryClient = useQueryClient();
+  return useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: internshipPlanningListQueryKeys.all });
+  }, [queryClient]);
+}
+
+/** Candidats + terrains par session de stage (affectation manuelle, détail, modales). */
+export const internshipAssignmentQueryKeys = {
+  all: ["internship-assignment"] as const,
+  locations: (internshipCode: string) =>
+    [...internshipAssignmentQueryKeys.all, "locations", internshipCode] as const,
+  candidates: (internshipCode: string) =>
+    [...internshipAssignmentQueryKeys.all, "candidates", internshipCode] as const,
+};
+
+/** Invalide candidats, terrains et liste des modèles (stats) pour une session. */
+export function invalidateInternshipAssignmentQueries(
+  queryClient: QueryClient,
+  internshipCode: string
+) {
+  void queryClient.invalidateQueries({
+    queryKey: internshipAssignmentQueryKeys.candidates(internshipCode),
+  });
+  void queryClient.invalidateQueries({
+    queryKey: internshipAssignmentQueryKeys.locations(internshipCode),
+  });
+  void queryClient.invalidateQueries({
+    queryKey: internshipPlanningListQueryKeys.all,
+  });
+}
+
 export function useInternshipLocations(internshipCode?: string) {
-    const [locations, setLocations] = useState<IAssignedLocation[]>([]);
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
+  const code = internshipCode?.trim() ?? "";
+  const enabled = Boolean(code);
 
-    const loadLocations = useCallback(async () => {
-        if (!internshipCode) return;
+  const query = useQuery({
+    queryKey: internshipAssignmentQueryKeys.locations(code || "__none__"),
+    queryFn: async () => {
+      const result = await getInternshipAssignedLocations(code);
+      if (result.code === "success") {
+        return (result.data ?? []) as IAssignedLocation[];
+      }
+      const errorMsg = result.error || "Impossible de charger les lieux de stage";
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: errorMsg,
+        position: "top-center",
+      });
+      throw new Error(errorMsg);
+    },
+    enabled,
+    initialData: enabled ? undefined : [],
+    staleTime: 30 * 1000,
+  });
 
-        setLoading(true);
-        setError(null);
+  const message =
+    query.error instanceof Error ? query.error.message : query.error ? String(query.error) : null;
 
-        try {
-            const result = await getInternshipAssignedLocations(internshipCode);
-            console.log('-->useInternshipLocations.result', result);
-            if (result.code === 'success' && result.data) {
-                setLocations(result.data);
-            } else {
-                const errorMsg = result.error || 'Impossible de charger les lieux de stage';
-                setError(errorMsg);
-                showToast({
-                    variant: 'error-solid',
-                    message: 'Erreur',
-                    description: errorMsg,
-                    position: 'top-center',
-                });
-            }
-        } catch (err) {
-            console.error('Hook Error [useInternshipLocations]:', err);
-            setError('Une erreur inattendue est survenue');
-        } finally {
-            setLoading(false);
-        }
-    }, [internshipCode]);
-
-    // Automatically load data when the hook is used with a code
-    useEffect(() => {
-        if (internshipCode) {
-            loadLocations();
-        }
-    }, [internshipCode, loadLocations]);
-
-    return {
-        locations,
-        loading,
-        error,
-        refresh: loadLocations
-    };
+  return {
+    locations: query.data ?? [],
+    loading: enabled && query.isPending,
+    error: query.isError ? message : null,
+    refresh: () => query.refetch(),
+  };
 }
 
 export function useInternshipPlanningDetails(internshipCode: string) {
@@ -224,64 +249,43 @@ export const useVerifyPartnerLocation = () => {
 };
 
 export function useInternshipCandidates(internshipCode: string) {
-  // Use the specific interface instead of any[]
-  const [candidates, setCandidates] = useState<InternshipCandidate[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const enabled =
+    Boolean(internshipCode) &&
+    internshipCode !== "" &&
+    !internshipCode.startsWith("test");
 
-  const fetchCandidates = useCallback(async () => {
-    // Basic validation: if code is empty or a placeholder, clear list and stop
-    if (!internshipCode || internshipCode === "" || internshipCode.startsWith("test")) {
-      setCandidates([]);
-      setIsLoading(false);
-      return;
-    }
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
+  const query = useQuery({
+    queryKey: internshipAssignmentQueryKeys.candidates(internshipCode || "__none__"),
+    queryFn: async () => {
       const result = await getListInternshipCandidates(internshipCode);
 
       if (result.code === "success") {
-        // Explicitly cast the data to your interface
         const apiResponse = result.data as GetCandidatesResponse;
-        const data = apiResponse.body || [];
-        
-        console.log(`[useInternshipCandidates] Loaded ${data.length} candidates`);
-        setCandidates(data);
-      } else {
-        const errorMessage = result.error || "Erreur lors du chargement des candidats";
-        setError(errorMessage);
-        
-        // Optional: Keep your toast notification logic
-        if (typeof showToast === 'function') {
-          showToast({
-            variant: "error-solid",
-            message: "Erreur",
-            description: errorMessage,
-            position: "top-center",
-          });
-        }
+        return apiResponse.body || [];
       }
-    } catch (err: any) {
-      const msg = err.message || "Une erreur inattendue est survenue";
-      setError(msg);
-      console.error("[useInternshipCandidates] Hook Error:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [internshipCode]);
 
-  useEffect(() => {
-    fetchCandidates();
-  }, [fetchCandidates]);
+      const errorMessage = result.error || "Erreur lors du chargement des candidats";
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: errorMessage,
+        position: "top-center",
+      });
+      throw new Error(errorMessage);
+    },
+    enabled,
+    initialData: enabled ? undefined : [],
+    staleTime: 30 * 1000,
+  });
+
+  const message =
+    query.error instanceof Error ? query.error.message : query.error ? String(query.error) : null;
 
   return {
-    candidates,
-    isLoading,
-    error,
-    refresh: fetchCandidates,
+    candidates: query.data ?? [],
+    isLoading: enabled && query.isPending,
+    error: query.isError ? message : null,
+    refresh: () => query.refetch(),
   };
 }
 

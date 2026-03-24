@@ -262,12 +262,12 @@ const InternshipAreaDetailPage = () => {
                       <dt className="font-medium text-gray-500">Disponibilité</dt>
                       <dd className="mt-1 text-gray-900">{location.availability || 'Non défini'}</dd>
                     </div>
-                  </div>
-                  <div>
-                    <dt className="font-medium text-gray-500 flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5" /> Adresse
-                    </dt>
-                    <dd className="mt-1 text-gray-900">{location.address}</dd>
+                    <div>
+                      <dt className="font-medium text-gray-500 flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5" /> Adresse
+                      </dt>
+                      <dd className="mt-1 text-gray-900">{location.address}</dd>
+                    </div>
                   </div>
                   <div>
                     <dt className="font-medium text-gray-500 flex items-center gap-1">
@@ -294,7 +294,7 @@ const InternshipAreaDetailPage = () => {
                   />
                   <div>
                     <p className="text-base font-bold text-gray-900">{primary_person.first_name} {primary_person.last_name}</p>
-                    <p className="text-gray-600 flex items-center gap-1">
+                    <p className="text-gray-600 text-sm flex items-center gap-1">
                        <Briefcase className="h-5 w-5" /> {primary_person.occupation}
                     </p>
                   </div>
@@ -325,7 +325,7 @@ const InternshipAreaDetailPage = () => {
             >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {contacts.map((c) => (
-                    <div key={c.entity_contact_code} className="p-4 border rounded-lg bg-white shadow-sm flex items-start justify-between">
+                    <div key={c.entity_contact_code} className="p-4 border rounded-lg bg-white flex items-start justify-between">
                       <div className="space-y-1">
                         <div>
                           <span className="font-semibold text-gray-900">
@@ -346,7 +346,7 @@ const InternshipAreaDetailPage = () => {
                         </div>
                       </div>
                       <Badge variant="info" value={c.relationship_type_code} label={c.relationship_type_code} size="sm" className="scale-75 origin-right" />
-                        </div>
+                    </div>
                   ))}
                 </div>
             </CompactContentLayout>

@@ -441,10 +441,9 @@ export async function updatePlacementLocation(
 
     try {
         const session = await verifySession();
-        const token = session.accessToken;
 
         const cleanPayload = {
-            internship_location_code: payload.internship_location_code.trim()
+            internship_location_code: payload.inteadrnship_location_code.trim()
         };
 
         const response = await axios.put(
@@ -462,6 +461,7 @@ export async function updatePlacementLocation(
             error: null,
             data: response.data
         };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
         console.error('--> updatePlacementLocation.error', error.response?.status, error.config?.url);
         console.error("Backend Error Data:", error.response?.data);

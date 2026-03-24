@@ -19,6 +19,7 @@ const CaseDetailPage = () => {
     const caseId = params.casesId as string;
 
     const { dataCases: data, loadingCases: isLoading, errorCases: error } = useDetailCaseData(caseId);
+    console.log("-->data", data);
 
    if (isLoading) return <CaseDetailSkeleton/>;
     
@@ -32,12 +33,12 @@ const CaseDetailPage = () => {
     }
 
      const isPending = data.status_code === "PENDING";
-return (
+    return (
         <>
             <PageHeader
                 title={
-                    <span className="block truncate" title={data.case_type_code}>
-                        {data.case_type_code}
+                    <span className="block truncate" title={data.case_type_title}>
+                        {data.case_type_title}
                     </span>
                 }
                 backLabel='Retour'
@@ -98,7 +99,7 @@ return (
                             </div>
                         </div>
 
-                      {/* 3. Timeline & Tracking - Inline Format */}
+                        {/* 3. Timeline & Tracking - Inline Format */}
                         <div className="w-full space-y-2">
                             <div className="flex items-center gap-2 text-slate-600 font-semibold text-sm uppercase tracking-wider">
                                 <Clock size={14} />

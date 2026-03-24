@@ -95,10 +95,6 @@ const COMPONENT_TYPES = [
   },
 ];
 
-// ============================================================================
-// COMPOSANT PRINCIPAL
-// ============================================================================
-
 export default function InternshipConfiguration() {
   // États Tab 1 (types de stages)
   const [internshipTypes, setInternshipTypes] = useState<IGetInternshipType[]>([]);
@@ -122,10 +118,6 @@ export default function InternshipConfiguration() {
     avgDuration: 0,
     totalLevels: 0,
   };
-
-  // ============================================================================
-  // LOAD INTERNSHIP TYPES FROM API
-  // ============================================================================
 
   const loadInternshipTypes = useCallback(async () => {
     setLoadingTypes(true);

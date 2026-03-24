@@ -48,7 +48,7 @@ export const StudentCards: React.FC<StudentCardProps> = ({
       onClick={() => !assigned && onSelect(student.user_code)}
     >
       <CardContent className="p-0 md:px-0">
-        <div className="flex items-start gap-3">
+        <div className="flex items-center gap-3">
           <Avatar
             size="md"
             variant="info"
@@ -63,8 +63,10 @@ export const StudentCards: React.FC<StudentCardProps> = ({
                 </h4>
                 <div className="flex flex-col gap-0.5 mt-1">
                   <div className="flex items-center gap-1 text-slate-500 text-xs md:text-sm">
-                    <Mail className="w-3 h-3 shrink-0" />
-                    <span className="truncate">{student.email}</span>
+                    <span className="flex items-center gap-1">
+                      <Mail className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{student.email}</span>
+                    </span>
                   </div>
                   {student.phone_number && (
                     <div className="flex items-center gap-1 text-slate-500 text-xs md:text-sm">

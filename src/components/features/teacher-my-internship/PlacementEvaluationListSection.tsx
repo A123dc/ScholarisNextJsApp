@@ -88,12 +88,14 @@ export const PlacementEvaluationListSection: React.FC<PlacementEvaluationListSec
             label: "Statut réponse",
             priority: "low",
             render: (_, row) => (
+                row.response_status ?
                 <Badge
                     size="xs"
                     label={row.response_status === "OPEN" ? "Ouvert" : row.response_status}
                     value={row.response_status}
                     variant={row.response_status === "OPEN" ? "warning" : "success"}
-                />
+                /> :
+                <div>NA</div>
             ),
         },
         {
@@ -116,17 +118,15 @@ export const PlacementEvaluationListSection: React.FC<PlacementEvaluationListSec
 
     return (
         <>
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                <ResponsiveTable<IPlacementForEvaluation>
-                    columns={columns}
-                    data={placements}
-                    isLoading={isLoading}
-                    searchKey={["student_first_name", "student_last_name", "student_email", "student_number"]}
-                    paginate={10}
-                    locale="fr"
-                    keyField="placement_code"
-                />
-            </div>
+            <ResponsiveTable<IPlacementForEvaluation>
+                columns={columns}
+                data={placements}
+                isLoading={isLoading}
+                searchKey={["student_first_name", "student_last_name", "student_email", "student_number"]}
+                paginate={10}
+                locale="fr"
+                keyField="placement_code"
+            />
             <DialogTeacherPlacementEvaluation
                 open={evaluationDialogOpen}
                 onOpenChange={handleEvaluationClose}

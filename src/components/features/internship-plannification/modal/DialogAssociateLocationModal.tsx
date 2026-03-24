@@ -79,7 +79,7 @@ export function DialogAssociateLocationModal({
   // Transform sites for Combobox
   const locationOptions = useMemo(() => {
     return sites.map((s) => ({
-      label: s.location.location_name,
+      label: `${s.location.location_name} - ${s.location.address} (${s.location.default_capacity} place(s))`,
       value: s.location.location_code,
     }));
   }, [sites]);
@@ -129,7 +129,6 @@ export function DialogAssociateLocationModal({
                     value={field.value}
                     onChange={(val) => {
                         field.onChange(val);
-                        // Optional: Update capacity automatically when user changes selection manually
                         const site = sites.find(s => s.location.location_code === val);
                         if (site) setValue("default_capacity", site.location.default_capacity);
                     }}

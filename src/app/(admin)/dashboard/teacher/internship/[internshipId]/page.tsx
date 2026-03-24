@@ -48,6 +48,13 @@ const InternshipTeacherDetailPage = () => {
                 const body = (result.data as { body?: IGetFeedbackFormFromResponse }).body ?? result.data;
                 console.log('-->getFeedbackFormFromResponse.body', body);
                 setSharedEvaluationForm(transformAPIStudentFormToUI(body as IGetFeedbackFormFromResponse));
+            } else if (result.code === '404') {
+                showToast({
+                    variant: 'info-solid',
+                    message: 'Erreur',
+                    description: 'Aucun formulaire d\'évaluation trouvé',
+                    position: 'top-center',
+                });
             } else {
                 showToast({
                     variant: 'error-solid',

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useRouter } from "@bprogress/next/app";
 import {
@@ -15,12 +15,14 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from '@/components/ui/button';
 import { Input } from "@/components/ui/input";
+import { useQueryClient } from '@tanstack/react-query';
 import {
     useInternshipLocations,
     useInternshipPlanningDetails,
-    useInternshipCandidates
+    useInternshipCandidates,
+    invalidateInternshipAssignmentQueries,
 } from '@/hooks/feature/plannification-area/useplanningInternshipArea';
-import { associateLocationToInternship, updateInternshipPlanning, CreateAffectationInternshipLocation } from '@/actions/plannificationInternshipAreaAction';
+import { associateLocationToInternship, updateInternshipPlanning, CreateAffectationInternshipLocation, updatePlacementLocation } from '@/actions/plannificationInternshipAreaAction';
 import PageHeader from '@/layout/PageHeader';
 import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
 import Badge from "@/components/custom-ui/Badge";
@@ -33,17 +35,19 @@ import { DialogUpdateInternshipPlanningModal } from '@/components/features/inter
 import { DialogAssociateLocationModal } from '@/components/features/internship-plannification/modal/DialogAssociateLocationModal';
 import { DialogCreateAffectationModal } from '@/components/features/internship-plannification/modal/DialogCreateAffectationModal';
 import { DialogInitializeEvaluationModal } from '@/components/features/internship-plannification/modal/DialogInitializeEvaluationModal';
-import { IUpdateInternshipPlanning, IAssociateLocationToInternship, ICreateAffectation } from '@/types/plannificationInternshipAreasTypes';
+import DialogUpdateStudentPlacementModal from '@/components/features/internship-plannification/modal/DialogUpdateStudentPlacementModal';
+import { IUpdateInternshipPlanning, IAssociateLocationToInternship, ICreateAffectation, IUpdateAffectation, InternshipCandidate } from '@/types/plannificationInternshipAreasTypes';
 import { InternshipTypeOptions } from '@/constant';
 
 const InternshipPlanningDetailPage = () => {
     const params = useParams();
     const router = useRouter();
     const internshipCode = params.internplanningId as string;
+    const queryClient = useQueryClient();
     // --- DATA FETCHING ---
     const { data, isLoading, error, refresh } = useInternshipPlanningDetails(internshipCode);
     const { locations, loading: loadingLocations } = useInternshipLocations(internshipCode);
-    const { candidates, isLoading: loadingCandidates, refresh: refreshCandidates } = useInternshipCandidates(internshipCode);
+    const { candidates, isLoading: loadingCandidates } = useInternshipCandidates(internshipCode);
     // --- STATE ---
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [associateDialog, setAssociateDialog] = useState(false);
@@ -54,14 +58,12 @@ const InternshipPlanningDetailPage = () => {
     const [searchStudent, setSearchStudent] = useState("");
     const [filterStatus, setFilterStatus] = useState("ALL");
     const [selectedSiteId, setSelectedSiteId] = useState("");
+    const [editingCandidate, setEditingCandidate] = useState<InternshipCandidate | null>(null);
+    const [isUpdatingPlacement, setIsUpdatingPlacement] = useState(false);
     // --- LOGIC ---
     const handleSelectStudent = (id: string) => {
         setSelectedStudents(prev => prev.includes(id) ? [] : [id]);
     };
-
-    useEffect(() => {
-        console.log("Liste des candidats mise à jour :", candidates);
-    }, [candidates]);
 
     const filteredCandidates = useMemo(() => {
         return candidates.filter((c) => {
@@ -94,8 +96,7 @@ const InternshipPlanningDetailPage = () => {
             setIsManualModalOpen(false); // Fermer la modal
             setSelectedStudents([]);      // Vider la sélection pour mettre à jour les boutons
 
-            // Forcer le rafraîchissement
-            await refreshCandidates();
+            invalidateInternshipAssignmentQueries(queryClient, internshipCode);
             await refresh();
 
             return true;
@@ -130,10 +131,45 @@ const InternshipPlanningDetailPage = () => {
         if (result.code === "success") {
             showToast({ variant: "success-solid", message: 'Succès', description: 'Le terrain a été associé.' });
             setAssociateDialog(false);
-            refresh();
+            invalidateInternshipAssignmentQueries(queryClient, internshipCode);
+            await refresh();
             return true;
         }
         return false;
+    };
+
+    const handleUpdateSinglePlacement = async (formData: IUpdateAffectation, placementCode: string) => {
+        setIsUpdatingPlacement(true);
+        try {
+            const result = await updatePlacementLocation(formData, placementCode);
+            if (result.code === "success") {
+                showToast({
+                    variant: "success-solid",
+                    message: "Succès",
+                    description: "Le terrain d'affectation a été mis à jour.",
+                    position: "top-center",
+                });
+                setEditingCandidate(null);
+                invalidateInternshipAssignmentQueries(queryClient, internshipCode);
+            } else {
+                showToast({
+                    variant: "error-solid",
+                    message: "Erreur",
+                    description: result.error || "Erreur lors de la mise à jour.",
+                    position: "top-center",
+                });
+            }
+        } catch (err) {
+            console.error("handleUpdateSinglePlacement error:", err);
+            showToast({
+                variant: "error-solid",
+                message: "Erreur",
+                description: "Une erreur inattendue est survenue",
+                position: "top-center",
+            });
+        } finally {
+            setIsUpdatingPlacement(false);
+        }
     };
 
     if (isLoading) return <BoxedSkeleton />;
@@ -390,6 +426,7 @@ const InternshipPlanningDetailPage = () => {
                                             allLocations={locations}
                                             isSelected={selectedStudents.includes(c.student.user_code)}
                                             onSelect={handleSelectStudent}
+                                            onEdit={(candidate) => setEditingCandidate(candidate)}
                                         />
                                     ))
                                 )}
@@ -455,6 +492,15 @@ const InternshipPlanningDetailPage = () => {
                 onSuccess={refresh}
                 internshipCode={internshipCode}
                 internshipTitle={internship.title}
+            />
+
+            <DialogUpdateStudentPlacementModal
+                isOpen={!!editingCandidate}
+                onOpenChange={(open) => !open && setEditingCandidate(null)}
+                candidate={editingCandidate}
+                internshipCode={internshipCode}
+                isSubmitting={isUpdatingPlacement}
+                onConfirm={handleUpdateSinglePlacement}
             />
         </>
     );

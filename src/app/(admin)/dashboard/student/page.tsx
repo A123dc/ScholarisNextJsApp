@@ -24,7 +24,7 @@ import { IFinancialSummaryBody } from '@/types/studentScheduleType';
 import { useStudentDetails } from '@/hooks/feature/students/useStudentDetailsData';
 
 const StudentProfileDashboard: React.FC = () => {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('sessions');
   const [calendarView, setCalendarView] = useState<'timeGridWeek' | 'timeGridDay' | 'dayGridMonth' | 'listWeek'>('timeGridWeek');
   const calendarRef = useRef<FullCalendar>(null);
 
@@ -317,18 +317,9 @@ const StudentProfileDashboard: React.FC = () => {
         {/* Main Content */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 inline-flex space-x-1 shadow-sm h-auto w-full mt-6 mb-2">
-            <TabsTrigger value="overview" className="px-4 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">Vue d&apos;ensemble</TabsTrigger>
             <TabsTrigger value="sessions" className="px-4 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">Emploi du Temps</TabsTrigger>
             <TabsTrigger value="financial" className="px-4 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30">Financier</TabsTrigger>
           </TabsList>
-
-        <TabsContent value="overview" className="p-2 -ml-2">
-          <OverviewTab
-            studentProfile={studentProfile} 
-            formatCurrency={formatCurrency} 
-            formatSessionDate={formatSessionDate} 
-          />
-        </TabsContent>
 
         <TabsContent value="sessions" className="p-2 -ml-2">
           <TabsContent value="sessions" className="p-2 -ml-2">
@@ -344,18 +335,12 @@ const StudentProfileDashboard: React.FC = () => {
             />
           </TabsContent>
         </TabsContent>
-        {/* <TabsContent value="financial"  className="p-2 -ml-2">
+        <TabsContent value="financial" className="p-2 -ml-2">
           <FinancialTab
-            user={session?.user?.user_code} 
+            userCode={session?.user?.user_code || ""} 
             formatCurrency={formatCurrency} 
           />
-        </TabsContent> */}
-        <TabsContent value="financial" className="p-2 -ml-2">
-  <FinancialTab
-    userCode={session?.user?.user_code || ""} 
-    formatCurrency={formatCurrency} 
-  />
-</TabsContent>
+        </TabsContent>
         </Tabs>
       </div>
 </div>

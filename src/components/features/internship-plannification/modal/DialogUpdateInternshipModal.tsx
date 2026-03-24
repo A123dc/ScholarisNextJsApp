@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import {
   Dialog,
@@ -21,7 +21,9 @@ import {
 import { IUpdateInternshipPlanning, PlannificationItem } from "@/types/plannificationInternshipAreasTypes";
 import { useFactorizedProgramStore } from "@/store/programStore";
 import { useTeacherStore } from "@/store/useTeacherStore";
-import { InternshipTypeOptions } from "@/constant";
+import { showToast } from "@/components/ui/showToast";
+import { getInternshipTypeList } from "@/actions/internshipAction";
+import type { IGetInternshipType } from "@/types/internshipAreaType";
 
 interface DialogUpdateInternshipPlanningModalProps {
   isOpen: boolean;
@@ -46,6 +48,8 @@ export function DialogUpdateInternshipPlanningModal({
   } = useFactorizedProgramStore();
   const { teacherList } = useTeacherStore();
   const [isFetchingUE, setIsFetchingUE] = useState(false);
+  const [internshipTypes, setInternshipTypes] = useState<IGetInternshipType[]>([]);
+  const [loadingInternshipTypes, setLoadingInternshipTypes] = useState(false);
 
   const {
     handleSubmit,
@@ -56,6 +60,7 @@ export function DialogUpdateInternshipPlanningModal({
   } = useForm<IUpdateInternshipPlanning>();
 
   const selectedCurriculum = useWatch({ control, name: "curriculum_code" });
+  const selectedInternshipTypeCode = useWatch({ control, name: "internship_type_code" });
 
   // --- Data Selectors (Memoized) ---
 
@@ -119,7 +124,52 @@ export function DialogUpdateInternshipPlanningModal({
       return options;
     }, [selectedCurriculum, factorizedPrograms]);
 
+  const loadInternshipTypes = useCallback(async () => {
+    setLoadingInternshipTypes(true);
+    const result = await getInternshipTypeList();
+    setLoadingInternshipTypes(false);
+    if (result.code === "success" && result.data != null) {
+      const raw = (result.data as { body?: IGetInternshipType[] }).body ?? result.data;
+      const list = Array.isArray(raw) ? raw : (raw as { data?: IGetInternshipType[] })?.data ?? [];
+      setInternshipTypes(list);
+    } else if (result.code !== "success") {
+      setInternshipTypes([]);
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: result.error ?? "Impossible de charger les types de stage",
+        position: "top-center",
+      });
+    }
+  }, []);
+
+  const selectableInternshipTypes = useMemo(() => {
+    const active = internshipTypes.filter((t) => t.is_active === 1);
+    return active.length > 0 ? active : internshipTypes;
+  }, [internshipTypes]);
+
+  /** Inclut le type actuel du stage s'il n'est pas dans la liste sélectionnable (inactif ou retiré du catalogue). */
+  const internshipTypeOptions = useMemo<Option[]>(() => {
+    const base = selectableInternshipTypes.map((t) => ({
+      label: t.title,
+      value: t.internship_type_code,
+    }));
+    const code = typeof selectedInternshipTypeCode === "string" ? selectedInternshipTypeCode.trim() : "";
+    if (!code || base.some((o) => o.value === code)) return base;
+    const meta = internshipTypes.find((t) => t.internship_type_code === code);
+    const label = meta
+      ? `${meta.title}${meta.is_active !== 1 ? " (inactif)" : ""}`
+      : `${code} (référence conservée)`;
+    return [{ label, value: code }, ...base];
+  }, [selectableInternshipTypes, internshipTypes, selectedInternshipTypeCode]);
+
   // --- Effects ---
+
+  useEffect(() => {
+    if (isOpen) {
+      void loadInternshipTypes();
+    }
+  }, [isOpen, loadInternshipTypes]);
 
   // Initial Store Loading
   useEffect(() => {
@@ -156,24 +206,20 @@ export function DialogUpdateInternshipPlanningModal({
     }
   }, [selectedCurriculum, fetchUEsForCurriculum]);
 
- // Inside your DialogUpdateInternshipPlanningModal component:
+  const onSubmit = async (data: IUpdateInternshipPlanning) => {
+    if (!internshipData) return;
 
-const onSubmit = async (data: IUpdateInternshipPlanning) => {
-  if (!internshipData) return;
+    const sanitizedData = {
+      ...data,
+      is_mandatory: Number(data.is_mandatory),
+      course_unit_code: data.course_unit_code === "" ? null : data.course_unit_code,
+    };
 
-  // Prepare the data to match database expectations
-  const sanitizedData = {
-    ...data,
-    // Ensure this is a number (0 or 1)
-    is_mandatory: Number(data.is_mandatory),
-    // If empty string, pass null to avoid Foreign Key errors
-    course_unit_code: data.course_unit_code === "" ? null : data.course_unit_code,
+    await onUpdate(sanitizedData, internshipData.internship.internship_code);
   };
 
-  await onUpdate(sanitizedData, internshipData.internship.internship_code);
-};
-return (
-  <Dialog open={isOpen} onOpenChange={onClose}>
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
     <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 overflow-hidden flex flex-col">
       <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
         <DialogTitle className="text-2xl font-bold text-slate-900 flex items-center gap-2">
@@ -310,19 +356,40 @@ return (
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>Type de Stage <span className="text-red-500">*</span></Label>
+                  <Label className="flex items-center gap-2">
+                    Type de stage <span className="text-red-500">*</span>
+                    {loadingInternshipTypes && (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-500" aria-hidden />
+                    )}
+                  </Label>
                   <Controller
                     name="internship_type_code"
                     control={control}
-                    rules={{ required: "Requis" }}
+                    rules={{ required: "Veuillez sélectionner un type de stage" }}
                     render={({ field }) => (
                       <Combobox
-                        options={InternshipTypeOptions}
+                        options={internshipTypeOptions}
                         value={field.value}
                         onChange={field.onChange}
+                        disabled={loadingInternshipTypes || internshipTypeOptions.length === 0}
+                        placeholder={
+                          loadingInternshipTypes
+                            ? "Chargement des types..."
+                            : internshipTypeOptions.length === 0
+                              ? "Aucun type disponible"
+                              : "Sélectionner un type de stage"
+                        }
+                        emptyMessage={
+                          loadingInternshipTypes
+                            ? "Chargement..."
+                            : "Aucun type de stage configuré. Créez-en dans Configuration → Stages."
+                        }
                       />
                     )}
                   />
+                  {errors.internship_type_code && (
+                    <p className="text-sm font-medium text-destructive">{errors.internship_type_code.message}</p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -412,6 +479,6 @@ return (
         </Button>
       </DialogFooter>
     </DialogContent>
-  </Dialog>
-);
+    </Dialog>
+  );
 }

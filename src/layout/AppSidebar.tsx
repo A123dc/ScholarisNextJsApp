@@ -88,14 +88,14 @@ const navItems: NavItem[] = [
           "ADMIN_ACADEMIC",
         ],
       },
-      {
-        name: "Evaluation de stage",
-        path: "/dashboard/admin/internship-evaluation",
-        authorizedRoles: [
-          "ADMIN_SUPER",
-          "ADMIN_ACADEMIC",
-        ],
-      },
+      // {
+      //   name: "Evaluation de stage",
+      //   path: "/dashboard/admin/internship-evaluation",
+      //   authorizedRoles: [
+      //     "ADMIN_SUPER",
+      //     "ADMIN_ACADEMIC",
+      //   ],
+      // },
       {
         name: "Configuration de stage",
         path: "/dashboard/admin/internship-configuration",
@@ -152,9 +152,15 @@ const navItems: NavItem[] = [
   },
   {
     icon: <BarChart3 className="w-5 h-5" />,
-    name: "Dashboard (Chef RH)",
+    name: "Dashboard",
     path: "/dashboard/admin/teacher-hours",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+    authorizedRoles: ["ADMIN_HR"],
+  },
+  {
+    icon: <BarChart3 className="w-5 h-5" />,
+    name: "Timesheet",
+    path: "/dashboard/admin/teacher-hours",
+    authorizedRoles: ["ADMIN_SUPER"],
   },
   {
     icon: <Users className="w-5 h-5" />,

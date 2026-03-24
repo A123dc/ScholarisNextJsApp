@@ -19,6 +19,13 @@ import {
 } from "lucide-react";
 import { IUpdateTimesheetEntry } from "@/types/teacherTimesheetTypes";
 
+/** Minutes entières (évite les artefacts flottants type 59,9999997). */
+function normalizeDurationMinutes(value: unknown): number {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return 0;
+    return Math.round(n);
+}
+
 interface DialogUpdateTimesheetEntryModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -41,27 +48,30 @@ export function DialogUpdateTimesheetEntryModal({
     } = useForm<IUpdateTimesheetEntry>();
 
     useEffect(() => {
-    if (entryData && isOpen) {
-        reset({
-            ...entryData,
-            notes: entryData.notes || "",
-            // Use only the field present in your interface
-            manual_duration_minutes: entryData.manual_duration_minutes ?? 0,
-            entry_date: entryData.entry_date?.split('T')[0] || "",
-        });
-    }
-}, [entryData, isOpen, reset]);
+        if (entryData && isOpen) {
+            // Liste API : duration_minutes ; mise à jour : manual_duration_minutes
+            const rawDuration =
+                entryData.manual_duration_minutes ?? entryData.duration_minutes ?? 0;
+            const durationForForm = normalizeDurationMinutes(rawDuration);
+
+            reset({
+                ...entryData,
+                notes: entryData.notes || "",
+                manual_duration_minutes: durationForForm,
+                entry_date: entryData.entry_date?.split("T")[0] || "",
+            });
+        }
+    }, [entryData, isOpen, reset]);
     const onSubmit = async (data: IUpdateTimesheetEntry) => {
         if (!entryData) return;
 
         // Use parseFloat or Number, and ensure it defaults to 0 if something goes wrong
         const sanitizedData = {
             ...data,
-            manual_duration_minutes: Number(data.manual_duration_minutes) || 0,
+            manual_duration_minutes: normalizeDurationMinutes(data.manual_duration_minutes),
             notes: data.notes?.trim() === "" ? null : data.notes,
         };
 
-        console.log("Sending to server:", sanitizedData); // Check your console!
         await onUpdate(sanitizedData, entryData.entry_code);
     };
 
@@ -122,18 +132,30 @@ export function DialogUpdateTimesheetEntryModal({
                                     <Controller
                                         name="manual_duration_minutes"
                                         control={control}
-                                        rules={{ required: "Requis", min: { value: 0.1, message: "Min 0.1" } }}
+                                        rules={{
+                                            required: "Requis",
+                                            min: { value: 1, message: "Au moins 1 minute" },
+                                        }}
                                         render={({ field }) => (
                                             <Input
                                                 type="number"
-                                                step="0.1" // Add this to allow decimals like 1.5
+                                                step="1"
+                                                min={1}
                                                 {...field}
-                                                // Logic to ensure 1.5 doesn't get turned into "1" or "0"
-                                                value={field.value !== undefined && field.value !== null ? field.value : ""}
+                                                value={(() => {
+                                                    const v = field.value as
+                                                        | number
+                                                        | ""
+                                                        | undefined
+                                                        | null;
+                                                    if (v === "" || v == null) return "";
+                                                    return normalizeDurationMinutes(v);
+                                                })()}
                                                 onChange={(e) => {
                                                     const val = e.target.value;
-                                                    // Use parseFloat to preserve decimals
-                                                    field.onChange(val === "" ? "" : parseFloat(val));
+                                                    field.onChange(
+                                                        val === "" ? "" : normalizeDurationMinutes(val)
+                                                    );
                                                 }}
                                                 className="w-full"
                                             />

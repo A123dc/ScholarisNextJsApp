@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Users, Building2, Search, Loader2,
   GraduationCap, Briefcase,
@@ -11,8 +11,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   useInternshipCandidates,
   useInternships,
-  useInternshipLocations
+  useInternshipLocations,
+  invalidateInternshipAssignmentQueries,
 } from "@/hooks/feature/plannification-area/useplanningInternshipArea";
+import { useQueryClient } from "@tanstack/react-query";
 import { StudentCards } from "./StudentCards";
 import { PlanningInternshipAreasCard } from "./PlanningInternshipAreasCards";
 import { useFactorizedProgramStore } from "@/store/programStore";
@@ -53,53 +55,59 @@ export function ManualAssignmentTab({
   setActiveCurriculum,
 }: ManualAssignmentTabProps) {
 
+  const queryClient = useQueryClient();
   const { factorizedPrograms, fetchPrograms, loading: loadingPrograms } = useFactorizedProgramStore();
   const { data: allInternships } = useInternships();
   const { locations, loading: loadingSites } = useInternshipLocations(internship_code);
-  const { candidates, isLoading: loadingCandidates, refresh } = useInternshipCandidates(internship_code);
+  const { candidates, isLoading: loadingCandidates } = useInternshipCandidates(internship_code);
+
+  const refreshAssignmentUi = useCallback(() => {
+    if (!internship_code) return;
+    invalidateInternshipAssignmentQueries(queryClient, internship_code);
+  }, [queryClient, internship_code]);
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
   const [selectedSiteId, setSelectedSiteId] = useState<string>("");
 
   const [editingCandidate, setEditingCandidate] = useState<InternshipCandidate | null>(null);
   const [isUpdatingSingle, setIsUpdatingSingle] = useState(false);
-// --- HANDLER: Update Single Placement Location ---
-// Now matches: (formData, code)
-const handleUpdateSinglePlacement = async (formData: IUpdateAffectation, placementCode: string) => {
-    setIsUpdatingSingle(true);
 
-    try {
-        const result = await updatePlacementLocation(formData, placementCode);
+  
+  const handleUpdateSinglePlacement = async (formData: IUpdateAffectation, placementCode: string) => {
+      setIsUpdatingSingle(true);
 
-        if (result.code === "success") {
-            showToast({
-                variant: "success-solid",
-                message: 'Succès',
-                description: 'Le terrain d\'affectation a été mis à jour avec succès.',
-                position: 'top-center'
-            });
+      try {
+          const result = await updatePlacementLocation(formData, placementCode);
 
-            setEditingCandidate(null);
-            refresh(); 
-        } else {
-            showToast({
-                variant: "error-solid",
-                message: 'Erreur',
-                description: result.error || 'Erreur lors de la mise à jour.',
-                position: 'top-center'
-            });
-        }
-    } catch (err) {
-        console.error("handleUpdateSinglePlacement error:", err);
-        showToast({
-            variant: "error-solid",
-            message: 'Erreur',
-            description: "Une erreur inattendue est survenue",
-            position: 'top-center'
-        });
-    } finally {
-        setIsUpdatingSingle(false);
-    }
-};
+          if (result.code === "success") {
+              showToast({
+                  variant: "success-solid",
+                  message: 'Succès',
+                  description: 'Le terrain d\'affectation a été mis à jour avec succès.',
+                  position: 'top-center'
+              });
+
+              setEditingCandidate(null);
+              refreshAssignmentUi();
+          } else {
+              showToast({
+                  variant: "error-solid",
+                  message: 'Erreur',
+                  description: result.error || 'Erreur lors de la mise à jour.',
+                  position: 'top-center'
+              });
+          }
+      } catch (err) {
+          console.error("handleUpdateSinglePlacement error:", err);
+          showToast({
+              variant: "error-solid",
+              message: 'Erreur',
+              description: "Une erreur inattendue est survenue",
+              position: 'top-center'
+          });
+      } finally {
+          setIsUpdatingSingle(false);
+      }
+  };
 
   const filteredCandidates = useMemo(() => {
     return candidates.filter((c) => {
@@ -125,14 +133,12 @@ const handleUpdateSinglePlacement = async (formData: IUpdateAffectation, placeme
 
   const currentInternship = allInternships.find(i => i.internship.internship_code === internship_code);
 
-  // Data for Modal (get enrollment codes for 1 or more students)
   const selectedEnrollmentCodes = useMemo(() => {
     return candidates
       .filter(c => selectedStudents.includes(c.student.user_code))
       .map(c => c.enrollment.enrollment_code);
   }, [selectedStudents, candidates]);
 
-  // --- HANDLER UNIQUE: Multiple Affectation ---
   const handleSaveMultipleAffectation = async (
     locationCode: string,
     payload: ICreateMultipleAffectation
@@ -150,7 +156,7 @@ const handleUpdateSinglePlacement = async (formData: IUpdateAffectation, placeme
         description: "L'affectation a été réalisée avec succès.",
       });
       setIsModalOpen(false);
-      refresh();
+      refreshAssignmentUi();
       return true;
     } else {
       showToast({
@@ -184,7 +190,7 @@ const handleUpdateSinglePlacement = async (formData: IUpdateAffectation, placeme
     return allInternships
       .filter((item) => item.internship.curriculum_code === activeCurriculum)
       .map((item) => ({
-        label: item.internship.title || "Stage sans titre",
+        label: `${item.internship.title} - (${item.internship.internship_type_code})`,
         value: item.internship.internship_code
       }));
   }, [allInternships, activeCurriculum]);

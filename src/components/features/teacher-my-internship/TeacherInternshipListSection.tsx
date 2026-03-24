@@ -108,7 +108,7 @@ export default function TeacherInternshipListSection({
               onClick={() => router.push(`/dashboard/teacher/internship/${row.internship.internship_code}`)}
               className="cursor-pointer"
             >
-              <Eye className="mr-2 h-4 w-4" /> Detial
+              <Eye className="mr-2 h-4 w-4" /> Detail
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
