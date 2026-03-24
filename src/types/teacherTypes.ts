@@ -1,21 +1,58 @@
+// export interface Teacher {
+//   user_code: string;
+//   first_name: string;
+//   last_name: string;
+//   email: string;
+//   created_at: number;       // timestamp en secondes
+//   updated_at: number;       // timestamp en secondes
+//   last_login_at: number | null;
+//   status_code: "ACTIVE" | "INACTIVE" | "SUSPENDED"; // on peut typer avec des unions
+//   phone_number: string;
+//   gender: "MALE" | "FEMALE"; // union pour éviter les valeurs libres
+//   teacher_number: string;
+//   specialty: string;
+//   employment_status_code: "ACTIVE" | "INACTIVE" | "ON_LEAVE";
+//   type_code: "PERMANENT" | "TEMPORARY" | "CONTRACT";
+//   qualifications: string;
+//   hiring_date: string;      // format ISO date ex: "2020-01-23"
+//   salary: number;
+// }
+
 export interface Teacher {
   user_code: string;
   first_name: string;
   last_name: string;
   email: string;
-  created_at: number;       // timestamp en secondes
-  updated_at: number;       // timestamp en secondes
+  created_at: number;
+  updated_at: number;
   last_login_at: number | null;
-  status_code: "ACTIVE" | "INACTIVE" | "SUSPENDED"; // on peut typer avec des unions
+  status_code: "ACTIVE" | "INACTIVE" | "SUSPENDED";
   phone_number: string;
-  gender: "MALE" | "FEMALE"; // union pour éviter les valeurs libres
+  gender: "MALE" | "FEMALE";
   teacher_number: string;
   specialty: string;
   employment_status_code: "ACTIVE" | "INACTIVE" | "ON_LEAVE";
   type_code: "PERMANENT" | "TEMPORARY" | "CONTRACT";
   qualifications: string;
-  hiring_date: string;      // format ISO date ex: "2020-01-23"
+  hiring_date: string;
   salary: number;
+
+  //  New optional fields
+  other_email?: string ;
+  other_phone?: string ;
+  country?: string ;
+  city?: string ;
+  address_details?: string ;
+  avatar_url?: string ;
+  place_of_birth?: string ;
+  date_of_birth?: string ;
+  ethnicity_code?: string ;
+  marital_status_code?: string ;
+  cni_number?: string ;
+  cni_issue_date?: string ;
+  cni_issue_location?: string ;
+  job_title?: string ;
+  department?: string;
 }
 
 export interface CreateTeacherRequest {

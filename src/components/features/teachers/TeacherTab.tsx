@@ -2,36 +2,29 @@
 "use client";
 import React, { useState, useMemo } from "react";
 import {
-    Calendar,
     Edit,
     Eye,
-    FileText,
     Lock,
-    Mail,
-    MessageSquare,
     MoreHorizontal,
-    Search,
     Trash2,
     Unlock,
 } from "lucide-react";
 import { CreateTeacherRequest, Teacher } from "../../../types/teacherTypes";
 import Badge from '@/components/custom-ui/Badge';
-import { TabsContent } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { formatDateToText, getStatusColor } from "@/lib/utils";
+import { formatDateToText} from "@/lib/utils";
 import { DialogCreateTeacher } from "./modal/DialogCreateTeacher";
 import { DialogUpdateTeacher } from "./modal/DialogUpdateTeacher";
 import { createTeacher } from "@/actions/teacherActions";
 import { toast } from "sonner";
-import { TeacherTabSkeleton } from "./skeleton/TeacherTabSkeleton";
 import { showToast } from "@/components/ui/showToast";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
+import { useUserData } from "@/hooks/feature/users/useUserData";
+import { updateUser } from "@/actions/userAction";
+import { IUpdateUserForm } from "@/types/staffType";
+
 
 interface ComponentProps {
     teachers: Teacher[];
@@ -50,30 +43,39 @@ const TeacherTab = ({
     teachers,
     isCreateTeacherOpen,
     setIsCreateTeacherOpen,
-    isExportModalOpen,
-    setIExportModalOpen,
-    isImportModalOpen,
-    setIsImportModalOpen,
     isDataLoading,
     refresh
 }: ComponentProps) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [filterStatut, setFilterStatut] = useState("all");
-    
-    const [isUpdateTeacherOpen, setIsUpdateTeacherOpen] = useState(false);
-    const [selectedTeacher, setSelectedTeacher] = useState<CreateTeacherRequest | null>(null);
-    
+    const {
+        fetchUserDetail,
+        userDetail,
+        loadingUserData,
+        processing,
+        handleDeleteUser,
+        handleUpdateUser,
+        handleDeactivateUser
+    } = useUserData();
+
+
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
+
+
     const filteredTeachers = useMemo(() => {
         return teachers.filter((t) => {
             const matchesSearch =
-            `${t.last_name} ${t.first_name}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            t.email.toLowerCase().includes(searchTerm.toLowerCase());
+                `${t.last_name} ${t.first_name}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                t.email.toLowerCase().includes(searchTerm.toLowerCase());
             const matchesStatut =
-            filterStatut === "all" || t.status_code === filterStatut;
-            return matchesSearch  && matchesStatut;
+                filterStatut === "all" || t.status_code === filterStatut;
+            return matchesSearch && matchesStatut;
         });
     }, [teachers, searchTerm, filterStatut]);
-    
+
+    console.log(teachers)
+
     const handleCreateTeacher = async (teacher: CreateTeacherRequest) => {
         console.log('-->teacher', teacher)
         const response = await createTeacher(teacher);
@@ -97,21 +99,56 @@ const TeacherTab = ({
             })
         }
     }
+  
+    const handlerUpdateUser = async (data: Teacher): Promise<boolean> => {
+        console.log('Teacher', data)
+        if (!selectedTeacher?.user_code) {
+            showToast({
+                variant: "error-solid",
+                message: "Erreur",
+                description: "Code utilisateur introuvable."
+            });
+            return false;
+        }
 
-    const handleUpdateTeacher = async (teacher: CreateTeacherRequest) => {
-        console.log("Creating teacher:", teacher);
-    }
+        try {
+        const result = await updateUser(data, selectedTeacher.user_code);
+            console.log("SERVER ACTION RESULT:", result);
+
+            if (result.code === "success") {
+                showToast({
+                    variant: "success-solid",
+                    message: 'Mise à jour effectuée',
+                    description: `${data.first_name} ${data.last_name} a été mis à jour.`,
+                    position: 'top-center',
+                });
+                setIsUpdateModalOpen(false);
+                refresh();
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.error("handleUpdateSubmit error:", error);
+            showToast({
+                variant: "error-solid",
+                message: 'Erreur',
+                description: "Une erreur inattendue est survenue",
+                position: 'top-center'
+            });
+            return false;
+        }
+    };
 
     const teacherColumns: TableColumn<Teacher>[] = [
         {
             key: "teacher",
             label: "Enseignant",
             render: (_, t) => (
-            <div>
-                <div className="font-medium text-sm">{t.first_name} {t.last_name}</div>
-                <div className="text-xs text-muted-foreground">{t.teacher_number}</div>
-                <div className="text-xs text-muted-foreground">{t.email}</div>
-            </div>
+                <div>
+                    <div className="font-medium text-sm">{t.first_name} {t.last_name}</div>
+                    <div className="text-xs text-muted-foreground">{t.teacher_number}</div>
+                    <div className="text-xs text-muted-foreground">{t.email}</div>
+                </div>
             ),
             priority: "medium"
         },
@@ -119,10 +156,10 @@ const TeacherTab = ({
             key: "specialty",
             label: "Spécialité",
             render: (_, t) => (
-            <div>
-                <div className="font-medium text-sm">{t.specialty}</div>
-                <div className="text-xs text-muted-foreground">{t.qualifications}</div>
-            </div>
+                <div>
+                    <div className="font-medium text-sm">{t.specialty}</div>
+                    <div className="text-xs text-muted-foreground">{t.qualifications}</div>
+                </div>
             ),
             priority: "medium"
         },
@@ -148,35 +185,39 @@ const TeacherTab = ({
             key: "actions",
             label: "Actions",
             render: (_, t) => (
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0">
-                    <MoreHorizontal className="h-4 w-4" />
-                </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => {/* Voir dossier */}}>
-                    <Eye className="mr-2 h-4 w-4" /> Voir dossier
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => {/* Modifier */}}>
-                    <Edit className="mr-2 h-4 w-4" /> Modifier
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                {t.status_code === "ACTIVE" ? (
-                    <DropdownMenuItem className="text-red-600" onClick={() => {/* Suspendre */}}>
-                    <Lock className="mr-2 h-4 w-4" /> Suspendre
-                    </DropdownMenuItem>
-                ) : (
-                    <DropdownMenuItem className="text-green-600" onClick={() => {/* Réactiver */}}>
-                    <Unlock className="mr-2 h-4 w-4" /> Réactiver
-                    </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onClick={() => {/* Supprimer */}}>
-                    <Trash2 className="mr-2 h-4 w-4" /> Supprimer
-                </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                            <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem onClick={() => {/* Voir dossier */ }}>
+                            <Eye className="mr-2 h-4 w-4" /> Voir dossier
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => {
+                            // FIXED: No more "as unknown as"
+                            setSelectedTeacher(t);
+                            setIsUpdateModalOpen(true);
+                        }}>
+                            <Edit className="mr-2 h-4 w-4" /> Modifier
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        {t.status_code === "ACTIVE" ? (
+                            <DropdownMenuItem className="text-red-600" onClick={() => {/* Suspendre */ }}>
+                                <Lock className="mr-2 h-4 w-4" /> Suspendre
+                            </DropdownMenuItem>
+                        ) : (
+                            <DropdownMenuItem className="text-green-600" onClick={() => {/* Réactiver */ }}>
+                                <Unlock className="mr-2 h-4 w-4" /> Réactiver
+                            </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem onClick={() => {/* Supprimer */ }}>
+                            <Trash2 className="mr-2 h-4 w-4" /> Supprimer
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             ),
             priority: "high"
         },
@@ -190,15 +231,15 @@ const TeacherTab = ({
                 description="Gestion du corps professoral"
                 contentClassName="px-0 md:px-0"
             >
-                
 
-                    <ResponsiveTable
-                        data={filteredTeachers}
-                        columns={teacherColumns}
-                        paginate={20}
-                        searchKey={["first_name", "last_name", "email"]}
-                        isLoading={isDataLoading}
-                    />
+
+                <ResponsiveTable
+                    data={filteredTeachers}
+                    columns={teacherColumns}
+                    paginate={20}
+                    searchKey={["first_name", "last_name", "email"]}
+                    isLoading={isDataLoading}
+                />
             </ContentLayout>
             {/* Create Teacher Dialog */}
             <DialogCreateTeacher
@@ -206,15 +247,17 @@ const TeacherTab = ({
                 onOpenChange={setIsCreateTeacherOpen}
                 onSave={handleCreateTeacher}
             />
-
-            {/* Update Teacher Dialog */}
-            {(selectedTeacher && isUpdateTeacherOpen) && <DialogUpdateTeacher
-                open={isUpdateTeacherOpen}
-                onOpenChange={setIsUpdateTeacherOpen}
-                teacher={selectedTeacher}
-                onSave={handleUpdateTeacher}
-            />}
-        </>    
+            {/* Fixed Update Teacher Dialog */}
+            {selectedTeacher && (
+                <DialogUpdateTeacher
+                    open={isUpdateModalOpen}
+                    onOpenChange={setIsUpdateModalOpen}
+                    teacher={selectedTeacher}
+                    onSave={handlerUpdateUser}
+                    loading={processing}
+                />
+            )}
+        </>
     );
 };
 

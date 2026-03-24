@@ -7,6 +7,7 @@ import { actionErrorHandler } from "./errorManagement";
 import { uploadFile } from "@/lib/fileUpload";
 import { ICreateUser, IUpdateUserForm } from "@/types/staffType";
 import { IHireExistingStaff, IResetPassword, ISelfUpdate } from "@/types/userType";
+import { Teacher } from "@/types/teacherTypes";
 
 function sanitizeFileName(name: string): string {
   const ext = name.includes(".") ? name.slice(name.lastIndexOf(".")) : "";
@@ -456,8 +457,8 @@ export async function deleteUser (userCode: string) {
 }
 
 
-export async function updateUser(user: IUpdateUserForm, user_code: string) {
-  
+export async function updateUser(user: Partial<Teacher> | IUpdateUserForm, user_code: string) {
+  console.log('user', user)
   try {
     const session = await verifySession();
     const token = session.accessToken;
@@ -473,7 +474,7 @@ export async function updateUser(user: IUpdateUserForm, user_code: string) {
       }
     );
 
-    console.log("-->updateClassroom.result", response.data);
+    console.log("-->updateUser.result", response.data);
 
     return {
       code: "success",
@@ -481,11 +482,13 @@ export async function updateUser(user: IUpdateUserForm, user_code: string) {
       data: response.data,
     };
   } catch (error: unknown) {
-    console.log("-->updateClassroom.error");
+    const err = error as any;
+    console.log("-->updateUser.error", err.response.data.body);
     const errResult = actionErrorHandler(error);
     return errResult;
   }
 }
+
 
 export async function uploadUserAvatar(file: File, user_code: string) {
   try {
