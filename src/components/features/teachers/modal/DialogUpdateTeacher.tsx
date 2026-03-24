@@ -1,5 +1,7 @@
 "use client";
-import { useState } from "react";
+
+import React, { useEffect } from "react";
+import { useForm, Controller } from "react-hook-form";
 import {
   Dialog,
   DialogContent,
@@ -11,248 +13,585 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { CreateTeacherRequest } from "../../../../types/teacherTypes";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Save } from "lucide-react";
+import { IUpdateTeacherPayload } from "@/types/teacherTypes";
+import { Teacher } from "@/types/teacherTypes";
+import { DatePicker } from "@/components/DatePicker";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface DialogUpdateTeacherProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (teacher: CreateTeacherRequest) => Promise<void>;
-  teacher: CreateTeacherRequest
+  onSave: (data: IUpdateTeacherPayload) => Promise<boolean>;
+  teacher: Teacher | null;
+  loading?: boolean;
 }
 
 export function DialogUpdateTeacher({
   open,
   onOpenChange,
   onSave,
-  teacher
+  teacher,
+  loading = false,
 }: DialogUpdateTeacherProps) {
-  const [formData, setFormData] = useState<Partial<CreateTeacherRequest>>(teacher);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    formState: { isSubmitting },
+  } = useForm<IUpdateTeacherPayload>({
+    defaultValues: {
+      first_name: "",
+      last_name: "",
+      email: "",
+      phone_number: "",
+      gender: "MALE",
+      teacher_number: "",
+      specialty: "",
+      type_code: "PERMANENT",
+      qualifications: "",
+      hiring_date: "",
+      salary: 0,
+      other_email: "",
+      other_phone: "",
+      country: "",
+      city: "",
+      address_details: "",
+      avatar_url: "",
+      place_of_birth: "",
+      date_of_birth: "",
+      ethnicity_code: "",
+      marital_status_code: "",
+      cni_number: "",
+      cni_issue_date: "",
+      cni_issue_location: "",
+      job_title: "",
+      department: "",
+    },
+  });
 
-  // Validation par champ
-  const validate = () => {
-    const newErrors: Record<string, string> = {};
-    if (!formData.email) newErrors.email = "Email requis";
-    if (!formData.first_name) newErrors.first_name = "Prénom requis";
-    if (!formData.last_name) newErrors.last_name = "Nom requis";
-    if (!formData.gender) newErrors.gender = "Genre requis";
-    if (!formData.phone_number) newErrors.phone_number = "Téléphone requis";
-    if (!formData.teacher_number) newErrors.teacher_number = "Numéro enseignant requis";
-    if (!formData.specialty) newErrors.specialty = "Spécialité requise";
-    if (!formData.hiring_date) newErrors.hiring_date = "Date d'embauche requise";
-    if (!formData.salary) newErrors.salary = "Salaire requis";
-    if (!formData.qualifications) newErrors.qualifications = "Qualifications requises";
+  // useEffect(() => {
+  //   if (open && teacher) {
+  //     reset({
+  //       ...teacher,
+  //       // Ensure dates are string-formatted for the inputs
+  //       hiring_date: teacher.hiring_date ? new Date(teacher.hiring_date).toISOString().split("T")[0] : "",
+  //       date_of_birth: teacher.date_of_birth ? new Date(teacher.date_of_birth).toISOString().split("T")[0] : "",
+  //       cni_issue_date: teacher.cni_issue_date ? new Date(teacher.cni_issue_date).toISOString().split("T")[0] : "",
+  //     });
+  //   }
+  // }, [open, teacher, reset]);
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  useEffect(() => {
+    if (open && teacher) {
+      reset({
+        ...teacher,
+        gender: teacher.gender ? (teacher.gender.toUpperCase() as "MALE" | "FEMALE") : "MALE",
+        // Convert any null fields to empty strings so the form/API doesn't complain
+        other_email: teacher.other_email ?? "",
+        other_phone: teacher.other_phone ?? "",
+        country: teacher.country ?? "",
+        city: teacher.city ?? "",
+        address_details: teacher.address_details ?? "",
+        avatar_url: teacher.avatar_url ?? "",
+        place_of_birth: teacher.place_of_birth ?? "",
+        ethnicity_code: teacher.ethnicity_code ?? "",
+        marital_status_code: teacher.marital_status_code ?? "",
+        cni_number: teacher.cni_number ?? "",
+        cni_issue_location: teacher.cni_issue_location ?? "",
+        job_title: teacher.job_title ?? "",
+        department: teacher.department ?? "",
 
-  const handleSave = async () => {
-    if (!validate()) return;
-
-    setIsSubmitting(true);
-    try {
-      await onSave(formData as CreateTeacherRequest);
-      setFormData({});
-      setErrors({});
-    } finally {
-      setIsSubmitting(false);
+        // Keep your date logic
+        hiring_date: teacher.hiring_date ? new Date(teacher.hiring_date).toISOString().split("T")[0] : "",
+        date_of_birth: teacher.date_of_birth ? new Date(teacher.date_of_birth).toISOString().split("T")[0] : "",
+        cni_issue_date: teacher.cni_issue_date ? new Date(teacher.cni_issue_date).toISOString().split("T")[0] : "",
+      });
     }
-  };
+  }, [open, teacher, reset]);
 
   const handleCancel = () => {
     if (isSubmitting) return;
-    setFormData({});
-    setErrors({});
     onOpenChange(false);
   };
 
-  const handleFieldChange = <K extends keyof CreateTeacherRequest>(
-    field: K,
-    value: CreateTeacherRequest[K]
-  ) => {
-    // Met à jour la valeur
-    setFormData({ ...formData, [field]: value });
-    // Supprime l'erreur associée au champ
-    if (errors[field as string]) {
-      const newErrors = { ...errors };
-      delete newErrors[field as string];
-      setErrors(newErrors);
+  const handleSubmitForm = async (data: IUpdateTeacherPayload) => {
+    const result = await onSave(data);
+    if (result) {
+      onOpenChange(false);
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={handleCancel}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Modifier l&apos;enseignant</DialogTitle>
-          <DialogDescription>Remplissez les informations de l&apos;enseignant</DialogDescription>
+      <DialogContent className="md:max-w-4xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+          <DialogTitle className="text-left text-2xl font-bold text-slate-900">
+            Modifier l&apos;enseignant
+          </DialogTitle>
+          <DialogDescription className="text-left text-sm text-slate-500 mt-1">
+            Mise à jour des informations de {teacher?.first_name} {teacher?.last_name}
+          </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-2 gap-4">
-          {/* Prénom */}
-          <div className="space-y-1">
-            <Label htmlFor="first_name">Prénom <span className="text-red-600">*</span></Label>
-            <Input
-              id="first_name"
-              value={formData.first_name || ""}
-              onChange={(e) => handleFieldChange("first_name", e.target.value)}
-              disabled={isSubmitting}
-              className={errors.first_name ? "border-red-500" : ""}
-            />
-            {errors.first_name && <p className="text-red-600 text-sm">{errors.first_name}</p>}
-          </div>
-
-          {/* Nom */}
-          <div className="space-y-1">
-            <Label htmlFor="last_name">Nom<span className="text-red-600">*</span></Label>
-            <Input
-              id="last_name"
-              value={formData.last_name || ""}
-              onChange={(e) => handleFieldChange("last_name", e.target.value)}
-              disabled={isSubmitting}
-              className={errors.last_name ? "border-red-500" : ""}
-            />
-            {errors.last_name && <p className="text-red-600 text-sm">{errors.last_name}</p>}
-          </div>
-
-          {/* Numéro enseignant */}
-          <div className="space-y-1">
-            <Label htmlFor="teacher_number">Numéro enseignant<span className="text-red-600">*</span></Label>
-            <Input
-              id="teacher_number"
-              value={formData.teacher_number || ""}
-              onChange={(e) => handleFieldChange("teacher_number", e.target.value)}
-              placeholder="TCH2024000"
-              disabled={isSubmitting}
-              className={errors.teacher_number ? "border-red-500" : ""}
-            />
-            {errors.teacher_number && <p className="text-red-600 text-sm">{errors.teacher_number}</p>}
-          </div>
-
-          {/* Email */}
-          <div className="space-y-1">
-            <Label htmlFor="email">Email<span className="text-red-600">*</span></Label>
-            <Input
-              id="email"
-              type="email"
-              value={formData.email || ""}
-              onChange={(e) => handleFieldChange("email", e.target.value)}
-              placeholder="teacher@efspa.edu"
-              disabled={isSubmitting}
-              className={errors.email ? "border-red-500" : ""}
-            />
-            {errors.email && <p className="text-red-600 text-sm">{errors.email}</p>}
-          </div>
-
-          {/* Téléphone */}
-          <div className="space-y-1">
-            <Label htmlFor="phone_number">Téléphone<span className="text-red-600">*</span></Label>
-            <Input
-              id="phone_number"
-              value={formData.phone_number || ""}
-              onChange={(e) => handleFieldChange("phone_number", e.target.value)}
-              placeholder="+237677123400"
-              disabled={isSubmitting}
-              className={errors.phone_number ? "border-red-500" : ""}
-            />
-            {errors.phone_number && <p className="text-red-600 text-sm">{errors.phone_number}</p>}
-          </div>
-
-          {/* Genre */}
-          <div className="space-y-1">
-            <Label htmlFor="gender">Genre<span className="text-red-600">*</span></Label>
-            <Select
-              value={formData.gender}
-              onValueChange={(value) => handleFieldChange("gender", value as CreateTeacherRequest["gender"])}
-              disabled={isSubmitting}
+        <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+          <form id="update-teacher-form" onSubmit={handleSubmit(handleSubmitForm)} className="space-y-6">
+            <fieldset 
+                disabled={isSubmitting || loading} 
+                className="space-y-6 transition-opacity duration-200 data-[disabled=true]:opacity-60"
+                data-disabled={isSubmitting || loading}
             >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Sélectionner le genre" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="MALE">Masculin</SelectItem>
-                <SelectItem value="FEMALE">Féminin</SelectItem>
-              </SelectContent>
-            </Select>
-            {errors.gender && <p className="text-red-600 text-sm">{errors.gender}</p>}
-          </div>
+                {/* --- 1. Identité --- */}
+                <Card className="gap-1">
+                  <CardHeader>
+                    <CardTitle className="text-lg">Informations personnelles</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="first_name">Prénom</Label>
+                      <Input id="first_name" {...register("first_name")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="last_name">Nom de famille</Label>
+                      <Input id="last_name" {...register("last_name")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Controller
+                        name="date_of_birth"
+                        control={control}
+                        render={({ field }) => (
+                          <DatePicker
+                            label="Date de naissance"
+                            selected={field.value ? new Date(field.value) : undefined}
+                            onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
+                            disabled={loading}
+                          />
+                        )}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="place_of_birth">Lieu de naissance</Label>
+                      <Input id="place_of_birth" {...register("place_of_birth")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Genre</Label>
+                      <Controller
+                        name="gender"
+                        control={control}
+                        render={({ field }) => (
+                          <Select onValueChange={field.onChange} value={field.value} disabled={isSubmitting || loading}>
+                            <SelectTrigger><SelectValue placeholder="Genre" /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="MALE">Masculin</SelectItem>
+                              <SelectItem value="FEMALE">Féminin</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="marital_status_code">État Civil</Label>
+                      <Input id="marital_status_code" {...register("marital_status_code")} placeholder="Ex: SINGLE" disabled={loading} />
+                    </div>
+                  </CardContent>
+                </Card>
 
-          {/* Spécialité */}
-          <div className="space-y-1">
-            <Label htmlFor="specialty">Spécialité<span className="text-red-600">*</span></Label>
-            <Input
-              id="specialty"
-              value={formData.specialty || ""}
-              onChange={(e) => handleFieldChange("specialty", e.target.value)}
-              placeholder="Biology"
-              disabled={isSubmitting}
-              className={errors.specialty ? "border-red-500" : ""}
-            />
-            {errors.specialty && <p className="text-red-600 text-sm">{errors.specialty}</p>}
-          </div>
+                {/* --- 2. Contact & Localisation --- */}
+                <Card className="gap-1">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg">Contact & Localisation</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="email">Email Professionnel</Label>
+                      <Input id="email" type="email" {...register("email")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="other_email">Email Secondaire</Label>
+                      <Input id="other_email" type="email" {...register("other_email")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="phone_number">Téléphone</Label>
+                      <Input id="phone_number" {...register("phone_number")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="other_phone">Téléphone Secondaire</Label>
+                      <Input id="other_phone" {...register("other_phone")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="country">Pays</Label>
+                      <Input id="country" {...register("country")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="city">Ville</Label>
+                      <Input id="city" {...register("city")} disabled={loading} />
+                    </div>
+                    <div className="md:col-span-2 space-y-1">
+                      <Label htmlFor="address_details">Adresse détaillée</Label>
+                      <Input id="address_details" {...register("address_details")} disabled={loading} />
+                    </div>
+                  </CardContent>
+                </Card>
 
-          {/* Qualifications */}
-          <div className="space-y-1">
-            <Label htmlFor="qualifications">Qualifications</Label>
-            <Input
-              id="qualifications"
-              value={formData.qualifications || ""}
-              onChange={(e) => handleFieldChange("qualifications", e.target.value)}
-              placeholder="Master en Biologie"
-              disabled={isSubmitting}
-              className={errors.qualifications ? "border-red-500" : ""}
-            />
-            {errors.qualifications && <p className="text-red-600 text-sm">{errors.qualifications}</p>}
-          </div>
+                {/* --- 3. Documents Officiels --- */}
+                <Card className="gap-1">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg">Documents Officiels (CNI)</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="cni_number">Numéro CNI</Label>
+                      <Input id="cni_number" {...register("cni_number")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Controller
+                        name="cni_issue_date"
+                        control={control}
+                        render={({ field }) => (
+                          <DatePicker
+                            label="Date délivrance CNI"
+                            selected={field.value ? new Date(field.value) : undefined}
+                            onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
+                            disabled={loading}
+                          />
+                        )}
+                      />
+                    </div>
+                    <div className="md:col-span-2 space-y-1">
+                      <Label htmlFor="cni_issue_location">Lieu de délivrance</Label>
+                      <Input id="cni_issue_location" {...register("cni_issue_location")} disabled={loading} />
+                    </div>
+                  </CardContent>
+                </Card>
 
-          {/* Date d'embauche */}
-          <div className="space-y-1">
-            <Label htmlFor="hiring_date">Date d&apos;embauche<span className="text-red-600">*</span></Label>
-            <Input
-              id="hiring_date"
-              type="date"
-              value={formData.hiring_date || ""}
-              onChange={(e) => handleFieldChange("hiring_date", e.target.value)}
-              disabled={isSubmitting}
-              className={errors.hiring_date ? "border-red-500" : ""}
-            />
-            {errors.hiring_date && <p className="text-red-600 text-sm">{errors.hiring_date}</p>}
-          </div>
+                {/* --- 4. Détails Professionnels --- */}
+                <Card className="gap-1">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg">Détails Professionnels</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="teacher_number">Matricule</Label>
+                      <Input id="teacher_number" {...register("teacher_number")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="job_title">Titre du poste</Label>
+                      <Input id="job_title" {...register("job_title")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="department">Département</Label>
+                      <Input id="department" {...register("department")} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="specialty">Spécialité</Label>
+                      <Input id="specialty" {...register("specialty")} disabled={loading} />
+                    </div>
+                    {/* --- 4. Détails Professionnels (Inside DialogUpdateTeacher) --- */}
+                    <div className="space-y-1">
+                      <Label>Type de Contrat</Label>
+                      <Controller
+                        name="type_code"
+                        control={control}
+                        render={({ field }) => (
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <SelectTrigger><SelectValue placeholder="Sélectionner le type" /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="PERMANENT">Permanent</SelectItem>
+                              <SelectItem value="PART_TIME">Vacataire</SelectItem>
+                              <SelectItem value="CONTRACTOR">Contractuel</SelectItem>
+                              <SelectItem value="GUEST">Invité</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="salary">Salaire Mensuel</Label>
+                      <Input id="salary" type="number" {...register("salary", { valueAsNumber: true })} disabled={loading} />
+                    </div>
+                    <div className="space-y-1">
+                      <Controller
+                        name="hiring_date"
+                        control={control}
+                        render={({ field }) => (
+                          <DatePicker
+                            label="Date d'embauche"
+                            selected={field.value ? new Date(field.value) : undefined}
+                            onChange={(date) => field.onChange(date?.toISOString().split('T')[0])}
+                            disabled={loading}
+                          />
+                        )}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="qualifications">Qualifications</Label>
+                      <Input id="qualifications" {...register("qualifications")} disabled={loading} />
+                    </div>
+                  </CardContent>
+                </Card>
 
-          {/* Salaire */}
-          <div className="space-y-1">
-            <Label htmlFor="salary">Salaire<span className="text-red-600">*</span></Label>
-            <Input
-              id="salary"
-              type="number"
-              value={formData.salary || ""}
-              onChange={(e) => handleFieldChange("salary", Number(e.target.value))}
-              placeholder="70000"
-              disabled={isSubmitting}
-              className={errors.salary ? "border-red-500" : ""}
-            />
-            {errors.salary && <p className="text-red-600 text-sm">{errors.salary}</p>}
-          </div>
+            </fieldset>
+          </form>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={handleCancel} disabled={isSubmitting}>
-            Annuler
-          </Button>
-          <Button onClick={handleSave} disabled={isSubmitting}>
-            {isSubmitting ? "Modification..." : "Enregistrer"}
-          </Button>
+        <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+          <div className="flex items-center space-x-3 justify-end">
+            <Button variant="outline" onClick={handleCancel} disabled={isSubmitting || loading}>
+              Annuler
+            </Button>
+            <Button
+              type="submit"
+              form="update-teacher-form"
+              disabled={isSubmitting || loading}
+              variant={"info"}
+              className="min-w-[120px] bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              {isSubmitting || loading ? "Mise à jour..." : "Enregistrer les modifications"}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
+
+
+
+
+
+
+//  Teacher inteface only
+
+// "use client";
+// import React, { useEffect } from "react";
+// import { useForm, Controller } from "react-hook-form";
+// import {
+//   Dialog,
+//   DialogContent,
+//   DialogDescription,
+//   DialogFooter,
+//   DialogHeader,
+//   DialogTitle,
+// } from "@/components/ui/dialog";
+// import { Button } from "@/components/ui/button";
+// import { Input } from "@/components/ui/input";
+// import { Label } from "@/components/ui/label";
+// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+// import { Save } from "lucide-react";
+// import { Teacher } from "@/types/teacherTypes";
+
+// interface DialogUpdateTeacherProps {
+//   open: boolean;
+//   onOpenChange: (open: boolean) => void;
+//   onSave: (data: Teacher) => Promise<boolean>;
+//   teacher: Teacher | null;
+//   loading?: boolean;
+// }
+
+// export function DialogUpdateTeacher({
+//   open,
+//   onOpenChange,
+//   onSave,
+//   teacher,
+//   loading = false,
+// }: DialogUpdateTeacherProps) {
+
+//   const {
+//     register,
+//     handleSubmit,
+//     control,
+//     reset,
+//     formState: { errors, isSubmitting },
+//   } = useForm<Teacher>({
+//     defaultValues: {
+//       first_name: "",
+//       last_name: "",
+//       email: "",
+//       phone_number: "",
+//       gender: "MALE",
+//       teacher_number: "",
+//       specialty: "",
+//       type_code: "PERMANENT",
+//       qualifications: "",
+//       hiring_date: "",
+//       salary: 0,
+//     },
+//   });
+
+//   // Sync form with teacher prop when modal opens
+//   useEffect(() => {
+//     if (open && teacher) {
+//       reset({
+//         ...teacher,
+//         // Ensure hiring_date is in YYYY-MM-DD for the input[type="date"]
+//         hiring_date: teacher.hiring_date ? teacher.hiring_date.split("T")[0] : "",
+//       });
+//     }
+//   }, [open, teacher, reset]);
+
+//   const handleCancel = () => {
+//     if (isSubmitting) return;
+//     onOpenChange(false);
+//   };
+
+//   const handleSubmitForm = async (data: Teacher) => {
+//     const result = await onSave(data);
+//     if (result) {
+//       onOpenChange(false);
+//     }
+//   };
+
+//   return (
+//     <Dialog open={open} onOpenChange={handleCancel}>
+//       <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+//         <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+//           <DialogTitle className="text-left text-2xl font-bold text-slate-900">
+//             Modifier l&apos;enseignant
+//           </DialogTitle>
+//           <DialogDescription className="text-left text-sm text-slate-500 mt-1">
+//             Mise à jour des informations de {teacher?.first_name} {teacher?.last_name}
+//           </DialogDescription>
+//         </DialogHeader>
+
+//         <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
+//           <form id="update-teacher-form" onSubmit={handleSubmit(handleSubmitForm)} className="space-y-6">
+
+//             {/* 1. Informations d'identité */}
+//             <Card>
+//               <CardHeader>
+//                 <CardTitle className="text-lg">Identité & Contact</CardTitle>
+//               </CardHeader>
+//               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+//                 <div className="space-y-1">
+//                   <Label>Prénom</Label>
+//                   <Input {...register("first_name", { required: "Requis" })} disabled={loading} />
+//                 </div>
+//                 <div className="space-y-1">
+//                   <Label>Nom</Label>
+//                   <Input {...register("last_name", { required: "Requis" })} disabled={loading} />
+//                 </div>
+//                 <div className="space-y-1">
+//                   <Label>Email Professionnel</Label>
+//                   <Input type="email" {...register("email", { required: "Requis" })} disabled={loading} />
+//                 </div>
+//                 <div className="space-y-1">
+//                   <Label>Téléphone</Label>
+//                   <Input {...register("phone_number", { required: "Requis" })} disabled={loading} />
+//                 </div>
+//                 <div className="space-y-1">
+//                   <Label>Genre</Label>
+//                   <Controller
+//                     name="gender"
+//                     control={control}
+//                     render={({ field }) => (
+//                       <Select onValueChange={field.onChange} value={field.value}>
+//                         <SelectTrigger>
+//                           <SelectValue placeholder="Genre" />
+//                         </SelectTrigger>
+//                         <SelectContent>
+//                           <SelectItem value="MALE">Masculin</SelectItem>
+//                           <SelectItem value="FEMALE">Féminin</SelectItem>
+//                         </SelectContent>
+//                       </Select>
+//                     )}
+//                   />
+//                 </div>
+//               </CardContent>
+//             </Card>
+
+//             {/* 2. Informations Professionnelles */}
+//             <Card>
+//               <CardHeader>
+//                 <CardTitle className="text-lg">Détails Professionnels</CardTitle>
+//               </CardHeader>
+//               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+//                 <div className="space-y-1">
+//                   <Label>Matricule Enseignant</Label>
+//                   <Input {...register("teacher_number", { required: "Requis" })} disabled={loading} />
+//                 </div>
+//                 <div className="space-y-1">
+//                   <Label>Spécialité</Label>
+//                   <Input {...register("specialty", { required: "Requis" })} disabled={loading} />
+//                 </div>
+//                 <div className="space-y-1">
+//                   <Label>Type de Contrat</Label>
+//                   <Controller
+//                     name="type_code"
+//                     control={control}
+//                     render={({ field }) => (
+//                       <Select onValueChange={field.onChange} value={field.value}>
+//                         <SelectTrigger>
+//                           <SelectValue placeholder="Type de contrat" />
+//                         </SelectTrigger>
+//                         <SelectContent>
+//                           <SelectItem value="PERMANENT">Permanent</SelectItem>
+//                           <SelectItem value="TEMPORARY">Vacataire</SelectItem>
+//                           <SelectItem value="CONTRACT">Contractuel</SelectItem>
+//                         </SelectContent>
+//                       </Select>
+//                     )}
+//                   />
+//                 </div>
+//                 <div className="space-y-1">
+//                   <Label>Qualifications</Label>
+//                   <Input {...register("qualifications")} disabled={loading} />
+//                 </div>
+//                 <div className="space-y-1">
+//                   <Label>Date d&apos;embauche</Label>
+//                   <Input type="date" {...register("hiring_date")} disabled={loading} />
+//                 </div>
+//                 <div className="space-y-1">
+//                   <Label>Salaire Mensuel</Label>
+//                   <Input
+//                     type="number"
+//                     {...register("salary", { valueAsNumber: true })}
+//                     disabled={loading}
+//                   />
+//                 </div>
+//               </CardContent>
+//             </Card>
+//           </form>
+//         </div>
+
+//          <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+//           <div className="flex items-center space-x-3 justify-end">
+//           <Button variant="outline" onClick={handleCancel} disabled={isSubmitting || loading}>
+//             Annuler
+//           </Button>
+//           <Button
+//             type="submit"
+//             form="update-teacher-form"
+//             disabled={isSubmitting || loading}
+//             className="bg-blue-600 hover:bg-blue-700"
+//           >
+//             <Save className="w-4 h-4 mr-2" />
+//             {isSubmitting || loading ? "Mise à jour..." : "Enregistrer les modifications"}
+//           </Button>
+//           </div>
+//         </DialogFooter>
+//       </DialogContent>
+//     </Dialog>
+//   );
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

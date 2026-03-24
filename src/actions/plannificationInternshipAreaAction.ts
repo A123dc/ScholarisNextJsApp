@@ -461,12 +461,7 @@ export async function updatePlacementLocation(
             error: null,
             data: response.data
         };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
-        console.error('--> updatePlacementLocation.error', error.response?.status, error.config?.url);
-        console.error("Backend Error Data:", error.response?.data);
-        console.error("Backend Status:", error.response?.status);
-
+    } catch (error) {
         console.error("Failed Payload:", payload);
         console.error("Failed Placement Code:", placement_code);
         return actionErrorHandler(error);

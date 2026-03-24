@@ -21,8 +21,8 @@ import { ChevronRight} from 'lucide-react';
 import { Combobox } from "@/components/ui/Combobox";
 
 // Import your viewers
-import DialogModuleResultsViewerModal from './modal/DialogModuleResultsViewerModalProps';
-import DialogCourseUnitResultsViewerModal from './modal/DialogCourseUnitResultsViewerModal';
+import DialogModuleResultsViewerModal from './DialogModuleResultsViewerModalProps';
+import DialogCourseUnitResultsViewerModal from './DialogCourseUnitResultsViewerModal';
 
 // Types
 import { ICurriculumDetail } from "@/types/programTypes";

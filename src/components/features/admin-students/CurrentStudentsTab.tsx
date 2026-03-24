@@ -15,6 +15,7 @@ import { Avatar } from "@/components/custom-ui/Avatar";
 import { useFactorizedProgramStore } from "@/store/programStore";
 import DialogExportStudentsByCurriculum from "./modals/exports/DialogStudentCurriculumViewerModal";
 import Link from "next/link";
+import { ACTUAL_STUDENT_STATUS } from "@/constant";
 
 
 
@@ -104,9 +105,15 @@ const CurrentStudents = ({
     {
       key: "status_code",
       label: "Statut",
-      priority: 'low', render: (_, row) => (
-        <Badge size="xs" value={row.status_code} label={row.status_code} />
-      ),
+      priority: 'low', render: (_, row) => {
+         const  status = ACTUAL_STUDENT_STATUS.find((s) =>s.code =row.status_code );
+
+         return(
+          <div>
+            <Badge size="xs" value={row.status_code} label={status?.label} />
+          </div>
+         )
+        },
     },
     {
       key: "actions",

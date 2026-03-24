@@ -14,7 +14,7 @@ import { IGetAcademicYearsSchedulesForCurriculum } from "@/types/planificationTy
 import PageHeader from "@/layout/PageHeader";
 import ContentLayout from "@/layout/ContentLayout";
 import { FilterSection } from "@/components/features/grade-management";
-import ResultsExportFlowModal from "@/components/features/grade-management/ResultsExportFlowModal";
+import ResultsExportFlowModal from "@/components/features/grade-management/modal/ResultsExportFlowModal";
 import { GradeTable } from "@/components/features/grade-management";
 
 

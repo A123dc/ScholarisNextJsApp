@@ -1,3 +1,5 @@
+export type TeacherTypeCode = 'PERMANENT' | 'PART_TIME' | 'CONTRACTOR' | 'GUEST';
+
 export interface Teacher {
   user_code: string;
   first_name: string;
@@ -12,11 +14,60 @@ export interface Teacher {
   teacher_number: string;
   specialty: string;
   employment_status_code: "ACTIVE" | "INACTIVE" | "ON_LEAVE";
-  type_code: "PERMANENT" | "TEMPORARY" | "CONTRACT";
+  type_code: TeacherTypeCode;
   qualifications: string;
   hiring_date: string;      // format ISO date ex: "2020-01-23"
   salary: number;
+
+  // Add these fields so the component can access them from the 'teacher' prop
+  date_of_birth?: string; 
+  place_of_birth?: string;
+  other_email?: string;
+  other_phone?: string;
+  country?: string;
+  city?: string;
+  address_details?: string;
+  avatar_url?: string;
+  ethnicity_code?: string;
+  marital_status_code?: string;
+  cni_number?: string;
+  cni_issue_date?: string;
+  cni_issue_location?: string;
+  job_title?: string;
+  department?: string;
 }
+
+
+export interface IUpdateTeacherPayload {
+  password_plaintext?: string;
+  email?: string;
+  first_name?: string;
+  last_name?: string;
+  gender?: "MALE" | "FEMALE";
+  phone_number?: string;
+  teacher_number?: string;
+  specialty?: string;
+  type_code?: TeacherTypeCode;
+  job_title?: string;
+  hiring_date?: string; // Format: YYYY-MM-DD
+  salary?: number;
+  qualifications?: string;
+  department?: string;
+  other_email?: string;
+  other_phone?: string;
+  country?: string;
+  city?: string;
+  address_details?: string;
+  avatar_url?: string;
+  place_of_birth?: string;
+  date_of_birth?: string; // Format: YYYY-MM-DD
+  ethnicity_code?: string;
+  marital_status_code?: string;
+  cni_number?: string;
+  cni_issue_date?: string;
+  cni_issue_location?: string;
+}
+
 
 export interface CreateTeacherRequest {
   user_name?: string;
@@ -48,6 +99,7 @@ export interface UpdateTeacherRequest {
   salary: number;
   qualifications: string;
 }
+
 
 export interface TeacherAPIResponse {
   user_code: string;
