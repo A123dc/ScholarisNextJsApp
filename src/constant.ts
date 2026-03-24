@@ -612,3 +612,9 @@ export const ACTUAL_STUDENT_STATUS = [
   { code: "EXPELLED", label: "Expulsé" },
   { code: "WITHDRAWN", label: "Retiré" },
 ];
+
+export const EXPENSES_STATUS = [
+  {code: "APPROVED", label: "Approuvé"},
+  {code: "REJECTED", label: "Rejeté"},
+  {code: "PAID", label: "Payé"},
+]
