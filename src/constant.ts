@@ -577,3 +577,9 @@ export const ACADEMIC_RESULTS_STATUS = [
     { value: "PROMOTED", label: "PROMOTED" },
     { value: "REPEATING", label: "REPEATING" },
 ];
+
+export const EXPENSES_STATUS = [
+  {code: "APPROVED", label: "Approuvé"},
+  {code: "REJECTED", label: "Rejeté"},
+  {code: "PAID", label: "Payé"},
+]

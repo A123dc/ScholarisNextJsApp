@@ -3,17 +3,17 @@
 import { verifySession } from "@/lib/session";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
-import { ICreateExpense, IGetExpense, IUpdateExpense } from "@/types/expensesTrackingType";
+import { IExpenseTransaction, IGetExpense, IUpdateExpense, IUpdateStatus } from "@/types/expensesTrackingType";
 
 
-export async function handleCreateExpenses(expenses: ICreateExpense) {
+export async function handleCreateExpenses(expenses: IExpenseTransaction) {
   console.log("-->handleCreateExpenses", expenses);
   try {
     const session = await verifySession();
     const token = session.accessToken;
 
     const response = await axios.post(
-      `${process.env.GRADE_WORKER_ENDPOINT}/api/...`,
+      `${process.env.FINANCIAL_WORKER_ENDPOINT}/api/transactions`,
       { ...expenses },
       {
         headers: {
@@ -37,14 +37,14 @@ export async function handleCreateExpenses(expenses: ICreateExpense) {
   }
 }
 
-export async function handleUpdateExpense(id: string, expenses: IUpdateExpense) {
-  console.log("--> handleUpdateExpense", id, expenses);
+export async function handleUpdateExpense(transaction_code: string, expenses: IUpdateExpense) {
+  console.log("--> handleUpdateExpense", transaction_code, expenses);
   try {
     const session = await verifySession();
     const token = session.accessToken;
 
     const response = await axios.put(
-      `${process.env.GRADE_WORKER_ENDPOINT}/api/expenses/${id}`,
+      `${process.env.FINANCIAL_WORKER_ENDPOINT}/api/transactions/${transaction_code}`,
       { ...expenses },
       {
         headers: {
@@ -55,8 +55,6 @@ export async function handleUpdateExpense(id: string, expenses: IUpdateExpense) 
     );
 
     console.log("--> handleUpdateExpense.result", response.data);
-
-    // Refresh the table data
 
     return {
       code: "success" as const,
@@ -69,14 +67,45 @@ export async function handleUpdateExpense(id: string, expenses: IUpdateExpense) 
   }
 }
 
-export async function handleDeleteExpense(id: string) {
-  console.log("--> handleDeleteExpense", id);
+
+export async function handleUpdateExpenseStatus(transaction_code: string, status: IUpdateStatus) {
+  console.log("--> handleUpdateExpenseStatus", transaction_code, status);
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.put(
+      `${process.env.FINANCIAL_WORKER_ENDPOINT}/api/transactions/${transaction_code}/status`,
+      { ...status },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    console.log("--> handleUpdateExpenseStatus.result", response.data);
+
+    return {
+      code: "success" as const,
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.error("--> handleUpdateExpenseStatus.error", error);
+    return actionErrorHandler(error);
+  }
+}
+
+export async function handleDeleteExpense(transaction_code: string) {
+  console.log("--> handleDeleteExpense", transaction_code);
   try {
     const session = await verifySession();
     const token = session.accessToken;
 
     const response = await axios.delete(
-      `${process.env.GRADE_WORKER_ENDPOINT}/api/expenses/${id}`,
+      `${process.env.FINANCIAL_WORKER_ENDPOINT}/api/transactions/${transaction_code}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -95,14 +124,14 @@ export async function handleDeleteExpense(id: string) {
   }
 }
 
-export async function handleGetExpenseDetails(id: string) {
-  console.log("--> handleGetExpenseDetails", id);
+export async function handleGetExpenseList(transaction_type_code: string) {
+  console.log("--> handleGetExpenseList", transaction_type_code);
   try {
     const session = await verifySession();
     const token = session.accessToken;
 
     const response = await axios.get(
-      `${process.env.GRADE_WORKER_ENDPOINT}/api/expenses/${id}`,
+      `${process.env.FINANCIAL_WORKER_ENDPOINT}/api/transactions/${transaction_type_code}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -116,7 +145,7 @@ export async function handleGetExpenseDetails(id: string) {
       data: response.data as IGetExpense,
     };
   } catch (error: unknown) {
-    console.error("--> handleGetExpenseDetails.error", error);
+    console.error("--> handleGetExpenseList.error", error);
     return actionErrorHandler(error);
   }
 }
