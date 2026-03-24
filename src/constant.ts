@@ -586,3 +586,29 @@ export const CASE_STATUS_LIST = [
   // { value: "ARCHIVED", label: "Archivé", color: "neutral" },
   // { value: "INACTIVE", label: "Inactif", color: "danger" },
 ];
+
+export const APPLICATION_STUDEENT_STATUS = [
+  { code: "DRAFT", label: "Brouillon" },
+  { code: "SUBMITTED", label: "Soumis" },
+  { code: "IN_PROGRESS", label: "En cours" }, 
+  { code: "APPROVED", label: "Approuvé" },
+  { code: "REJECTED", label: "Rejeté" },
+  { code: "PRESELECTED", label: "Présélectionné" },
+  { code: "CONVERTED", label: "Converti" },
+  { code: "CANCELED", label: "Annulé" },
+];
+
+export const ACTUAL_STUDENT_STATUS = [
+  { code: "ENROLLED", label: "Inscrit" },
+  { code: "SUSPENDED", label: "Suspendu" },
+  { code: "DROPPED_OUT", label: "Abandon" },
+  { code: "TRANSFERRED", label: "Transféré" },
+  { code: "ADMITTED_NOT_ENROLLED", label: "Admis non inscrit" },
+  { code: "PROMOTED", label: "Promu" },
+  { code: "REPEATED", label: "Redoublant" },
+  { code: "DEFERRED", label: "Reporté" },
+  { code: "REPORTED", label: "Signalé" },
+  { code: "GRADUATED", label: "Diplômé" },
+  { code: "EXPELLED", label: "Expulsé" },
+  { code: "WITHDRAWN", label: "Retiré" },
+];
