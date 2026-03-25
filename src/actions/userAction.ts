@@ -656,7 +656,7 @@ export async function resetPassword (payload: IResetPassword) {
     
     const token = session.accessToken;
     
-    const response = await axios.post(`${process.env.AIM_WORKER_ENDPOINT}/api/auth/forgot-password`, payload, {
+    const response = await axios.post(`${process.env.AIM_WORKER_ENDPOINT}/api/auth/reset-password-otp`, payload, {
       headers: {
           Authorization: `Bearer ${token}`,
       },

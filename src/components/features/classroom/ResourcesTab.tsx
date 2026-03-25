@@ -222,6 +222,7 @@ export default function ResourcesTab({
 const filters = useMemo(() => [
   {
     key: "type_code",
+    label: "Type de ressource",
     values: RESSOURCE_TYPES_LIST.map((item) => ({
       label: item.title,
       value: item.type_code,
@@ -229,6 +230,7 @@ const filters = useMemo(() => [
   },
   {
     key: "is_available",
+    label: "Statut de disponibilité",
     values: [
       { label: "DISPONIBLE", value: "1" },
       { label: "NON DISPONIBLE", value: "0" },
