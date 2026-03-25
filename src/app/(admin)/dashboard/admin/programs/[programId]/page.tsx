@@ -7,29 +7,29 @@ import { useParams } from "next/navigation";
 import { useRouter } from "@bprogress/next/app";
 import { PDFDownloadLink } from '@react-pdf/renderer';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  GraduationCap,
-  Calendar,
-  FileText,
-  Code,
-  BookOpen,
-  ListOrdered,
-  CalendarDays,
-  Power,
-  Settings,
-  AlertCircle,
-  Users,
-  CheckCircle,
-  XCircle,
-  Download,
+    GraduationCap,
+    Calendar,
+    FileText,
+    Code,
+    BookOpen,
+    ListOrdered,
+    CalendarDays,
+    Power,
+    Settings,
+    AlertCircle,
+    Users,
+    CheckCircle,
+    XCircle,
+    Download,
 } from "lucide-react";
 import { getStatusColor, formatDateToText } from "@/lib/utils";
 import { getCurriculumDetail, getListAcademicYearsSchedulesForCurriculum, getSemesterForCurriculum } from "@/actions/programsAction";
@@ -51,83 +51,84 @@ import DialogExportByCurriculum from "@/components/features/financial/DialogExpo
 import { Plus, MoreHorizontal, } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
-import { PrepareSequentialExamReport, PrepareFinalExamReport} from "@/actions/programsAction";
+import { PrepareSequentialExamReport, PrepareFinalExamReport } from "@/actions/programsAction";
 import { PublishFinalResults } from '@/actions/programsAction';
 import { PublishFinalResultsPayload, Verdict } from '@/types/programTypes';
+import { ACTUAL_STUDENT_STATUS } from "@/constant";
 
 // Composant de chargement
 const LoadingCard = () => (
-  <Card className="animate-pulse">
-    <CardHeader>
-      <div className="h-6 bg-gray-200 rounded w-3/4"></div>
-      <div className="h-4 bg-gray-200 rounded w-1/2 mt-2"></div>
-    </CardHeader>
-    <CardContent>
-      <div className="space-y-3">
-        <div className="h-4 bg-gray-200 rounded w-full"></div>
-        <div className="h-4 bg-gray-200 rounded w-5/6"></div>
-        <div className="h-4 bg-gray-200 rounded w-4/6"></div>
-      </div>
-    </CardContent>
-  </Card>
+    <Card className="animate-pulse">
+        <CardHeader>
+            <div className="h-6 bg-gray-200 rounded w-3/4"></div>
+            <div className="h-4 bg-gray-200 rounded w-1/2 mt-2"></div>
+        </CardHeader>
+        <CardContent>
+            <div className="space-y-3">
+                <div className="h-4 bg-gray-200 rounded w-full"></div>
+                <div className="h-4 bg-gray-200 rounded w-5/6"></div>
+                <div className="h-4 bg-gray-200 rounded w-4/6"></div>
+            </div>
+        </CardContent>
+    </Card>
 );
 
 // Composant de chargement principal
 const LoadingPage = () => (
-  <div className="min-h-screen bg-background">
-    <div className="space-y-4 sm:space-y-6">
-      {/* Header Loading */}
-      <div className="bg-white border-b">
-        <div className="container mx-auto px-4 sm:px-6 py-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <div className="h-10 w-20 bg-gray-200 rounded animate-pulse"></div>
-              <div className="space-y-2">
-                <div className="h-8 bg-gray-200 rounded w-64 animate-pulse"></div>
-                <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
-              </div>
+    <div className="min-h-screen bg-background">
+        <div className="space-y-4 sm:space-y-6">
+            {/* Header Loading */}
+            <div className="bg-white border-b">
+                <div className="container mx-auto px-4 sm:px-6 py-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                            <div className="h-10 w-20 bg-gray-200 rounded animate-pulse"></div>
+                            <div className="space-y-2">
+                                <div className="h-8 bg-gray-200 rounded w-64 animate-pulse"></div>
+                                <div className="h-6 bg-gray-200 rounded w-20 animate-pulse"></div>
+                            </div>
+                        </div>
+                        <div className="hidden sm:flex items-center gap-2">
+                            <div className="h-10 w-40 bg-gray-200 rounded animate-pulse"></div>
+                            <div className="h-10 w-28 bg-gray-200 rounded animate-pulse"></div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div className="hidden sm:flex items-center gap-2">
-              <div className="h-10 w-40 bg-gray-200 rounded animate-pulse"></div>
-              <div className="h-10 w-28 bg-gray-200 rounded animate-pulse"></div>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Content Loading */}
-      <main className="container mx-auto px-4 sm:px-6 pb-8">
-        <div className="space-y-6 sm:space-y-8">
-          <LoadingCard />
-          <LoadingCard />
+            {/* Content Loading */}
+            <main className="container mx-auto px-4 sm:px-6 pb-8">
+                <div className="space-y-6 sm:space-y-8">
+                    <LoadingCard />
+                    <LoadingCard />
+                </div>
+            </main>
         </div>
-      </main>
     </div>
-  </div>
 );
 
 // Composant pour l'état vide des horaires académiques
 const EmptyAcademicSchedules = ({ onPlanClick }: { onPlanClick: () => void }) => (
-  <div className="text-center py-12">
-    <div className="mx-auto w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-      <CalendarDays className="w-12 h-12 text-gray-400" />
+    <div className="text-center py-12">
+        <div className="mx-auto w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+            <CalendarDays className="w-12 h-12 text-gray-400" />
+        </div>
+        <h3 className="text-lg font-medium text-gray-900 mb-2">
+            Aucun horaire académique planifié
+        </h3>
+        <p className="text-gray-500 max-w-md mx-auto mb-6">
+            Il n'y a pas encore d'horaires académiques associés à ce curriculum.
+            Commencez par planifier les séquences pour créer votre premier horaire.
+        </p>
+        <Button
+            onClick={onPlanClick}
+            className="inline-flex items-center gap-2"
+            variant='info'
+        >
+            <CalendarDays className="w-4 h-4" />
+            Planifier les séquences
+        </Button>
     </div>
-    <h3 className="text-lg font-medium text-gray-900 mb-2">
-      Aucun horaire académique planifié
-    </h3>
-    <p className="text-gray-500 max-w-md mx-auto mb-6">
-      Il n'y a pas encore d'horaires académiques associés à ce curriculum. 
-      Commencez par planifier les séquences pour créer votre premier horaire.
-    </p>
-    <Button 
-      onClick={onPlanClick}
-      className="inline-flex items-center gap-2"
-      variant='info'
-    >
-      <CalendarDays className="w-4 h-4" />
-      Planifier les séquences
-    </Button>
-  </div>
 );
 
 
@@ -135,9 +136,9 @@ export default function EnrollmentDetailPage() {
     const params = useParams();
     const router = useRouter();
     const programCode = params.programId as string;
-    
+
     const [curriculum, setCurriculum] = useState<IGetCurriculumDetail | null>(null);
-    const [sequenceList, setSequenceList] = useState<IGetTrainingSequenceForCurriculum []>([]);
+    const [sequenceList, setSequenceList] = useState<IGetTrainingSequenceForCurriculum[]>([]);
     const [enrolledStudents, setEnrolledStudents] = useState<IGetEnrolledStudent[]>([]);
     const [isCreateAcademicYearScheduleDialogOpen, setIsCreateAcademicYearScheduleDialogOpen] = useState(false);
     const [isCreateValisationRuleDialogOpen, setIsCreateValisationRuleDialogOpen] = useState(false);
@@ -154,7 +155,7 @@ export default function EnrollmentDetailPage() {
 
     const [isPublishFinalResultsDialogOpen, setIsPublishFinalResultsDialogOpen] = useState(false);
     const [isPublishingResults, setIsPublishingResults] = useState(false);
-    const [finalVerdictsList, setFinalVerdictsList] = useState<Verdict[]>([]); 
+    const [finalVerdictsList, setFinalVerdictsList] = useState<Verdict[]>([]);
 
     const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
@@ -179,7 +180,7 @@ export default function EnrollmentDetailPage() {
             setIsReportDialogOpen(false);
             return;
         }
-        
+
         const currentSchedule = academicYearsSchedulesForCurriculumList.find(
             (schedule) => schedule.academic_year_code === selectedAcademicYear
         );
@@ -199,14 +200,14 @@ export default function EnrollmentDetailPage() {
             setIsReportDialogOpen(false);
             return;
         }
-        
+
         const params = {
-            academic_year_code: selectedAcademicYear, 
-            curriculum_code: curriculum.curriculum_code, 
+            academic_year_code: selectedAcademicYear,
+            curriculum_code: curriculum.curriculum_code,
             schedule_code: currentSchedule.schedule_code,
-            type: "PREPARE_SEQUENTIAL_MODULE" as const, 
+            type: "PREPARE_SEQUENTIAL_MODULE" as const,
         };
-        
+
         try {
             const results = await PrepareSequentialExamReport(params);
 
@@ -214,7 +215,7 @@ export default function EnrollmentDetailPage() {
                 showToast({
                     variant: "success-solid",
                     message: `Rapport préparé`,
-                    description: `Le rapport d'examen séquentiel pour ${curriculum.curriculum_name} est prêt.`, 
+                    description: `Le rapport d'examen séquentiel pour ${curriculum.curriculum_name} est prêt.`,
                     position: 'top-center',
                 });
                 setIsReportDialogOpen(false);
@@ -267,11 +268,11 @@ export default function EnrollmentDetailPage() {
         }
 
         const params = {
-            academic_year_code: selectedAcademicYear, 
-            curriculum_code: curriculum.curriculum_code, 
-            type: "DOMAIN" as const, 
+            academic_year_code: selectedAcademicYear,
+            curriculum_code: curriculum.curriculum_code,
+            type: "DOMAIN" as const,
         };
-        
+
         try {
             const results = await PrepareFinalExamReport(params);
 
@@ -279,7 +280,7 @@ export default function EnrollmentDetailPage() {
                 showToast({
                     variant: "success-solid",
                     message: `Rapport final préparé`,
-                    description: `Le rapport d'examen final pour ${curriculum.curriculum_name} est prêt.`, 
+                    description: `Le rapport d'examen final pour ${curriculum.curriculum_name} est prêt.`,
                     position: 'top-center',
                 });
                 setIsFinalReportDialogOpen(false);
@@ -335,7 +336,7 @@ export default function EnrollmentDetailPage() {
         const params: PublishFinalResultsPayload = {
             academic_year_code: selectedAcademicYear,
             curriculum_code: curriculum.curriculum_code,
-            verdicts: finalVerdictsList, 
+            verdicts: finalVerdictsList,
         };
 
         try {
@@ -382,25 +383,32 @@ export default function EnrollmentDetailPage() {
             label: "Étudiant",
             priority: 'medium',
             render: (_, data) => (
-            <div className="flex items-center gap-3">
-                <Avatar
-                fallback={`${data.first_name} ${data.last_name}`}
-                variant={"info"}
-                className="hidden md:flex"
-                />
-                <div>
-                <div className="font-semibold text-gray-900">
-                    {data.first_name} {data.last_name}
+                <div className="flex items-center gap-3">
+                    <Avatar
+                        fallback={`${data.first_name} ${data.last_name}`}
+                        variant={"info"}
+                        className="hidden md:flex"
+                    />
+                    <div>
+                        <div className="font-semibold text-gray-900">
+                            {data.first_name} {data.last_name}
+                        </div>
+                        <div className="text-sm text-gray-500">{data.student_number}</div>
+                    </div>
                 </div>
-                <div className="text-sm text-gray-500">{data.student_number}</div>
-                </div>
-            </div>
             ),
         },
         {
             key: 'gender',
             label: 'Genre',
             priority: 'medium',
+            render: (value) => {
+                const gender = value?.toUpperCase();
+                if (gender === 'MALE') return 'Masculin';
+                if (gender === 'FEMALE') return 'Féminin';
+
+                return value || 'Non précisé';
+            }
         },
         {
             key: 'enrollment_date',
@@ -412,32 +420,66 @@ export default function EnrollmentDetailPage() {
             key: 'status_code',
             label: 'Statut',
             priority: 'low',
-            render: (value) => (
-                <Badge className={getStatusColor(value)} variant="secondary">
-                    {value}
-                </Badge>
-            ),
+            render: (value) => {
+                const status = ACTUAL_STUDENT_STATUS.find(
+                    (s) => s.code === value
+                )
+                return (
+                    <Badge className={getStatusColor(value)} variant="secondary">
+                        {status ? status.label : value}
+                    </Badge>
+                );
+            },
         },
         {
             key: 'inscription_paid',
-            label: 'Frais payés',
+            label: 'Inscription payée',
             priority: 'high',
-            render: (value) => (
-                <div className="flex items-center gap-2">
-                    {value ? (
-                        <>
-                            <CheckCircle className="w-4 h-4 text-green-600" />
-                            <span className="text-green-600 font-medium">Oui</span>
-                        </>
-                    ) : (
-                        <>
-                            <XCircle className="w-4 h-4 text-red-600" />
-                            <span className="text-red-600 font-medium">Non</span>
-                        </>
-                    )}
-                </div>
-            ),
+            render: (value) => {
+                const isPaid = value === true;
+
+                return (
+                    <div className="flex items-center gap-2">
+                        {isPaid ? (
+                            <>
+                                <CheckCircle className="w-4 h-4 text-green-600" />
+                                <span className="text-green-600 font-medium">Oui</span>
+                            </>
+                        ) : (
+                            <>
+                                <XCircle className="w-4 h-4 text-red-600" />
+                                <span className="text-red-600 font-medium">Non</span>
+                            </>
+                        )}
+                    </div>
+                );
+            },
         },
+        // {
+        //     key: 'inscription_paid',
+        //     label: 'Inscription payée', 
+        //     priority: 'high',
+        //     render: (value) => {
+        //         // Force la conversion : gère les cas où value est "0", 0, "false", false, null ou undefined
+        //         const isPaid = value === true || value === 1 || value === "1" || value === "true";
+
+        //         return (
+        //             <div className="flex items-center gap-2">
+        //                 {isPaid ? (
+        //                     <>
+        //                         <CheckCircle className="w-4 h-4 text-green-600" />
+        //                         <span className="text-green-600 font-medium">Oui</span>
+        //                     </>
+        //                 ) : (
+        //                     <>
+        //                         <XCircle className="w-4 h-4 text-red-600" />
+        //                         <span className="text-red-600 font-medium">Non</span>
+        //                     </>
+        //                 )}
+        //             </div>
+        //         );
+        //     },
+        // },
     ], []);
 
     const handlePlanSequences = async (aysList: ICreateAcademicYearSchedules[]) => {
@@ -505,7 +547,7 @@ export default function EnrollmentDetailPage() {
 
     const loadApplicationDetails = useCallback(async () => {
         try {
-            if(selectedAcademicYear) {
+            if (selectedAcademicYear) {
                 setIsLoading(true);
                 const result = await getCurriculumDetail(programCode);
                 const sequenceListResult = await getSemesterForCurriculum(programCode);
@@ -519,14 +561,14 @@ export default function EnrollmentDetailPage() {
                     console.log("result", result);
                     console.log("sequenceListResult", sequenceListResult);
                     setCurriculum(result.data.body);
-                    setSequenceList(sequenceListResult.data.body as IGetTrainingSequenceForCurriculum []);
+                    setSequenceList(sequenceListResult.data.body as IGetTrainingSequenceForCurriculum[]);
                     setAcademicYearsSchedulesForCurriculumList(historic.data.body);
                     setEnrolledStudents(enrolledStudents.data.body);
                 } else {
                     showToast({
                         variant: "error-solid",
                         message: "Erreur lors du chargement des détails",
-                        description:result.error ?? "Une erreur est survenue lors du chargement des détails, essayez encore ou veuillez contacter l'administrateur",
+                        description: result.error ?? "Une erreur est survenue lors du chargement des détails, essayez encore ou veuillez contacter l'administrateur",
                         position: 'top-center',
                     });
                     router.push("/dashboard/admin/programs");
@@ -564,12 +606,12 @@ export default function EnrollmentDetailPage() {
 
     function groupSchedulesByAcademicYear(
         schedules: IAcademicYearsSchedulesForCurriculum[]
-        ): IAcademicYearsSchedulesForCurriculum[][] {
+    ): IAcademicYearsSchedulesForCurriculum[][] {
         const grouped = schedules.reduce((accumulator, currentSchedule) => {
             const { academic_year_code } = currentSchedule;
-            
+
             if (!accumulator[academic_year_code]) {
-            accumulator[academic_year_code] = [];
+                accumulator[academic_year_code] = [];
             }
 
             accumulator[academic_year_code].push(currentSchedule);
@@ -624,16 +666,16 @@ export default function EnrollmentDetailPage() {
                     <div className="flex gap-1 mt-2 sm:mt-0">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                            <Button
-                                variant="ghost"
-                                className="h-7 w-7 p-4"
-                            >
-                                <MoreHorizontal className="h-4 w-7" />
-                            </Button>
+                                <Button
+                                    variant="ghost"
+                                    className="h-7 w-7 p-4"
+                                >
+                                    <MoreHorizontal className="h-4 w-7" />
+                                </Button>
                             </DropdownMenuTrigger>
 
                             <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                 <DropdownMenuItem onClick={() => setIsCreateAcademicYearScheduleDialogOpen(true)}>
                                     <CalendarDays className="mr-2 h-4 w-4" />
                                     Planifier les séquences
@@ -659,14 +701,14 @@ export default function EnrollmentDetailPage() {
                     </div>
                 </div>
             </PageHeader>
-            
+
             <main className="container mx-auto px-4 sm:px-6 py-6">
                 <div>
                     {/* Informations générales */}
                     <ContentLayout
                         title="Informations générales"
                         description="Détails du curriculum et informations administratives"
-                        
+
                     >
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                             {/* Colonne de gauche */}
@@ -735,7 +777,7 @@ export default function EnrollmentDetailPage() {
                     {/* Séquences de formation */}
                     <ContentLayout
                         title="Horaires Académiques"
-                        
+
                         actions={
                             groupedSchedules.length > 0 && (
                                 <Button
@@ -792,20 +834,20 @@ export default function EnrollmentDetailPage() {
                         )}
                     </ContentLayout>
 
-            
+
                     <ContentLayout
                         title="Étudiants inscrits"
                         description={`Liste des étudiants inscrits pour l'année académique ${selectedAcademicYear}`}
                         actions={
-                                        <Button
-              variant="outline"
-              className="w-full md:w-auto"
-               onClick={() => setIsExportModalOpen(true)}
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Exporter
-            </Button>
-                            
+                            <Button
+                                variant="outline"
+                                className="w-full md:w-auto"
+                                onClick={() => setIsExportModalOpen(true)}
+                            >
+                                <Download className="h-4 w-4 mr-2" />
+                                Exporter
+                            </Button>
+
                         }
                     >
                         <ResponsiveTable
@@ -820,18 +862,18 @@ export default function EnrollmentDetailPage() {
                     </ContentLayout>
                 </div>
             </main>
-            
+
             <DialogCreateAcademicYearSchedule
-                open = {isCreateAcademicYearScheduleDialogOpen}
+                open={isCreateAcademicYearScheduleDialogOpen}
                 onSave={handlePlanSequences}
                 onOpenChange={setIsCreateAcademicYearScheduleDialogOpen}
                 sequenceList={sequenceList}
             />
-            
+
             {
                 (academicYears && academicYears.length > 0 && curriculum) && (() => {
                     const selectedAcademicYear = academicYears.find(
-                    (ay) => ay.academic_year_code === currentAcademicYear
+                        (ay) => ay.academic_year_code === currentAcademicYear
                     );
 
                     if (!selectedAcademicYear) return null;
@@ -839,20 +881,20 @@ export default function EnrollmentDetailPage() {
                     return (
                         <DialogCreateValidationRule
                             academicYear={{
-                            code: selectedAcademicYear.academic_year_code,
-                            name:
-                                selectedAcademicYear.start_date +
-                                " / " +
-                                selectedAcademicYear.end_date,
+                                code: selectedAcademicYear.academic_year_code,
+                                name:
+                                    selectedAcademicYear.start_date +
+                                    " / " +
+                                    selectedAcademicYear.end_date,
                             }}
                             curriculum={{
-                            name: curriculum.curriculum_name,
-                            code: curriculum.curriculum_code,
+                                name: curriculum.curriculum_name,
+                                code: curriculum.curriculum_code,
                             }}
                             onOpenChange={setIsCreateValisationRuleDialogOpen}
                             onSave={handleCreateValidationRule}
                             open={isCreateValisationRuleDialogOpen}
-                        /> 
+                        />
                     );
                 })()
             }
@@ -883,7 +925,7 @@ export default function EnrollmentDetailPage() {
                 loading={isFinalReportLoading}
                 loadingText="Génération en cours..."
             />
-             <ConfirmActionDialog
+            <ConfirmActionDialog
                 open={isPublishFinalResultsDialogOpen}
                 onOpenChange={setIsPublishFinalResultsDialogOpen}
                 onConfirm={handlePublishFinalResults}
@@ -899,14 +941,14 @@ export default function EnrollmentDetailPage() {
                 loadingText="Génération en cours..."
             />
 
-           {/* The Modal */}
-   <DialogExportByCurriculum
-  isOpen={isExportModalOpen}
-  onClose={() => setIsExportModalOpen(false)}
-  // Use the curriculum state you already defined at the top of the file
-  curriculumCode={curriculum.curriculum_code}
-  curriculumName={curriculum.curriculum_name}
-/>
+            {/* The Modal */}
+            <DialogExportByCurriculum
+                isOpen={isExportModalOpen}
+                onClose={() => setIsExportModalOpen(false)}
+                // Use the curriculum state you already defined at the top of the file
+                curriculumCode={curriculum.curriculum_code}
+                curriculumName={curriculum.curriculum_name}
+            />
         </>
     );
 }
