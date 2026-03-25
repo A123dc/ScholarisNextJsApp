@@ -24,7 +24,8 @@ const publicRoutes = [
   '/recrutement',
   '/not-found',
   '/unauthorized',
-  '/reset-password'
+  '/reset-password',
+  '/privacy'
 ];
 
 export default async function middleware(req: NextRequest) {
