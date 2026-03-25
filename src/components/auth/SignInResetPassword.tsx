@@ -40,6 +40,7 @@ export default function SignInResetPassword() {
         setError(result.error || "Une erreur est survenue");
       }
     } catch (err) {
+      console.log("err", err);
       setError("Impossible de contacter le serveur");
     }
     console.log("data", data);
@@ -97,7 +98,6 @@ export default function SignInResetPassword() {
         ) : (
           <OTPVerificationForm
             email={userEmail}
-            onBack={() => setStep(1)}
           />
         )}
       </div>

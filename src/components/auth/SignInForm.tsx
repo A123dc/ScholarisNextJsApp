@@ -102,7 +102,7 @@ export default function SignInForm() {
 
         <form onSubmit={handleSubmit(handleLogin)} className="space-y-6">
           <div>
-            <Label>Nom d'utilisateur/Matricule <span className="text-error-500">*</span></Label>
+            <Label>Nom d&apos;utilisateur/Matricule <span className="text-error-500">*</span></Label>
             <Controller
               name="username"
               control={control}

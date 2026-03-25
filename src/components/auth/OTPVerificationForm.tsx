@@ -13,10 +13,9 @@ import Link from "next/link";
 
 interface OTPVerificationFormProps {
     email: string;
-    onBack: () => void;
 }
 
-export default function OTPVerificationForm({ email, onBack }: OTPVerificationFormProps) {
+export default function OTPVerificationForm({ email }: OTPVerificationFormProps) {
     const [showPassword, setShowPassword] = useState(false);
     const [serverError, setServerError] = useState<string | null>(null);
 
@@ -61,6 +60,7 @@ export default function OTPVerificationForm({ email, onBack }: OTPVerificationFo
                 setServerError(result.error || "Le code est invalide ou a expiré");
             }
         } catch (err) {
+            console.log("err", err);
             setServerError("Une erreur est survenue lors de la réinitialisation");
         }
         console.log("data", data);
