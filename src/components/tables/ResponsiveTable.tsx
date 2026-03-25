@@ -28,6 +28,16 @@ interface FilterOption {
   values: { label: string; value: string }[];
 }
 
+interface ExternalPaginationConfig {
+  totalItems: number;
+  currentPage: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+  onSearchChange?: (term: string) => void;
+  onFilterChange?: (filters: Record<string, string>) => void;
+}
+
 interface DataTableProps<T> {
   columns: TableColumn<T>[];
   data: T[];
@@ -39,6 +49,8 @@ interface DataTableProps<T> {
   isLoading?: boolean;
   filters?: FilterOption[];
   keyField?: string;
+  selfPaginate?: boolean;
+  externalPagination?: ExternalPaginationConfig;
 }
 
 const SkeletonRow = React.memo(({ columnsCount }: { columnsCount: number }) => (
@@ -110,11 +122,14 @@ export const ResponsiveTable = <T extends Record<string, any>>({
   isLoading = false,
   filters = [],
   keyField = "id",
+  selfPaginate = true,
+  externalPagination,
 }: DataTableProps<T>) => {
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
+  // État local de l'input de recherche (affiché dans le champ), valable dans les deux modes
+  const [searchInputDisplay, setSearchInputDisplay] = useState("");
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string>>({});
-  // La pagination est toujours active avec une valeur par défaut de 20 si paginate n'est pas défini
   const defaultPageSize = paginate ?? 20;
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -124,8 +139,8 @@ export const ResponsiveTable = <T extends Record<string, any>>({
   const mediumPriorityColumns = columns.filter((col) => col.priority === 'medium');
   const lowPriorityColumns = columns.filter((col) => col.priority === 'low');
 
-  const filteredData = data.filter((row) => {
-    // Recherche
+  // Filtrage local uniquement en mode selfPaginate
+  const localFilteredData = selfPaginate ? data.filter((row) => {
     let matchesSearch = true;
     if (searchTerm) {
       const keys = searchKey 
@@ -140,7 +155,6 @@ export const ResponsiveTable = <T extends Record<string, any>>({
 
     if (!matchesSearch) return false;
 
-    // Filtres
     for (const f of filters) {
       const sel = selectedFilters[f.key];
       if (sel && sel !== "") {
@@ -154,29 +168,91 @@ export const ResponsiveTable = <T extends Record<string, any>>({
     }
 
     return true;
-  });
+  }) : data;
 
   useEffect(() => {
-    setPage(1);
-  }, [searchTerm, selectedFilters]);
+    if (selfPaginate) {
+      setPage(1);
+    }
+  }, [searchTerm, selectedFilters, selfPaginate]);
+
+  // Valeurs résolues selon le mode de pagination
+  const resolvedPage = selfPaginate ? page : (externalPagination?.currentPage ?? 1);
+  const resolvedPageSize = selfPaginate ? pageSize : (externalPagination?.pageSize ?? defaultPageSize);
+  // En mode externe, on utilise totalItems s'il est > 0, sinon data.length comme fallback
+  const resolvedTotal = selfPaginate
+    ? localFilteredData.length
+    : ((externalPagination?.totalItems != null && externalPagination.totalItems > 0)
+        ? externalPagination.totalItems
+        : data.length);
+  const resolvedPaginatedData = selfPaginate
+    ? localFilteredData.slice((resolvedPage - 1) * resolvedPageSize, resolvedPage * resolvedPageSize)
+    : data;
+  const resolvedTotalPages = Math.max(1, Math.ceil(resolvedTotal / resolvedPageSize));
+  const resolvedStartIndex = (resolvedPage - 1) * resolvedPageSize;
+  const resolvedEndIndex = resolvedStartIndex + resolvedPageSize;
+
+  // L'état selectedFilters est utilisé dans les deux modes pour l'affichage
+  const resolvedSelectedFilters = selectedFilters;
 
   const handlePageChange = (newPage: number) => {
-    setIsTransitioning(true);
-    setTimeout(() => {
-      setPage(newPage);
-      setTimeout(() => setIsTransitioning(false), 50);
-    }, 200);
+    if (selfPaginate) {
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setPage(newPage);
+        setTimeout(() => setIsTransitioning(false), 50);
+      }, 200);
+    } else {
+      externalPagination?.onPageChange(newPage);
+    }
   };
 
-  // La pagination est toujours active
-  const startIndex = (page - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-  const paginatedData = filteredData.slice(startIndex, endIndex);
-  const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+  const handlePageSizeChange = (newSize: number) => {
+    if (selfPaginate) {
+      setPageSize(newSize);
+      setPage(1);
+    } else {
+      externalPagination?.onPageSizeChange(newSize);
+    }
+  };
 
-  const skeletonCount = pageSize;
+  // Debounce de la recherche en mode externe (400ms après la dernière frappe)
+  useEffect(() => {
+    if (selfPaginate) return;
+    const timer = setTimeout(() => {
+      externalPagination?.onSearchChange?.(searchInputDisplay);
+    }, 400);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInputDisplay, selfPaginate]);
 
-  const anyFilterActive = Object.values(selectedFilters).some((v) => v && v !== "");
+  const handleSearchChange = (term: string) => {
+    setSearchInputDisplay(term);
+    if (selfPaginate) {
+      setSearchTerm(term);
+    }
+    // Mode externe : géré par le useEffect debounce ci-dessus
+  };
+
+  const handleFilterChange = (key: string, value: string) => {
+    const updated = { ...selectedFilters, [key]: value };
+    setSelectedFilters(updated);
+    if (!selfPaginate) {
+      externalPagination?.onFilterChange?.(updated);
+    }
+  };
+
+  const handleFiltersReset = () => {
+    setSelectedFilters({});
+    if (!selfPaginate) {
+      externalPagination?.onFilterChange?.({});
+    }
+    setShowFilters(false);
+  };
+
+  const skeletonCount = resolvedPageSize;
+
+  const anyFilterActive = Object.values(resolvedSelectedFilters).some((v) => v && v !== "");
 
   return (
     <div className="w-full space-y-4">
@@ -188,8 +264,8 @@ export const ResponsiveTable = <T extends Record<string, any>>({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500 pointer-events-none z-10" />
             <Input
               placeholder={locale === "fr" ? "Rechercher..." : "Search..."}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              value={searchInputDisplay}
+              onChange={(e) => handleSearchChange(e.target.value)}
               className="pl-10 pr-4 h-10 w-full text-sm font-normal"
               disabled={isLoading}
             />
@@ -208,7 +284,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                 {locale === "fr" ? "Filtres" : "Filters"}
                 {anyFilterActive && (
                   <span className="ml-2 px-2 py-0.5 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded-full text-xs font-medium">
-                    {Object.values(selectedFilters).filter(v => v && v !== "").length}
+                    {Object.values(resolvedSelectedFilters).filter(v => v && v !== "").length}
                   </span>
                 )}
               </Button>
@@ -221,14 +297,9 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                         {filter.label ?? filter.key}
                       </Label>
                       <Combobox
-                        value={selectedFilters[filter.key] || ""}
+                        value={resolvedSelectedFilters[filter.key] || ""}
                         className="h-9 text-sm font-normal"
-                        onChange={(value) =>
-                          setSelectedFilters((prev) => ({
-                            ...prev,
-                            [filter.key]: value,
-                          }))
-                        }
+                        onChange={(value) => handleFilterChange(filter.key, value)}
                         options={[
                           { value: "", label: locale === "fr" ? "Tous" : "All" },
                           ...filter.values
@@ -246,10 +317,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                       size="sm"
                       variant="outline-info"
                       className="w-full h-9"
-                      onClick={() => {
-                        setSelectedFilters({});
-                        setShowFilters(false);
-                      }}
+                      onClick={handleFiltersReset}
                     >
                       <Eraser className="w-4 h-4 mr-2" />
                       {locale === "fr" ? "Réinitialiser" : "Reset"}
@@ -261,9 +329,9 @@ export const ResponsiveTable = <T extends Record<string, any>>({
           )}
 
           {/* Compteur résultats */}
-          {(searchTerm || anyFilterActive) && (
+          {(searchInputDisplay || anyFilterActive) && (
             <div className="text-xs text-gray-600 dark:text-gray-400">
-              <span className="font-medium text-gray-900 dark:text-gray-100">{filteredData.length}</span> {locale === "fr" ? "résultat" : "result"}{filteredData.length !== 1 ? "s" : ""}
+              <span className="font-medium text-gray-900 dark:text-gray-100">{resolvedTotal}</span> {locale === "fr" ? "résultat" : "result"}{resolvedTotal !== 1 ? "s" : ""}
             </div>
           )}
         </div>
@@ -275,11 +343,11 @@ export const ResponsiveTable = <T extends Record<string, any>>({
           Array.from({ length: skeletonCount }).map((_, index) => (
             <SkeletonCard key={uuidv4()} />
           ))
-        ) : paginatedData.length === 0 && data.length === 0 ? (
+        ) : resolvedPaginatedData.length === 0 && data.length === 0 ? (
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
             <EmptyState locale={locale} />
           </div>
-        ) : paginatedData.length === 0 ? (
+        ) : resolvedPaginatedData.length === 0 ? (
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-8">
             <div className="flex flex-col items-center text-center">
               <div className="w-16 h-16 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600 rounded-2xl flex items-center justify-center mb-4">
@@ -294,7 +362,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
             </div>
           </div>
         ) : (
-          paginatedData.map((row) => (
+          resolvedPaginatedData.map((row) => (
             <div
               key={uuidv4()}
               onClick={() => onRowClick?.(row)}
@@ -366,8 +434,8 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500 pointer-events-none z-10" />
                       <Input
                         placeholder={locale === "fr" ? "Rechercher..." : "Search..."}
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
+                        value={searchInputDisplay}
+                        onChange={(e) => handleSearchChange(e.target.value)}
                         className="pl-10 pr-4 h-9 w-full text-sm font-normal bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600"
                         disabled={isLoading}
                       />
@@ -383,14 +451,9 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                             {filter.label ?? filter.key}
                           </Label>
                           <Combobox
-                            value={selectedFilters[filter.key] || ""}
+                            value={resolvedSelectedFilters[filter.key] || ""}
                             className="h-9 text-sm font-normal w-48 min-w-[140px]"
-                            onChange={(value) =>
-                              setSelectedFilters((prev) => ({
-                                ...prev,
-                                [filter.key]: value,
-                              }))
-                            }
+                            onChange={(value) => handleFilterChange(filter.key, value)}
                             options={[
                               { value: "", label: locale === "fr" ? "Tous" : "All" },
                               ...filter.values
@@ -405,7 +468,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                           size="sm"
                           variant="neutral"
                           className="h-9 px-3 "
-                          onClick={() => setSelectedFilters({})}
+                          onClick={handleFiltersReset}
                         >
                           <Eraser className="w-4 h-4" />
                         </Button>
@@ -414,9 +477,9 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                   )}
 
                   {/* Compteur de résultats */}
-                  {(searchTerm || anyFilterActive) && (
+                  {(searchInputDisplay || anyFilterActive) && (
                     <div className="text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">{filteredData.length}</span> {locale === "fr" ? "résultat" : "result"}{filteredData.length !== 1 ? "s" : ""}
+                      <span className="font-semibold text-gray-900 dark:text-gray-100">{resolvedTotal}</span> {locale === "fr" ? "résultat" : "result"}{resolvedTotal !== 1 ? "s" : ""}
                     </div>
                   )}
                 </div>
@@ -445,13 +508,13 @@ export const ResponsiveTable = <T extends Record<string, any>>({
               Array.from({ length: skeletonCount }).map((_, index) => (
                 <SkeletonRow key={uuidv4()} columnsCount={columns.length} />
               ))
-            ) : paginatedData.length === 0 && data.length === 0 ? (
+            ) : resolvedPaginatedData.length === 0 && data.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="p-0">
                   <EmptyState locale={locale} />
                 </td>
               </tr>
-            ) : paginatedData.length === 0 ? (
+            ) : resolvedPaginatedData.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="text-center py-12">
                   <div className="flex flex-col items-center">
@@ -468,7 +531,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                 </td>
               </tr>
             ) : (
-              paginatedData.map((row) => (
+              resolvedPaginatedData.map((row) => (
                 <tr
                   key={uuidv4()}
                   className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 dark:hover:from-blue-900/10 dark:hover:to-indigo-900/10 cursor-pointer transition-all duration-200"
@@ -489,8 +552,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
         </table>
 
         {/* Pagination - Intégrée au tableau */}
-        {!isLoading && (
-          <div className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 border-t border-gray-200 dark:border-gray-700">
+        <div className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 border-t border-gray-200 dark:border-gray-700">
             <div className="flex flex-row items-center gap-4 px-6 py-3">
             {/* Sélecteur de taille de page - À gauche */}
             <div className="flex items-center gap-2 flex-shrink-0">
@@ -498,12 +560,8 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                 {locale === "fr" ? "Par page" : "Per page"}
               </span>
               <select
-                value={pageSize}
-                onChange={(e) => {
-                  const newSize = Number(e.target.value);
-                  setPageSize(newSize);
-                  setPage(1);
-                }}
+                value={resolvedPageSize}
+                onChange={(e) => handlePageSizeChange(Number(e.target.value))}
                 className="h-8 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2.5 text-xs font-normal text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
               >
                 {[10, 20, 50, 100].map((size) => (
@@ -518,8 +576,8 @@ export const ResponsiveTable = <T extends Record<string, any>>({
             <div className="flex items-center justify-center flex-1 text-xs text-gray-600 dark:text-gray-400">
               <span className="font-medium text-gray-700 dark:text-gray-300">
                 {locale === "fr" 
-                  ? `Affichage de ${startIndex + 1} à ${Math.min(endIndex, filteredData.length)} sur ${filteredData.length}`
-                  : `Showing ${startIndex + 1} to ${Math.min(endIndex, filteredData.length)} of ${filteredData.length}`
+                  ? `Affichage de ${resolvedStartIndex + 1} à ${Math.min(resolvedEndIndex, resolvedTotal)} sur ${resolvedTotal}`
+                  : `Showing ${resolvedStartIndex + 1} to ${Math.min(resolvedEndIndex, resolvedTotal)} of ${resolvedTotal}`
                 }
               </span>
             </div>
@@ -529,8 +587,8 @@ export const ResponsiveTable = <T extends Record<string, any>>({
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => handlePageChange(Math.max(page - 1, 1))}
-                disabled={page === 1 || isTransitioning}
+                onClick={() => handlePageChange(Math.max(resolvedPage - 1, 1))}
+                disabled={resolvedPage === 1 || isTransitioning}
                 className="h-8 px-3 text-xs text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
                 {locale === "fr" ? "Précédent" : "Previous"}
@@ -542,26 +600,26 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                   {locale === "fr" ? "Page" : "Page"}
                 </span>
                 <select
-                  value={page}
+                  value={resolvedPage}
                   onChange={(e) => handlePageChange(Number(e.target.value))}
                   className="h-6 rounded border-0 bg-transparent px-1.5 text-xs font-normal text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                 >
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  {Array.from({ length: resolvedTotalPages }, (_, i) => i + 1).map((p) => (
                     <option key={p} value={p}>
                       {p}
                     </option>
                   ))}
                 </select>
                 <span className="text-xs text-gray-500 dark:text-gray-500">
-                  {locale === "fr" ? `sur ${totalPages}` : `of ${totalPages}`}
+                  {locale === "fr" ? `sur ${resolvedTotalPages}` : `of ${resolvedTotalPages}`}
                 </span>
               </div>
 
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => handlePageChange(Math.min(page + 1, totalPages))}
-                disabled={page === totalPages || isTransitioning}
+                onClick={() => handlePageChange(Math.min(resolvedPage + 1, resolvedTotalPages))}
+                disabled={resolvedPage === resolvedTotalPages || isTransitioning}
                 className="h-8 px-3 text-xs text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
                 {locale === "fr" ? "Suivant" : "Next"}
@@ -569,19 +627,17 @@ export const ResponsiveTable = <T extends Record<string, any>>({
             </div>
             </div>
           </div>
-        )}
       </div>
 
       {/* Pagination Mobile */}
-      {!isLoading && (
-        <div className="md:hidden bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-3">
+      <div className="md:hidden bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-3">
           {/* Ligne principale : Précédent | Page X/Y | Suivant */}
           <div className="flex items-center justify-between gap-2 min-h-11">
             <Button
               size="sm"
               variant="outline"
-              onClick={() => handlePageChange(Math.max(page - 1, 1))}
-              disabled={page === 1 || isTransitioning}
+              onClick={() => handlePageChange(Math.max(resolvedPage - 1, 1))}
+              disabled={resolvedPage === 1 || isTransitioning}
               className="min-w-11 h-11 shrink-0 rounded-lg border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 disabled:opacity-40"
             >
               {locale === "fr" ? "Préc." : "Prev"}
@@ -592,18 +648,18 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                 {locale === "fr" ? "Page" : "Page"}
               </span>
               <span className="text-sm font-medium text-gray-900 dark:text-gray-100 tabular-nums">
-                {page} / {totalPages}
+                {resolvedPage} / {resolvedTotalPages}
               </span>
               <span className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-full text-center">
-                {startIndex + 1}-{Math.min(endIndex, filteredData.length)} {locale === "fr" ? "sur" : "of"} {filteredData.length}
+                {resolvedStartIndex + 1}-{Math.min(resolvedEndIndex, resolvedTotal)} {locale === "fr" ? "sur" : "of"} {resolvedTotal}
               </span>
             </div>
 
             <Button
               size="sm"
               variant="outline"
-              onClick={() => handlePageChange(Math.min(page + 1, totalPages))}
-              disabled={page === totalPages || isTransitioning}
+              onClick={() => handlePageChange(Math.min(resolvedPage + 1, resolvedTotalPages))}
+              disabled={resolvedPage === resolvedTotalPages || isTransitioning}
               className="min-w-11 h-11 shrink-0 rounded-lg border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 disabled:opacity-40"
             >
               {locale === "fr" ? "Suiv." : "Next"}
@@ -618,11 +674,11 @@ export const ResponsiveTable = <T extends Record<string, any>>({
               </label>
               <select
                 id="mobile-page-select"
-                value={page}
+                value={resolvedPage}
                 onChange={(e) => handlePageChange(Number(e.target.value))}
                 className="h-8 min-w-14 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-sm font-normal text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                {Array.from({ length: resolvedTotalPages }, (_, i) => i + 1).map((p) => (
                   <option key={p} value={p}>
                     {p}
                   </option>
@@ -634,12 +690,8 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                 {locale === "fr" ? "Par page" : "Per page"}
               </span>
               <select
-                value={pageSize}
-                onChange={(e) => {
-                  const newSize = Number(e.target.value);
-                  setPageSize(newSize);
-                  setPage(1);
-                }}
+                value={resolvedPageSize}
+                onChange={(e) => handlePageSizeChange(Number(e.target.value))}
                 className="h-8 w-14 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-sm font-normal text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 {[10, 20, 50, 100].map((size) => (
@@ -651,7 +703,6 @@ export const ResponsiveTable = <T extends Record<string, any>>({
             </div>
           </div>
         </div>
-      )}
 
       {/* ShowMore link - Affiche seulement si showMore est défini et qu'on n'utilise pas la pagination */}
       {!isLoading && showMore && (

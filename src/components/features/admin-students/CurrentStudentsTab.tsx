@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
 import React, { Dispatch, SetStateAction, useState, useMemo } from "react";
@@ -27,18 +26,30 @@ type CurrentStudentsProps = {
   setAction: Dispatch<SetStateAction<"CREATE" | "UPDATE">>;
   setFormData: Dispatch<React.SetStateAction<Partial<ICreateStudent>>>;
   loading: boolean;
-  refresh: () => Promise<void>;
+  refresh: () => void;
+  totalItems: number;
+  currentPage: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+  onSearchChange: (keyword: string) => void;
+  onFilterChange?: (filters: Record<string, string>) => void;
 };
 
 const CurrentStudents = ({
   setFormData,
   setIsStudentDialogOpen,
-  setStudentToDelete,
-  setDeleteDialogOpen,
   studentList,
   setAction,
   loading,
-  refresh
+  refresh,
+  totalItems,
+  currentPage,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  onSearchChange,
+  onFilterChange,
 }: CurrentStudentsProps) => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const router = useRouter();
@@ -63,6 +74,7 @@ const CurrentStudents = ({
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleSave = async (data: any) => {
+    console.log('handleSave.data', data);
     return false;
   };
   const columns: TableColumn<IListStudent>[] = [
@@ -83,7 +95,7 @@ const CurrentStudents = ({
           <div className="flex flex-col">
             <Link
               href={`/dashboard/admin/students/annual-enrollment/${data.user_code}`}
-              className="font-semibold text-primary text-sm decoration-primary/50 underline-offset-2"
+              className="font-semibold text-primary text-sm decoration-primary/50"
             >
               {data.first_name} {data.last_name}
             </Link>
@@ -106,11 +118,11 @@ const CurrentStudents = ({
       key: "status_code",
       label: "Statut",
       priority: 'low', render: (_, row) => {
-         const  status = ACTUAL_STUDENT_STATUS.find((s) =>s.code =row.status_code );
+         const  status = ACTUAL_STUDENT_STATUS.find((s) =>s.code == row.status_code );
 
          return(
           <div>
-            <Badge size="xs" value={row.status_code} label={status?.label} />
+            <Badge size="xs" value={row.status_code} label={status?.label ?? row.status_code} />
           </div>
          )
         },
@@ -202,9 +214,17 @@ const CurrentStudents = ({
         <ResponsiveTable<IListStudent>
           columns={columns}
           data={studentList}
-          searchKey={["first_name", "last_name", "student_number", "email", "user_code"]}
-          paginate={10}
           isLoading={loading}
+          selfPaginate={false}
+          externalPagination={{
+            totalItems,
+            currentPage,
+            pageSize,
+            onPageChange,
+            onPageSizeChange,
+            onSearchChange,
+            onFilterChange,
+          }}
           filters={[
             {
               key: "cirriculum.curriculum_code",

@@ -5,7 +5,7 @@ import { verifySession } from "@/lib/session";
 import axios, { AxiosError } from "axios";
 import { actionErrorHandler } from "./errorManagement";
 import { uploadFile } from "@/lib/fileUpload";
-import { ICreateUser, IUpdateUserForm } from "@/types/staffType";
+import { ICreateUser, IPaginationParams, IUpdateUserForm } from "@/types/staffType";
 import { IHireExistingStaff, IResetPassword, ISelfUpdate } from "@/types/userType";
 
 function sanitizeFileName(name: string): string {
@@ -312,9 +312,8 @@ export async function hireExistingStaff(payload: IHireExistingStaff) {
   }
 }
 
-export async function getUserList(limit = 1000, offset = 0) {
+export async function getUserList(param: IPaginationParams) {
   try {
-    console.log('Fetching user list with limit:', limit, 'offset:', offset);
     const session = await verifySession();
     const token = session.accessToken;
     
@@ -323,32 +322,18 @@ export async function getUserList(limit = 1000, offset = 0) {
       throw new Error('Server configuration error: Missing API endpoint');
     }
 
-    const url = `${process.env.AIM_WORKER_ENDPOINT}/api/users/profiles?limit=${limit}&offset=${offset}`;
-    console.log('API URL:', url);
-
+    const url = `${process.env.AIM_WORKER_ENDPOINT}/api/users/profiles`;
     const response = await axios.get(url, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      validateStatus: (status) => status < 500, // Don't throw for 4xx errors
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      params: param
     });
-
-    console.log('User list API response status:', response.status);
-    
     if (response.status >= 400) {
-      console.error('Error response from API:', {
-        status: response.status,
-        statusText: response.statusText,
-        data: response.data
-      });
       return {
         code: 'error',
-        error: response.data?.message || `Failed to fetch users: ${response.statusText}`,
+        error: response.data?.message || `Failed to fetch users: ${response.status}`,
         data: null
       };
     }
-    console.log('Successfully fetched user list:', response.data.body[0]);
     return {
       code: 'success',
       error: null,

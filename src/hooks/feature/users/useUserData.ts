@@ -30,7 +30,10 @@ export function useUserData() {
     setLoadingUserData(true);
     setFetchError(null);
     
-    const result = await getUserList();
+    const result = await getUserList({
+      limit: 1000,
+      offset: 0,
+    });
     
     if (result.code === "success") {
       const data = result.data.body ?? [];

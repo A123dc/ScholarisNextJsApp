@@ -1,7 +1,7 @@
 'use server'
 
 import { verifySession } from "@/lib/session";
-import { ICreateStudent, IUpdateEnrollment } from "@/types/staffType";
+import { ICreateStudent, IGetStudentListParams, IUpdateEnrollment } from "@/types/staffType";
 import { ICreateEnrollment, PrepareSequentialExamReportParams, PrepareFinalExamReportParams, PublishFinalResultsPayload } from "@/types/programTypes"
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
@@ -366,7 +366,8 @@ export async function updateUser (student: ICreateStudent) {
     }
 }
 
-export async function getUserList(){
+export async function getUserList(param: IGetStudentListParams){
+    const { limit, keyword, offset, status, academic_year_code, curriculum_code } = param;
     try {
         const session = await verifySession();
         
@@ -377,8 +378,18 @@ export async function getUserList(){
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            params: {
+                limit,
+                keyword,
+                offset,
+                status,
+                academic_year_code,
+                curriculum_code,
+            },
         });
         
+        console.log('[getUserList] response.data keys:', Object.keys(response.data ?? {}));
+        console.log('[getUserList] response.data.body:', JSON.stringify(response.data?.body)?.slice(0, 300));
         return {
             code: 'success',
             error: null,

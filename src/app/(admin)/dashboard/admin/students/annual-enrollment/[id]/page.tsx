@@ -1,20 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react/no-unescaped-entities */
 'use client';
 
-import { createNewAnnualEnrollment } from '@/actions/studentAction';
 import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
-import { Badge } from '@/components/ui/badge';
+import Badge from '@/components/custom-ui/Badge';
 import { Button } from '@/components/ui/button';
 import StatCard from '@/components/cards/StatCard';
 import { showToast } from '@/components/ui/showToast';
 import { useStudentDetails } from '@/hooks/feature/students/useStudentDetailsData';
 import PageHeader from '@/layout/PageHeader';
 import CompactContentLayout from '@/layout/CompactContentLayout';
-import { formatDateToText, getStatusColor } from '@/lib/utils';
+import { formatDateToText } from '@/lib/utils';
 import { useAcademicYearStore } from '@/store/useAcademicYearStore';
 import { useRouter } from '@bprogress/next/app';
+import { ACTUAL_STUDENT_STATUS } from '@/constant';
 import {
   ArrowLeft,
   Award,
@@ -28,7 +27,6 @@ import {
   GraduationCap,
   Users,
   FileText,
-  CheckCircle2,
   AlertCircle,
   User2Icon,
   User2,
@@ -40,7 +38,6 @@ import { useState } from 'react';
 import { useFactorizedProgramStore } from '@/store/programStore';
 import { DialogFinalizeEnrollment } from '@/components/features/admin-students/modals/DialogFinalizeEnrollment';
 import ExportTypeSelectorModal from '@/components/features/admin-students/modals/exports/ExportTypeSelectorModal';
-import DialogScholarshipCertificateViewerModal from '@/components/features/admin-students/modals/exports/DialogScholarshipCertificateViewerModal';
 import { DialogUpdateCurrAndStatusModal } from '@/components/features/admin-students/modals/DialogUpdateCurrAndStatusModal';
 import { IUpdateEnrollment } from '@/types/staffType';
 import { updateEnrollment } from '@/actions/programsAction';
@@ -71,7 +68,9 @@ export default function StudentDetailPage() {
   const isYearClosed = activeYearData?.status_code === "CLOSED" || activeYearData?.status_code === "ARCHIVED";
   const isEnrolled = student?.student_status_code === "ENROLLED";
 
-  const isDifferentYear = student?.academic_year_code !== selectedAcademicYear;
+  const studentStatusCode = student?.student_status_code ?? "N/A";
+  const studentStatusLabel =
+    ACTUAL_STUDENT_STATUS.find((s) => s.code === studentStatusCode)?.label ?? studentStatusCode;
 
 
   const handleUpdateAcademicPath = async (data: IUpdateEnrollment) => {
@@ -168,9 +167,7 @@ export default function StudentDetailPage() {
               description={`Inscrit le ${formatDateToText(student.enrollment_date)}`}
               backUrl='/dashboard/admin/students'
               status={
-                <Badge className={getStatusColor(student.student_status_code ?? "N/A")}>
-                  {student.student_status_code ?? "N/A"}
-                </Badge>
+                <Badge size='sm' value={studentStatusCode} label={studentStatusLabel} />
               }
             >
               <div className="flex items-center justify-end space-x-3">
@@ -310,9 +307,11 @@ export default function StudentDetailPage() {
                 icon={<Calendar className="h-5 w-5 text-blue-600" />}
                 actions={
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-xs">
-                      {history?.length || 0} inscription(s)
-                    </Badge>
+                    <Badge
+                      size="xs"
+                      variant="neutral"
+                      label={`${history?.length || 0} inscription(s)`}
+                    />
                   </div>
                 }
                 contentClassName="px-3 py-2"
@@ -345,11 +344,16 @@ export default function StudentDetailPage() {
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                                   <h3 className="font-semibold text-base text-foreground">
-                                    {h.academic_year.start_date} - {h.academic_year.end_date}
+                                    {h.academic_year.start_date} à {h.academic_year.end_date}
                                   </h3>
-                                  <Badge className={getStatusColor(h.status_code)}>
-                                    {h.status_code}
-                                  </Badge>
+                                  <Badge
+                                    value={h.status_code}
+                                    size='sm'
+                                    label={
+                                      ACTUAL_STUDENT_STATUS.find((s) => s.code === h.status_code)?.label ??
+                                      (h.status_code ?? "N/A")
+                                    }
+                                  />
                                 </div>
                                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                                   <Calendar className="h-3 w-3" />

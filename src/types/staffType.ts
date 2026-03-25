@@ -183,6 +183,47 @@ export interface IListStudent {
   cirriculum: ICurriculum;
 }
 
+/** Ligne renvoyée par l'API de liste des étudiants (filtres search + résultats enrichis). */
+export interface IGetStudentListItem extends IListStudent {
+  academic_year_code: string;
+  other_email: string | null;
+  other_phone: string | null;
+  country: string | null;
+  city: string | null;
+  address_details: string | null;
+  avatar_url: string | null;
+  place_of_birth: string | null;
+  date_of_birth: string | null;
+  ethnicity_code: string | null;
+  marital_status_code: string | null;
+  cni_number: string | null;
+  cni_issue_date: string | null;
+  cni_issue_location: string | null;
+}
+
+export interface IGetStudentList {
+  search: {
+    total: number;
+    offset: number;
+    limit: number;
+    page: number;
+  };
+  results: IGetStudentListItem[];
+}
+
+export interface IPaginationParams {
+  limit?: number;
+  keyword?: string;
+  offset?: number;
+  status?: string;
+}
+
+export interface IGetStudentListParams extends IPaginationParams {
+  status?: string;
+  academic_year_code?: string;
+  curriculum_code?: string;
+}
+
 export interface IUserProfile {
   profile_code: string;
   role_code: string;
