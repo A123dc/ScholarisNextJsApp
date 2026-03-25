@@ -15,6 +15,7 @@ import {
 import { MoreHorizontal, Edit, Eye, Download, Upload } from "lucide-react";
 import { useRouter } from "@bprogress/next/app";
 import { IListStudent } from "@/types/staffType";
+import { ACTUAL_STUDENT_STATUS } from "@/constant";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
 import ApplicationImportWizard, { FieldMapping } from "../students/ApplicationImportWizard";
@@ -28,12 +29,28 @@ type CurrentStudentsListProps = {
   studentList: IListStudent[];
   loading: boolean;
   onRecordPayment?: (deposit: IRecordDeposit) => Promise<boolean>;
+
+  // Pagination/recherche en mode serveur (externalPagination) - optionnel
+  totalItems?: number;
+  currentPage?: number;
+  pageSize?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (size: number) => void;
+  onSearchChange?: (term: string) => void;
+  onFilterChange?: (filters: Record<string, string>) => void;
 };
 
 export default function CurrentStudentsList({
   studentList,
   loading,
-  onRecordPayment
+  onRecordPayment,
+  totalItems,
+  currentPage,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  onSearchChange,
+  onFilterChange,
 }: CurrentStudentsListProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
@@ -114,9 +131,10 @@ export default function CurrentStudentsList({
       key: "status_code",
       label: "Statut",
       priority: 'medium',
-      render: (_, row) => (
-        <Badge size="sm" value={row.status_code} label={row.status_code} />
-      )
+      render: (_, row) => {
+        const status = ACTUAL_STUDENT_STATUS.find((s) => s.code === row.status_code);
+        return <Badge size="sm" value={row.status_code} label={status?.label ?? row.status_code} />;
+      }
     },
     // {
     //   key: "financial_status",
@@ -153,6 +171,13 @@ export default function CurrentStudentsList({
     },
   ];
 
+  const isExternalPagination =
+    typeof totalItems === "number" &&
+    typeof currentPage === "number" &&
+    typeof pageSize === "number" &&
+    typeof onPageChange === "function" &&
+    typeof onPageSizeChange === "function";
+
   return (
     <>
       <ContentLayout
@@ -183,8 +208,22 @@ export default function CurrentStudentsList({
           columns={columns}
           data={studentList}
           searchKey={["first_name", "last_name", "student_number", "email", "user_code"]}
-          paginate={10}
+          paginate={isExternalPagination ? pageSize : 10}
           isLoading={loading}
+          selfPaginate={!isExternalPagination}
+          externalPagination={
+            isExternalPagination
+              ? {
+                  totalItems,
+                  currentPage,
+                  pageSize,
+                  onPageChange,
+                  onPageSizeChange,
+                  onSearchChange,
+                  onFilterChange,
+                }
+              : undefined
+          }
           filters={[
             {
               key: 'cirriculum.curriculum_code',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { UserPlus, Upload, Download } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,28 @@ export default function UsersPage() {
   const { loadingRole, roles } = useRoleData()
   const userData = useUserData()
   const { handleCreateUser } = userData
+  const { fetchUserList } = userData
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
+
+  // Pagination (pattern "students")
+  const [usersPage, setUsersPage] = useState(1)
+  const [usersPageSize, setUsersPageSize] = useState(10)
+  const [usersKeyword, setUsersKeyword] = useState("")
+  const usersTotalItems = userData.totalItems
+
+  const loadUsers = useCallback(async () => {
+    const offset = (usersPage - 1) * usersPageSize
+    await fetchUserList({
+      limit: usersPageSize,
+      offset,
+      keyword: usersKeyword || undefined,
+    })
+  }, [fetchUserList, usersPage, usersPageSize, usersKeyword])
+
+  useEffect(() => {
+    loadUsers()
+  }, [loadUsers])
+
   const pageTitle = "Gestion des utilisateurs";
   const pageDescription = "Gérez les utilisateurs, rôles et permissions du système";
 
@@ -87,7 +108,23 @@ export default function UsersPage() {
         </TabsList>
         <TabsContents>
           <TabsContent value="users" className="space-y-4">
-            <UserSection roles={roles} userData={userData} />
+            <UserSection
+              roles={roles}
+              userData={userData}
+              totalItems={usersTotalItems}
+              currentPage={usersPage}
+              pageSize={usersPageSize}
+              onPageChange={setUsersPage}
+              onPageSizeChange={(size) => {
+                setUsersPageSize(size)
+                setUsersPage(1)
+              }}
+              onSearchChange={(kw) => {
+                setUsersKeyword(kw)
+                setUsersPage(1)
+              }}
+              refresh={loadUsers}
+            />
           </TabsContent>
 
           <TabsContent value="roles" className="space-y-4">

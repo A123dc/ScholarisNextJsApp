@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import Badge from '@/components/custom-ui/Badge';
 import {
@@ -24,13 +24,32 @@ import { useUserData } from "@/hooks/feature/users/useUserData";
 import { showToast } from "@/components/ui/showToast";
 import { assignRolesToUser, removeUserRoles } from "@/actions/userAction";
 import { Avatar } from "@/components/custom-ui/Avatar";
+import { createTeacher } from "@/actions/teacherActions";
+import type { CreateTeacherRequest } from "@/types/teacherTypes";
 
 interface MyProps {
   roles: IGetRole[];
   userData: ReturnType<typeof useUserData>;
+  totalItems: number;
+  currentPage: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+  onSearchChange: (keyword: string) => void;
+  refresh: () => Promise<void> | void;
 }
 
-export default function UserSection({ roles, userData }: MyProps) {
+export default function UserSection({
+  roles,
+  userData,
+  totalItems,
+  currentPage,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  onSearchChange,
+  refresh,
+}: MyProps) {
   const [roleModal, setRoleModal] = useState<{ user: IGetUser | null; open: boolean }>({
     user: null,
     open: false,
@@ -38,6 +57,8 @@ export default function UserSection({ roles, userData }: MyProps) {
   const [isUpdatingRoles, setIsUpdatingRoles] = useState(false);
   const [deactivateDialogOpen, setDeactivateDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [convertTeacherDialogOpen, setConvertTeacherDialogOpen] = useState(false);
+  const [isConvertingTeacher, setIsConvertingTeacher] = useState(false);
   const [selectedUser, setSelectedUser] = useState("")
   const [userStatus, setUserStatus] = useState("")
 
@@ -47,12 +68,10 @@ export default function UserSection({ roles, userData }: MyProps) {
     processing,
     loadingUserData,
     userList,
-    fetchUserList
   } = userData;
   
   const handleUpdateUserRole = async (userId: string, _rolesToRemove: string[], _rolesToAdd: string[]) => {
-    console.log("-->_roleToRemove", _rolesToRemove)
-    console.log("-->_roleToAdd", _rolesToAdd);
+    console.log("-->userList", userList);
     let refreshNeeded = false;
     
     if(_rolesToRemove.length > 0 ) {
@@ -95,7 +114,7 @@ export default function UserSection({ roles, userData }: MyProps) {
       
     }
     if(refreshNeeded) {
-      await fetchUserList()
+      await refresh()
     }
     
     return false
@@ -192,6 +211,17 @@ export default function UserSection({ roles, userData }: MyProps) {
             >
               <Shield className="mr-2 h-4 w-4" /> Gérer les rôles
             </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                console.log("-->user", user)
+                setSelectedUser(user.user_code)
+                setUserStatus(user.status_code)
+                setConvertTeacherDialogOpen(true)
+              }}
+              className="flex items-center cursor-pointer"
+            >
+              <Shield className="mr-2 h-4 w-4" /> Convertir en enseignant
+            </DropdownMenuItem>
             
             <DropdownMenuSeparator />
             
@@ -235,7 +265,7 @@ export default function UserSection({ roles, userData }: MyProps) {
         description: `L\'utilisateur a été ${userStatus === 'ACTIVE' ? "Désactiver" : "Activer"} avec succès.`,
         position: 'top-center',
       });
-      await fetchUserList()
+      await refresh()
     } else {
       showToast({
         variant: "error-solid",
@@ -258,7 +288,7 @@ export default function UserSection({ roles, userData }: MyProps) {
         description: 'L\'utilisateur a été supprimé définitivement.',
         position: 'top-center',
       });
-      await fetchUserList()
+      await refresh()
     } else {
       showToast({
         variant: "error-solid",
@@ -268,22 +298,50 @@ export default function UserSection({ roles, userData }: MyProps) {
       });
     }
   };
-  
-  useEffect(() => {
-    fetchUserList()
-  }, [fetchUserList])
-  
+
+  const handleConvertToTeacher = async () => {
+    if (!selectedUser) return;
+    setIsConvertingTeacher(true);
+    try {
+      const payload = {
+        user_code: selectedUser,
+      } as unknown as CreateTeacherRequest;
+
+      const result = await createTeacher(payload);
+
+      if (result.code === "success") {
+        setConvertTeacherDialogOpen(false);
+        showToast({
+          variant: "success-solid",
+          message: "Enseignant créé",
+          description: "L'utilisateur a été converti en enseignant avec succès.",
+          position: "top-center",
+        });
+        await refresh();
+      } else {
+        showToast({
+          variant: "error-solid",
+          message: "Erreur",
+          description:
+            result.error || "Impossible de convertir l'utilisateur en enseignant.",
+          position: "top-center",
+        });
+      }
+    } finally {
+      setIsConvertingTeacher(false);
+    }
+  };
+
   return (
     <>
       <ContentLayout
-        title={`Utilisateurs (${userList.filter((user: IGetUser) =>
-                !user.profiles?.some(profile => profile.role_code === "STUDENT")).length})`}
+        title={`Utilisateurs (${totalItems})`}
         description="Liste de tous les utilisateurs du système"
         actions={
           <Button
             variant="outline"
             size="sm"
-            onClick={() => fetchUserList()}
+            onClick={() => refresh()}
             disabled={loadingUserData}
           >
             <RefreshCcw className="h-4 w-4 mr-2" />
@@ -294,11 +352,18 @@ export default function UserSection({ roles, userData }: MyProps) {
 
         <ResponsiveTable
           columns={userColumns}
-          data={userList.filter((user: IGetUser) =>
-                !user.profiles?.some(profile => profile.role_code === "STUDENT"))}
+          data={userList}
           searchKey={["first_name", "last_name", "email"]}
-          paginate={10}
           isLoading={loadingUserData}
+          selfPaginate={false}
+          externalPagination={{
+            totalItems,
+            currentPage,
+            pageSize,
+            onPageChange,
+            onPageSizeChange,
+            onSearchChange,
+          }}
         />
       </ContentLayout>
       
@@ -337,6 +402,19 @@ export default function UserSection({ roles, userData }: MyProps) {
         variant="danger"
         loading={processing}
         loadingText="Suppression..."
+      />
+
+      <ConfirmActionDialog
+        open={convertTeacherDialogOpen}
+        onOpenChange={setConvertTeacherDialogOpen}
+        onConfirm={handleConvertToTeacher}
+        title="Convertir en enseignant"
+        description="Êtes-vous sûr de vouloir convertir cet utilisateur en enseignant ?"
+        confirmLabel="Oui, convertir"
+        cancelLabel="Annuler"
+        variant="warning"
+        loading={isConvertingTeacher}
+        loadingText="Conversion..."
       />
     </>
   );

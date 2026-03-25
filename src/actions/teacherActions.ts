@@ -4,18 +4,19 @@ import { verifySession } from "@/lib/session";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
 import { CreateTeacherRequest, IUpdateTeacherPayload } from "@/types/teacherTypes";
+import { IPaginationParams } from "@/types/staffType";
 
-export async function getTeachers(){
+export async function getTeachers(param?: IPaginationParams){
     try {
         const session = await verifySession();
         
         const token = session.accessToken;
         
-
         const response = await axios.get(`${process.env.AIM_WORKER_ENDPOINT}/api/users/profiles/teachers`,{
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          params: param,
         });
         
         return {

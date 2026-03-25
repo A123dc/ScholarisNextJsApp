@@ -17,13 +17,54 @@ export const teacherKeys = {
  * - Réduction des appels API redondants
  * - Gestion automatique du loading et des erreurs
  */
-export function useTeacherDataQuery() {
+export function useTeacherDataQuery({
+  page,
+  pageSize,
+  keyword,
+}: {
+  page: number;
+  pageSize: number;
+  keyword: string;
+}) {
+  const filters = JSON.stringify({ page, pageSize, keyword });
   return useQuery({
-    queryKey: teacherKeys.lists(),
+    queryKey: teacherKeys.list(filters),
     queryFn: async () => {
-      const result = await getTeachers();
+      const limit = pageSize;
+      const offset = (page - 1) * pageSize;
+
+      const result = await getTeachers({
+        limit,
+        offset,
+        keyword: keyword || undefined,
+      });
+
+      const parseTotalItems = (payload: unknown): number => {
+        const p = payload as Partial<{
+          search?: { total?: number };
+          total?: number;
+          meta?: { total?: number };
+          pagination?: { total?: number };
+          body?: unknown;
+        }>;
+        const total =
+          p?.search?.total ??
+          p?.total ??
+          p?.meta?.total ??
+          p?.pagination?.total;
+
+        if (typeof total === 'number') return total;
+        if (Array.isArray(p?.body)) return p.body.length;
+        return 0;
+      };
+
       if (result.code === 'success') {
-        return result.data.body as Teacher[];
+        const body = (result.data as Partial<{ body?: unknown }> | undefined)?.body;
+        const teachers = Array.isArray(body) ? (body as Teacher[]) : [];
+        return {
+          teachers,
+          totalItems: parseTotalItems(result.data),
+        };
       }
       throw new Error(result.error || 'Erreur lors de la récupération des enseignants');
     },

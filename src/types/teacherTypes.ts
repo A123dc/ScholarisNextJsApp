@@ -71,6 +71,7 @@ export interface IUpdateTeacherPayload {
 
 export interface CreateTeacherRequest {
   user_name?: string;
+  user_code?: string;
   password_plaintext?: string;
   email: string;
   first_name: string;

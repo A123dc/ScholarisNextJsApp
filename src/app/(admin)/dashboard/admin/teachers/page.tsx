@@ -34,7 +34,24 @@ function TeachersContent({
   isCreateTeacherOpen: boolean;
   setIsCreateTeacherOpen: (open: boolean) => void;
 }) {
-  const { data: teachers = [], isLoading, error, refetch } = useTeacherDataQuery();
+  // Pagination (pattern "students")
+  const [teachersPage, setTeachersPage] = useState(1);
+  const [teachersPageSize, setTeachersPageSize] = useState(20);
+  const [teachersKeyword, setTeachersKeyword] = useState("");
+
+  const {
+    data,
+    isLoading,
+    error,
+    refetch,
+  } = useTeacherDataQuery({
+    page: teachersPage,
+    pageSize: teachersPageSize,
+    keyword: teachersKeyword,
+  });
+
+  const teachers = data?.teachers ?? [];
+  const totalItems = data?.totalItems ?? 0;
   const invalidateTeachers = useInvalidateTeachers();
   
   // Pour les applications, on garde un tableau vide pour l'instant
@@ -73,6 +90,18 @@ function TeachersContent({
           <TabsContent value="enseignants" className="space-y-4">
             <TeacherTab 
               teachers={teachers}
+              totalItems={totalItems}
+              currentPage={teachersPage}
+              pageSize={teachersPageSize}
+              onPageChange={setTeachersPage}
+              onPageSizeChange={(size) => {
+                setTeachersPageSize(size)
+                setTeachersPage(1)
+              }}
+              onSearchChange={(kw) => {
+                setTeachersKeyword(kw)
+                setTeachersPage(1)
+              }}
               setIsCreateTeacherOpen={setIsCreateTeacherOpen}
               isCreateTeacherOpen={isCreateTeacherOpen}
               isExportModalOpen={isExportModalOpen}

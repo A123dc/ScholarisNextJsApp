@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { DollarSign } from "lucide-react"
 import { useFactorizedProgramStore } from "@/store/programStore"
 import PageHeader from "@/layout/PageHeader"
@@ -11,7 +11,7 @@ import DialogRecordDeposit from "@/components/features/financial/DialogRecordDep
 import { showToast } from "@/components/ui/showToast"
 import CurrentStudentsList from "@/components/features/financial/CurrentStudentsList"
 import ProgramsTabContent, { FinancialDataWrapper } from "@/components/features/financial/ProgramsTabContent"
-import {  IListStudent } from "@/types/staffType"
+import { IGetStudentList, IListStudent } from "@/types/staffType"
 import { getUserList } from "@/actions/programsAction"
 import { getStudentEnrollmentReports } from "@/actions/dashboardAction"
 import { useAcademicYearStore } from "@/store/useAcademicYearStore"
@@ -20,12 +20,17 @@ export default function GestionScolaritePage() {
   const [selectedCurriculum, setSelectedCurriculum] = useState<string>("")
   const [selectedStudent, setSelectedStudent] = useState<FinancialDataWrapper | null>(null)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [loadingStudentList, setLoadingStudentList] = useState(false)
+  const [loadingStudentList, setLoadingStudentList] = useState(true)
   const [studentList, setStudentList] = useState<IListStudent[]>([])
+  const [studentTotal, setStudentTotal] = useState(0)
+  const [studentPage, setStudentPage] = useState(1)
+  const [studentPageSize, setStudentPageSize] = useState(20)
+  const [studentKeyword, setStudentKeyword] = useState("")
+  const [studentCurriculumCode, setStudentCurriculumCode] = useState<string | undefined>(undefined)
 
   const { factorizedPrograms } = useFactorizedProgramStore()
   const { getCurriculumFinancialsInfo, finData, loadingFinData, recordDeposite } = useFinancialData()
-    const {  selectedAcademicYear } = useAcademicYearStore();
+    const { selectedAcademicYear, getCurrentAcademicYear } = useAcademicYearStore();
 
   useEffect(() => {
     if(selectedCurriculum) {
@@ -54,6 +59,50 @@ export default function GestionScolaritePage() {
       console.log('result', result)
     }
   }
+
+  const loadStudents = useCallback(async () => {
+    const offset = (studentPage - 1) * studentPageSize
+    setLoadingStudentList(true)
+
+    const result = await getUserList({
+      limit: studentPageSize,
+      offset,
+      keyword: studentKeyword || undefined,
+      academic_year_code: selectedAcademicYear ?? getCurrentAcademicYear()?.academic_year_code ?? undefined,
+      curriculum_code: studentCurriculumCode || undefined,
+    })
+    console.log('Params', {
+      limit: studentPageSize,
+      offset,
+      keyword: studentKeyword || undefined,
+      academic_year_code: selectedAcademicYear ?? getCurrentAcademicYear()?.academic_year_code ?? undefined,
+      curriculum_code: studentCurriculumCode || undefined,
+    })
+    console.log('-->loadStudents.result', result)
+
+    if (result.code === 'success') {
+      const body: IGetStudentList = result.data.body
+      setStudentList(body.results)
+
+      if (offset === 0) {
+        const total = body?.search?.total ?? 0
+        setStudentTotal(total)
+      }
+    }
+
+    setLoadingStudentList(false)
+  }, [studentPage, studentPageSize, studentKeyword, studentCurriculumCode, selectedAcademicYear, getCurrentAcademicYear])
+
+  useEffect(() => {
+    loadStudents()
+  }, [loadStudents])
+
+  const handleStudentFilterChange = (filters: Record<string, string>) => {
+    const curriculumCode = filters["cirriculum.curriculum_code"] || undefined
+    setStudentCurriculumCode(curriculumCode)
+    setStudentPage(1)
+  }
+
   const handleRecordDeposit = async (deposit: IRecordDeposit) => {
     console.log("-->deposit", deposit)
     const result = await recordDeposite(deposit);
@@ -69,7 +118,7 @@ export default function GestionScolaritePage() {
        getCurriculumFinancialsInfo(selectedCurriculum)
       }
       // Refresh student list for the current students tab
-      init();
+      await loadStudents()
 
       return true
     } else {
@@ -89,22 +138,6 @@ export default function GestionScolaritePage() {
     setSelectedStudent(student);
     setIsDialogOpen(true);
   };
-
-
-  const init = async () => {
-    setLoadingStudentList(true)
-    const result = await getUserList();
-    console.log('-->init.result', result)
-    if(result.code == 'success') {
-        setStudentList(result.data.body);
-    } 
-    console.log('getUserList.result', result)
-    setLoadingStudentList(false)
-  }
-
-  useEffect(() => {
-    init();
-  }, [])
   return (
     <>
       <PageHeader
@@ -137,6 +170,13 @@ export default function GestionScolaritePage() {
                 studentList={studentList}
                 loading={loadingStudentList}
                 onRecordPayment={handleRecordDeposit}
+                totalItems={studentTotal}
+                currentPage={studentPage}
+                pageSize={studentPageSize}
+                onPageChange={(p) => setStudentPage(p)}
+                onPageSizeChange={(s) => { setStudentPageSize(s); setStudentPage(1) }}
+                onSearchChange={(kw) => { setStudentKeyword(kw); setStudentPage(1) }}
+                onFilterChange={handleStudentFilterChange}
               />
             </TabsContent>
         </Tabs>

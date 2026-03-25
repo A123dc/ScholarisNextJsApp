@@ -322,7 +322,7 @@ export async function getUserList(param: IPaginationParams) {
       throw new Error('Server configuration error: Missing API endpoint');
     }
 
-    const url = `${process.env.AIM_WORKER_ENDPOINT}/api/users/profiles`;
+    const url = `${process.env.AIM_WORKER_ENDPOINT}/api/users/profiles/staff`;
     const response = await axios.get(url, {
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       params: param

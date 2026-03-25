@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { Combobox, Option } from "@/components/ui/Combobox";
 import { getUserList } from "@/actions/userAction";
-import { IGetUser } from "@/types/staffType";
+import { IGetUser, IPaginationParams } from "@/types/staffType";
 import { ILinkExistingPersonRequest } from "@/types/internshipAreaType";
 
 interface DialogLinkExistingPersonModalProps {
@@ -56,7 +56,11 @@ export function DialogLinkExistingPersonModal({
       const fetchUsers = async () => {
         setLoadingUsers(true);
         try {
-          const result = await getUserList(1000, 0);
+          const params: IPaginationParams = {
+            limit: 1000,
+            offset: 0,
+          }
+          const result = await getUserList(params);
           if (result.code === "success" && result.data?.body) {
             setUsers(result.data.body);
           }

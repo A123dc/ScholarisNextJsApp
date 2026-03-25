@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { IHireExistingStaff } from "@/types/userType";
 import { DatePicker } from "@/components/DatePicker";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Save } from "lucide-react";
 
 interface DialogCreateMinimalistUserProps {
   open: boolean;
@@ -37,19 +37,21 @@ export function DialogCreateMinimalistUser({
 }: DialogCreateMinimalistUserProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isStepValidating, setIsStepValidating] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
     handleSubmit,
+    trigger,
     formState: { errors },
     reset,
-    watch,
     control,
-    setValue,
-  } = useForm<IHireExistingStaff>();
-
-  const watchedValues = watch();
+  } = useForm<IHireExistingStaff>({
+    // On garde les règles/valeurs même si un champ n'est pas rendu (changement d'étape),
+    // pour éviter que la validation ne "saute" des champs obligatoires.
+    shouldUnregister: false,
+  });
 
   const onSubmit = async (data: IHireExistingStaff) => {
     setIsSubmitting(true);
@@ -66,6 +68,39 @@ export function DialogCreateMinimalistUser({
     }
   };
 
+  const onInvalid = (formErrors: typeof errors) => {
+    // Si l'utilisateur est sur l'étape 2, mais qu'il manque des champs obligatoires
+    // de l'étape 1, on le renvoie à l'étape 1 pour afficher les erreurs.
+    if (currentStep === 2) {
+      const hasStep1Errors =
+        !!formErrors.first_name ||
+        !!formErrors.last_name ||
+        !!formErrors.gender ||
+        !!formErrors.email ||
+        !!formErrors.phone_number;
+
+      if (hasStep1Errors) {
+        setCurrentStep(1);
+      }
+    }
+  };
+
+  const handleNext = async () => {
+    setIsStepValidating(true);
+    try {
+      const valid = await trigger(
+        ["first_name", "last_name", "gender", "email", "phone_number"],
+        { shouldFocus: true }
+      );
+
+      if (valid) {
+        setCurrentStep(2);
+      }
+    } finally {
+      setIsStepValidating(false);
+    }
+  };
+
   const handleCancel = () => {
     reset();
     setCurrentStep(1);
@@ -75,13 +110,14 @@ export function DialogCreateMinimalistUser({
   const renderStepContent = () => {
     if (currentStep === 1) {
       return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div key="step-1" className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <div className="space-y-2">
             <Label>
               Prénom <span className="text-red-500">*</span>
             </Label>
             <Input
               {...register("first_name", { required: true })}
+              autoComplete="off"
               placeholder="Jean"
               disabled={isSubmitting}
             />
@@ -109,19 +145,28 @@ export function DialogCreateMinimalistUser({
             <Label>
               Genre <span className="text-red-500">*</span>
             </Label>
-            <Select
-              value={watchedValues.gender || undefined}
-              onValueChange={(value) => setValue("gender", value as IHireExistingStaff["gender"])}
-              disabled={isSubmitting}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Sélectionner" />
-              </SelectTrigger>
-              <SelectContent className="w-full">
-                <SelectItem value="MALE">Masculin</SelectItem>
-                <SelectItem value="FEMALE">Féminin</SelectItem>
-              </SelectContent>
-            </Select>
+            <Controller
+              control={control}
+              name="gender"
+              rules={{ required: "Genre requis" }}
+              render={({ field }) => (
+                <Select
+                  value={field.value || undefined}
+                  onValueChange={(value) =>
+                    field.onChange(value as IHireExistingStaff["gender"])
+                  }
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Sélectionner" />
+                  </SelectTrigger>
+                  <SelectContent className="w-full">
+                    <SelectItem value="MALE">Masculin</SelectItem>
+                    <SelectItem value="FEMALE">Féminin</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
             {errors.gender && (
               <p className="text-xs text-red-500">Genre requis</p>
             )}
@@ -134,6 +179,7 @@ export function DialogCreateMinimalistUser({
             <Input
               type="email"
               {...register("email", { required: true })}
+              autoComplete="off"
               placeholder="user@efspa.edu"
               disabled={isSubmitting}
             />
@@ -148,6 +194,7 @@ export function DialogCreateMinimalistUser({
             </Label>
             <Input
               {...register("phone_number", { required: true })}
+              autoComplete="off"
               placeholder="+237 6 77 12 34 00"
               disabled={isSubmitting}
             />
@@ -161,14 +208,14 @@ export function DialogCreateMinimalistUser({
 
     // Étape 2 : informations professionnelles et sécurité
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+      <div key="step-2" className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <div className="space-y-2 sm:col-span-2">
           <Label>
             Titre du poste <span className="text-red-500">*</span>
           </Label>
           <Input
             {...register("job_title", { required: true })}
-            autoComplete="off"
+            autoComplete="new-password"
             placeholder="Administrateur système"
             disabled={isSubmitting}
           />
@@ -276,7 +323,7 @@ export function DialogCreateMinimalistUser({
 
         <div className="p-3 sm:p-4 space-y-4 sm:space-y-6 overflow-y-auto flex-1">
           <form
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={handleSubmit(onSubmit, onInvalid)}
             className="space-y-4"
             autoComplete="off"
           >
@@ -316,18 +363,19 @@ export function DialogCreateMinimalistUser({
                 <Button
                   type="button"
                   variant="info"
-                  disabled={isSubmitting}
-                  onClick={() => setCurrentStep(2)}
+                  disabled={isSubmitting || isStepValidating}
+                  onClick={handleNext}
                 >
                   Suivant
                 </Button>
               ) : (
                 <Button
                   type="button"
-                  onClick={handleSubmit(onSubmit)}
+                  onClick={handleSubmit(onSubmit, onInvalid)}
                   disabled={isSubmitting}
                   variant="info"
                 >
+                  <Save className="w-4 h-4 mr-2" />
                   {isSubmitting ? "Création..." : "Créer"}
                 </Button>
               )}

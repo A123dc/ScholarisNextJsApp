@@ -230,7 +230,7 @@ export interface IUserProfile {
   role_title: string;
 }
 
-export interface IGetUser {           // added id property for user identifier
+export interface IGetUser {          // added id property for user identifier
   user_code: string;
   first_name: string;
   last_name: string;

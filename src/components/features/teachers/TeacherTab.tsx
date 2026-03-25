@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import {
     Edit,
     Eye,
@@ -28,6 +28,12 @@ import { IUpdateUserForm } from "@/types/staffType";
 
 interface ComponentProps {
     teachers: Teacher[];
+    totalItems: number;
+    currentPage: number;
+    pageSize: number;
+    onPageChange: (page: number) => void;
+    onPageSizeChange: (size: number) => void;
+    onSearchChange: (keyword: string) => void;
     setIExportModalOpen: (open: boolean) => void;
     setIsImportModalOpen: (open: boolean) => void;
     setIsCreateTeacherOpen: (open: boolean) => void;
@@ -41,13 +47,17 @@ interface ComponentProps {
 
 const TeacherTab = ({
     teachers,
+    totalItems,
+    currentPage,
+    pageSize,
+    onPageChange,
+    onPageSizeChange,
+    onSearchChange,
     isCreateTeacherOpen,
     setIsCreateTeacherOpen,
     isDataLoading,
     refresh
 }: ComponentProps) => {
-    const [searchTerm, setSearchTerm] = useState("");
-    const [filterStatut, setFilterStatut] = useState("all");
     const {
         fetchUserDetail,
         userDetail,
@@ -61,20 +71,6 @@ const TeacherTab = ({
 
     const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
     const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
-
-
-    const filteredTeachers = useMemo(() => {
-        return teachers.filter((t) => {
-            const matchesSearch =
-                `${t.last_name} ${t.first_name}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                t.email.toLowerCase().includes(searchTerm.toLowerCase());
-            const matchesStatut =
-                filterStatut === "all" || t.status_code === filterStatut;
-            return matchesSearch && matchesStatut;
-        });
-    }, [teachers, searchTerm, filterStatut]);
-
-    console.log(teachers)
 
     const handleCreateTeacher = async (teacher: CreateTeacherRequest) => {
         console.log('-->teacher', teacher)
@@ -254,11 +250,19 @@ const TeacherTab = ({
 
 
                 <ResponsiveTable
-                    data={filteredTeachers}
+                    data={teachers}
                     columns={teacherColumns}
-                    paginate={20}
                     searchKey={["first_name", "last_name", "email"]}
                     isLoading={isDataLoading}
+                    selfPaginate={false}
+                    externalPagination={{
+                        totalItems,
+                        currentPage,
+                        pageSize,
+                        onPageChange,
+                        onPageSizeChange,
+                        onSearchChange,
+                    }}
                 />
             </ContentLayout>
             {/* Create Teacher Dialog */}

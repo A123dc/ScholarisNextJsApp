@@ -10,7 +10,7 @@ import {
   hireExistingStaff,
   updateUser,
 } from "@/actions/userAction";
-import { IGetUserDetail, IUpdateUserForm, IGetUser } from "@/types/staffType";
+import { IGetUserDetail, IUpdateUserForm, IGetUser, IPaginationParams } from "@/types/staffType";
 import { IHireExistingStaff, ICreatedStaffUser } from "@/types/userType";
 
 export type OperationResult<T = void> = {
@@ -23,24 +23,39 @@ export function useUserData() {
   const [userList, setUserList] = useState<IGetUser[]>([]);
   const [userDetail, setUserDetail] = useState<IGetUserDetail | null>(null);
   const [loadingUserData, setLoadingUserData] = useState(true);
+  const [totalItems, setTotalItems] = useState(0);
   const [processing, setIsProcessing] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
   
-  const fetchUserList = useCallback(async (): Promise<OperationResult<IGetUser[]>> => {
+  // API: result.data.body.search.total et result.data.body.results
+  const extractUsersTotal = (payload: unknown): number => {
+    const p = payload as Partial<{
+      body?: { search?: { total?: number }; results?: unknown[] };
+    }>;
+
+    const total = p?.body?.search?.total;
+    if (typeof total === "number") return total;
+    return Array.isArray(p?.body?.results) ? p.body!.results!.length : 0;
+  };
+
+  const fetchUserList = useCallback(
+    async (
+      params: IPaginationParams = {
+        limit: 1000,
+        offset: 0,
+      }
+    ): Promise<OperationResult<IGetUser[]>> => {
     setLoadingUserData(true);
     setFetchError(null);
     
-    const result = await getUserList({
-      limit: 1000,
-      offset: 0,
-    });
-    
+    const result = await getUserList(params);
     if (result.code === "success") {
-      const data = result.data.body ?? [];
-      console.log('-->Before.userList', userList)
-      console.log('-->Before.userList', data)
+      const apiBody = (result.data as Partial<{ body?: { results?: unknown; search?: { total?: number } } }> | undefined)?.body;
+      const results = apiBody?.results;
+      const data = Array.isArray(results) ? (results as IGetUser[]) : [];
       setUserList(data);
       setLoadingUserData(false);
+      setTotalItems(extractUsersTotal(result.data));
       return { success: true, data };
     } else {
       const errorMsg = result.error ?? "Erreur lors du chargement de la liste des utilisateurs";
@@ -48,7 +63,9 @@ export function useUserData() {
       setLoadingUserData(false);
       return { success: false, error: errorMsg };
     }
-  }, []);
+  },
+    []
+  );
   
   const fetchUserDetail = useCallback(
     async (user_code: string): Promise<OperationResult<IGetUserDetail | null>> => {
@@ -209,6 +226,7 @@ export function useUserData() {
   
   return {
     userList,
+    totalItems,
     userDetail,
     loadingUserData,
     fetchError,

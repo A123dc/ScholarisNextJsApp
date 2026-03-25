@@ -50,7 +50,7 @@ export default function StudentsPage() {
   const [studentKeyword, setStudentKeyword] = useState("");
   const [studentCurriculumCode, setStudentCurriculumCode] = useState<string | undefined>(undefined);
   const [studentTotal, setStudentTotal] = useState(0);
-  const { selectedAcademicYear } = useAcademicYearStore();
+  const { selectedAcademicYear, getCurrentAcademicYear } = useAcademicYearStore();
 
   const loadStudents = useCallback(async () => {
     const offset = (studentPage - 1) * studentPageSize;
@@ -59,9 +59,17 @@ export default function StudentsPage() {
       limit: studentPageSize,
       offset,
       keyword: studentKeyword || undefined,
-      academic_year_code: selectedAcademicYear ?? undefined,
+      academic_year_code: selectedAcademicYear ?? getCurrentAcademicYear()?.academic_year_code ?? undefined,
       curriculum_code: studentCurriculumCode || undefined,
     });
+    console.log('Params', {
+      limit: studentPageSize,
+      offset,
+      keyword: studentKeyword || undefined,
+      academic_year_code: selectedAcademicYear ?? getCurrentAcademicYear()?.academic_year_code ?? undefined,
+      curriculum_code: studentCurriculumCode || undefined,
+    })
+    console.log('-->loadStudents.result', result)
     if (result.code === 'success') {
       const body: IGetStudentList = result.data.body;
       setStudentList(body);
@@ -71,7 +79,7 @@ export default function StudentsPage() {
       }
     }
     setLoadingStudentList(false);
-  }, [studentPage, studentPageSize, studentKeyword, studentCurriculumCode, selectedAcademicYear]);
+  }, [studentPage, studentPageSize, studentKeyword, studentCurriculumCode, selectedAcademicYear, getCurrentAcademicYear]);
 
   const loadEnrollmentRequests = useCallback(async () => {
     try {
