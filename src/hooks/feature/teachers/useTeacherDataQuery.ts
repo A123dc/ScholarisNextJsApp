@@ -38,6 +38,7 @@ export function useTeacherDataQuery({
         offset,
         keyword: keyword || undefined,
       });
+      console.log('-->result', result);
 
       const parseTotalItems = (payload: unknown): number => {
         const p = payload as Partial<{
@@ -59,8 +60,10 @@ export function useTeacherDataQuery({
       };
 
       if (result.code === 'success') {
-        const body = (result.data as Partial<{ body?: unknown }> | undefined)?.body;
+        const body = result.data.body.results;
         const teachers = Array.isArray(body) ? (body as Teacher[]) : [];
+        console.log('-->body', body);
+        console.log('-->teachers', teachers);
         return {
           teachers,
           totalItems: parseTotalItems(result.data),

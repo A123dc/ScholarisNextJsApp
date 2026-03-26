@@ -618,3 +618,18 @@ export const EXPENSES_STATUS = [
   {code: "REJECTED", label: "Rejeté"},
   {code: "PAID", label: "Payé"},
 ]
+
+export type VERDICT_CODE = 
+  | 'PROMOTED' 
+  | 'REPEATING' 
+  | 'GRADUATED' 
+  | 'EXPELLED' 
+  | 'WITHDRAWN'
+
+/*
+PROMOTED: 'Promu',
+  REPEATING: 'Redoublant',
+  GRADUATED: 'Diplômé',
+  EXPELLED: 'Exclu',
+  WITHDRAWN: 'Démissionnaire',
+*/

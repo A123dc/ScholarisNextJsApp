@@ -1,3 +1,4 @@
+import { VERDICT_CODE } from "@/constant";
 import { defaultToastOptions, ToastType } from "@/types/uiTypes";
 import { IArrondissement, IArrondissementMap, ICountryMap, IDepartement, IDepartmentMap, IRegion, IRegionMap } from "@/types/utilitiesTypes";
 import { clsx, type ClassValue } from "clsx"
@@ -328,40 +329,6 @@ export const getInitials = (fullName?: string | null): string => {
   return `${firstInitial}${lastInitial}`.toUpperCase();
 };
 
-// /**
-//  * Calcule les dates de début et de fin au format "YYYY-MM-DD"
-//  * @param {"THIS_MONTH" | "LAST_THREE_MONTH" | "LAST_SIX_MONTH"} period 
-//  * @returns {{ start_date: string, end_date: string }}
-//  */
-// export function getPeriodDates(period: "THIS_MONTH" | "LAST_THREE_MONTH" | "LAST_SIX_MONTH") {
-//   const now = new Date();
-//   const endDate = now.toISOString().split('T')[0]; // Format "YYYY-MM-DD"
-  
-//   let startDate = new Date();
-
-//   switch (period) {
-//     case "THIS_MONTH":
-//       // Premier jour du mois en cours
-//       startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-//       break;
-
-//     case "LAST_THREE_MONTH":
-//       // Aujourd'hui moins 3 mois
-//       startDate.setMonth(now.getMonth() - 3);
-//       break;
-
-//     case "LAST_SIX_MONTH":
-//       // Aujourd'hui moins 6 mois
-//       startDate.setMonth(now.getMonth() - 6);
-//       break;
-
-//     default:
-//       // Par défaut : premier jour du mois en cours
-//       startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-//   }
-
-//   return startDate.toISOString().split('T')[0];
-// }
 
 export function getPeriodDates(period: "THIS_MONTH" | "LAST_THREE_MONTH" | "LAST_SIX_MONTH") {
   const now = new Date();
@@ -395,3 +362,24 @@ export function getPeriodDates(period: "THIS_MONTH" | "LAST_THREE_MONTH" | "LAST
   
   return `${year}-${month}-${day}`;
 }
+
+
+/**
+ * Mapping des codes de verdict vers leurs labels en français
+ */
+export const VERDICT_LABELS: Record<VERDICT_CODE, string> = {
+  PROMOTED: 'Promu',
+  REPEATING: 'Redoublant',
+  GRADUATED: 'Diplômé',
+  EXPELLED: 'Exclu',
+  WITHDRAWN: 'Démissionnaire',
+};
+
+/**
+ * Fonction de traduction sécurisée
+ * @param code Le code du verdict à traduire
+ * @returns Le libellé en français ou le code par défaut si non trouvé
+ */
+export const translateVerdict = (code: VERDICT_CODE): string => {
+  return VERDICT_LABELS[code] || code;
+};

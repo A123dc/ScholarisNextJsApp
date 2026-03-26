@@ -1,264 +1,181 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
-import { Save, Download, Award } from "lucide-react";
+
+import React, { useRef, useState } from "react";
+import { Award, BookOpen, Save } from "lucide-react";
 import { useFactorizedProgramStore } from "@/store/programStore";
-import { useEvaluationData } from "@/hooks/feature/exam/useEvaluationData";
-import { getEvaluationSheet, submitGrades } from "@/actions/examAction";
-import { EvaluationSheet } from "@/types/examTypes";
-import { Button } from "@/components/ui/button";
-import { showToast } from "@/components/ui/showToast";
-import { useAcademicYearStore } from "@/store/useAcademicYearStore";
-import { getListAcademicYearsSchedulesForCurriculum } from "@/actions/programsAction";
-import { IGetAcademicYearsSchedulesForCurriculum } from "@/types/planificationType";
 import PageHeader from "@/layout/PageHeader";
 import ContentLayout from "@/layout/ContentLayout";
-import { FilterSection } from "@/components/features/grade-management";
-import ResultsExportFlowModal from "@/components/features/grade-management/modal/ResultsExportFlowModal";
-import { GradeTable } from "@/components/features/grade-management";
-
+import { Combobox } from "@/components/ui/Combobox";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  StudentsVerdictTable,
+  type StudentsVerdictTableRef,
+} from "@/components/features/grade-management/StudentsVerdictTable";
+import { useStudentVerdictList } from "@/hooks/feature/grades/useStudentVerdictList";
+import { publishFinalResults } from "@/actions/gradesAction";
+import { showToast } from "@/components/ui/showToast";
+import { useMemo } from "react";
+import type { IAcademicCurriculumVerdicts, IVerdict } from "@/types/gradeTypes";
+import type { VERDICT_CODE } from "@/constant";
 
 const Page = () => {
-  const [selectedCurriculum, setSelectedCurriculum] = useState<string>("");
-  const [selectedExam, setSelectedExam] = useState<string>("");
-  const [selectedSchedule, setSelectedSchedule] = useState<string>("");
-  const [examSheet, setExamSheet] = useState<EvaluationSheet | undefined>(undefined);
-  const [isLoadingExamDetail, setIsLoadingExamDetail] = useState<boolean>(false);
-  const [isLoadingSchedules, setIsLoadingSchedules] = useState<boolean>(false);
-  const [isLoadingExams, setIsLoadingExams] = useState<boolean>(false);
-  const [isSaving, setIsSaving] = useState<boolean>(false);
-  const [scheduleList, setScheduleList] = useState<IGetAcademicYearsSchedulesForCurriculum[]>([]);
-
-  const [modifiedStudents, setModifiedStudents] = useState<Set<string>>(new Set());
-  const [studentGrades, setStudentGrades] = useState<Map<string, number>>(new Map());
-
   const { factorizedPrograms } = useFactorizedProgramStore();
-  const { examList, fetchtEvaluationsForSchedule } = useEvaluationData();
-  const { selectedAcademicYear } = useAcademicYearStore();
+  const curriculumList = useMemo(
+    () => factorizedPrograms.flatMap((fp) => fp.curriculums),
+    [factorizedPrograms],
+  );
 
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [selectedCurriculum, setSelectedCurriculum] = useState("");
+  const [hasVerdictChanges, setHasVerdictChanges] = useState(false);
+  const [confirmSaveOpen, setConfirmSaveOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const curriculumList = factorizedPrograms.flatMap((fp) => fp.curriculums);
+  const tableRef = useRef<StudentsVerdictTableRef | null>(null);
 
-  const fetchListAcademicYearsSchedulesForCurriculum = async (
-    curriculum_code: string,
-    academic_year_code: string
-  ) => {
-    setIsLoadingSchedules(true);
-    try {
-      const result = await getListAcademicYearsSchedulesForCurriculum(
-        curriculum_code,
-        academic_year_code
-      );
-      setScheduleList(result.data.body);
-    } catch (error) {
-      console.error("Error fetching schedules:", error);
-      setScheduleList([]);
-    } finally {
-      setIsLoadingSchedules(false);
-    }
-  };
-
-  const updateStudentScore = useCallback((userCode: string, score: number) => {
-    setStudentGrades((prev) => new Map(prev.set(userCode, score)));
-    setModifiedStudents((prev) => new Set(prev).add(userCode));
-  }, []);
-
-  const handleSaveGrades = async () => {
-    if (!examSheet || modifiedStudents.size === 0) return;
-
-    setIsSaving(true);
-    try {
-      const gradesData = Array.from(modifiedStudents).map((enrollmentCode) => ({
-        enrollment_code: enrollmentCode,
-        score: studentGrades.get(enrollmentCode) || 0,
-        status_code: "SUBMITTED",
-        comments: "RAS",
-      }));
-
-      console.log("Submitting grades:", gradesData);
-
-      const result = await submitGrades(selectedExam, gradesData);
-      console.log("Submit grades result:", result);
-      if (result.code == "success") {
-        const updatedStudents = examSheet.students.map((student) => {
-          const newScore = studentGrades.get(student.enrollment_code);
-          return newScore !== undefined ? { ...student, score: newScore, graded: true } : student;
-        });
-
-        setExamSheet({
-          ...examSheet,
-          students: updatedStudents,
-        });
-
-        setModifiedStudents(new Set());
-
-        showToast({
-          variant: "success-solid",
-          message: "Notes enregistré avec succès",
-          description: `Les notes ont été sauvegardées.`,
-          position: "top-center",
-        });
-      } else {
-        showToast({
-          variant: "error-solid",
-          message: "Erreur lors de la sauvegarde",
-          description:
-            result.error ??
-            "Une erreur est survenue, essayez encore ou veuillez contacter l'administrateur",
-          position: "top-center",
-        });
-      }
-    } catch (error) {
-      console.error("Error saving grades:", error);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const getEvaluationInfo = useCallback(async () => {
-    if (!selectedExam) return;
-
-    setIsLoadingExamDetail(true);
-    try {
-      const result = await getEvaluationSheet(selectedExam);
-      console.log("Fetched evaluation sheet:", result);
-      if (result.code === "success") {
-        setExamSheet(result.data.body);
-        const existingGrades = new Map();
-        if (result.data.body.students) {
-          result.data.body.students.forEach((student: any) => {
-            if (student.score !== undefined && student.score !== null) {
-              existingGrades.set(student.enrollment_code, student.score);
-            }
-          });
-        }
-
-        setStudentGrades(existingGrades);
-        setModifiedStudents(new Set());
-      }
-    } catch (error) {
-      console.error("Error fetching evaluation:", error);
-    } finally {
-      setIsLoadingExamDetail(false);
-    }
-  }, [selectedExam]);
+  const {
+    studentList,
+    loading,
+    error,
+    academicYearCode,
+    page,
+    pageSize,
+    handlePageChange,
+    handlePageSizeChange,
+    handleSearchChange,
+  } = useStudentVerdictList({ curriculumCode: selectedCurriculum });
 
   const handleCurriculumChange = (value: string) => {
     setSelectedCurriculum(value);
-    setSelectedSchedule("");
-    setSelectedExam("");
-    setScheduleList([]);
-    setExamSheet(undefined);
-    setModifiedStudents(new Set());
-    setStudentGrades(new Map());
+    setHasVerdictChanges(false);
   };
 
-  const handleScheduleChange = (value: string) => {
-    setSelectedSchedule(value);
-    // Réinitialiser les filtres dépendants
-    setSelectedExam("");
-    setExamSheet(undefined);
-    setModifiedStudents(new Set());
-    setStudentGrades(new Map());
-  };
+  const handleSaveVerdicts = async () => {
+    const pending = tableRef.current?.getPendingChanges() ?? [];
 
-  useEffect(() => {
-    if (selectedCurriculum && selectedAcademicYear) {
-      fetchListAcademicYearsSchedulesForCurriculum(selectedCurriculum, selectedAcademicYear);
+    if (!academicYearCode || !selectedCurriculum || pending.length === 0) {
+      setConfirmSaveOpen(false);
+      return;
     }
-  }, [selectedCurriculum, selectedAcademicYear]);
 
-  useEffect(() => {
-    if (selectedCurriculum && selectedSchedule) {
-      setIsLoadingExams(true);
-      fetchtEvaluationsForSchedule(selectedSchedule).finally(() => {
-        setIsLoadingExams(false);
+    setIsSaving(true);
+
+    const verdicts: IVerdict[] = pending.map((c) => ({
+      enrollment_code: c.user_code,
+      verdict_code: c.verdict_code as VERDICT_CODE,
+    }));
+
+    const payload: IAcademicCurriculumVerdicts = {
+      academic_year_code: academicYearCode,
+      curriculum_code: selectedCurriculum,
+      verdicts,
+    };
+
+    const result = await publishFinalResults(payload);
+
+    if (result.code === "success") {
+      tableRef.current?.markSaved();
+      showToast({
+        variant: "success-solid",
+        message: "Verdicts publiés",
+        description: "Les verdicts ont été enregistrés avec succès.",
+        position: "top-center",
+      });
+      setConfirmSaveOpen(false);
+    } else {
+      showToast({
+        variant: "error-solid",
+        message: "Échec de la publication",
+        description: result.error ?? "Une erreur est survenue.",
+        position: "top-center",
       });
     }
-  }, [selectedCurriculum, selectedSchedule, fetchtEvaluationsForSchedule]);
 
-  useEffect(() => {
-    getEvaluationInfo();
-  }, [getEvaluationInfo, selectedExam]);
+    setIsSaving(false);
+  };
 
   return (
     <>
-      {/* Header */}
-      <PageHeader title="Saisie des Notes" description="Module de gestion des évaluations" Icon={Award}>
-        <div className="flex items-center space-x-3 w-full">
-          <Button
-            variant="outline"
-            className="flex-1"
-            onClick={() => setIsExportModalOpen(true)}
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Exporter
-          </Button>
-          <Button
-            onClick={handleSaveGrades}
-            disabled={modifiedStudents.size === 0 || isSaving}
-            variant={"info"}
-            className="flex-1"
-          >
-            {isSaving ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                Sauvegarde...
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4 mr-2" />
-                Sauvegarder
-              </>
-            )}
-          </Button>
-        </div>
+      <PageHeader
+        title="Procès-verbaux"
+        description="Publier les verdicts finales des étudiants"
+        Icon={Award}
+      >
+        <Button
+          variant="info"
+          disabled={!selectedCurriculum || loading || !hasVerdictChanges || isSaving}
+          onClick={() => setConfirmSaveOpen(true)}
+        >
+          <Save className="size-4" />
+          Publier
+        </Button>
       </PageHeader>
 
       <div className="px-2 mt-4 md:px-4 md:pb-4 md:pt-0 mx-auto space-y-4">
-        {/* Selection Panel */}
         <ContentLayout title="Curriculum">
-          <FilterSection
-            curriculumList={curriculumList}
-            selectedCurriculum={selectedCurriculum}
-            onCurriculumChange={handleCurriculumChange}
-            scheduleList={scheduleList}
-            selectedSchedule={selectedSchedule}
-            onScheduleChange={handleScheduleChange}
-            isLoadingSchedules={isLoadingSchedules}
-            examList={examList}
-            selectedExam={selectedExam}
-            onExamChange={setSelectedExam}
-            isLoadingExams={isLoadingExams}
-          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-2 md:px-0">
+            <div>
+              <label className="flex items-center text-sm font-medium text-gray-700 mb-2">
+                <BookOpen className="w-4 h-4 mr-2" />
+                Curriculum
+              </label>
+              <Combobox
+                options={curriculumList.map((c) => ({
+                  value: c.curriculum_code,
+                  label: c.curriculum_name,
+                }))}
+                value={selectedCurriculum}
+                onChange={handleCurriculumChange}
+                placeholder="Sélectionner un curriculum"
+                disabled={curriculumList.length === 0}
+              />
+            </div>
+          </div>
         </ContentLayout>
 
-        {/* Students Table */}
-        {examSheet && examSheet.students && examSheet.students.length > 0 && (
-          <GradeTable
-            examSheet={examSheet}
-            studentGrades={studentGrades}
-            modifiedStudents={modifiedStudents}
-            isLoadingExamDetail={isLoadingExamDetail}
-            isSaving={isSaving}
-            onScoreChange={updateStudentScore}
+        {selectedCurriculum && (
+          <StudentsVerdictTable
+            key={selectedCurriculum}
+            ref={tableRef}
+            students={studentList?.results ?? []}
+            loading={loading}
+            error={error}
+            totalItems={studentList?.search.total ?? 0}
+            currentPage={page}
+            pageSize={pageSize}
+            onPageChange={handlePageChange}
+            onPageSizeChange={handlePageSizeChange}
+            onSearchChange={handleSearchChange}
+            onDirtyChange={setHasVerdictChanges}
           />
         )}
-
-        <ResultsExportFlowModal
-          isOpen={isExportModalOpen}
-          onClose={() => setIsExportModalOpen(false)}
-          curriculumList={curriculumList}
-          scheduleList={scheduleList}
-          onCurriculumChange={(code) => {
-            if (selectedAcademicYear) {
-              fetchListAcademicYearsSchedulesForCurriculum(code, selectedAcademicYear);
-            }
-          }}
-          isLoadingSchedules={isLoadingSchedules}
-        />
       </div>
+
+      <AlertDialog open={confirmSaveOpen} onOpenChange={setConfirmSaveOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmer la publication</AlertDialogTitle>
+            <AlertDialogDescription>
+              Voulez-vous publier les verdicts des étudiants ? Cette action est définitive.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSaving}>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleSaveVerdicts} disabled={isSaving}>
+              {isSaving ? "Publication..." : "Confirmer"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 };

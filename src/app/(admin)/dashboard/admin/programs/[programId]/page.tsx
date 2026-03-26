@@ -32,7 +32,7 @@ import {
     Download,
 } from "lucide-react";
 import { getStatusColor, formatDateToText } from "@/lib/utils";
-import { getCurriculumDetail, getListAcademicYearsSchedulesForCurriculum, getSemesterForCurriculum } from "@/actions/programsAction";
+import { getCurriculumDetail, getListAcademicYearsSchedulesForCurriculum, listAcademicYearsSchedulesForCurriculumn } from "@/actions/programsAction";
 import { IAcademicYearsSchedulesForCurriculum, IGetCurriculumDetail, IGetTrainingSequenceForCurriculum } from "@/types/programTypes";
 import { showToast } from "@/components/ui/showToast";
 import { DialogCreateAcademicYearSchedule } from "@/components/features/planification/Modal/DialogCreateAcademicYearSchedule";
@@ -182,7 +182,7 @@ export default function EnrollmentDetailPage() {
         }
 
         const currentSchedule = academicYearsSchedulesForCurriculumList.find(
-            (schedule) => schedule.academic_year_code === selectedAcademicYear
+            (schedule) => schedule.academic_year_code == selectedAcademicYear
         );
 
         console.log('Validation Data Check:', {
@@ -211,7 +211,7 @@ export default function EnrollmentDetailPage() {
         try {
             const results = await PrepareSequentialExamReport(params);
 
-            if (results.code === 'success') {
+            if (results.code == 'success') {
                 showToast({
                     variant: "success-solid",
                     message: `Rapport préparé`,
@@ -276,7 +276,7 @@ export default function EnrollmentDetailPage() {
         try {
             const results = await PrepareFinalExamReport(params);
 
-            if (results.code === 'success') {
+            if (results.code == 'success') {
                 showToast({
                     variant: "success-solid",
                     message: `Rapport final préparé`,
@@ -321,7 +321,7 @@ export default function EnrollmentDetailPage() {
             finalVerdictsListLength: finalVerdictsList.length
         });
         // Final validation of necessary variables
-        if (!curriculum || !selectedAcademicYear || finalVerdictsList.length === 0) {
+        if (!curriculum || !selectedAcademicYear || finalVerdictsList.length == 0) {
             showToast({
                 variant: "error-solid",
                 message: "Paramètres incomplets",
@@ -342,7 +342,7 @@ export default function EnrollmentDetailPage() {
         try {
             const results = await PublishFinalResults(params);
 
-            if (results.code === 'success') {
+            if (results.code == 'success') {
                 showToast({
                     variant: "success-solid",
                     message: `Publication réussie`,
@@ -371,9 +371,7 @@ export default function EnrollmentDetailPage() {
             setIsPublishingResults(false);
         }
     };
-    const handleOpenPublishFinalResultsDialog = () => {
-        setIsPublishFinalResultsDialogOpen(true);
-    };
+
 
 
     // Table columns for enrolled students
@@ -404,8 +402,8 @@ export default function EnrollmentDetailPage() {
             priority: 'medium',
             render: (value) => {
                 const gender = value?.toUpperCase();
-                if (gender === 'MALE') return 'Masculin';
-                if (gender === 'FEMALE') return 'Féminin';
+                if (gender == 'MALE') return 'Masculin';
+                if (gender == 'FEMALE') return 'Féminin';
 
                 return value || 'Non précisé';
             }
@@ -422,7 +420,7 @@ export default function EnrollmentDetailPage() {
             priority: 'low',
             render: (value) => {
                 const status = ACTUAL_STUDENT_STATUS.find(
-                    (s) => s.code === value
+                    (s) => s.code == value
                 )
                 return (
                     <Badge className={getStatusColor(value)} variant="secondary">
@@ -436,7 +434,7 @@ export default function EnrollmentDetailPage() {
             label: 'Inscription payée',
             priority: 'high',
             render: (value) => {
-                const isPaid = value === true;
+                const isPaid = value == true;
 
                 return (
                     <div className="flex items-center gap-2">
@@ -455,31 +453,6 @@ export default function EnrollmentDetailPage() {
                 );
             },
         },
-        // {
-        //     key: 'inscription_paid',
-        //     label: 'Inscription payée', 
-        //     priority: 'high',
-        //     render: (value) => {
-        //         // Force la conversion : gère les cas où value est "0", 0, "false", false, null ou undefined
-        //         const isPaid = value === true || value === 1 || value === "1" || value === "true";
-
-        //         return (
-        //             <div className="flex items-center gap-2">
-        //                 {isPaid ? (
-        //                     <>
-        //                         <CheckCircle className="w-4 h-4 text-green-600" />
-        //                         <span className="text-green-600 font-medium">Oui</span>
-        //                     </>
-        //                 ) : (
-        //                     <>
-        //                         <XCircle className="w-4 h-4 text-red-600" />
-        //                         <span className="text-red-600 font-medium">Non</span>
-        //                     </>
-        //                 )}
-        //             </div>
-        //         );
-        //     },
-        // },
     ], []);
 
     const handlePlanSequences = async (aysList: ICreateAcademicYearSchedules[]) => {
@@ -488,14 +461,14 @@ export default function EnrollmentDetailPage() {
             aysList.map((ays) => createAcademicYearSchedule(ays))
         );
 
-        const allSuccess = results.every(r => r.code === "success");
+        const allSuccess = results.every(r => r.code == "success");
 
         if (allSuccess) {
             setIsCreateAcademicYearScheduleDialogOpen(false);
             showToast({
                 variant: "success-solid",
                 message: `Semestre(s) planifié(s) avec succès`,
-                description: `Les ${aysList.length} semestre(s) de l'année academique ${academicYears.find(ay => ay.academic_year_code === aysList[0].academic_year_code)?.year_code} ont été planifié(s).`,
+                description: `Les ${aysList.length} semestre(s) de l'année academique ${academicYears.find(ay => ay.academic_year_code == aysList[0].academic_year_code)?.year_code} ont été planifié(s).`,
                 position: 'top-center',
             });
             loadApplicationDetails();
@@ -550,18 +523,19 @@ export default function EnrollmentDetailPage() {
             if (selectedAcademicYear) {
                 setIsLoading(true);
                 const result = await getCurriculumDetail(programCode);
-                const sequenceListResult = await getSemesterForCurriculum(programCode);
+                const sequenceListResult = await listAcademicYearsSchedulesForCurriculumn({ curriculum_code: programCode, academic_year_code: selectedAcademicYear });
                 const historic = await getListAcademicYearsSchedulesForCurriculum(programCode);
                 const enrolledStudents = await getCurriculumnEnrollments(programCode, selectedAcademicYear);
-                console.log('-->Payload', selectedAcademicYear, programCode)
-                console.log('-->enrolledStudents', enrolledStudents)
-                console.log('historic', historic);
+                console.log('-->result', result);
+                console.log('-->sequenceListResult', sequenceListResult);
+                console.log('-->enrolledStudents', enrolledStudents);
+                console.log('-->historic', historic);
 
-                if (result.code === "success" && sequenceListResult.code === "success" && historic.code === "success" && enrolledStudents.code === "success") {
+                if (result.code == "success" && sequenceListResult.code == "success" && historic.code == "success" && enrolledStudents.code == "success") {
                     console.log("result", result);
                     console.log("sequenceListResult", sequenceListResult);
                     setCurriculum(result.data.body);
-                    setSequenceList(sequenceListResult.data.body as IGetTrainingSequenceForCurriculum[]);
+                    setSequenceList([]);
                     setAcademicYearsSchedulesForCurriculumList(historic.data.body);
                     setEnrolledStudents(enrolledStudents.data.body);
                 } else {
@@ -571,7 +545,7 @@ export default function EnrollmentDetailPage() {
                         description: result.error ?? "Une erreur est survenue lors du chargement des détails, essayez encore ou veuillez contacter l'administrateur",
                         position: 'top-center',
                     });
-                    router.push("/dashboard/admin/programs");
+                    // router.push("/dashboard/admin/programs");
                 }
             }
         } catch (error) {
@@ -692,17 +666,13 @@ export default function EnrollmentDetailPage() {
                                     <Plus className="mr-2 h-4 w-4" />
                                     réparer le rapport d’examen final
                                 </DropdownMenuItem>
-                                {/* <DropdownMenuItem onSelect={handleOpenPublishFinalResultsDialog}>
-                                    <Plus className="mr-2 h-4 w-4" />
-                                    Publier les résultats finaux
-                                </DropdownMenuItem> */}
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>
                 </div>
             </PageHeader>
 
-            <main className="container mx-auto px-4 sm:px-6 py-6">
+            <main className="p-4 space-y-4">
                 <div>
                     {/* Informations générales */}
                     <ContentLayout
@@ -792,7 +762,7 @@ export default function EnrollmentDetailPage() {
                             )
                         }
                     >
-                        {groupedSchedules.length === 0 ? (
+                        {groupedSchedules.length == 0 ? (
                             <EmptyAcademicSchedules onPlanClick={() => setIsCreateAcademicYearScheduleDialogOpen(true)} />
                         ) : (
                             <div className="space-y-2">
@@ -817,7 +787,7 @@ export default function EnrollmentDetailPage() {
                                                     </span>
                                                 </div>
                                             </div>
-                                            {academicYear.academic_year_status === "IN_PROGRESS" && (
+                                            {academicYear.academic_year_status == "IN_PROGRESS" && (
                                                 <Button
                                                     className="inline-flex items-center gap-2"
                                                     variant='outline'
@@ -873,7 +843,7 @@ export default function EnrollmentDetailPage() {
             {
                 (academicYears && academicYears.length > 0 && curriculum) && (() => {
                     const selectedAcademicYear = academicYears.find(
-                        (ay) => ay.academic_year_code === currentAcademicYear
+                        (ay) => ay.academic_year_code == currentAcademicYear
                     );
 
                     if (!selectedAcademicYear) return null;
@@ -945,7 +915,6 @@ export default function EnrollmentDetailPage() {
             <DialogExportByCurriculum
                 isOpen={isExportModalOpen}
                 onClose={() => setIsExportModalOpen(false)}
-                // Use the curriculum state you already defined at the top of the file
                 curriculumCode={curriculum.curriculum_code}
                 curriculumName={curriculum.curriculum_name}
             />

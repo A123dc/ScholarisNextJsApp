@@ -146,6 +146,12 @@ export interface StudentFinancialReportParams
     academicYear: string;
     lang: string;
 }
+
+export interface IListAcademicYearsSchedulesForCurriculumnParams {
+    curriculum_code: string;
+    academic_year_code: string;
+}
+
 export async function getStudentsFinancialReportByCurriculum(params: StudentFinancialReportParams) {
     const { curriculumCode, academicYear, lang } = params;
 
@@ -187,6 +193,38 @@ export async function getStudentsFinancialReportByCurriculum(params: StudentFina
 }
 
 
+export async function listAcademicYearsSchedulesForCurriculumn(params: IListAcademicYearsSchedulesForCurriculumnParams) {
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.STUDENT_WORKER_ENDPOINT}/api/academics/academic-years/schedules`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params,
+
+            }
+        );
+
+        const base64 = Buffer.from(response.data).toString('base64');
+
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+
+        };
+
+    } catch (error: unknown) {
+        console.error('--> getStudentsFinancialReportByCurriculum.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}
 
 
 
@@ -1219,3 +1257,4 @@ export async function getTeacherCoures (teacher_user_code: string) {
       return errResult;
     }
 }
+

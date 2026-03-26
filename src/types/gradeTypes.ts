@@ -1,3 +1,5 @@
+import { VERDICT_CODE } from "@/constant";
+
 export type EvaluationKind = 'TP' | 'CC' | 'SN';
 
 export interface TeacherCourse {
@@ -37,3 +39,15 @@ export interface GradesStats {
 }
 
 
+export interface IVerdict {
+  enrollment_code: string;
+  verdict_code: VERDICT_CODE;
+  mention?: string;    // Optionnel car absent du deuxième objet
+  jury_notes?: string; // Optionnel car absent du premier objet
+}
+
+export interface IAcademicCurriculumVerdicts {
+  academic_year_code: string;
+  curriculum_code: string;
+  verdicts: IVerdict[];
+}
