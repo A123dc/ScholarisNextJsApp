@@ -237,7 +237,7 @@ const navItems: NavItem[] = [
         authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
       },
       {
-        name: "Publication",
+        name: "Procès-verbaux",
         path: "/dashboard/admin/grade-publishment",
         authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
       },
