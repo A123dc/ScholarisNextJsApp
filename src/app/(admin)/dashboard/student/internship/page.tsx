@@ -37,9 +37,9 @@ export default function StudentInternshipPage() {
   const { locations } = useInternshipLocations(internshipCode);
 
   const stats = {
-    locations_count: locations?.length || 0,
+    mandatory_count: internships?.filter(i => i.internship.is_mandatory === 1).length || 0,
+    optional_count: internships?.filter(i => i.internship.is_mandatory !== 1).length || 0,
     placements_count: internships?.length || 0,
-    active_internships: internships?.filter(i => i.internship.status === 'PUBLISHED').length || 0,
   };
 
   return (
@@ -51,20 +51,19 @@ export default function StudentInternshipPage() {
       />
 
       <div className="space-y-4 p-2 md:p-4">
-        {/* Adjusted grid-cols to 3 for balanced layout */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard
-            title="Lieux de Stage"
-            value={stats.locations_count}
-            icon={MapPin}
-            variant="info"
+            title="Stages en cours"
+            value={stats.mandatory_count}
+            icon={GraduationCap}
+            variant="warning" 
             compact
           />
           <StatCard
-            title="Stages Ouverts"
-            value={stats.placements_count}
+            title="Stages passés"
+            value={stats.optional_count}
             icon={Briefcase}
-            variant="success" // Using success for a different visual cues
+            variant="neutral"
             compact
           />
           <StatCard

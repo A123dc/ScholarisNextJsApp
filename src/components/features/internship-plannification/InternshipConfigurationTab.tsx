@@ -258,8 +258,8 @@ export default function InternshipConfigurationTab({
       render: (_, row) => (
         <Badge
           size="sm"
-          variant={row.internship.is_mandatory === 1 ? "danger" : "neutral"}
-          label={row.internship.is_mandatory === 1 ? "Obligatoire" : "Optionnel"}
+          variant={row.internship.is_mandatory === 1 ? "warning" : "neutral"}
+          label={row.internship.is_mandatory === 1 ? "En cour" : "passés"}
         />
       )
     },
@@ -344,7 +344,15 @@ export default function InternshipConfigurationTab({
               key: 'curriculum.study_level',
               label: "Niveau d'études",
               values: studyLevelFilters,
-            }
+            },
+            {
+              key: "internship.is_mandatory", 
+              label: "Statut",
+              values: [
+                { label: "En cours", value: "1" },
+                { label: "Passés", value: "0" },
+              ],
+            },
           ]}
         />
       </ContentLayout>
