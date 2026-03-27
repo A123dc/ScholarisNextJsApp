@@ -117,7 +117,7 @@ export default function TeachersPage() {
 
   
   return (
-    <div className="min-w-0 overflow-x-hidden w-full">
+    <>
       <PageHeader
         title="Gestion des Enseignants"
         description="Gestion du personnel enseignant et des candidatures"
@@ -149,6 +149,6 @@ export default function TeachersPage() {
           setIsCreateTeacherOpen={setIsCreateTeacherOpen}
         />
       </PageSuspense>
-    </div>
+    </>
   );
 }

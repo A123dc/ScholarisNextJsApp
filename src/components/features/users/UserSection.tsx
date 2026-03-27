@@ -12,8 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Edit, Trash2, Shield, UserCheck, UserX, Eye, Pencil, RefreshCcw } from "lucide-react";
-import { getRoleColor, getStatusColor } from "@/lib/utils";
+import { MoreHorizontal, Trash2, Shield, UserCheck, UserX, Eye, RefreshCcw } from "lucide-react";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import Link from "next/link";
 import { IGetRole, IGetUser } from "@/types/staffType";
@@ -26,6 +25,7 @@ import { assignRolesToUser, removeUserRoles } from "@/actions/userAction";
 import { Avatar } from "@/components/custom-ui/Avatar";
 import { createTeacher } from "@/actions/teacherActions";
 import type { CreateTeacherRequest } from "@/types/teacherTypes";
+import { DialogCreateTeacher } from "../teachers/modal/DialogCreateTeacher";
 
 interface MyProps {
   roles: IGetRole[];
@@ -62,6 +62,10 @@ export default function UserSection({
   const [selectedUser, setSelectedUser] = useState("")
   const [userStatus, setUserStatus] = useState("")
 
+  // 1. Ajouter un état pour le modal de création
+  const [isCreateTeacherModalOpen, setIsCreateTeacherModalOpen] = useState(false);
+  const [prefilledData, setPrefilledData] = useState<Partial<CreateTeacherRequest>>({});
+
   const {
     handleDeactivateUser,
     handleDeleteUser,
@@ -69,14 +73,14 @@ export default function UserSection({
     loadingUserData,
     userList,
   } = userData;
-  
+console.log("-->userList", userList);
   const handleUpdateUserRole = async (userId: string, _rolesToRemove: string[], _rolesToAdd: string[]) => {
     console.log("-->userList", userList);
     let refreshNeeded = false;
-    
-    if(_rolesToRemove.length > 0 ) {
+
+    if (_rolesToRemove.length > 0) {
       const removeResult = await removeUserRoles(userId, _rolesToRemove);
-      if(removeResult.code == 'success') {
+      if (removeResult.code == 'success') {
         showToast({
           variant: "success-solid",
           message: 'Action éffectuée avec succès',
@@ -93,9 +97,9 @@ export default function UserSection({
         });
       }
     }
-    if(_rolesToAdd.length > 0 ) {
+    if (_rolesToAdd.length > 0) {
       const addResult = await assignRolesToUser(userId, _rolesToAdd);
-      if(addResult.code == 'success') {
+      if (addResult.code == 'success') {
         showToast({
           variant: "success-solid",
           message: 'Action éffectuée avec succès',
@@ -111,15 +115,15 @@ export default function UserSection({
           position: 'top-center',
         });
       }
-      
+
     }
-    if(refreshNeeded) {
+    if (refreshNeeded) {
       await refresh()
     }
-    
+
     return false
   }
-  
+
   const handleSaveRoles = async (userId: string, rolesToRemove: string[], rolesToAdd: string[]) => {
     try {
       setIsUpdatingRoles(true);
@@ -131,7 +135,60 @@ export default function UserSection({
       setIsUpdatingRoles(false);
     }
   };
-  
+
+
+  // 2. Cette fonction prépare les données mais n'ouvre que le petit dialogue de confirmation
+  const handleStartConversionFlow = (user: IGetUser) => {
+    setPrefilledData({
+      user_code: user.user_code,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      email: user.email,
+      // On peut ajouter d'autres champs si disponibles
+    });
+    setConvertTeacherDialogOpen(true);
+  };
+
+  const handleTransitionToForm = () => {
+    setConvertTeacherDialogOpen(false); // Ferme le dialogue de confirmation
+    setIsCreateTeacherModalOpen(true);  // Ouvre le grand formulaire
+  };
+
+  const handleFinalConversion = async (data: CreateTeacherRequest) => {
+    try {
+      const result = await createTeacher(data);
+      if (result.code === "success") {
+        setIsCreateTeacherModalOpen(false);
+        showToast({
+          variant: "success-solid",
+          message: "Succès",
+          description: "L'utilisateur a été promu enseignant.",
+          position: "top-center",
+        });
+        await refresh();
+        return true;
+      } else {
+        showToast({
+          variant: "error-solid",
+          message: "Erreur",
+          description: result.error || "Une erreur est survenue.",
+          position: "top-center",
+        });
+        return false;
+      }
+    } catch (error) {
+      showToast({
+        variant: "error-solid",
+        message: "Erreur",
+        description: "Une erreur inattendue est survenue.",
+        position: "top-center",
+      });
+      return false;
+    } finally {
+      setIsConvertingTeacher(false);
+    }
+  };
+
   const userColumns: TableColumn<IGetUser>[] = useMemo(() => [
     {
       key: "user",
@@ -144,14 +201,14 @@ export default function UserSection({
             className="hidden sm:flex"
             size="sm"
           />
-        <div>
-        <Link
-          href={`/dashboard/admin/users/${user.user_code}`}
-        >
-          <div className="font-medium">{user.first_name} {user.last_name}</div>
-        </Link>
-        <div className="text-sm text-muted-foreground">{user.email}</div>
-        </div>
+          <div>
+            <Link
+              href={`/dashboard/admin/users/${user.user_code}`}
+            >
+              <div className="font-medium">{user.first_name} {user.last_name}</div>
+            </Link>
+            <div className="text-sm text-muted-foreground">{user.email}</div>
+          </div>
         </div>
       ),
       priority: "medium"
@@ -161,14 +218,14 @@ export default function UserSection({
       label: "Rôles",
       render: (_, user) =>
         user.profiles.length > 0 ? (
-        <div className="flex flex-wrap justify-end md:justify-start gap-2">
-        {user.profiles.map(role => (
-          <Badge key={role.profile_code} size="xs" value={role.role_title} label={role.role_title} />
-        ))}
-        </div>
-      ) : (
-        <div className="text-center">-</div>
-      ),
+          <div className="flex flex-wrap justify-end md:justify-start gap-2">
+            {user.profiles.map(role => (
+              <Badge key={role.profile_code} size="xs" value={role.role_title} label={role.role_title} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center">-</div>
+        ),
       priority: "medium"
     },
     {
@@ -187,19 +244,19 @@ export default function UserSection({
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          
+
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuItem asChild>
               <Link
-              href={`/dashboard/admin/users/${user.user_code}`}
-              className="flex items-center cursor-pointer"
+                href={`/dashboard/admin/users/${user.user_code}`}
+                className="flex items-center cursor-pointer"
               >
-                <Eye className="mr-2 h-4 w-4" /> 
+                <Eye className="mr-2 h-4 w-4" />
                 Détail
               </Link>
             </DropdownMenuItem>
-            
+
             <DropdownMenuItem
               onClick={() => {
                 console.log("-->user", user)
@@ -212,34 +269,30 @@ export default function UserSection({
               <Shield className="mr-2 h-4 w-4" /> Gérer les rôles
             </DropdownMenuItem>
             <DropdownMenuItem
-              onClick={() => {
-                console.log("-->user", user)
-                setSelectedUser(user.user_code)
-                setUserStatus(user.status_code)
-                setConvertTeacherDialogOpen(true)
-              }}
+              onClick={() => handleStartConversionFlow(user)} // Appel du flux de confirmation
               className="flex items-center cursor-pointer"
+            // className="flex items-center cursor-pointer"
             >
               <Shield className="mr-2 h-4 w-4" /> Convertir en enseignant
             </DropdownMenuItem>
-            
+
             <DropdownMenuSeparator />
-            
-              <DropdownMenuItem onClick={() => {
-                setDeactivateDialogOpen(true)
-                setSelectedUser(user.user_code)
-                setUserStatus(user.status_code)
-              }
-              }>
-                {user.status_code === "ACTIVE" ? (
-                  <><UserX className="mr-2 h-4 w-4" /> Désactiver</>
-                ) : (
-                  <><UserCheck className="mr-2 h-4 w-4" /> Activer</>
-                )}
-              </DropdownMenuItem>
-            
+
+            <DropdownMenuItem onClick={() => {
+              setDeactivateDialogOpen(true)
+              setSelectedUser(user.user_code)
+              setUserStatus(user.status_code)
+            }
+            }>
+              {user.status_code === "ACTIVE" ? (
+                <><UserX className="mr-2 h-4 w-4" /> Désactiver</>
+              ) : (
+                <><UserCheck className="mr-2 h-4 w-4" /> Activer</>
+              )}
+            </DropdownMenuItem>
+
             <DropdownMenuSeparator />
-            
+
             <DropdownMenuItem className="text-red-600" onClick={() => {
               setSelectedUser(user.user_code)
               setUserStatus(user.status_code)
@@ -253,8 +306,8 @@ export default function UserSection({
       priority: "high"
     },
   ], []);
-  
-  
+
+
   const handleDeactivate = async () => {
     const result = await handleDeactivateUser(selectedUser, userStatus === 'ACTIVE' ? "deactivate" : "activate");
     if (result.success) {
@@ -275,8 +328,8 @@ export default function UserSection({
       });
     }
   };
-  
-  
+
+
   const handleDelete = async () => {
     console.log("-->selectedUser", selectedUser)
     const result = await handleDeleteUser(selectedUser);
@@ -299,38 +352,39 @@ export default function UserSection({
     }
   };
 
-  const handleConvertToTeacher = async () => {
-    if (!selectedUser) return;
-    setIsConvertingTeacher(true);
-    try {
-      const payload = {
-        user_code: selectedUser,
-      } as unknown as CreateTeacherRequest;
 
-      const result = await createTeacher(payload);
+  // const handleConvertToTeacher = async () => {
+  //   if (!selectedUser) return;
+  //   setIsConvertingTeacher(true);
+  //   try {
+  //     const payload = {
+  //       user_code: selectedUser,
+  //     } as unknown as CreateTeacherRequest;
 
-      if (result.code === "success") {
-        setConvertTeacherDialogOpen(false);
-        showToast({
-          variant: "success-solid",
-          message: "Enseignant créé",
-          description: "L'utilisateur a été converti en enseignant avec succès.",
-          position: "top-center",
-        });
-        await refresh();
-      } else {
-        showToast({
-          variant: "error-solid",
-          message: "Erreur",
-          description:
-            result.error || "Impossible de convertir l'utilisateur en enseignant.",
-          position: "top-center",
-        });
-      }
-    } finally {
-      setIsConvertingTeacher(false);
-    }
-  };
+  //     const result = await createTeacher(payload);
+
+  //     if (result.code === "success") {
+  //       setConvertTeacherDialogOpen(false);
+  //       showToast({
+  //         variant: "success-solid",
+  //         message: "Enseignant créé",
+  //         description: "L'utilisateur a été converti en enseignant avec succès.",
+  //         position: "top-center",
+  //       });
+  //       await refresh();
+  //     } else {
+  //       showToast({
+  //         variant: "error-solid",
+  //         message: "Erreur",
+  //         description:
+  //           result.error || "Impossible de convertir l'utilisateur en enseignant.",
+  //         position: "top-center",
+  //       });
+  //     }
+  //   } finally {
+  //     setIsConvertingTeacher(false);
+  //   }
+  // };
 
   return (
     <>
@@ -367,18 +421,18 @@ export default function UserSection({
           }}
         />
       </ContentLayout>
-      
-      
+
+
       {/* Role Management Modal */}
       <DialogManageUserRole
         open={roleModal.open}
         onOpenChange={(open) => setRoleModal(prev => ({ ...prev, open }))}
         user={roleModal.user}
-        availableRoles={roles}
+        availableRoles={roles.filter(item  => item.role_code != "STAFF")}
         onSave={handleSaveRoles}
         loading={isUpdatingRoles}
       />
-      
+
       <ConfirmActionDialog
         open={deactivateDialogOpen}
         onOpenChange={setDeactivateDialogOpen}
@@ -391,7 +445,7 @@ export default function UserSection({
         loading={processing}
         loadingText="Désactivation..."
       />
-      
+
       <ConfirmActionDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
@@ -408,7 +462,7 @@ export default function UserSection({
       <ConfirmActionDialog
         open={convertTeacherDialogOpen}
         onOpenChange={setConvertTeacherDialogOpen}
-        onConfirm={handleConvertToTeacher}
+        onConfirm={handleTransitionToForm}
         title="Convertir en enseignant"
         description="Êtes-vous sûr de vouloir convertir cet utilisateur en enseignant ?"
         confirmLabel="Oui, convertir"
@@ -416,6 +470,13 @@ export default function UserSection({
         variant="warning"
         loading={isConvertingTeacher}
         loadingText="Conversion..."
+      />
+
+      <DialogCreateTeacher
+        open={isCreateTeacherModalOpen}
+        onOpenChange={setIsCreateTeacherModalOpen}
+        initialData={prefilledData}
+        onSave={handleFinalConversion}
       />
     </>
   );

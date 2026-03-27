@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import React, { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CreateTeacherRequest } from "@/types/teacherTypes";
-import { Eye, EyeOff, Save } from "lucide-react";
+import { Eye, EyeOff, Save } from "lucide-react"
 import { DatePicker } from "@/components/DatePicker";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -27,19 +27,31 @@ const MIN_PASSWORD_LENGTH = 8;
 interface DialogCreateTeacherProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (teacher: CreateTeacherRequest) => Promise<boolean>;
+ onSave: (teacher: CreateTeacherRequest) => Promise<boolean>;
+  initialData?: Partial<CreateTeacherRequest>;
 }
 
 export function DialogCreateTeacher({
   open,
   onOpenChange,
   onSave,
+  initialData,
 }: DialogCreateTeacherProps) {
+  // const [formData, setFormData] = useState<Partial<CreateTeacherRequest>>({});
   const [formData, setFormData] = useState<Partial<CreateTeacherRequest>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  // Ajoutez ce useEffect pour synchroniser les données quand le modal s'ouvre
+  React.useEffect(() => {
+    if (open && initialData) {
+      setFormData(initialData);
+    } else if (!open) {
+      setFormData({});
+    }
+  }, [open, initialData]);
+  const isConverted = !!formData.user_code;
   // Validation par champ
   const validate = () => {
     const newErrors: Record<string, string> = {};
@@ -174,7 +186,7 @@ export function DialogCreateTeacher({
                 value={formData.email || ""}
                 onChange={(e) => handleFieldChange("email", e.target.value)}
                 placeholder="teacher@efspa.edu"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isConverted}
                 className={errors.email ? "border-red-500" : ""}
               />
               {errors.email && <p className="text-red-600 text-sm">{errors.email}</p>}
@@ -278,32 +290,36 @@ export function DialogCreateTeacher({
             </div>
 
             {/* Mot de passe */}
+            {/* Mot de passe */}
             <div className="space-y-1">
-              <Label htmlFor="password_plaintext">Mot de passe<span className="text-red-600">*</span></Label>
+              <Label htmlFor="password_plaintext">
+                Mot de passe<span className="text-red-600">*</span>
+              </Label>
               <div className="relative">
                 <Input
                   id="password_plaintext"
-                  type={showPassword ? "text" : "password"}
+                  type={showPassword ? "text" : "password"} // Type dynamique
                   value={formData.password_plaintext || ""}
                   onChange={(e) => handleFieldChange("password_plaintext", e.target.value)}
                   disabled={isSubmitting}
-                  minLength={MIN_PASSWORD_LENGTH}
                   className={`pr-10 ${errors.password_plaintext ? "border-red-500" : ""}`}
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 focus:outline-none"
                   disabled={isSubmitting}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 disabled:cursor-not-allowed"
-                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
                 </button>
               </div>
-              <p className="text-xs text-slate-500">
-                Minimum {MIN_PASSWORD_LENGTH} caractères.
-              </p>
-              {errors.password_plaintext && <p className="text-red-600 text-sm">{errors.password_plaintext}</p>}
+              {errors.password_plaintext && (
+                <p className="text-red-600 text-sm">{errors.password_plaintext}</p>
+              )}
             </div>
           </div>
         </div>

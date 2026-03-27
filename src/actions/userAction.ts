@@ -575,7 +575,7 @@ export async function removeUserRoles (user_code: string, roleList: string[]) {
     
     const token = session.accessToken;
     
-    const response = await axios.post(`${process.env.AIM_WORKER_ENDPOINT}/api/users/${user_code}/roles`, _payload, {
+    const response = await axios.put(`${process.env.AIM_WORKER_ENDPOINT}/api/users/${user_code}/roles`, _payload, {
       headers: {
           Authorization: `Bearer ${token}`,
       },
