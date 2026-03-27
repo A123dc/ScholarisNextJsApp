@@ -1,7 +1,7 @@
 "use client";
 
 import { useForm, Controller, useFieldArray } from "react-hook-form";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -18,13 +18,14 @@ import { format } from "date-fns";
 import { ICreateAcademicYearSchedules } from "@/types/planificationType";
 import { IGetTrainingSequenceForCurriculum } from "@/types/programTypes";
 import { useAcademicYearStore } from "@/store/useAcademicYearStore";
-import { Save } from "lucide-react";
+import { AlertCircle, Loader2, Save } from "lucide-react";
+import { getSemesterList } from "@/actions/programsAction";
 
 interface DialogCreateAcademicYearScheduleProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (data: ICreateAcademicYearSchedules[]) => Promise<boolean>;
-  sequenceList: IGetTrainingSequenceForCurriculum[];
+  curriculumCode: string;
 }
 
 // Type pour les données du formulaire gérées par react-hook-form
@@ -39,9 +40,13 @@ export function DialogCreateAcademicYearSchedule({
   open,
   onOpenChange,
   onSave,
-  sequenceList,
+  curriculumCode,
 }: DialogCreateAcademicYearScheduleProps) {
   const { selectedAcademicYear, academicYears } = useAcademicYearStore();
+
+  const [sequenceList, setSequenceList] = useState<IGetTrainingSequenceForCurriculum[]>([]);
+  const [loadingSequences, setLoadingSequences] = useState(false);
+  const [sequenceError, setSequenceError] = useState<string | null>(null);
 
   const {
     control,
@@ -61,7 +66,26 @@ export function DialogCreateAcademicYearSchedule({
     name: "schedules",
   });
 
-  // Réinitialiser et peupler le formulaire lorsque la liste des séquences change
+  // Charger les séquences à l'ouverture du dialog
+  useEffect(() => {
+    if (!open) {
+      setSequenceList([]);
+      setSequenceError(null);
+      return;
+    }
+    setLoadingSequences(true);
+    setSequenceError(null);
+    getSemesterList(curriculumCode).then((result) => {
+      if (result.code === "success") {
+        setSequenceList(result.data.body as IGetTrainingSequenceForCurriculum[]);
+      } else {
+        setSequenceError(result.error ?? "Impossible de charger les séquences.");
+      }
+      setLoadingSequences(false);
+    });
+  }, [open, curriculumCode]);
+
+  // Réinitialiser le formulaire dès que la liste des séquences est chargée
   useEffect(() => {
     reset({
       schedules: sequenceList.map(() => ({
@@ -80,7 +104,7 @@ export function DialogCreateAcademicYearSchedule({
     const payload: ICreateAcademicYearSchedules[] = data.schedules.map(
       (schedule, index) => ({
         academic_year_code: selectedAcademicYear,
-        sequence_code: sequenceList[index].sequence_code,
+        sequence_code: sequenceList[index]?.sequence_code ?? "",
         start_date: schedule.start_date ? format(schedule.start_date, "yyyy-MM-dd") : "",
         end_date: schedule.end_date ? format(schedule.end_date, "yyyy-MM-dd") : "",
         status_code: "ACTIVE",
@@ -113,10 +137,20 @@ export function DialogCreateAcademicYearSchedule({
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col h-full">
           <div className="p-6 space-y-6 max-h-[calc(95vh-180px)] overflow-y-auto">
-            {fields.map((field, index) => (
-              <div key={field.id} className="space-y-2 border-b pb-2">
+            {loadingSequences ? (
+              <div className="flex items-center justify-center py-10 gap-3 text-sm text-gray-500">
+                <Loader2 className="h-5 w-5 animate-spin" />
+                Chargement des séquences…
+              </div>
+            ) : sequenceError ? (
+              <div className="flex items-center gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                {sequenceError}
+              </div>
+            ) : fields.map((field, index) => (
+              <div key={field.id} className="space-y-2">
                 <Label className="font-semibold mb-7 bg-blue-100 rounded p-2">
-                  {sequenceList[index].sequence_name}
+                  {sequenceList[index]?.sequence_name ?? ""}
                 </Label>
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div>
@@ -186,7 +220,7 @@ export function DialogCreateAcademicYearSchedule({
             ))}
           </div>
 
-          <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+          <DialogFooter className="p-4 border-t border-slate-200 bg-slate-50">
             <div className="flex items-center space-x-3 justify-between">
               <Button
                 type="button"
