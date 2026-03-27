@@ -673,3 +673,40 @@ export async function resetPassword (payload: IResetPassword) {
       return errResult;
   }
 }
+
+
+// Get Teacher Internship
+
+export interface QuerTeacheryIntternshipParams {
+    year_code?: string;
+    [property: string]: any;
+}
+
+export async function getTeacherListInternships(params: QuerTeacheryIntternshipParams, evaluator_user_code: string) {
+    console.log('-->getTeacherListInternships')
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/evaluators/${evaluator_user_code}`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+            params: params
+        });
+
+        console.log('-->getTeacherListInternships.result', response.data);
+
+        return {
+            code: 'success',
+            error: null,
+            data: response.data.body
+        }
+    } catch (error: unknown) {
+        const err = error as any
+        console.log("student internship", err.response.data.body)
+        console.log('-->getTeacherListInternships.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}

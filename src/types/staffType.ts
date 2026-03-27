@@ -624,3 +624,56 @@ export interface IAnnualResult {
   // Référence à l'administrateur/utilisateur ayant fait la saisie
   recorded_by_user_code: string;
 }
+
+//  Teacher/Evaluator Internship Item
+export interface ITeacherInternshipItem {
+  internship: ITeacherInternship;
+  curriculum: ICurriculum;
+  academic_year: IAcademicYear;
+  ue: ICourseUnit | null;
+  evaluator: IEvaluator | null; 
+  stats: IInternshipStats;
+}
+export interface ITeacherInternship {
+  internship_code: string;
+  internship_type_code: string;
+  title: string;
+  objectives: string;
+  skills_to_acquire: string;
+  is_mandatory: number; // 1 for Oui, 0 for Non
+  notes: string;
+  evaluator_code: string;
+  course_unit_code: string | null;
+  curriculum_code: string;
+  academic_year_code: string;
+  start_date: string; 
+  end_date: string;
+  created_at: string;
+  updated_at: string;
+}
+export interface ICurriculum {
+  curriculum_code: string;
+  curriculum_name: string;
+  study_level: string;
+  program_code: string;
+}
+export interface IAcademicYear {
+  academic_year_code: string;
+  label: string;
+  start_date: string;
+  end_date: string;
+}
+export interface ICourseUnit {
+  course_unit_code: string;
+  course_unit_name: string;
+}
+export interface IInternshipStats {
+  locations_count: number;
+  placements_count: number;
+}
+export interface IEvaluator {
+  user_code: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+}

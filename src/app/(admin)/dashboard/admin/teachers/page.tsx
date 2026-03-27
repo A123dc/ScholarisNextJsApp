@@ -70,9 +70,9 @@ function TeachersContent({
   }
 
   return (
-    <div className="min-w-0 w-full p-2 md:p-4 -mt-2">
+    <div className="min-w-0 w-full p-8 md:p-6 -mt-2">
       <ContentLayout
-      title="Personnel enseignant"
+      title={`Personnel enseignant (${teachers.length})`}
       description="Gestion du corps professoral"
         actions={
           <Button variant="outline" onClick={handleRefresh} disabled={isFetching}>

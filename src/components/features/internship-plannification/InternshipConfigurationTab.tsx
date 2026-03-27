@@ -259,7 +259,7 @@ export default function InternshipConfigurationTab({
         <Badge
           size="sm"
           variant={row.internship.is_mandatory === 1 ? "warning" : "neutral"}
-          label={row.internship.is_mandatory === 1 ? "En cour" : "passés"}
+          label={row.internship.is_mandatory === 1 ? "En cour" : "passé"}
         />
       )
     },

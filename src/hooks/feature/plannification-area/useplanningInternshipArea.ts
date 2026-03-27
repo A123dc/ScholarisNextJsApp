@@ -9,7 +9,8 @@ import { getListInternships, verifyPartnerLocation, getInternshipAssignedLocatio
   getStudentInternshipReports,
   StudentQueryParam,
   getAllStudentInternshipReports,
-  StudentAllQueryParam
+  StudentAllQueryParam,
+  QueryParams
 } from "@/actions/plannificationInternshipAreaAction";
 import { getInternshipPlacementForEvaluations } from "@/actions/internshipAction";
 import { IVerifiedPartnerLocation, PlannificationItem, PlannificationListResponse, IAssignedLocation, InternshipCandidate,
@@ -295,12 +296,21 @@ export const useStudentInternships = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  const { selectedAcademicYear } = useAcademicYearStore();
+
   const fetchInternships = useCallback(async () => {
+    if (!selectedAcademicYear) {
+      return;
+    }
     setIsLoading(true);
     setError(null);
 
     try {
-      const result = await getStudentListInternships();
+
+      const queryParams: QueryParams = {
+        year_code: selectedAcademicYear,
+      };
+      const result = await getStudentListInternships(queryParams);
 
       if (result.code === "success") {
         const rawData = result.data;

@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from "@bprogress/next/app"; 
 import { useEnrollmentHistory } from './useEnrollmentHistory';
-import { createNewAnnualEnrollment, getScholarshipCertificate, getStudentDetails, getStudentFinancialReport } from '@/actions/studentAction';
+import { createNewAnnualEnrollment, getScholarshipCertificate, getStudentDetails, getStudentFinancialReport, getStudentListInternships, QueryIntternshipParams } from '@/actions/studentAction';
 import { showToast } from '@/components/ui/showToast';
 import { IGetStudentDetail } from '@/types/userType';
 import { useAcademicYearStore } from '@/store/useAcademicYearStore';
+import { IGetEnrollmentHistory, IProgramInternshipItem } from '@/types/programTypes';
 
 export type OperationResult<T = void> = {
   success: boolean;
@@ -224,3 +225,64 @@ export function useStudentFinancialReport(student: IGetStudentDetail | null, lan
 
   return { pdfUrl, isLoading, error, refresh: fetchCertificate };
 }
+
+
+//  get student internship details
+export const useStudentListInternships = (enrollment: IGetEnrollmentHistory | string | undefined) => {
+  const [data, setData] = useState<IProgramInternshipItem[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const { selectedAcademicYear } = useAcademicYearStore();
+
+  // Extraction sécurisée du code étudiant
+  const studentUserCode = typeof enrollment === 'string' 
+    ? enrollment 
+    : enrollment?.student_user_code;
+
+  const fetchInternships = useCallback(async () => {
+    if (!selectedAcademicYear || !studentUserCode) {
+      return;
+    }
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const queryParams: QueryIntternshipParams = {
+        year_code: selectedAcademicYear,
+      };
+
+      const result = await getStudentListInternships(queryParams, studentUserCode);
+
+      if (result.code === "success") {
+        const rawData = result.data;
+
+        if (rawData && rawData.items) {
+          setData(rawData.items);
+        } else if (rawData && (rawData.internship || rawData.curriculum)) {
+          setData([rawData]); 
+        } else {
+          setData([]);
+        }
+      } else {
+        setError(result.error || "Erreur de récupération.");
+      }
+    } catch (err) {
+      console.error("Hook Error:", err);
+      setError("Erreur technique de connexion.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [selectedAcademicYear, studentUserCode]);
+
+  useEffect(() => {
+    fetchInternships();
+  }, [fetchInternships]);
+
+  return { 
+    internships: data, 
+    isLoading, 
+    error, 
+    refresh: fetchInternships 
+  };
+};

@@ -194,9 +194,9 @@ const InternshipPlanningDetailPage = () => {
                 status={
                     <Badge
                         size='sm'
-                        value={internship.is_mandatory === 1 ? 'OBLIGATOIRE' : 'OPTIONNEL'}
-                        label={internship.is_mandatory === 1 ? 'Obligatoire' : 'Optionnel'}
-                        variant={internship.is_mandatory === 1 ? "danger" : "neutral"}
+                        // value={internship.is_mandatory === 1 ? 'OBLIGATOIRE' : 'OPTIONNEL'}
+                        label={internship.is_mandatory === 1 ? 'En cours' : 'Passé'}
+                        variant={internship.is_mandatory === 1 ? "warning" : "neutral"}
                     />
                 }
                 description={getInternshipTypeLabel(internship.internship_type_code)}

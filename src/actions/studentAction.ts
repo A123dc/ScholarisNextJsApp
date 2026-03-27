@@ -465,3 +465,40 @@ export async function getDeliberationDashboardData(params: IDeliberationDashboar
         return errResult;
     }
 }
+
+
+//  Admin get student internship
+
+export interface QueryIntternshipParams {
+    year_code?: string;
+    [property: string]: any;
+}
+
+export async function getStudentListInternships(params: QueryIntternshipParams, student_user_code: string) {
+    console.log('-->getListInternships')
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/students/${student_user_code}`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+            params: params
+        });
+
+        console.log('-->getListInternships.result', response.data);
+
+        return {
+            code: 'success',
+            error: null,
+            data: response.data.body
+        }
+    } catch (error: unknown) {
+        const err = error as any
+        console.log("student internship", err.response.data.body)
+        console.log('-->getListInternships.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
