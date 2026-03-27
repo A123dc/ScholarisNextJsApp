@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 import React, { useState } from "react";
 import {
@@ -20,10 +19,7 @@ import { createTeacher, updateTeacher } from "@/actions/teacherActions";
 import { toast } from "sonner";
 import { showToast } from "@/components/ui/showToast";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
-import ContentLayout from "@/layout/ContentLayout";
 import { useUserData } from "@/hooks/feature/users/useUserData";
-import { updateUser } from "@/actions/userAction";
-import { IUpdateUserForm } from "@/types/staffType";
 
 
 interface ComponentProps {
@@ -59,13 +55,7 @@ const TeacherTab = ({
     refresh
 }: ComponentProps) => {
     const {
-        fetchUserDetail,
-        userDetail,
-        loadingUserData,
         processing,
-        handleDeleteUser,
-        handleUpdateUser,
-        handleDeactivateUser
     } = useUserData();
 
 
@@ -85,6 +75,7 @@ const TeacherTab = ({
                 position: 'top-center',
             })
             refresh()
+            return true;
         } else {
             toast("Impossible de créer l'enseignant")
             showToast({
@@ -93,6 +84,7 @@ const TeacherTab = ({
                 description: response.code,
                 position: 'top-center',
             })
+            return false;
         }
     }
 
@@ -110,7 +102,7 @@ const TeacherTab = ({
         try {
 
             const cleanedData = Object.fromEntries(
-                Object.entries(data).filter(([_, value]) => {
+                Object.entries(data).filter(([value]) => {
                     // Only keep values that are NOT empty strings, NOT null, and NOT undefined
                     return value !== "" && value !== null && value !== undefined;
                 })
@@ -263,7 +255,7 @@ const TeacherTab = ({
                         onSearchChange,
                     }}
                 />
-            </ContentLayout>
+            {/* </ContentLayout> */}
             {/* Create Teacher Dialog */}
             <DialogCreateTeacher
                 open={isCreateTeacherOpen}

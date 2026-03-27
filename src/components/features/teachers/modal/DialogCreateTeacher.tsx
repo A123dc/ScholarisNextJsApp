@@ -20,7 +20,10 @@ import {
 } from "@/components/ui/select";
 import { CreateTeacherRequest } from "@/types/teacherTypes";
 import { Eye, EyeOff, Save } from "lucide-react";
+import { Eye, EyeOff, Save } from "lucide-react";
 import { DatePicker } from "@/components/DatePicker";
+
+const MIN_PASSWORD_LENGTH = 8;
 
 interface DialogCreateTeacherProps {
   open: boolean;
@@ -54,7 +57,11 @@ export function DialogCreateTeacher({
   const validate = () => {
     const newErrors: Record<string, string> = {};
     if (!formData.user_name) newErrors.user_name = "Nom d'utilisateur requis";
-    if (!formData.password_plaintext) newErrors.password_plaintext = "Mot de passe requis";
+    if (!formData.password_plaintext) {
+      newErrors.password_plaintext = "Mot de passe requis";
+    } else if (formData.password_plaintext.length < MIN_PASSWORD_LENGTH) {
+      newErrors.password_plaintext = `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères`;
+    }
     if (!formData.email) newErrors.email = "Email requis";
     if (!formData.first_name) newErrors.first_name = "Prénom requis";
     if (!formData.last_name) newErrors.last_name = "Nom requis";
@@ -75,9 +82,12 @@ export function DialogCreateTeacher({
 
     setIsSubmitting(true);
     try {
-      await onSave(formData as CreateTeacherRequest);
-      setFormData({});
-      setErrors({});
+      const isSuccess = await onSave(formData as CreateTeacherRequest);
+      if (isSuccess) {
+        setFormData({});
+        setErrors({});
+        setShowPassword(false);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -107,9 +117,9 @@ export function DialogCreateTeacher({
   return (
     <Dialog open={open} onOpenChange={handleCancel}>
       <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
-        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
-          <DialogTitle className="text-left text-2xl font-bold text-slate-900">Créer un nouvel enseignant</DialogTitle>
-          <DialogDescription className="text-left text-sm text-slate-500 mt-1">Remplissez les informations de l&apos;enseignant</DialogDescription>
+        <DialogHeader className="p-4 pr-12 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+          <DialogTitle className="text-left text-xl md:text-2xl leading-tight font-bold text-slate-900">Créer un nouvel enseignant</DialogTitle>
+          <DialogDescription className="text-left text-sm text-slate-500">Remplissez les informations de l&apos;enseignant</DialogDescription>
         </DialogHeader>
 
         <div className="p-6 space-y-6 max-h-[calc(95vh-180px)] overflow-y-auto">
@@ -315,7 +325,7 @@ export function DialogCreateTeacher({
           </div>
         </div>
 
-        <DialogFooter className="p-6 border-t border-slate-200 bg-slate-50">
+        <DialogFooter className="p-4 border-t border-slate-200 bg-slate-50">
           <div className="flex items-center space-x-3">
             <Button
               type="button"
