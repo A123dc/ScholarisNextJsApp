@@ -407,7 +407,7 @@ export default function EnrollmentDetailPage() {
                 if (gender === 'MALE') return 'Masculin';
                 if (gender === 'FEMALE') return 'Féminin';
 
-                return value || 'Non précisé';
+                return gender || 'Non précisé';
             }
         },
         {

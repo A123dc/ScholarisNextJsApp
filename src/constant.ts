@@ -2,6 +2,7 @@ import { ApplicationStatus, PlanificationStatus } from "./types/teacherTypes";
 
 export type gender = 'FEMALE' | 'MALE';
 export type ACTION = 'CREATE' | 'UPDATE' | 'DELETE' | 'DESACTIVATE' | 'ACTIVATE';
+
 export const MARITAl_STATUS = [
   { label: "Célibataire", value: "SINGLE" },
   { label: "Marié(e)", value: "MARRIED" },
@@ -618,3 +619,4 @@ export const EXPENSES_STATUS = [
   {code: "REJECTED", label: "Rejeté"},
   {code: "PAID", label: "Payé"},
 ]
+
