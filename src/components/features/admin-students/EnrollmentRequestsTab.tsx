@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { Dispatch, SetStateAction, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import Badge from '@/components/custom-ui/Badge';
 import {
@@ -30,19 +30,21 @@ import ApplicationImportWizard, { FieldMapping } from "../students/ApplicationIm
 import { importStudentsInBulkJSON } from "@/actions/studentAction";
 import { showToast } from "@/components/ui/showToast";
 import { IImportStudentApplicationInBulkJSON } from "@/types/userType";
-import { useFactorizedProgramStore } from "@/store/programStore";
 import { APPLICATION_STUDEENT_STATUS } from "@/constant";
 
 type MyComponentProps = {
-  setSearchTerm: Dispatch<SetStateAction<string>>;
-  setFilterStatut: Dispatch<SetStateAction<string>>;
-  filterStatut: string;
   handleApproveRequest: (id: string) => void;
   enrollmentRequests: IGetEnrollmentRequest[];
-  searchTerm: string;
   onCreateEnrollment?: () => void;
   onUpdateEnrollment?: (application: IGetEnrollmentRequest) => void;
   loading: boolean;
+  totalItems: number;
+  currentPage: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+  onSearchChange: (keyword: string) => void;
+  onFilterChange?: (filters: Record<string, string>) => void;
 };
 
 const EnrollmentRequests = ({
@@ -50,20 +52,25 @@ const EnrollmentRequests = ({
   handleApproveRequest,
   onCreateEnrollment,
   onUpdateEnrollment,
-  loading
+  loading,
+  totalItems,
+  currentPage,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  onSearchChange,
+  onFilterChange,
 }: MyComponentProps) => {
 
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const { factorizedPrograms } = useFactorizedProgramStore();
-  const curriculumList = factorizedPrograms.flatMap((fp) => fp.curriculums);
 
-  const curriculumFilterOptions = useMemo(() =>
-    curriculumList.map(curriculum => ({
-      value: curriculum.curriculum_code,
-      label: curriculum.curriculum_name
+  const statusFilterOptions = useMemo(() =>
+    APPLICATION_STUDEENT_STATUS.map((s) => ({
+      value: s.code,
+      label: s.label,
     }))
-    , [curriculumList]);
+  , []);
 
   const mappingConfig: FieldMapping[] = [
     { key: 'curriculum_code', label: 'Curriculum', type: 'SHEET_NAME' as const, required: true, dataType: "string" },
@@ -242,17 +249,25 @@ const EnrollmentRequests = ({
         <ResponsiveTable
           columns={columns}
           data={enrollmentRequests}
-          searchKey={['first_name', 'last_name', 'email']}
           onRowClick={(row: IGetEnrollmentRequest) => {
             router.push(`/dashboard/admin/students/enrollment/${row.application_code}`);
           }}
           isLoading={loading}
-          paginate={15}
+          selfPaginate={false}
+          externalPagination={{
+            totalItems,
+            currentPage,
+            pageSize,
+            onPageChange,
+            onPageSizeChange,
+            onSearchChange,
+            onFilterChange,
+          }}
           filters={[
             {
-              key: "cirriculum.curriculum_code",
-              label: "Curriculum",
-              values: curriculumFilterOptions,
+              key: "application_status_code",
+              label: "Statut",
+              values: statusFilterOptions,
             },
           ]}
         />

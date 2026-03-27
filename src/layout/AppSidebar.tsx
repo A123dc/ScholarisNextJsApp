@@ -53,6 +53,18 @@ const navItems: NavItem[] = [
     name: "Vacances",
     path: "/dashboard/admin/vacancy",
     authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+    subItems: [
+      {
+        name: "Traitement",
+        path: "/dashboard/admin/vacancy",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+      },
+      {
+        name: "Configuration",
+        path: "/dashboard/admin/vacancy/configuration",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+      },
+    ],
   },
   {
     icon: <Inbox className="w-5 h-5" />,
@@ -62,6 +74,18 @@ const navItems: NavItem[] = [
       "ADMIN_SUPER",
       "ADMIN_ACADEMIC",
       "ADMIN_HR",
+    ],
+    subItems: [
+      {
+        name: "Traitement",
+        path: "/dashboard/admin/requests",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ADMIN_HR"],
+      },
+      {
+        name: "Configuration",
+        path: "/dashboard/admin/requests/configuration",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ADMIN_HR"],
+      },
     ],
   },
   {
@@ -340,7 +364,11 @@ const AppSidebar: React.FC = () => {
     return Array.from(new Set(paths)); // garantir unicité
   }, []);
 
-  const normalizePath = (p: string) => (p === "/" ? "/" : p.replace(/\/+$/, ""));
+  // On ignore la query/hash pour le matching "active" du menu.
+  const normalizePath = (p: string) => {
+    const base = p.split("?")[0].split("#")[0];
+    return base === "/" ? "/" : base.replace(/\/+$/, "");
+  };
   const currentPath = normalizePath(pathname ?? "/");
 
   const matchLength = useCallback(

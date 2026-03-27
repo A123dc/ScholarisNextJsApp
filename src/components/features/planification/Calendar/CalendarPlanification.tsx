@@ -10,6 +10,7 @@ import {
   EventContentArg,
   EventClickArg,
 } from "@fullcalendar/core";
+import { User, MapPin } from "lucide-react";
 import { ICreateSession, IGetSchedule } from "@/types/planificationType";
 import { CALENDAR_COLORS, SESSION_STATUS_TERMINATED } from "@/constant";
 import { format } from "date-fns";
@@ -53,7 +54,9 @@ export function convertIntoFullCalendarFormat(sessions: IGetSchedule[]): IFullCa
       schedule_code: session.schedule_code,
       teacher_user_code: session.teacher_user_code,
       resource_code: session.resource_code,
-      room: session.resource_name
+      room: session.resource_name,
+      teacher_first_name: session.teacher_first_name,
+      teacher_last_name: session.teacher_last_name,
     },
   }));
 }
@@ -282,32 +285,29 @@ const getColorForTitle = (title: string) => {
 
 export const renderEventContent = (eventInfo: EventContentArg) => {
   const colorClass = `fc-bg-${getColorForTitle(eventInfo.event.title)}`;
-  // Extracting from extendedProps
-  const { teacher, room } = eventInfo.event.extendedProps;
+  const { teacher_first_name, teacher_last_name, room } = eventInfo.event.extendedProps;
+
+  const teacherName = teacher_first_name && teacher_last_name
+    ? `${teacher_first_name} ${teacher_last_name}`
+    : null;
 
   return (
-    <div
-      className={`event-fc-color fc-event-main ${colorClass} rounded-md p-2 h-full flex flex-col justify-between overflow-hidden shadow-sm border-l-4`}
-    >
-      <div  className="font-bold text-gray-900 text-[13px] leading-tight break-words whitespace-normal px-1">
+    <div className={`event-fc-color fc-event-main ${colorClass} h-full w-full flex justify-center flex-col gap-0.5 overflow-hidden`}>
+      <p className="font-semibold text-[13px] leading-tight line-clamp-2 mt-1 pl-1">
         {eventInfo.event.title}
-      </div>
-
-      <div className="mt-1 flex flex-col gap-0.5 border-t border-black/5 pt-1 px-1">
-        {teacher && (
-          <div className="text-[11px] text-gray-700 capitalize flex items-center gap-1">
-            <span className="truncate font-medium">{teacher}</span>
-          </div>
-        )}
-
-        {room && (
-          <div className="text-[10px] text-gray-600 uppercase tracking-wider flex items-center">
-            <span className=" px-1 truncate">
-              {room}
-            </span>
-          </div>
-        )}
-      </div>
+      </p>
+      {teacherName && (
+        <div className="flex items-center gap-1 min-w-0 pl-1">
+          <User size={11} strokeWidth={2} className="shrink-0" />
+          <span className="text-[11px] truncate capitalize">{teacherName}</span>
+        </div>
+      )}
+      {room && (
+        <div className="flex items-center gap-1 min-w-0 pl-1">
+          <MapPin size={11} strokeWidth={2} className="shrink-0" />
+          <span className="text-[11px] truncate">{room}</span>
+        </div>
+      )}
     </div>
   );
 };

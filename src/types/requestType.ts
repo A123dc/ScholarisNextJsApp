@@ -213,3 +213,41 @@ export interface ILeaveRequestApiResponse {
     };
   };
 }
+
+// Generic request type CRUD (utilities/requests-types)
+export interface IGetRequestType {
+  type_code: string;
+  title: string;
+  default_assigned_role: string | null;
+  is_active: 0 | 1;
+}
+
+export interface IRequestType {
+  request_type_code: string;
+  title: string;
+}
+
+// Leave request type CRUD (leave-requests/types)
+export interface IGetLeaveRequestType {
+  type_code: string;
+  title: string;
+  max_length_days: number;
+  min_length_days: number;
+  is_active: 0 | 1;
+}
+
+export interface ILeaveRequestType {
+  type_code: string;
+  title: string;
+  max_length_days: number;
+  min_length_days: number;
+  is_active: 0 | 1;
+}
+
+export interface IUpdateLeaveRequestType {
+  type_code: string;
+  title: string;
+  max_length_days: number;
+  min_length_days: number;
+  is_active: 0 | 1;
+}

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LucideIcon, TrendingUp } from 'lucide-react';
 
@@ -259,7 +259,12 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
   className = '',
   isLoading = false,
 }) => {
-  const selectedVariant = useMemo(() => variant ?? getRandomVariant(), [variant]);
+  // Valeur stable pour le SSR, random appliqué uniquement côté client après hydration
+  const [selectedVariant, setSelectedVariant] = useState<StatCardVariant>(variant ?? 'neutral');
+  useEffect(() => {
+    setSelectedVariant(variant ?? getRandomVariant());
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variant]);
 
   // Afficher le skeleton si isLoading est true
   if (isLoading) {

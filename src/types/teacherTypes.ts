@@ -154,6 +154,7 @@ export enum ApplicationStatus {
   INTERVIEW = "INTERVIEW",
   ACCEPTED = "ACCEPTED",
   REJECTED = "REJECTED",
+  DRAFT = "DRAFT",
   ALL = "ALL"
 }
 

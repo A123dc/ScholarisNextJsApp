@@ -79,7 +79,12 @@ export async function getStudentApplication(applicationCode: string) {
     }
 }
 
-export async function getStudentApplicationList() {
+export async function getStudentApplicationList(params?: {
+    limit?: number;
+    offset?: number;
+    keyword?: string;
+    status_code?: string;
+}) {
     console.log('-->getStudentApplicationList')
     try {
         const session = await verifySession();
@@ -90,6 +95,11 @@ export async function getStudentApplicationList() {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
+            },
+            params: {
+                ...params,
+                page_size: params?.limit,
+                page: params?.offset,
             },
         });
         console.log('-->getStudentApplicationList.result', response.data);

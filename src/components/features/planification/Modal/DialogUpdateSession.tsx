@@ -217,7 +217,9 @@ export function DialogUpdateSession({
                       <SelectValue placeholder="Sélectionner un curriculum" />
                     </SelectTrigger>
                     <SelectContent>
-                      {curriculumList.map((c) => (
+                      {curriculumList
+                        .filter((c) => Boolean(c.curriculum_code?.trim()))
+                        .map((c) => (
                         <SelectItem key={c.curriculum_code} value={c.curriculum_code}>
                           {c.curriculum_name}
                         </SelectItem>
@@ -263,7 +265,9 @@ export function DialogUpdateSession({
                     <SelectValue placeholder="Sélectionner une séquence" />
                   </SelectTrigger>
                   <SelectContent className="w-full">
-                    {scheduleList.map((s) => (
+                    {scheduleList
+                      .filter((s) => Boolean(s.schedule_code?.trim()))
+                      .map((s) => (
                       <SelectItem key={s.schedule_code} value={s.schedule_code}>
                         {s.sequence_name}
                       </SelectItem>
@@ -284,7 +288,9 @@ export function DialogUpdateSession({
                     <SelectValue placeholder="Sélectionner un enseignant" />
                   </SelectTrigger>
                   <SelectContent className="w-full">
-                    {teacherList.map((t) => (
+                    {teacherList
+                      .filter((t) => Boolean(t.user_code?.trim()))
+                      .map((t) => (
                       <SelectItem key={t.user_code} value={t.user_code}>
                         {t.first_name} {t.last_name}
                       </SelectItem>
@@ -307,7 +313,9 @@ export function DialogUpdateSession({
                     <SelectValue placeholder="Sélectionner une salle" />
                   </SelectTrigger>
                   <SelectContent className="w-full">
-                    {classrooms.map((c) => (
+                    {classrooms
+                      .filter((c) => Boolean(c.resource_code?.trim()))
+                      .map((c) => (
                       <SelectItem key={c.resource_code} value={c.resource_code}>
                         {c.resource_name}
                       </SelectItem>

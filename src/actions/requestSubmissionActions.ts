@@ -5,7 +5,18 @@ import { CreateApplicantRequest, Document } from "@/types/requestSubmissionTypes
 import { uploadFile } from "@/lib/fileUpload";
 import { getExtension } from "@/lib/utils";
 import { verifySession } from "@/lib/session";
-import { IEnrichRequestType, ISubmitRequestType, Attachment, IParamPagination, ICreateStaffLeaveRequest, IUpdateStaffLeaveRequest, IUpdateRequest } from "@/types/requestType";
+import {
+  IEnrichRequestType,
+  ISubmitRequestType,
+  Attachment,
+  IParamPagination,
+  ICreateStaffLeaveRequest,
+  IUpdateStaffLeaveRequest,
+  IUpdateRequest,
+  IRequestType,
+  ILeaveRequestType,
+  IUpdateLeaveRequestType,
+} from "@/types/requestType";
 
 export async function uploadRequestAttachments(files: File[], student_number: string) {
     try {
@@ -1190,4 +1201,224 @@ export async function uploadLeaveMessageAttachments(files: File[], leave_code: s
         const errResult = actionErrorHandler(error);
         return errResult;
     }
+}
+
+/* REQUEST TYPE CRUD OPERATIONS */
+
+export async function getRequestTypes() {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.get(
+      `${process.env.CURRICULUM_WORKER_ENDPOINT}/api/utilities/requests-types`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->requestSubmissionActions.getRequestTypes.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+export async function createRequestType(payload: IRequestType) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.post(
+      `${process.env.CURRICULUM_WORKER_ENDPOINT}/api/utilities/requests-types`,
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->requestSubmissionActions.createRequestType.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+export async function updateRequestType(requestTypeCode: string, payload: IRequestType) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.put(
+      `${process.env.CURRICULUM_WORKER_ENDPOINT}/api/utilities/requests-types/${requestTypeCode}`,
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->requestSubmissionActions.updateRequestType.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+export async function deleteRequestType(requestTypeCode: string) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.delete(
+      `${process.env.CURRICULUM_WORKER_ENDPOINT}/api/utilities/requests-types/${requestTypeCode}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->requestSubmissionActions.deleteRequestType.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+/* LEAVE REQUEST TYPE CRUD OPERATIONS */
+
+export async function getLeaveRequestTypes() {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.get(
+      `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/types?include_inactive=true`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->requestSubmissionActions.getLeaveRequestTypes.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+export async function createLeaveRequestType(payload: ILeaveRequestType) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.post(
+      `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/types`,
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->requestSubmissionActions.createLeaveRequestType.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+export async function updateLeaveRequestType(type_code: string, payload: IUpdateLeaveRequestType) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.patch(
+      `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/types/${type_code}`,
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->requestSubmissionActions.updateLeaveRequestType.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
+
+export async function deleteLeaveRequestType(type_code: string) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.delete(
+      `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/leave-requests/types/${type_code}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("-->requestSubmissionActions.deleteLeaveRequestType.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
 }

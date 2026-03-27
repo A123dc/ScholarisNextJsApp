@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -36,6 +36,7 @@ import { TransformedLeaveRequest } from '@/components/features/vacancy/Cards/Pen
 import { PendingLeaveRequestsView } from '@/components/features/vacancy/PendingLeaveRequestsView';
 import { DialogConfirmLeaveAction } from '@/components/features/vacancy/modal/DialogConfirmLeaveAction';
 import { useRouter } from "@bprogress/next/app"; 
+import { useSearchParams } from "next/navigation";
 
 
 const typeConfig = {
@@ -69,12 +70,21 @@ const transformLeaveRequest = (item: ILeaveRequestItem): TransformedLeaveRequest
 
 
 // Main Component
-export default function LeaveManagementPage() {
+function LeaveManagementPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { data, isLoading, error } = useAdminPendingLeaveRequestsQuery();
   const { data: leaveDashboard } = useStaffLeaveDashboardQuery();
   const approveMutation = useHRApproveLeaveRequestMutation();
   const rejectMutation = useRejectLeaveRequestMutation();
+
+  type VacancyTab = "pending" | "calendar";
+  const tabParam = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState<VacancyTab>("pending");
+
+  useEffect(() => {
+    setActiveTab(tabParam === "calendar" ? "calendar" : "pending");
+  }, [tabParam]);
   
   const [showApproveConfirm, setShowApproveConfirm] = useState(false);
   const [showRejectConfirm, setShowRejectConfirm] = useState(false);
@@ -259,7 +269,11 @@ export default function LeaveManagementPage() {
           />
           
         </div>
-        <Tabs defaultValue="pending" className="gap-0">
+        <Tabs
+          value={activeTab}
+          onValueChange={(value) => setActiveTab(value === "calendar" ? "calendar" : "pending")}
+          className="gap-0"
+        >
 
           <TabsList className="bg-white rounded-xl border border-slate-200 p-1 flex flex-nowrap space-x-1 shadow-sm h-auto w-full mt-2 mb-2 overflow-x-auto">
               <TabsTrigger value="pending"
@@ -456,5 +470,13 @@ export default function LeaveManagementPage() {
         isSubmitting={rejectMutation.isPending}
       />
     </div>
+  );
+}
+
+export default function LeaveManagementPageWrapper() {
+  return (
+    <Suspense>
+      <LeaveManagementPage />
+    </Suspense>
   );
 }
