@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsContents, TabsList, TabsTrigger } from '@/components/animate-ui/components/animate/tabs'
+import { Tabs, TabsContent, TabsContents } from '@/components/animate-ui/components/animate/tabs'
 import {
   Download,
   Upload,
@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 
 import TeacherTab from "@/components/features/teachers/TeacherTab";
-import ApplicantTab from "@/components/features/teachers/ApplicationsTab";
 import { useTeacherDataQuery } from "@/hooks/feature/teachers/useTeacherDataQuery";
 import { useInvalidateTeachers } from "@/hooks/feature/teachers/useTeacherDataQuery";
 import { PageSuspense} from "@/components/common/PageSuspense";
@@ -53,8 +52,6 @@ function TeachersContent({
   const teachers = data?.teachers ?? [];
   const totalItems = data?.totalItems ?? 0;
   const invalidateTeachers = useInvalidateTeachers();
-  
-  const applications: never[] = [];
 
   const handleRefresh = () => {
     invalidateTeachers();
@@ -70,9 +67,9 @@ function TeachersContent({
   }
 
   return (
-    <div className="min-w-0 w-full p-2 md:p-4 -mt-2">
+    <div className="min-w-0 w-full p-2">
       <Tabs defaultValue="enseignants" className="space-y-4 min-w-0 w-full">
-        <TabsList className="bg-white rounded-xl border border-slate-200 p-1 flex flex-nowrap space-x-1 shadow-sm h-auto w-full max-w-full mt-2 mb-2 min-w-0 overflow-x-auto">
+        {/* <TabsList className="bg-white rounded-xl border border-slate-200 p-1 flex flex-nowrap space-x-1 shadow-sm h-auto w-full max-w-full mt-2 mb-2 min-w-0 overflow-x-auto">
           <TabsTrigger value="enseignants"
             className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
           >
@@ -83,7 +80,7 @@ function TeachersContent({
           >
             Candidatures ({applications.length})
           </TabsTrigger>
-        </TabsList>
+        </TabsList> */}
         <TabsContents>
           <TabsContent value="enseignants" className="space-y-4">
             <TeacherTab 
@@ -111,12 +108,12 @@ function TeachersContent({
             />
           </TabsContent>
 
-          <TabsContent value="candidatures" className="space-y-4">
+          {/* <TabsContent value="candidatures" className="space-y-4">
             <ApplicantTab
               applicants={applications}
               isDataLoading={isLoading}
             />
-          </TabsContent>
+          </TabsContent> */}
         </TabsContents>
       </Tabs>
     </div>
@@ -131,7 +128,7 @@ export default function TeachersPage() {
 
   
   return (
-    <div className="min-w-0 overflow-x-hidden w-full">
+    <>
       <PageHeader
         title="Gestion des Enseignants"
         description="Gestion du personnel enseignant et des candidatures"
@@ -163,6 +160,6 @@ export default function TeachersPage() {
           setIsCreateTeacherOpen={setIsCreateTeacherOpen}
         />
       </PageSuspense>
-    </div>
+    </>
   );
 }

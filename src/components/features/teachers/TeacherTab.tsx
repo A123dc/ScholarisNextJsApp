@@ -238,14 +238,13 @@ const TeacherTab = ({
             priority: "high"
         },
     ];
-
-
     return (
         <>
             <ContentLayout
-                title={`Personnel enseignant`}
+                title={`Personnel enseignant (${teachers.length})`}
                 description="Gestion du corps professoral"
-                contentClassName="px-0 md:px-0"
+                // contentClassName="px-0 md:px-0"
+                className="p-2 md:p-4 "
             >
 
 
