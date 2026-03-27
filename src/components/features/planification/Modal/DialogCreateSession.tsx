@@ -194,6 +194,7 @@ export function DialogCreateSession({
 
     const fetchListAcademicYearsSchedulesForCurriculum = async (curriculum_code: string, academic_year_code: string) => {
         const result = await getListAcademicYearsSchedulesForCurriculum(curriculum_code, academic_year_code);
+        console.log('@@@@-->result', result);
         setScheduleList(result.data.body)
     }
 

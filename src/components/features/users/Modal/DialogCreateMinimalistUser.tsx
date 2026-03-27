@@ -24,6 +24,8 @@ import { IHireExistingStaff } from "@/types/userType";
 import { DatePicker } from "@/components/DatePicker";
 import { Eye, EyeOff, Save } from "lucide-react";
 
+const PASSWORD_MIN_LENGTH = 8;
+
 interface DialogCreateMinimalistUserProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -273,17 +275,25 @@ export function DialogCreateMinimalistUser({
         </div>
 
         <div className="space-y-2 sm:col-span-2">
-          <Label>
-            Mot de passe <span className="text-red-500">*</span>
-          </Label>
+          <div className="space-y-1">
+            <Label>
+              Mot de passe <span className="text-red-500">*</span>
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              Au moins {PASSWORD_MIN_LENGTH} caractères sont requis.
+            </p>
+          </div>
           <div className="relative">
             <Input
               type={showPassword ? "text" : "password"}
               {...register("password_plaintext", {
-                required: true,
-                minLength: 8,
+                required: "Le mot de passe est requis",
+                minLength: {
+                  value: PASSWORD_MIN_LENGTH,
+                  message: `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères`,
+                },
               })}
-              placeholder="Minimum 8 caractères"
+              placeholder={`Minimum ${PASSWORD_MIN_LENGTH} caractères`}
               disabled={isSubmitting}
             />
             <button
@@ -301,7 +311,7 @@ export function DialogCreateMinimalistUser({
           </div>
           {errors.password_plaintext && (
             <p className="text-xs text-red-500">
-              Mot de passe requis (min. 8 caractères)
+              {errors.password_plaintext.message as string}
             </p>
           )}
         </div>

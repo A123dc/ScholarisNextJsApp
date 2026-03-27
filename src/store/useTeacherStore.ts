@@ -32,7 +32,7 @@ export const useTeacherStore = create<TeacherStoreState>()(
         try {
           const result = await getTeachers();
           if (result.code === "success") {
-            set({ teacherList: result.data.body as Teacher[], loading: false });
+            set({ teacherList: result.data.body.results as Teacher[], loading: false });
           } else {
             showToast({
               variant: "error-solid",

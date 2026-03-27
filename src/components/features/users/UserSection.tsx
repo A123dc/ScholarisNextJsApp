@@ -356,6 +356,7 @@ export default function UserSection({
           searchKey={["first_name", "last_name", "email"]}
           isLoading={loadingUserData}
           selfPaginate={false}
+          paginate={20}
           externalPagination={{
             totalItems,
             currentPage,

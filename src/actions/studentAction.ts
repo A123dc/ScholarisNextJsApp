@@ -2,7 +2,7 @@
 'use server'
 
 import { verifySession } from "@/lib/session";
-import { IInitiateStudentApplication, IUpdateStudentApplication } from "@/types/staffType";
+import { IDeliberationDashboardDataParams, IInitiateStudentApplication, IUpdateStudentApplication } from "@/types/staffType";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
 import { IImportStudentApplicationInBulkJSON } from "@/types/userType";
@@ -436,5 +436,32 @@ export async function getStudentFinancialReport(params: StudentFinancialReportPa
         console.error('--> getStudentFinancialReport.error');
         const errResult = actionErrorHandler(error);
         return errResult
+    }
+}
+
+
+export async function getDeliberationDashboardData(params: IDeliberationDashboardDataParams) {
+    try {
+        const session = await verifySession();
+
+        const token = session.accessToken;
+        const response = await axios.get(`${process.env.GRADE_WORKER_ENDPOINT}/api/deliberations`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+            params,
+        });
+        console.log('-->getDeliberationDashboardData.result', response.data);
+
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->getDeliberationDashboardData.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
     }
 }

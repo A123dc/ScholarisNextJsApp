@@ -54,8 +54,6 @@ function TeachersContent({
   const totalItems = data?.totalItems ?? 0;
   const invalidateTeachers = useInvalidateTeachers();
   
-  // Pour les applications, on garde un tableau vide pour l'instant
-  // TODO: Créer un hook useTeacherApplicationsQuery si nécessaire
   const applications: never[] = [];
 
   const handleRefresh = () => {

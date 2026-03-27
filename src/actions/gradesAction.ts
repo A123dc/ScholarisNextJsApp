@@ -1,7 +1,7 @@
 'use server';
 
 import { verifySession } from '@/lib/session';
-import { EvaluationKind, GradeEntry, Student, TeacherCourse, GradesStats } from '@/types/gradeTypes';
+import { EvaluationKind, GradeEntry, Student, TeacherCourse, GradesStats, IAcademicCurriculumVerdicts } from '@/types/gradeTypes';
 import axios from 'axios';
 import { actionErrorHandler } from './errorManagement';
 
@@ -122,5 +122,34 @@ export async function getStudentReport(academic_year_code: string) {
     console.log("-->getStudentReport.error");
     const errResult = actionErrorHandler(error);
     return errResult;
+  }
+}
+
+
+export async function publishFinalResults(payload: IAcademicCurriculumVerdicts) {
+  try {
+      const session = await verifySession();
+      const token = session.accessToken;
+
+      const response = await axios.post(
+          `${process.env.GRADE_WORKER_ENDPOINT}/api/deliberations/publish`,
+          payload,
+          {
+              headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+              },
+          }
+      );
+
+      return {
+          code: "success",
+          error: null,
+          data: response.data, 
+      };
+  } catch (error: unknown) {
+      console.log("--> publishFinalResults.error");
+      const errResult = actionErrorHandler(error);
+      return errResult
   }
 }
