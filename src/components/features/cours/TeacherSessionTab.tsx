@@ -17,12 +17,7 @@ import { getWeekRange } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import ContentLayout from "@/layout/ContentLayout";
 
-interface MyProps {
-  sessionList: unknown[];
-  courseList: unknown[];
-}
-
-const TeacherSessionTab = ({ sessionList, courseList }: MyProps) => {
+const TeacherSessionTab = () => {
   const [teacherSessions, setTeacherSessions] = useState<IGetSchedule[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const { user } = useUserStore();
@@ -32,8 +27,6 @@ const TeacherSessionTab = ({ sessionList, courseList }: MyProps) => {
       setLoading(true);
       try {
         const { start, end } = getWeekRange();
-        console.log("-->start", start)
-        console.log("-->end", end)
         const result = await getTeacherSchedule(
           user.user.user_code,
           

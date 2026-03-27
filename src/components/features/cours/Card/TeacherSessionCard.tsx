@@ -33,7 +33,26 @@ const TeacherSessionCard = ({ session, refresh }: Myprops) => {
 
     }, [UEPerCurriculumList, session.course_unit_code]);
 
+    const now = Date.now();
+    const sessionStartTime = new Date(session.start_time).getTime();
+    const isSessionStartTimeReached = sessionStartTime <= now;
+    const isSessionLockedByStatus =
+        session.status_code === "IN_PROGRESS" ||
+        session.status_code === "COMPLETED" ||
+        session.status_code === "TERMINATED";
+    const canStartSession = isSessionStartTimeReached && !isSessionLockedByStatus && !isTerminatingSession;
+
     const startSession = async () => {
+        if (!isSessionStartTimeReached) {
+            showToast({
+                variant: "warning-solid",
+                message: "Démarrage impossible",
+                description: "Vous ne pouvez pas démarrer une séance avant son heure de début.",
+                position: "top-center",
+            });
+            return;
+        }
+
         setIsTerminatingSession(true)
         const result = await terminateSession(session.session_code, "IN_PROGRESS");
         if (result.code == "success") {
@@ -89,13 +108,13 @@ const TeacherSessionCard = ({ session, refresh }: Myprops) => {
                 </div>
             </div>
             <div className="flex space-x-2">
-                <Button variant="info" size="sm" onClick={startSession} disabled={isTerminatingSession || session.status_code === "IN_PROGRESS" || session.status_code === "COMPLETED" || session.status_code === "TERMINATED"}>
+                <Button variant="info" size="sm" onClick={startSession} disabled={!canStartSession}>
                     <Play className="h-4 w-4 mr-2" />
 
                     {isTerminatingSession ? "Lancement ..." : "Démarrer"}
                 </Button>
                 <Button variant="outline-info" size="sm">
-                    <Link href={`/dashboard/teacher/cours/${session.session_code}`} className='flex flex-nowrap gap-3 items-center'>
+                    <Link href={`/dashboard/teacher/${session.session_code}`} className='flex flex-nowrap gap-3 items-center'>
                         <Edit className="h-4 w-4" />
                         Detail
                     </Link>

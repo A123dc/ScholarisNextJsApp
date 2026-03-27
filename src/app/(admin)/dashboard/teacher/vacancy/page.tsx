@@ -353,6 +353,7 @@ export default function LeaveManagementPage() {
             filters={[
               {
                 key: "status_code",
+                label: "Statut",
                 values: [
                   { label: "En attente", value: "PENDING" },
                   { label: "Approuvé", value: "APPROVED" },
@@ -362,6 +363,7 @@ export default function LeaveManagementPage() {
               },
               {
                 key: "type_code",
+                label: "Type",
                 values: [
                   { label: "Congé annuel", value: "ANNUAL" },
                   { label: "Congé maladie", value: "SICK" },

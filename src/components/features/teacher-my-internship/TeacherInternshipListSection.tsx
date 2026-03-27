@@ -118,7 +118,7 @@ export default function TeacherInternshipListSection({
   ];
 
   return (
-    <div className="p-2">
+    <div>
       <ContentLayout
         title="Liste des encadrements"
         description="Aperçu de vos unités d'enseignement et stages actifs"
