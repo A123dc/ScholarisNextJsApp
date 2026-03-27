@@ -13,7 +13,10 @@ import {
   StudentsVerdictTable,
   type StudentsVerdictTableRef,
 } from "@/components/features/grade-management/StudentsVerdictTable";
-import { useStudentVerdictList } from "@/hooks/feature/grades/useStudentVerdictList";
+import {
+  useStudentVerdictList,
+  useInvalidateDeliberation,
+} from "@/hooks/feature/grades/useStudentVerdictList";
 import { publishFinalResults } from "@/actions/gradesAction";
 import { showToast } from "@/components/ui/showToast";
 import type { IAcademicCurriculumVerdicts, IVerdict } from "@/types/gradeTypes";
@@ -39,6 +42,8 @@ const Page = () => {
     curriculumCode: selectedCurriculum,
   });
 
+  const invalidateDeliberation = useInvalidateDeliberation();
+
   const handleCurriculumChange = (value: string) => {
     setSelectedCurriculum(value);
     setHasVerdictChanges(false);
@@ -61,25 +66,24 @@ const Page = () => {
     const payload: IAcademicCurriculumVerdicts = {
       academic_year_code: academicYearCode,
       curriculum_code: selectedCurriculum,
-      status: 'SUBMITTED',
+      status: "SUBMITTED",
       verdicts,
     };
 
     const result = await publishFinalResults(payload);
 
     if (result.code === "success") {
-      tableRef.current?.markSaved();
+      invalidateDeliberation(selectedCurriculum, academicYearCode);
       showToast({
         variant: "success-solid",
-        message: "Verdicts publiés",
+        message: "Verdicts enregistrés",
         description: "Les verdicts ont été enregistrés avec succès.",
         position: "top-center",
       });
-      setConfirmPublishOpen(false);
     } else {
       showToast({
         variant: "error-solid",
-        message: "Échec de la publication",
+        message: "Échec de l'enregistrement",
         description: result.error ?? "Une erreur est survenue.",
         position: "top-center",
       });
@@ -108,15 +112,15 @@ const Page = () => {
       verdicts,
       status: "PUBLISHED",
     };
-    console.log('-->handlePublishVerdicts.payload', payload);
+
     const result = await publishFinalResults(payload);
 
     if (result.code === "success") {
-      tableRef.current?.markSaved();
+      invalidateDeliberation(selectedCurriculum, academicYearCode);
       showToast({
         variant: "success-solid",
-        message: "Verdicts publiés",
-        description: "Les verdicts ont été enregistrés avec succès.",
+        message: "Résultats publiés",
+        description: "Les verdicts ont été publiés avec succès.",
         position: "top-center",
       });
       setConfirmPublishOpen(false);
@@ -158,11 +162,13 @@ const Page = () => {
         <span>
           <Button
             variant="info"
-            disabled={!selectedCurriculum 
-              || loading 
-              || !hasVerdictChanges 
-              || isSaving 
-              || (publishResult?.status_code && publishResult.status_code == 'ENTRY_COMPLETE')}
+            disabled={
+              !selectedCurriculum ||
+              loading ||
+              !hasVerdictChanges ||
+              isSaving ||
+              publishResult?.status_code === "ENTRY_COMPLETE"
+            }
             onClick={handleSaveVerdicts}
           >
             <Save className="size-4" />
@@ -192,6 +198,20 @@ const Page = () => {
             </div>
           </div>
         </ContentLayout>
+
+        {!selectedCurriculum && (
+          <div className="flex flex-col items-center justify-center text-center py-16 px-4 rounded-xl border-2 border-dashed border-slate-200 bg-white dark:bg-gray-900 dark:border-gray-700">
+            <div className="rounded-full bg-blue-50 dark:bg-blue-900/20 p-5 mb-4">
+              <Award className="h-10 w-10 text-blue-500" />
+            </div>
+            <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-2">
+              Module de publication des procès-verbaux
+            </h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md">
+              Sélectionnez un curriculum ci-dessus pour commencer la délibération et gérer les verdicts des étudiants.
+            </p>
+          </div>
+        )}
 
         {selectedCurriculum && publishResult && (
           <ContentLayout title="Résultat de délibération">
@@ -229,6 +249,7 @@ const Page = () => {
             students={items}
             loading={loading}
             error={error}
+            disabled={publishResult?.status_code === "ENTRY_COMPLETE"}
             onDirtyChange={setHasVerdictChanges}
             onAllAssignedChange={setAllVerdictsAssigned}
           />
@@ -246,7 +267,6 @@ const Page = () => {
         loading={isSaving}
         loadingText="Publication..."
       />
-
     </>
   );
 };

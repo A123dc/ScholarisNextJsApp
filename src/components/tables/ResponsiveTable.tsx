@@ -4,6 +4,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Search, ListCollapse, Inbox, Eraser, ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { v4 as uuidv4 } from "uuid";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,7 @@ interface DataTableProps<T> {
   keyField?: string;
   selfPaginate?: boolean;
   externalPagination?: ExternalPaginationConfig;
+  getRowClassName?: (row: T) => string;
 }
 
 const SkeletonRow = React.memo(({ columnsCount }: { columnsCount: number }) => (
@@ -124,6 +126,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
   keyField = "id",
   selfPaginate = true,
   externalPagination,
+  getRowClassName,
 }: DataTableProps<T>) => {
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
@@ -366,7 +369,10 @@ export const ResponsiveTable = <T extends Record<string, any>>({
             <div
               key={uuidv4()}
               onClick={() => onRowClick?.(row)}
-              className="bg-white dark:bg-gray-800 rounded-xl px-5 py-3 shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-lg hover:border-blue-200 dark:hover:border-blue-800 cursor-pointer transition-all duration-300 transform hover:-translate-y-1"
+              className={cn(
+                "bg-white dark:bg-gray-800 rounded-xl px-5 py-3 shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-lg hover:border-blue-200 dark:hover:border-blue-800 cursor-pointer transition-all duration-300 transform hover:-translate-y-1",
+                getRowClassName?.(row),
+              )}
             >
               <div className="space-y-3">
                 {highPriorityColumns.map((col) => (
@@ -534,7 +540,10 @@ export const ResponsiveTable = <T extends Record<string, any>>({
               resolvedPaginatedData.map((row) => (
                 <tr
                   key={uuidv4()}
-                  className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 dark:hover:from-blue-900/10 dark:hover:to-indigo-900/10 cursor-pointer transition-all duration-200"
+                  className={cn(
+                    "hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 dark:hover:from-blue-900/10 dark:hover:to-indigo-900/10 cursor-pointer transition-all duration-200",
+                    getRowClassName?.(row),
+                  )}
                   onClick={() => onRowClick?.(row)}
                 >
                   {columns.map((col) => (

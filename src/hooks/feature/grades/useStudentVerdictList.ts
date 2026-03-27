@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getDeliberationDashboardData } from "@/actions/studentAction";
 import type {
   IGetAcademicPublishResponse,
@@ -19,52 +19,49 @@ interface UseStudentVerdictListResult {
   loading: boolean;
   error: string | null;
   academicYearCode: string | undefined;
-  refresh: () => void;
 }
+
+export const deliberationKeys = {
+  all: ["deliberation"] as const,
+  detail: (curriculumCode: string, academicYearCode: string) =>
+    [...deliberationKeys.all, curriculumCode, academicYearCode] as const,
+};
 
 export function useStudentVerdictList({ curriculumCode }: Params): UseStudentVerdictListResult {
   const { selectedAcademicYear, getCurrentAcademicYear } = useAcademicYearStore();
 
-  const [publishResult, setPublishResult] = useState<IPublishResultHeader | null>(null);
-  const [items, setItems] = useState<IStudentEnrollmentItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   const academicYearCode =
-    selectedAcademicYear ?? getCurrentAcademicYear()?.academic_year_code ?? undefined;
+    selectedAcademicYear ?? getCurrentAcademicYear()?.academic_year_code ?? "";
 
-  const load = useCallback(async () => {
-    if (!academicYearCode || !curriculumCode) {
-      setPublishResult(null);
-      setItems([]);
-      return;
-    }
+  const { data, isLoading, error } = useQuery({
+    queryKey: deliberationKeys.detail(curriculumCode, academicYearCode),
+    queryFn: async () => {
+      const result = await getDeliberationDashboardData({
+        curriculum_code: curriculumCode,
+        academic_year_code: academicYearCode,
+      });
+      if (result.code === "success") {
+        return result.data.body as IGetAcademicPublishResponse;
+      }
+      throw new Error(result.error ?? "Impossible de charger les données de délibération.");
+    },
+    enabled: !!curriculumCode && !!academicYearCode,
+    staleTime: 0,
+  });
 
-    setLoading(true);
-    setError(null);
+  return {
+    publishResult: data?.publishResult ?? null,
+    items: data?.items ?? [],
+    loading: isLoading,
+    error: error?.message ?? null,
+    academicYearCode: academicYearCode || undefined,
+  };
+}
 
-    const result = await getDeliberationDashboardData({
-      curriculum_code: curriculumCode,
-      academic_year_code: academicYearCode,
+export function useInvalidateDeliberation() {
+  const queryClient = useQueryClient();
+  return (curriculumCode: string, academicYearCode: string) =>
+    queryClient.invalidateQueries({
+      queryKey: deliberationKeys.detail(curriculumCode, academicYearCode),
     });
-
-    if (result.code === "success") {
-      const body = result.data.body as IGetAcademicPublishResponse;
-      console.log('-->body', body);
-      setPublishResult(body.publishResult ?? null);
-      setItems(body.items ?? []);
-    } else {
-      setError(result.error ?? "Impossible de charger les données de délibération.");
-      setPublishResult(null);
-      setItems([]);
-    }
-
-    setLoading(false);
-  }, [academicYearCode, curriculumCode]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  return { publishResult, items, loading, error, academicYearCode, refresh: load };
 }

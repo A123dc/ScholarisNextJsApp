@@ -13,6 +13,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+// const VERDICT_ROW_CLASSES: Record<string, string> = {
+//   PROMOTED:  "bg-emerald-50 dark:bg-emerald-900/10",
+//   GRADUATED: "bg-emerald-50 dark:bg-emerald-900/10",
+//   REPEATING: "bg-amber-50 dark:bg-amber-900/10",
+//   EXPELLED:  "bg-rose-50 dark:bg-rose-900/10",
+//   WITHDRAWN: "bg-rose-50 dark:bg-rose-900/10",
+// };
+
 export type PendingVerdictChange = { enrollment_code: string; verdict_code: string };
 
 export interface StudentsVerdictTableRef {
@@ -25,6 +33,7 @@ interface StudentsVerdictTableProps {
   students: IStudentEnrollmentItem[];
   loading: boolean;
   error?: string | null;
+  disabled?: boolean;
   onDirtyChange?: (dirty: boolean) => void;
   onAllAssignedChange?: (allAssigned: boolean) => void;
 }
@@ -32,7 +41,7 @@ interface StudentsVerdictTableProps {
 export const StudentsVerdictTable = React.forwardRef<
   StudentsVerdictTableRef,
   StudentsVerdictTableProps
->(({ students, loading, error, onDirtyChange, onAllAssignedChange }, ref) => {
+>(({ students, loading, error, disabled = false, onDirtyChange, onAllAssignedChange }, ref) => {
   const [verdictMap, setVerdictMap] = useState<Record<string, string>>({});
   const [initialVerdictMap, setInitialVerdictMap] = useState<Record<string, string>>({});
 
@@ -139,6 +148,7 @@ export const StudentsVerdictTable = React.forwardRef<
               onValueChange={(v) =>
                 setVerdictMap((prev) => ({ ...prev, [row.enrollment_code]: v }))
               }
+              disabled={disabled}
             >
               <SelectTrigger className="h-8 w-full min-w-[180px]">
                 <SelectValue placeholder="Sélectionner" />
@@ -155,7 +165,7 @@ export const StudentsVerdictTable = React.forwardRef<
         },
       },
     ],
-    [verdictMap, verdictOptions],
+    [disabled, verdictMap, verdictOptions],
   );
 
   if (error) {
@@ -174,6 +184,7 @@ export const StudentsVerdictTable = React.forwardRef<
       selfPaginate={true}
       searchKey={["first_name", "last_name", "student_number"]}
       locale="fr"
+      // getRowClassName={(row) => VERDICT_ROW_CLASSES[verdictMap[row.enrollment_code] ?? ""] ?? ""}
     />
   );
 });
