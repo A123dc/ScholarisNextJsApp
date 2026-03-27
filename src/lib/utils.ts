@@ -1,4 +1,4 @@
-import { VERDICT_CODE } from "@/constant";
+import { PV_STATUS, STUDENT_ANNUAL_RESULT_STATUS, VERDICT_CODE } from "@/constant";
 import { defaultToastOptions, ToastType } from "@/types/uiTypes";
 import { IArrondissement, IArrondissementMap, ICountryMap, IDepartement, IDepartmentMap, IRegion, IRegionMap } from "@/types/utilitiesTypes";
 import { clsx, type ClassValue } from "clsx"
@@ -375,6 +375,28 @@ export const VERDICT_LABELS: Record<VERDICT_CODE, string> = {
   WITHDRAWN: 'Démissionnaire',
 };
 
+
+/**
+ * Mapping des codes de verdict vers leurs labels en français
+ */
+export const PV_STATUS_LABELS: Record<PV_STATUS, string> = {
+  DRAFT: 'Brouillon',
+  SUBMITTED: 'Soumis',
+  ENTRY_COMPLETE: 'Entrée complète',
+};
+
+
+
+export const STUDENT_ANNUAL_RESULT_STATUS_LABELS: Record<STUDENT_ANNUAL_RESULT_STATUS, string> = {
+  CALCULATED: 'Calculé',
+  JURY_VERIFIED: 'Vérifié par le Jury',
+  PUBLISHED: 'Publié',
+  VALIDATED: 'Validé',
+  RETAKE: 'En Rattrapage',
+  FAILED: 'Échoué',
+};
+
+
 /**
  * Fonction de traduction sécurisée
  * @param code Le code du verdict à traduire
@@ -382,4 +404,12 @@ export const VERDICT_LABELS: Record<VERDICT_CODE, string> = {
  */
 export const translateVerdict = (code: VERDICT_CODE): string => {
   return VERDICT_LABELS[code] || code;
+};
+
+export const translatePVStatus = (code: PV_STATUS): string => {
+  return PV_STATUS_LABELS[code] || code;
+};
+
+export const translateStudentAnnualResultStatus = (code: STUDENT_ANNUAL_RESULT_STATUS): string => {
+  return STUDENT_ANNUAL_RESULT_STATUS_LABELS[code] || code;
 };

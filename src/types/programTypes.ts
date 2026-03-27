@@ -27,6 +27,17 @@ export interface PublishFinalResultsPayload {
     [property: string]: unknown;
 }
 
+export interface StudentFinancialReportParams {
+  curriculumCode: string;
+  academicYear: string;
+  lang: string;
+}
+
+export interface IListAcademicYearsSchedulesForCurriculumnParams {
+  curriculum_code: string;
+  academic_year_code: string;
+}
+
 
 
 
@@ -468,4 +479,30 @@ export interface IUpdateSessionForm {
 }
 
 
+export type AcademicStatus = 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
+export type YearStatus = 'CLOSED' | 'IN_PROGRESS' | 'UPCOMING';
 
+export interface IAcademicSchedule {
+  schedule_code: string;
+  start_date: string; // Format YYYY-MM-DD
+  end_date: string;
+  status_code: AcademicStatus;
+  
+  // Informations sur la séquence (Semestre)
+  sequence_code: string;
+  sequence_name: string;
+  sequence_number: string | number;
+  
+  // Informations sur le curriculum et le programme
+  curriculum_code: string;
+  curriculum_name: string;
+  program_code: string;
+  program_name: string;
+  
+  // Informations sur l'année académique
+  academic_year_code: string;
+  academic_year_name: string;
+  academic_year_start: string;
+  academic_year_end: string;
+  academic_year_status: YearStatus;
+}

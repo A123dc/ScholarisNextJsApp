@@ -1,22 +1,14 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { Award, BookOpen, Save } from "lucide-react";
+import React, { useRef, useState, useMemo } from "react";
+import { Award, BookOpen, Save, Send } from "lucide-react";
 import { useFactorizedProgramStore } from "@/store/programStore";
 import PageHeader from "@/layout/PageHeader";
 import ContentLayout from "@/layout/ContentLayout";
 import { Combobox } from "@/components/ui/Combobox";
 import { Button } from "@/components/ui/button";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import {
   StudentsVerdictTable,
   type StudentsVerdictTableRef,
@@ -24,9 +16,9 @@ import {
 import { useStudentVerdictList } from "@/hooks/feature/grades/useStudentVerdictList";
 import { publishFinalResults } from "@/actions/gradesAction";
 import { showToast } from "@/components/ui/showToast";
-import { useMemo } from "react";
 import type { IAcademicCurriculumVerdicts, IVerdict } from "@/types/gradeTypes";
-import type { VERDICT_CODE } from "@/constant";
+import type { PV_STATUS, VERDICT_CODE } from "@/constant";
+import { formatDateToText, getStatusColor, translatePVStatus } from "@/lib/utils";
 
 const Page = () => {
   const { factorizedPrograms } = useFactorizedProgramStore();
@@ -37,22 +29,15 @@ const Page = () => {
 
   const [selectedCurriculum, setSelectedCurriculum] = useState("");
   const [hasVerdictChanges, setHasVerdictChanges] = useState(false);
-  const [confirmSaveOpen, setConfirmSaveOpen] = useState(false);
+  const [allVerdictsAssigned, setAllVerdictsAssigned] = useState(false);
+  const [confirmPublishOpen, setConfirmPublishOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const tableRef = useRef<StudentsVerdictTableRef | null>(null);
 
-  const {
-    studentList,
-    loading,
-    error,
-    academicYearCode,
-    page,
-    pageSize,
-    handlePageChange,
-    handlePageSizeChange,
-    handleSearchChange,
-  } = useStudentVerdictList({ curriculumCode: selectedCurriculum });
+  const { publishResult, items, loading, error, academicYearCode } = useStudentVerdictList({
+    curriculumCode: selectedCurriculum,
+  });
 
   const handleCurriculumChange = (value: string) => {
     setSelectedCurriculum(value);
@@ -63,20 +48,20 @@ const Page = () => {
     const pending = tableRef.current?.getPendingChanges() ?? [];
 
     if (!academicYearCode || !selectedCurriculum || pending.length === 0) {
-      setConfirmSaveOpen(false);
       return;
     }
 
     setIsSaving(true);
 
     const verdicts: IVerdict[] = pending.map((c) => ({
-      enrollment_code: c.user_code,
+      enrollment_code: c.enrollment_code,
       verdict_code: c.verdict_code as VERDICT_CODE,
     }));
 
     const payload: IAcademicCurriculumVerdicts = {
       academic_year_code: academicYearCode,
       curriculum_code: selectedCurriculum,
+      status: 'SUBMITTED',
       verdicts,
     };
 
@@ -90,7 +75,51 @@ const Page = () => {
         description: "Les verdicts ont été enregistrés avec succès.",
         position: "top-center",
       });
-      setConfirmSaveOpen(false);
+      setConfirmPublishOpen(false);
+    } else {
+      showToast({
+        variant: "error-solid",
+        message: "Échec de la publication",
+        description: result.error ?? "Une erreur est survenue.",
+        position: "top-center",
+      });
+    }
+
+    setIsSaving(false);
+  };
+
+  const handlePublishVerdicts = async () => {
+    if (!academicYearCode || !selectedCurriculum) {
+      setConfirmPublishOpen(false);
+      return;
+    }
+
+    setIsSaving(true);
+
+    const allVerdicts = tableRef.current?.getAllVerdicts() ?? [];
+    const verdicts: IVerdict[] = allVerdicts.map((c) => ({
+      enrollment_code: c.enrollment_code,
+      verdict_code: c.verdict_code as VERDICT_CODE,
+    }));
+
+    const payload: IAcademicCurriculumVerdicts = {
+      academic_year_code: academicYearCode,
+      curriculum_code: selectedCurriculum,
+      verdicts,
+      status: "PUBLISHED",
+    };
+    console.log('-->handlePublishVerdicts.payload', payload);
+    const result = await publishFinalResults(payload);
+
+    if (result.code === "success") {
+      tableRef.current?.markSaved();
+      showToast({
+        variant: "success-solid",
+        message: "Verdicts publiés",
+        description: "Les verdicts ont été enregistrés avec succès.",
+        position: "top-center",
+      });
+      setConfirmPublishOpen(false);
     } else {
       showToast({
         variant: "error-solid",
@@ -107,17 +136,39 @@ const Page = () => {
     <>
       <PageHeader
         title="Procès-verbaux"
-        description="Publier les verdicts finales des étudiants"
+        description="Publier les verdicts finaux des étudiants"
         Icon={Award}
       >
-        <Button
-          variant="info"
-          disabled={!selectedCurriculum || loading || !hasVerdictChanges || isSaving}
-          onClick={() => setConfirmSaveOpen(true)}
-        >
-          <Save className="size-4" />
-          Publier
-        </Button>
+        <span>
+          <Button
+            variant="info"
+            disabled={
+              !selectedCurriculum ||
+              loading ||
+              isSaving ||
+              !allVerdictsAssigned ||
+              publishResult?.status_code === "ENTRY_COMPLETE"
+            }
+            onClick={() => setConfirmPublishOpen(true)}
+          >
+            <Send className="size-4" />
+            Publier
+          </Button>
+        </span>
+        <span>
+          <Button
+            variant="info"
+            disabled={!selectedCurriculum 
+              || loading 
+              || !hasVerdictChanges 
+              || isSaving 
+              || (publishResult?.status_code && publishResult.status_code == 'ENTRY_COMPLETE')}
+            onClick={handleSaveVerdicts}
+          >
+            <Save className="size-4" />
+            Enregistrer
+          </Button>
+        </span>
       </PageHeader>
 
       <div className="px-2 mt-4 md:px-4 md:pb-4 md:pt-0 mx-auto space-y-4">
@@ -142,40 +193,60 @@ const Page = () => {
           </div>
         </ContentLayout>
 
+        {selectedCurriculum && publishResult && (
+          <ContentLayout title="Résultat de délibération">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm px-2 md:px-0">
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Statut</p>
+                <Badge className={getStatusColor(publishResult.status_code)} variant="secondary">
+                  {translatePVStatus(publishResult.status_code as PV_STATUS)}
+                </Badge>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Année académique</p>
+                <p className="font-medium">{publishResult.academic_year_code}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Créé le</p>
+                <p className="font-medium">{formatDateToText(publishResult.created_at)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Publié le</p>
+                <p className="font-medium">
+                  {publishResult.published_at
+                    ? formatDateToText(publishResult.published_at)
+                    : "—"}
+                </p>
+              </div>
+            </div>
+          </ContentLayout>
+        )}
+
         {selectedCurriculum && (
           <StudentsVerdictTable
             key={selectedCurriculum}
             ref={tableRef}
-            students={studentList?.results ?? []}
+            students={items}
             loading={loading}
             error={error}
-            totalItems={studentList?.search.total ?? 0}
-            currentPage={page}
-            pageSize={pageSize}
-            onPageChange={handlePageChange}
-            onPageSizeChange={handlePageSizeChange}
-            onSearchChange={handleSearchChange}
             onDirtyChange={setHasVerdictChanges}
+            onAllAssignedChange={setAllVerdictsAssigned}
           />
         )}
       </div>
 
-      <AlertDialog open={confirmSaveOpen} onOpenChange={setConfirmSaveOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirmer la publication</AlertDialogTitle>
-            <AlertDialogDescription>
-              Voulez-vous publier les verdicts des étudiants ? Cette action est définitive.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isSaving}>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={handleSaveVerdicts} disabled={isSaving}>
-              {isSaving ? "Publication..." : "Confirmer"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmActionDialog
+        open={confirmPublishOpen}
+        onOpenChange={setConfirmPublishOpen}
+        onConfirm={handlePublishVerdicts}
+        title="Confirmer la publication"
+        description="Voulez-vous publier les verdicts des étudiants ? Cette action est définitive."
+        variant="warning"
+        confirmLabel="Confirmer"
+        loading={isSaving}
+        loadingText="Publication..."
+      />
+
     </>
   );
 };

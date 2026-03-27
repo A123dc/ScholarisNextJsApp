@@ -49,5 +49,6 @@ export interface IVerdict {
 export interface IAcademicCurriculumVerdicts {
   academic_year_code: string;
   curriculum_code: string;
+  status: string;
   verdicts: IVerdict[];
 }

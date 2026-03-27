@@ -1,79 +1,70 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getUserList } from "@/actions/programsAction";
-import type { IGetStudentList } from "@/types/staffType";
+import { getDeliberationDashboardData } from "@/actions/studentAction";
+import type {
+  IGetAcademicPublishResponse,
+  IPublishResultHeader,
+  IStudentEnrollmentItem,
+} from "@/types/staffType";
 import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 
 interface Params {
   curriculumCode: string;
 }
 
-export function useStudentVerdictList({ curriculumCode }: Params) {
+interface UseStudentVerdictListResult {
+  publishResult: IPublishResultHeader | null;
+  items: IStudentEnrollmentItem[];
+  loading: boolean;
+  error: string | null;
+  academicYearCode: string | undefined;
+  refresh: () => void;
+}
+
+export function useStudentVerdictList({ curriculumCode }: Params): UseStudentVerdictListResult {
   const { selectedAcademicYear, getCurrentAcademicYear } = useAcademicYearStore();
 
-  const [studentList, setStudentList] = useState<IGetStudentList | undefined>(undefined);
+  const [publishResult, setPublishResult] = useState<IPublishResultHeader | null>(null);
+  const [items, setItems] = useState<IStudentEnrollmentItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const [keyword, setKeyword] = useState("");
 
   const academicYearCode =
     selectedAcademicYear ?? getCurrentAcademicYear()?.academic_year_code ?? undefined;
 
   const load = useCallback(async () => {
     if (!academicYearCode || !curriculumCode) {
-      setStudentList(undefined);
+      setPublishResult(null);
+      setItems([]);
       return;
     }
 
     setLoading(true);
     setError(null);
 
-    const result = await getUserList({
-      limit: pageSize,
-      offset: (page - 1) * pageSize,
-      keyword: keyword || undefined,
-      academic_year_code: academicYearCode,
+    const result = await getDeliberationDashboardData({
       curriculum_code: curriculumCode,
+      academic_year_code: academicYearCode,
     });
 
     if (result.code === "success") {
-      setStudentList(result.data.body as IGetStudentList);
+      const body = result.data.body as IGetAcademicPublishResponse;
+      console.log('-->body', body);
+      setPublishResult(body.publishResult ?? null);
+      setItems(body.items ?? []);
     } else {
-      setError(result.error ?? "Impossible de charger la liste des étudiants.");
+      setError(result.error ?? "Impossible de charger les données de délibération.");
+      setPublishResult(null);
+      setItems([]);
     }
 
     setLoading(false);
-  }, [academicYearCode, curriculumCode, page, pageSize, keyword]);
+  }, [academicYearCode, curriculumCode]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const handlePageChange = (p: number) => setPage(p);
-
-  const handlePageSizeChange = (s: number) => {
-    setPageSize(s);
-    setPage(1);
-  };
-
-  const handleSearchChange = (term: string) => {
-    setKeyword(term);
-    setPage(1);
-  };
-
-  return {
-    studentList,
-    loading,
-    error,
-    academicYearCode,
-    page,
-    pageSize,
-    handlePageChange,
-    handlePageSizeChange,
-    handleSearchChange,
-    refresh: load,
-  };
+  return { publishResult, items, loading, error, academicYearCode, refresh: load };
 }

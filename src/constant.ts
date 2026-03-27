@@ -583,8 +583,6 @@ export const ACADEMIC_RESULTS_STATUS = [
 export const CASE_STATUS_LIST = [
   { value: "ACTIVE", label: "Actif", color: "success" },
   { value: "CLOSED", label: "Clôturé", color: "neutral" },
-  // { value: "ARCHIVED", label: "Archivé", color: "neutral" },
-  // { value: "INACTIVE", label: "Inactif", color: "danger" },
 ];
 
 export const APPLICATION_STUDEENT_STATUS = [
@@ -626,10 +624,11 @@ export type VERDICT_CODE =
   | 'EXPELLED' 
   | 'WITHDRAWN'
 
-/*
-PROMOTED: 'Promu',
-  REPEATING: 'Redoublant',
-  GRADUATED: 'Diplômé',
-  EXPELLED: 'Exclu',
-  WITHDRAWN: 'Démissionnaire',
-*/
+export type PUBLISH_STATUS = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+export type GENDER = 'MALE' | 'FEMALE' | 'OTHER';
+export type ENROLLMENT_STATUS = 'ENROLLED' | 'WITHDRAWN' | 'SUSPENDED';
+
+
+export type PV_STATUS = 'DRAFT' | 'SUBMITTED' | 'ENTRY_COMPLETE';
+
+export type STUDENT_ANNUAL_RESULT_STATUS = 'CALCULATED' | 'JURY_VERIFIED' | 'PUBLISHED' | 'VALIDATED' | 'RETAKE' | 'FAILED';

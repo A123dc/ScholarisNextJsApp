@@ -108,7 +108,6 @@ export async function getClassroomList() {
       }
     );
 
-        console.log("API Response Data for Resources:", response.data); 
 
     return {
       code: "success",

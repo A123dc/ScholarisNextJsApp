@@ -2,10 +2,22 @@
 
 import { verifySession } from "@/lib/session";
 import { ICreateStudent, IGetStudentListParams, IUpdateEnrollment } from "@/types/staffType";
-import { ICreateEnrollment, PrepareSequentialExamReportParams, PrepareFinalExamReportParams, PublishFinalResultsPayload } from "@/types/programTypes"
+import {
+    ICreateEnrollment,
+    ICreateCurriculum,
+    ICreateDomain,
+    ICreateModule,
+    ICreateProgram,
+    ICreateSemester,
+    ICreateUE,
+    PrepareSequentialExamReportParams,
+    PrepareFinalExamReportParams,
+    PublishFinalResultsPayload,
+    StudentFinancialReportParams,
+    IListAcademicYearsSchedulesForCurriculumnParams
+} from "@/types/programTypes"
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
-import { ICreateCurriculum, ICreateDomain, ICreateModule, ICreateProgram, ICreateSemester, ICreateUE } from "@/types/programTypes";
 
 
 export async function PrepareSequentialExamReport (params: PrepareSequentialExamReportParams) {
@@ -104,53 +116,6 @@ export async function PublishFinalResults(params: PublishFinalResultsPayload){
 }
 
 
-// export async function PrepareSequentialExamReport (params: PrepareSequentialExamReportParams) {
-//     console.log('-->PrepareSequentialExamReport', params)
-//     try {
-//         const session = await verifySession();
-//         const token = session.accessToken;
-        
-//         const body = {
-//             academic_year_code: params.academic_year_code,
-//             curriculum_code: params.curriculum_code,
-//             schedule_code: params.schedule_code,
-//             type: params.type,
-//             };
-
-//         const response = await axios.post(`${process.env.GRADE_WORKER_ENDPOINT}/api/calculations/run`, body, {
-
-//         headers: {
-//             Authorization: `Bearer ${token}`,
-//             'Content-Type': 'application/json',
-//         },
-//         });
-        
-//         return {
-//         code: 'success',
-//         error: null,
-//         data: response.data
-//         }
-//     } catch (error: unknown) {
-//         console.log('-->PrepareSequentialExamReport.error')
-//         const errResult = actionErrorHandler(error);
-//         return errResult;
-//     }
-// }
-// In your server action file:
-
-
-
-export interface StudentFinancialReportParams
- {
-    curriculumCode: string;
-    academicYear: string;
-    lang: string;
-}
-
-export interface IListAcademicYearsSchedulesForCurriculumnParams {
-    curriculum_code: string;
-    academic_year_code: string;
-}
 
 export async function getStudentsFinancialReportByCurriculum(params: StudentFinancialReportParams) {
     const { curriculumCode, academicYear, lang } = params;
@@ -194,13 +159,13 @@ export async function getStudentsFinancialReportByCurriculum(params: StudentFina
 
 
 export async function listAcademicYearsSchedulesForCurriculumn(params: IListAcademicYearsSchedulesForCurriculumnParams) {
-
+    console.log('--> listAcademicYearsSchedulesForCurriculumn.params', params);
     try {
         const session = await verifySession();
         const token = session.accessToken;
 
         const response = await axios.get(
-            `${process.env.STUDENT_WORKER_ENDPOINT}/api/academics/academic-years/schedules`,
+            `${process.env.CURRICULUM_WORKER_ENDPOINT}/api/academics/academic-years/schedules`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -210,17 +175,15 @@ export async function listAcademicYearsSchedulesForCurriculumn(params: IListAcad
             }
         );
 
-        const base64 = Buffer.from(response.data).toString('base64');
-
+        // Cet endpoint renvoie du JSON (pas un binaire). On retourne donc directement la payload.
         return {
             code: 'success',
             error: null,
-            data: base64,
-
+            data: response.data,
         };
 
     } catch (error: unknown) {
-        console.error('--> getStudentsFinancialReportByCurriculum.error');
+        console.error('--> listAcademicYearsSchedulesForCurriculumn.error');
         const errResult = actionErrorHandler(error);
         return errResult
     }

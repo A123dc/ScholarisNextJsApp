@@ -152,16 +152,6 @@ const FilieresTab = ({
               <Edit className="mr-2 h-4 w-4" /> Modifier
             </DropdownMenuItem>
 
-            {/* <DropdownMenuItem>
-              <FileText className="mr-2 h-4 w-4" /> Voir maquettes
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuItem>
-              <Eye className="mr-2 h-4 w-4" /> Archiver
-            </DropdownMenuItem> */}
-
             <DropdownMenuItem>
               <Trash2 className="mr-2 h-4 w-4" /> Supprimer
             </DropdownMenuItem>

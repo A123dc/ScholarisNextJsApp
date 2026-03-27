@@ -1,3 +1,5 @@
+import { ENROLLMENT_STATUS, GENDER, PV_STATUS, VERDICT_CODE } from "@/constant";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface ILoginForm {
   username: string,
@@ -156,6 +158,28 @@ export interface IUpdateStudentApplication {
   gender?: gender;
 }
 
+export interface StudentCertificatePathParam {
+  academicYear: string;
+  studentCode: string;
+  lang: string;
+}
+
+export interface StudentsListbyCurriculumParams {
+  curriculumCode: string;
+  academicYear: string;
+}
+
+export interface IDeliberationDashboardDataParams {
+  curriculum_code: string;
+  academic_year_code: string;
+}
+
+export interface StudentFinancialReportParams {
+  studentCode: string;
+  academicYear: string;
+  lang: string;
+}
+
 
 export type gender = 'FEMALE' | 'MALE';
 
@@ -263,49 +287,6 @@ export interface ICreateUser {
 
   profiles?: string[]; 
 }
-
-
-
-// export interface ICreateUser {
-//   user_code?: string;
-//   password_plaintext: string,
-//   email: string,
-//   first_name: string,
-//   last_name: string,
-//   gender: gender,
-//   phone_number: string
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -587,4 +568,59 @@ export interface IPlan {
   CreatedAt: string; // "YYYY-MM-DD HH:mm:ss"
   Description: string;
   IsActive: number;
+}
+
+
+export interface IPublishResultHeader {
+  publish_code: string;
+  academic_year_code: string;
+  curriculum_code: string;
+  status_code: PV_STATUS;
+  published_at: string | null;
+  created_by_user_code: string;
+  updated_by_user_code: string;
+  created_at: string;
+}
+
+export interface IStudentEnrollmentItem {
+  enrollment_code: string;
+  curriculum_code: string;
+  user_code: string;
+  enrollment_status: ENROLLMENT_STATUS;
+  first_name: string;
+  last_name: string;
+  place_of_birth: string | null;
+  date_of_birth: string | null;
+  gender: GENDER;
+  student_number: string;
+  annual_result: IAnnualResult | null; 
+}
+
+export interface IGetAcademicPublishResponse {
+  publishResult: IPublishResultHeader;
+  items: IStudentEnrollmentItem[];
+}
+
+export interface IAnnualResult {
+  result_code: string;
+  enrollment_code: string;
+  verdict_code: VERDICT_CODE;
+  academic_year_code: string;
+  curriculum_code: string;
+  
+  // Peut être null si l'étudiant redouble ou n'a pas de mention spécifique
+  mention: string | null;
+  
+  // Statut du processus de validation
+  status_code: string;
+  
+  // Notes facultatives du jury (souvent vide "" ou null)
+  jury_notes: string;
+  
+  // Dates au format string (ISO ou YYYY-MM-DD HH:mm:ss)
+  published_at: string | null;
+  created_at: string;
+  
+  // Référence à l'administrateur/utilisateur ayant fait la saisie
+  recorded_by_user_code: string;
 }
