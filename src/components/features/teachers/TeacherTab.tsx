@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { showToast } from "@/components/ui/showToast";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { useUserData } from "@/hooks/feature/users/useUserData";
+import ContentLayout from "@/layout/ContentLayout";
 
 
 interface ComponentProps {
@@ -230,6 +231,7 @@ const TeacherTab = ({
             priority: "high"
         },
     ];
+
     return (
         <>
             <ContentLayout
@@ -255,7 +257,7 @@ const TeacherTab = ({
                         onSearchChange,
                     }}
                 />
-            {/* </ContentLayout> */}
+            </ContentLayout>
             {/* Create Teacher Dialog */}
             <DialogCreateTeacher
                 open={isCreateTeacherOpen}

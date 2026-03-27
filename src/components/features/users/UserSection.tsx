@@ -12,8 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Edit, Trash2, Shield, UserCheck, UserX, Eye, Pencil, RefreshCcw } from "lucide-react";
-import { getRoleColor, getStatusColor } from "@/lib/utils";
+import { MoreHorizontal, Trash2, Shield, UserCheck, UserX, Eye, RefreshCcw } from "lucide-react";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import Link from "next/link";
 import { IGetRole, IGetUser } from "@/types/staffType";
@@ -167,6 +166,7 @@ console.log("-->userList", userList);
           position: "top-center",
         });
         await refresh();
+        return true;
       } else {
         showToast({
           variant: "error-solid",
@@ -174,6 +174,7 @@ console.log("-->userList", userList);
           description: result.error || "Une erreur est survenue.",
           position: "top-center",
         });
+        return false;
       }
     } catch (error) {
       showToast({
@@ -182,6 +183,7 @@ console.log("-->userList", userList);
         description: "Une erreur inattendue est survenue.",
         position: "top-center",
       });
+      return false;
     } finally {
       setIsConvertingTeacher(false);
     }

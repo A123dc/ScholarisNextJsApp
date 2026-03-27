@@ -19,8 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CreateTeacherRequest } from "@/types/teacherTypes";
-import { Eye, EyeOff, Save } from "lucide-react";
-import { Eye, EyeOff, Save } from "lucide-react";
+import { Eye, EyeOff, Save } from "lucide-react"
 import { DatePicker } from "@/components/DatePicker";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -28,7 +27,7 @@ const MIN_PASSWORD_LENGTH = 8;
 interface DialogCreateTeacherProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (teacher: CreateTeacherRequest) => Promise<void>;
+ onSave: (teacher: CreateTeacherRequest) => Promise<boolean>;
   initialData?: Partial<CreateTeacherRequest>;
 }
 
