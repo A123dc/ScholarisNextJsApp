@@ -19,6 +19,7 @@ import { IGetApplicationDetail } from '@/types/userType';
 import PageHeader from '@/layout/PageHeader';
 import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
 import CompactContentLayout from '@/layout/CompactContentLayout';
+import { APPLICATION_STATUS } from '@/constant';
 
 const ApplicationDetailPage: React.FC = () => {
   const params = useParams();
@@ -279,7 +280,7 @@ const ApplicationDetailPage: React.FC = () => {
         backUrl='/dashboard/admin/students'
         status={
           <Badge className={getStatusColor(applicationData.application_status_code)}>
-            {applicationData.application_status_code}
+            {APPLICATION_STATUS.find((s) => s.value === applicationData.application_status_code)?.label ?? applicationData.application_status_code}
           </Badge>
         }
       >

@@ -38,18 +38,22 @@ export default function StudentsPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [studentToDelete, setStudentToDelete] = useState<string | null>(null);
   const [action, setAction] = useState<'CREATE' | 'UPDATE'>('CREATE')
-  const [filterStatut, setFilterStatut] = useState("all");
   const [isCreateEnrollmentOpen, setIsCreateEnrollmentOpen] = useState(false);
   const [isUpdateEnrollmentOpen, setIsUpdateEnrollmentOpen] = useState(false);
   const [selectedApplication, setSelectedApplication] = useState<IGetEnrollmentRequest | null>(null);
-
-  const [searchTerm, setSearchTerm] = useState("");
 
   const [studentPage, setStudentPage] = useState(1);
   const [studentPageSize, setStudentPageSize] = useState(20);
   const [studentKeyword, setStudentKeyword] = useState("");
   const [studentCurriculumCode, setStudentCurriculumCode] = useState<string | undefined>(undefined);
   const [studentTotal, setStudentTotal] = useState(0);
+
+  const [enrollmentPage, setEnrollmentPage] = useState(1);
+  const [enrollmentPageSize, setEnrollmentPageSize] = useState(20);
+  const [enrollmentKeyword, setEnrollmentKeyword] = useState("");
+  const [enrollmentStatusCode, setEnrollmentStatusCode] = useState<string | undefined>(undefined);
+  const [enrollmentTotal, setEnrollmentTotal] = useState(0);
+
   const { selectedAcademicYear, getCurrentAcademicYear } = useAcademicYearStore();
 
   const loadStudents = useCallback(async () => {
@@ -70,10 +74,10 @@ export default function StudentsPage() {
       curriculum_code: studentCurriculumCode || undefined,
     })
     console.log('-->loadStudents.result', result)
-    if (result.code === 'success') {
+    if (result.code =='success') {
       const body: IGetStudentList = result.data.body;
       setStudentList(body);
-      if (offset === 0) {
+      if (offset ==0) {
         const total = body?.search?.total ?? 0;
         setStudentTotal(total);
       }
@@ -82,31 +86,31 @@ export default function StudentsPage() {
   }, [studentPage, studentPageSize, studentKeyword, studentCurriculumCode, selectedAcademicYear, getCurrentAcademicYear]);
 
   const loadEnrollmentRequests = useCallback(async () => {
-    try {
-      setLoadingApplicationList(true);
-      const result = await getStudentApplicationList();
-      console.log('-->loadEnrollmentRequests.result', result)
-      if (result.code === 'success') {
-        setEnrollmentRequests(result.data.body);
-      } else {
-        console.error('Error loading enrollment requests:', result.error);
-        showToast({
-          variant: 'error-solid',
-          message: 'Erreur',
-          description: "Impossible de charger les demandes d'inscription.",
-        });
+    const offset = (enrollmentPage - 1) * enrollmentPageSize;
+    setLoadingApplicationList(true);
+    const result = await getStudentApplicationList({
+      limit: enrollmentPageSize,
+      offset,
+      keyword: enrollmentKeyword || undefined,
+      status_code: enrollmentStatusCode || undefined,
+    });
+    if (result.code == 'success') {
+      const body = result.data.body;
+      console.log('-->loadEnrollmentRequests.body', body.items)
+      setEnrollmentRequests(body.items);
+      if (offset == 0) {
+        setEnrollmentTotal(body?.pagination?.total ?? 0);
       }
-    } catch (error) {
-      console.error('Error loading enrollment requests:', error);
+    } else {
+      console.error('Error loading enrollment requests:', result.error);
       showToast({
         variant: 'error-solid',
         message: 'Erreur',
-        description: "Une erreur s'est produite lors du chargement des demandes.",
+        description: "Impossible de charger les demandes d'inscription.",
       });
-    } finally {
-      setLoadingApplicationList(false)
     }
-  }, []);
+    setLoadingApplicationList(false);
+  }, [enrollmentPage, enrollmentPageSize, enrollmentKeyword, enrollmentStatusCode]);
 
   useEffect(() => {
     loadStudents();
@@ -120,7 +124,7 @@ export default function StudentsPage() {
   const handleCreateStudent = async (data: ICreateStudent) => {
     const result = await createUser(data);
 
-    if (result.code === 'success') {
+    if (result.code =='success') {
       showToast({
         variant: 'success-solid',
         message: 'Succès',
@@ -149,7 +153,7 @@ export default function StudentsPage() {
     const result = await updateUser(payload);
     console.log('result-->', result);
 
-    if (result.code === 'success') {
+    if (result.code =='success') {
       showToast({
         variant: 'success-solid',
         message: 'Succès',
@@ -187,6 +191,11 @@ export default function StudentsPage() {
     setStudentPage(1);
   };
 
+  const handleEnrollmentFilterChange = (filters: Record<string, string>) => {
+    setEnrollmentStatusCode(filters["application_status_code"] || undefined);
+    setEnrollmentPage(1);
+  };
+
   const handleCreateEnrollment = () => {
     setIsCreateEnrollmentOpen(true);
   };
@@ -205,7 +214,7 @@ export default function StudentsPage() {
   const handleUpdateApplication = async (data: IUpdateStudentApplication, application_code: string) => {
     const result = await updateStudentApplication(data, application_code);
 
-    if (result.code === 'success') {
+    if (result.code =='success') {
       showToast({
         variant: 'success-solid',
         message: 'Succès',
@@ -247,7 +256,7 @@ export default function StudentsPage() {
             <TabsTrigger value="inscriptions"
               className="inline-block text-center px-3 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
             >
-              Demandes d'inscription ({enrollmentRequests.length})
+              Demandes d'inscription ({enrollmentTotal})
             </TabsTrigger>
           </TabsList>
           {/* Current Students Tab */}
@@ -275,14 +284,17 @@ export default function StudentsPage() {
           <TabsContent value="inscriptions" className="space-y-4">
             <EnrollmentRequests
               enrollmentRequests={enrollmentRequests}
-              filterStatut={filterStatut}
               handleApproveRequest={handleApproveRequest}
-              searchTerm={searchTerm}
-              setFilterStatut={setFilterStatut}
-              setSearchTerm={setSearchTerm}
               onCreateEnrollment={handleCreateEnrollment}
               onUpdateEnrollment={handleUpdateEnrollment}
               loading={loadingApplicationList}
+              totalItems={enrollmentTotal}
+              currentPage={enrollmentPage}
+              pageSize={enrollmentPageSize}
+              onPageChange={(p) => setEnrollmentPage(p)}
+              onPageSizeChange={(s) => { setEnrollmentPageSize(s); setEnrollmentPage(1); }}
+              onSearchChange={(kw) => { setEnrollmentKeyword(kw); setEnrollmentPage(1); }}
+              onFilterChange={handleEnrollmentFilterChange}
             />
           </TabsContent>
         </Tabs>
@@ -295,7 +307,7 @@ export default function StudentsPage() {
           onOpenChange={setIsStudentModalOpen}
           defaultValues={sturentFormData}
           mode={action}
-          onSave={action === "UPDATE" ? handleUpdateStudent : handleCreateStudent}
+          onSave={action =="UPDATE" ? handleUpdateStudent : handleCreateStudent}
         />
 
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { X, Loader2, AlertCircle, Calendar as CalendarIcon, ChevronRight } from "lucide-react";
@@ -11,6 +11,7 @@ interface DialogExportWeeklyTimetableProps {
     isOpen: boolean;
     onClose: () => void;
     curriculumOptions: Option[];
+    initialCurriculumCode?: string | null;
     // We pass the current dates from the parent page
     currentStartDate?: string;
     currentEndDate?: string;
@@ -20,6 +21,7 @@ export default function DialogExportWeeklyTimetable({
     isOpen,
     onClose,
     curriculumOptions,
+    initialCurriculumCode,
     currentStartDate,
     currentEndDate
 }: DialogExportWeeklyTimetableProps) {
@@ -32,12 +34,18 @@ export default function DialogExportWeeklyTimetable({
         setSelectedCurriculum("");
     };
 
+    // Prefill when opening from an already selected curriculum in the calendar page
+    useEffect(() => {
+        if (!isOpen) return;
+        setSelectedCurriculum(initialCurriculumCode ?? "");
+    }, [isOpen, initialCurriculumCode]);
+
     const selectedLabel = useMemo(() => {
         return curriculumOptions.find(opt => opt.value === selectedCurriculum)?.label || "";
     }, [selectedCurriculum, curriculumOptions]);
 
     // Use our custom hook
-    const { pdfUrl, isLoading, error } = useWeeklyTimetable(
+    const { pdfUrl, isLoading, error, refresh } = useWeeklyTimetable(
         step === "VIEWER" ? selectedCurriculum : undefined,
         currentStartDate,
         currentEndDate,
@@ -84,13 +92,7 @@ export default function DialogExportWeeklyTimetable({
                 {/* BODY */}
                 <div className="flex-1 overflow-hidden flex flex-col">
                     {step === "FILTER" ? (
-                        <div className="p-8 space-y-6">
-                            {/* <div className="bg-blue-50 border border-blue-100 p-4 rounded-lg flex gap-3">
-                                <AlertCircle className="h-5 w-5 text-blue-500 shrink-0" />
-                                <p className="text-sm text-blue-700">
-                                    Le document sera généré pour la semaine actuellement affichée sur votre calendrier.
-                                </p>
-                            </div> */}
+                        <div className="p-4 space-y-4">
 
                             <div className="space-y-4">
                                 <div className="space-y-1">
@@ -107,7 +109,7 @@ export default function DialogExportWeeklyTimetable({
                                 />
                             </div>
 
-                            <div className="flex items-center justify-end gap-4 pt-6 border-t border-slate-100">
+                            <div className="flex items-center justify-end gap-4 pt-4 border-t border-slate-100">
                                 <Button variant="outline" onClick={handleManualClose}>Annuler</Button>
                                 <Button
                                     disabled={!selectedCurriculum}
@@ -131,7 +133,22 @@ export default function DialogExportWeeklyTimetable({
                                     <AlertCircle className="h-12 w-12 text-red-500 mb-4" />
                                     <h3 className="text-lg font-bold mb-2">Erreur</h3>
                                     <p className="text-red-600 mb-6">{error}</p>
-                                    <Button variant="outline" onClick={() => setStep("FILTER")}>Retour aux filtres</Button>
+                                    <div className="flex items-center justify-center gap-4">
+                                        <Button
+                                            variant="outline"
+                                            onClick={() => refresh()}
+                                            disabled={isLoading}
+                                        >
+                                            Réessayer
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            onClick={() => setStep("FILTER")}
+                                            disabled={isLoading}
+                                        >
+                                            Retour aux filtres
+                                        </Button>
+                                    </div>
                                 </div>
                             ) : pdfUrl ? (
                                 <iframe

@@ -167,7 +167,7 @@ const handleCalendarRangeChange = useCallback(async (start: string, end: string)
             // 4. SHOW BUTTON ONLY ON WEEK VIEW
             currentView.toLowerCase().includes('week') && (
               <Button onClick={() => setIsExportModalOpen(true)} variant="outline">
-                <Download className="h-4 w-4 mr-2" /> Exporter la semaine
+                <Download className="h-4 w-4 mr-2" /> Exporter le planning
               </Button>
             )
           }
@@ -256,6 +256,11 @@ const handleCalendarRangeChange = useCallback(async (start: string, end: string)
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
         curriculumOptions={curriculumOptions}
+        initialCurriculumCode={
+          String(selectedFilter.value) === String(PlanificationStatus.CURRICULUM)
+            ? selectedSubFilter?.value ?? null
+            : null
+        }
         currentStartDate={currentWeekRange.start}
         currentEndDate={currentWeekRange.end}
       />

@@ -16,6 +16,7 @@ export const APPLICATION_STATUS = [
   { value: ApplicationStatus.INTERVIEW, label: "Entretien" },
   { value: ApplicationStatus.ACCEPTED, label: "Accepté" },
   { value: ApplicationStatus.REJECTED, label: "Refusé" },
+  { value: ApplicationStatus.DRAFT, label: "Brouillon" },
   { value: ApplicationStatus.ALL, label: "Tout" }
 ];
 

@@ -8,7 +8,9 @@
       "WebFetch(domain:cursor.com)",
       "Bash(ls:*)",
       "Bash(npx tsc:*)",
-      "Bash(xargs cat:*)"
+      "Bash(xargs cat:*)",
+      "Bash(find /c/Users/steve/Desktop/CODE/REACT/scholaris -type f -name *calendar*.css -o -name *calendar*.scss)",
+      "Bash(tail:*)"
     ],
     "deny": [],
     "ask": []

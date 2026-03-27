@@ -224,7 +224,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
     if (selfPaginate) return;
     const timer = setTimeout(() => {
       externalPagination?.onSearchChange?.(searchInputDisplay);
-    }, 400);
+    }, 600);
     return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchInputDisplay, selfPaginate]);
@@ -253,7 +253,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
     setShowFilters(false);
   };
 
-  const skeletonCount = resolvedPageSize;
+  const skeletonCount = 10;
 
   const anyFilterActive = Object.values(resolvedSelectedFilters).some((v) => v && v !== "");
 
@@ -424,7 +424,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
       </div>
 
       {/* Vue Desktop - Tableau avec recherche intégrée */}
-      <div className="hidden md:block bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-x-auto max-w-full">
+      <div className="mb-0 hidden md:block bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-x-auto max-w-full">
         <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
           <thead>
             {/* Ligne de recherche et filtres */}

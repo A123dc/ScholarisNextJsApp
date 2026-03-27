@@ -612,7 +612,7 @@ span.flatpickr-weekday,
   @apply text-gray-400 dark:text-white/30;
 }
 .event-fc-color {
-  @apply rounded-lg py-2.5 pl-4 pr-3;
+  @apply rounded-md pt-1.5 pb-0 pl-2.5 pr-2 border-l-4 shadow-sm;
 }
 .event-fc-color .fc-event-title {
   @apply p-0 text-sm font-normal text-gray-700;
@@ -627,25 +627,25 @@ span.flatpickr-weekday,
   @apply ml-3!;
 }
 .event-fc-color.fc-bg-success {
-  @apply border-success-50 bg-success-50;
+  @apply border-success-500 bg-success-50 text-success-900;
 }
 .event-fc-color.fc-bg-teal {
-  @apply border-teal-50 bg-teal-50;
+  @apply border-teal-500 bg-teal-50 text-teal-900;
 }
 .event-fc-color.fc-bg-purple {
-  @apply border-purple-50 bg-purple-50;
+  @apply border-purple-500 bg-purple-50 text-purple-900;
 }
 .event-fc-color.fc-bg-pink {
-  @apply border-pink-50 bg-pink-50;
+  @apply border-pink-500 bg-pink-50 text-pink-900;
 }
 .event-fc-color.fc-bg-danger {
-  @apply border-error-50 bg-error-50;
+  @apply border-error-500 bg-error-50 text-red-900;
 }
 .event-fc-color.fc-bg-primary {
-  @apply border-brand-50 bg-brand-50;
+  @apply border-brand-500 bg-brand-50 text-blue-900;
 }
 .event-fc-color.fc-bg-warning {
-  @apply border-orange-50 bg-orange-50;
+  @apply border-orange-500 bg-orange-50 text-orange-900;
 }
 .event-fc-color.fc-bg-success .fc-daygrid-event-dot {
   @apply bg-success-500;
@@ -678,6 +678,12 @@ span.flatpickr-weekday,
   background-color: transparent;
   border: none;
   color: black;
+}
+.custom-calendar .fc-v-event .fc-event-main {
+  padding: 0;
+}
+.custom-calendar .fc-v-event .fc-event-main > div {
+  justify-content: flex-start !important;
 }
 .fc.fc-media-screen {
   @apply min-h-screen;
