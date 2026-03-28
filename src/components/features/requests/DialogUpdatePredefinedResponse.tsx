@@ -21,14 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Edit } from "lucide-react";
-
-interface PredefinedResponse {
-  id: string;
-  title: string;
-  category: string;
-  content: string;
-  createdAt: string;
-}
+import type { PredefinedResponse } from "@/types/requestType";
 
 interface DialogUpdatePredefinedResponseProps {
   open: boolean;

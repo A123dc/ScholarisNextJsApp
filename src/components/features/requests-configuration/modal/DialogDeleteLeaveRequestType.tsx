@@ -5,7 +5,6 @@ import { AlertCircle, Trash2, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -41,9 +40,6 @@ export function DialogDeleteLeaveRequestType({
             <AlertCircle className="w-6 h-6 text-red-600" />
             Supprimer le type de congé
           </DialogTitle>
-          <DialogDescription className="text-left text-sm text-slate-500 mt-1">
-            Cette action est irréversible
-          </DialogDescription>
         </DialogHeader>
         <div className="p-6">
           <Alert className="border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800">

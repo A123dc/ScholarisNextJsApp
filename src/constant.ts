@@ -1,3 +1,12 @@
+import type { ComponentType } from "react";
+import {
+  Archive,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  UserPlus,
+  XCircle,
+} from "lucide-react";
 import { ApplicationStatus, PlanificationStatus } from "./types/teacherTypes";
 
 export type gender = 'FEMALE' | 'MALE';
@@ -634,3 +643,70 @@ export type ENROLLMENT_STATUS = 'ENROLLED' | 'WITHDRAWN' | 'SUSPENDED';
 export type PV_STATUS = 'DRAFT' | 'SUBMITTED' | 'ENTRY_COMPLETE';
 
 export type STUDENT_ANNUAL_RESULT_STATUS = 'CALCULATED' | 'JURY_VERIFIED' | 'PUBLISHED' | 'VALIDATED' | 'RETAKE' | 'FAILED';
+
+/** Libellés des codes de type de requête (admin — liste des demandes) */
+export const requestTypeLabels: Record<string, string> = {
+  ADMIN_DOC: "Document administratif",
+  TRANSCRIPT: "Relevé de notes",
+  ENROLLMENT_CERT: "Certificat d'inscription",
+  DOCUMENT_REQUEST: "Demande de document",
+  TECHNICAL_SUPPORT: "Support technique",
+  SCHEDULING: "Planification",
+  ABSENCE: "Absence",
+  EXAM: "Examen",
+  INTERNSHIP: "Stage",
+  ENROLLMENT: "Inscription",
+  SCHOLARSHIP: "Bourse",
+  OTHER: "Autre",
+};
+
+export type AdminRequestStatusUiConfig = Record<
+  string,
+  { label: string; color: string; icon: ComponentType<{ className?: string }> }
+>;
+
+/** Affichage des statuts de requête (badges, confirmations) */
+export const REQUEST_STATUS_CONFIG: AdminRequestStatusUiConfig = {
+  SUBMITTED: {
+    label: "En attente",
+    color:
+      "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700",
+    icon: Clock,
+  },
+  IN_PROGRESS: {
+    label: "En cours",
+    color:
+      "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700",
+    icon: AlertCircle,
+  },
+  AWAITING_STUDENT: {
+    label: "En attente de l'étudiant",
+    color:
+      "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700",
+    icon: UserPlus,
+  },
+  RESOLVED: {
+    label: "Résolue",
+    color:
+      "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700",
+    icon: CheckCircle2,
+  },
+  REJECTED: {
+    label: "Refusée",
+    color:
+      "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700",
+    icon: XCircle,
+  },
+  ARCHIVED: {
+    label: "Archivée",
+    color:
+      "bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600",
+    icon: Archive,
+  },
+  CLOSED: {
+    label: "Fermée",
+    color:
+      "bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600",
+    icon: Archive,
+  },
+};
