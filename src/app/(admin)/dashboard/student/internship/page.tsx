@@ -3,14 +3,12 @@
 import React from "react";
 import {
   GraduationCap,
-  MapPin,
   Users,
   Briefcase, // Added for the new stat card
 } from "lucide-react";
 import PageHeader from "@/layout/PageHeader";
 import {
   useStudentInternships,
-  useInternshipLocations,
 } from "@/hooks/feature/plannification-area/useplanningInternshipArea";
 import StudentInternshipListSection from "@/components/features/student-my-internship/StudentInternshipListSection";
 import StatCard from "@/components/cards/StatCard";
@@ -33,8 +31,6 @@ export default function StudentInternshipPage() {
     academic_year_code: internships?.[0]?.academic_year?.academic_year_code || "N/A"
   } as unknown as IGetStudentDetail;
 
-  const internshipCode = internships?.[0]?.internship.internship_code || "";
-  const { locations } = useInternshipLocations(internshipCode);
 
   const stats = {
     mandatory_count: internships?.filter(i => i.internship.is_mandatory === 1).length || 0,
