@@ -1,17 +1,21 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   deactivateUser,
   deleteUser,
+  getTeacherListInternships,
   getUserDetail,
   getUserList,
   hireExistingStaff,
+  QuerTeacheryIntternshipParams,
   updateUser,
 } from "@/actions/userAction";
 import { IGetUserDetail, IUpdateUserForm, IGetUser, IPaginationParams } from "@/types/staffType";
 import { IHireExistingStaff, ICreatedStaffUser } from "@/types/userType";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
+import { ITeacherInternshipItem } from "@/types/plannificationInternshipAreasTypes";
 
 export type OperationResult<T = void> = {
   success: boolean;
@@ -240,3 +244,64 @@ export function useUserData() {
     processing,
   };
 }
+
+
+//  get teacher internship details
+export const useTeacherListInternships = (evaluatorUserCode: string | undefined) => {
+  const [data, setData] = useState<ITeacherInternshipItem[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const { selectedAcademicYear } = useAcademicYearStore();
+
+  const fetchInternships = useCallback(async () => {
+    // We need both the year and the evaluator code to proceed
+    if (!selectedAcademicYear || !evaluatorUserCode) {
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const queryParams: QuerTeacheryIntternshipParams = {
+        year_code: selectedAcademicYear,
+      };
+
+      const result = await getTeacherListInternships(queryParams, evaluatorUserCode);
+
+      if (result.code === "success") {
+        const rawData = result.data;
+
+        // Ensure we are handling the paginated or single item response correctly
+        if (rawData && Array.isArray(rawData.items)) {
+          setData(rawData.items);
+        } else if (rawData && rawData.internship) {
+          // If the API returns a single object instead of an array
+          setData([rawData]);
+        } else {
+          setData([]);
+        }
+      } else {
+        setError(result.error || "Erreur de récupération des stages.");
+      }
+    } catch (err) {
+      console.error("Hook Error:", err);
+      setError("Erreur technique lors de la récupération des données.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [selectedAcademicYear, evaluatorUserCode]);
+
+  useEffect(() => {
+    fetchInternships();
+  }, [fetchInternships]);
+
+  return { 
+    internships: data, 
+    isLoading, 
+    error, 
+    refresh: fetchInternships 
+  };
+};

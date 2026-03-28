@@ -85,17 +85,17 @@ export default function InternshipPlanningManagement() {
             compact 
           />
           <StatCard 
-            title="Stages Obligatoires" 
+            title="Stages en cours" 
             value={stats.totalMandatory} 
             icon={FileText} 
-            variant="danger" 
+            variant="warning" 
             compact 
           />
           <StatCard 
-            title="Stages Optionnels" 
+            title="Stages passés" 
             value={stats.totalOptional} 
             icon={Sparkles} 
-            variant="success" 
+            variant="neutral" 
             compact 
           />
         </div>

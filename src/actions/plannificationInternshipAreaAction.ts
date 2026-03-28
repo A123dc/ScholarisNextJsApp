@@ -506,7 +506,12 @@ export async function updatePlacementLocation(
 //     }
 // }
 //  STUDENT LOGIN ACTION
-export async function getStudentListInternships() {
+
+export interface QueryParams {
+    year_code?: string;
+}
+
+export async function getStudentListInternships(params: QueryParams) {
     console.log('-->getListInternships')
     try {
         const session = await verifySession();
@@ -516,6 +521,7 @@ export async function getStudentListInternships() {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
+            params: params
         });
 
         console.log('-->getListInternships.result', response.data);

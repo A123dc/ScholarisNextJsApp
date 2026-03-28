@@ -20,7 +20,6 @@ import { toast } from "sonner";
 import { showToast } from "@/components/ui/showToast";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { useUserData } from "@/hooks/feature/users/useUserData";
-import ContentLayout from "@/layout/ContentLayout";
 
 
 interface ComponentProps {
@@ -233,14 +232,7 @@ const TeacherTab = ({
     ];
 
     return (
-        <>
-            <ContentLayout
-                title={`Personnel enseignant (${teachers.length})`}
-                description="Gestion du corps professoral"
-                // contentClassName="px-0 md:px-0"
-                className="p-2 md:p-4 "
-            >
-
+     <>
 
                 <ResponsiveTable
                     data={teachers}
@@ -257,7 +249,6 @@ const TeacherTab = ({
                         onSearchChange,
                     }}
                 />
-            </ContentLayout>
             {/* Create Teacher Dialog */}
             <DialogCreateTeacher
                 open={isCreateTeacherOpen}

@@ -7,7 +7,7 @@ import Badge from '@/components/custom-ui/Badge';
 import { Button } from '@/components/ui/button';
 import StatCard from '@/components/cards/StatCard';
 import { showToast } from '@/components/ui/showToast';
-import { useStudentDetails } from '@/hooks/feature/students/useStudentDetailsData';
+import { useStudentDetails, useStudentListInternships } from '@/hooks/feature/students/useStudentDetailsData';
 import PageHeader from '@/layout/PageHeader';
 import CompactContentLayout from '@/layout/CompactContentLayout';
 import { formatDateToText } from '@/lib/utils';
@@ -31,17 +31,19 @@ import {
   User2Icon,
   User2,
   Download,
-  Edit
+  Edit,
 } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFactorizedProgramStore } from '@/store/programStore';
 import { DialogFinalizeEnrollment } from '@/components/features/admin-students/modals/DialogFinalizeEnrollment';
 import ExportTypeSelectorModal from '@/components/features/admin-students/modals/exports/ExportTypeSelectorModal';
 import { DialogUpdateCurrAndStatusModal } from '@/components/features/admin-students/modals/DialogUpdateCurrAndStatusModal';
 import { IUpdateEnrollment } from '@/types/staffType';
 import { updateEnrollment } from '@/actions/programsAction';
-import { IGetEnrollmentHistory } from '@/types/programTypes';
+import { IGetEnrollmentHistory, IProgramInternshipItem } from '@/types/programTypes';
+import InfoCard from '@/layout/InfoCard';
+import { useProgramData } from '@/hooks/feature/programs/useProgramData';
 
 export default function StudentDetailPage() {
   const params = useParams();
@@ -50,12 +52,25 @@ export default function StudentDetailPage() {
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
 
   const { student, isLoading, history, isHistoryLoading, handleFinalizeInscription, refreshData, isProcessing } = useStudentDetails(studentId as string);
+  // const { internships, isLoading: isInternshipLoading } = useStudentListInternships(student?.student_user_code);
   const { factorizedPrograms } = useFactorizedProgramStore();
 
   const [isExportSelectorOpen, setIsExportSelectorOpen] = useState(false);
 
   const [isUpdatePathOpen, setIsUpdatePathOpen] = useState(false);
   const [selectedHistory, setSelectedHistory] = useState<IGetEnrollmentHistory | null>(null);
+
+  // 1. On extrait le code utilisateur depuis le premier élément de l'historique
+  // (ou on laisse undefined si l'historique n'est pas encore chargé)
+  const effectiveStudentUserCode = history && history.length > 0
+    ? history[0].student_user_code
+    : undefined;
+
+  // 2. On passe ce code au hook des stages
+  const { internships, isLoading: isInternshipLoading} = useStudentListInternships(effectiveStudentUserCode);
+
+  const { curriculumList } = useProgramData();
+
   const [selectedEnrollmentCode, setSelectedEnrollmentCode] = useState<string | null>(null);
 
   const { academicYears, selectedAcademicYear } = useAcademicYearStore();
@@ -108,11 +123,19 @@ export default function StudentDetailPage() {
   };
 
 
+  // Effet for a student internship
+  useEffect(() => {
+    if (internships.length > 0) {
+      console.log("Student Internship", internships)
+    }
+  }, [internships]);
+
+
   const finalizeInscription = async (curriculumCode: string) => {
     const result = await handleFinalizeInscription(curriculumCode);
     if (result?.success) {
       setConfirmDialogOpen(false);
-      
+
       await refreshData();
       // Trouver le nom du curriculum sélectionné
       const selectedProgram = factorizedPrograms.find(fp =>
@@ -429,6 +452,172 @@ export default function StudentDetailPage() {
                                 <p className="text-xs text-amber-800 dark:text-amber-200 whitespace-pre-wrap">{h.notes}</p>
                               </div>
                             )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CompactContentLayout>
+
+              {/* Student Internship Detail */}
+              <CompactContentLayout
+                title="Stages Professionnels"
+                icon={<Award className="h-5 w-5 text-blue-600" />}
+                actions={
+                  <div className="flex items-center gap-2">
+                    {isInternshipLoading ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-blue-600/30 border-t-blue-600"></div>
+                    ) : (
+                      <Badge
+                        size="xs"
+                        variant="neutral"
+                        label={`${internships?.length || 0} stage(s)`}
+                      />
+                    )}
+                  </div>
+                }
+                contentClassName="px-3 py-2"
+              >
+                {isInternshipLoading ? (
+                  <div className="flex flex-col items-center justify-center py-20 space-y-4">
+                    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+                    <p className="text-sm text-muted-foreground animate-pulse">Chargement des stages...</p>
+                  </div>
+                ) : internships.length === 0 ? (
+                  <div className="text-center py-12">
+                    <AlertCircle className="h-10 w-10 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-500">Aucun stage enregistré pour cet étudiant</p>
+                  </div>
+                ) : (
+                  <div className="relative">
+                    {/* Timeline line */}
+                    <div className="absolute left-4 top-3 bottom-3 w-0.5 bg-blue-500/30"></div>
+
+                    <div className="space-y-6">
+                      {internships.map((item: IProgramInternshipItem, idx: number) => (
+                        <div key={item.internship.internship_code} className="relative pl-12 pr-2">
+
+                          {/* Timeline dot */}
+                          <div className="absolute left-1.5 top-2.5 h-5 w-5 rounded-full border-2 border-white bg-blue-500 shadow flex items-center justify-center z-10">
+                            <span className="text-[9px] font-bold text-white">{idx + 1}</span>
+                          </div>
+
+                          <div className="bg-muted/30 border border-border rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
+
+                            {/* Header Title & Period */}
+                            <div className="mb-4">
+                              <div className="flex justify-between items-start gap-4">
+                                <h3 className="font-bold text-foreground leading-tight">
+                                  {item.internship.title}
+                                </h3>
+                                <Badge
+                                  size="xs"
+                                  variant={item.internship.is_mandatory === 1 ? "warning" : "neutral"}
+                                  label={item.internship.is_mandatory === 1 ? "En cours" : "Passé"}
+                                />
+                              </div>
+                              <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1">
+                                <Clock className="h-3 w-3" />
+                                Du {formatDateToText(item.internship.start_date)} au {formatDateToText(item.internship.end_date)}
+                              </p>
+                            </div>
+
+                            {/* Content grid in Element: Value format */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                              <div className="space-y-2">
+                                <div className="bg-background rounded-md p-2.5 border border-border">
+                                  <p className="text-sm uppercase font-bold text-muted-foreground tracking-wider mb-1">Détails Techniques</p>
+                                  <p className="text-xs text-muted-foreground mb-0.5">
+                                    Code Stage: <span className="text-sm font-semibold text-foreground">{item.internship.internship_code}</span>
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    Type: <span className="text-sm font-semibold text-foreground">{item.internship.internship_type_code}</span>
+                                  </p>
+                                </div>
+
+                                {/* Cursus & Année */}
+                                <div className="bg-background rounded-md p-2.5 border border-border">
+                                  <p className="text-sm uppercase font-bold text-muted-foreground tracking-wider mb-1">
+                                    Cursus & Année
+                                  </p>
+
+                                  <p className="text-xs text-muted-foreground truncate">
+                                    Nom: <span className="text-sm font-semibold text-foreground">
+                                      {curriculumList.find(c => c.curriculum_code === item.curriculum.curriculum_code)?.curriculum_name
+                                        || item.curriculum.curriculum_name
+                                        || item.curriculum.curriculum_code}
+                                    </span>
+                                  </p>
+
+                                  <p className="text-xs text-muted-foreground">
+                                    Année: <span className="text-sm font-semibold text-foreground">
+                                      {academicYears.find(ay => ay.academic_year_code === item.academic_year.academic_year_code)?.year_code
+                                        || item.academic_year.label
+                                        || item.academic_year.academic_year_code
+                                        || 'N/A'}
+                                    </span>
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="space-y-2">
+                                <div className="bg-background rounded-md p-2.5 border border-border">
+                                  <p className="text-sm uppercase font-bold text-muted-foreground tracking-wider mb-1">Encadrement</p>
+                                  <p className="text-xs text-muted-foreground truncate">
+                                    UE: <span className="text-sm font-semibold text-foreground">{item.ue?.course_unit_name || 'N/A'}</span>
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    Évaluateur: <span className="text-sm font-semibold text-foreground">
+                                      {item.evaluator ? `${item.evaluator.first_name} ${item.evaluator.last_name}` : 'Non assigné'}
+                                    </span>
+                                  </p>
+                                </div>
+
+                                {/* Assignment Block */}
+                                <div className="bg-blue-50/50 rounded-md p-2.5 border border-blue-100">
+                                  <p className="text-smuppercase font-bold tracking-wider mb-1 flex items-center gap-1">
+                                    <MapPin className="h-3 w-3" /> Affectation (Lieu)
+                                  </p>
+                                  {item.assignment ? (
+                                    <>
+                                      <p className="text-xs font-bold text-slate-900 truncate">
+                                        Lieu: <span className="text-sm font-semibold">{item.assignment.location_name}</span>
+                                      </p>
+                                      <p className="text-sm text-muted-foreground truncate">
+                                        Adresse: <span>{item.assignment.address}</span>
+                                      </p>
+                                    </>
+                                  ) : (
+                                    <p className="text-xs text-muted-foreground italic">Aucun lieu d'affectation enregistré</p>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Objectives & Skills */}
+                            <div className="space-y-3">
+                              {item.internship.objectives && item.internship.objectives !== "RAS!" && (
+                                <InfoCard
+                                  compact
+                                  variant="info"
+                                  title="Objectifs"
+                                  value={item.internship.objectives}
+                                  quote
+                                  className="text-xs"
+                                />
+                              )}
+
+                              {item.internship.skills_to_acquire && item.internship.skills_to_acquire !== "RAS!" && (
+                                <InfoCard
+                                  compact
+                                  variant="success"
+                                  title="Compétences à acquérir"
+                                  value={item.internship.skills_to_acquire}
+                                  className="text-xs"
+                                />
+                              )}
+                            </div>
                           </div>
                         </div>
                       ))}

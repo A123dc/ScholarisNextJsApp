@@ -398,8 +398,8 @@ export function DialogCreateInternshipModal({
                           render={({ field }) => (
                             <Combobox
                               options={[
-                                { label: "Obligatoire", value: "1" },
-                                { label: "Optionnel", value: "0" }
+                                { label: "En cours", value: "1" },
+                                { label: "Passés ", value: "0" }
                               ]}
                               value={field.value?.toString()}
                               onChange={(val) => field.onChange(Number(val))}

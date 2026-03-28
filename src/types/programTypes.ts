@@ -350,12 +350,69 @@ export interface IGetEnrollmentHistory {
   };
 }
 
-// export interface IGetEnrollmentHistoryResponse {
-//   code: string;
-//   message: string;
-//   exit: string;
-//   body: IGetEnrollmentHistory[];
-// }
+// Student Internship Detail
+export interface IProgramInternshipItem {
+  internship: IInternshipDetail;
+  curriculum: ICurriculumInfo;
+  academic_year: IAcademicYearInfo;
+  ue: ICourseUnitInfo | null;
+  evaluator: IEvaluatorInfo | null;
+  stats: IInternshipStats;
+  assignment: IInternshipAssignment | null;
+}
+export interface IInternshipDetail {
+  internship_code: string;
+  internship_type_code: string;
+  title: string;
+  objectives: string;
+  skills_to_acquire: string;
+  is_mandatory: number; // 1 for Yes, 0 for No
+  notes: string;
+  evaluator_code: string;
+  course_unit_code: string | null;
+  curriculum_code: string;
+  academic_year_code: string;
+  start_date: string;
+  end_date: string;
+  created_at: string;
+  updated_at: string;
+}
+export interface ICurriculumInfo {
+  curriculum_code: string;
+  curriculum_name: string | null;
+  study_level: string | null;
+  program_code: string | null;
+}
+export interface IAcademicYearInfo {
+  academic_year_code: string;
+  label: string | null;
+  start_date: string | null;
+  end_date: string | null;
+}
+export interface ICourseUnitInfo {
+  course_unit_code: string;
+  course_unit_name: string | null;
+}
+export interface IEvaluatorInfo {
+  user_code: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+}
+export interface IInternshipStats {
+  locations_count: number;
+  placements_count: number;
+}
+export interface IInternshipAssignment {
+  internship_placement_code: string;
+  partner_location_code: string;
+  location_name: string;
+  address: string;
+  emails: string;
+  availability: string;
+}
+
+
 export interface IEnrollmentResponse {
   code: string;
   message: string;

@@ -228,7 +228,7 @@ const CompactSkeleton: React.FC<{ variant: StatCardVariant; className?: string }
 const NormalSkeleton: React.FC<{ variant: StatCardVariant; main: boolean; className?: string }> = ({ variant, main, className = '' }) => {
   const styles = main ? variantStyles[variant].main : variantStyles[variant].secondary;
   const circleSize = main ? 'w-32 h-32 -mr-16 -mt-16' : 'w-20 h-20 -mr-10 -mt-10';
-  
+
   return (
     <div className={`border-0 shadow-xl ${styles.bg} overflow-hidden relative ${!main ? 'group' : ''} ${className}`}>
       <div className={`absolute top-0 right-0 ${circleSize} ${styles.circle} rounded-full z-0 animate-pulse`}>
@@ -261,9 +261,10 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
 }) => {
   // Valeur stable pour le SSR, random appliqué uniquement côté client après hydration
   const [selectedVariant, setSelectedVariant] = useState<StatCardVariant>(variant ?? 'neutral');
+
   useEffect(() => {
     setSelectedVariant(variant ?? getRandomVariant());
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // The comment was removed because [variant] is the only dependency used here.
   }, [variant]);
 
   // Afficher le skeleton si isLoading est true
@@ -277,7 +278,7 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
   // Mode compact
   if (compact) {
     const compactStyles = compactVariantStyles[selectedVariant];
-    
+
     return (
       <div className={`${compactStyles.bg} rounded-lg p-4 border ${compactStyles.border} ${className}`}>
         <div className="flex items-center space-x-3 justify-between">
@@ -304,16 +305,14 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
 
   return (
     <Card
-      className={`border-0 shadow-lg ${styles.bg} overflow-hidden relative gap-2 ${
-        !main ? 'group hover:shadow-2xl transition-shadow' : ''
-      } ${className}`}
+      className={`border-0 shadow-lg ${styles.bg} overflow-hidden relative gap-2 ${!main ? 'group hover:shadow-2xl transition-shadow' : ''
+        } ${className}`}
     >
       <div
-        className={`absolute top-0 right-0 ${circleSize} ${styles.circle} rounded-full ${
-          !main ? 'group-hover:scale-110 transition-transform' : ''
-        } z-0`}
+        className={`absolute top-0 right-0 ${circleSize} ${styles.circle} rounded-full ${!main ? 'group-hover:scale-110 transition-transform' : ''
+          } z-0`}
       ></div>
-      
+
       <CardHeader className="pb-3 relative z-10">
         <div className="flex items-center justify-between">
           <CardTitle className={`text-sm font-semibold ${styles.titleText} uppercase tracking-wide`}>

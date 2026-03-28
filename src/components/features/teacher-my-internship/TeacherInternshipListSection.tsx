@@ -87,8 +87,8 @@ export default function TeacherInternshipListSection({
       render: (_, row) => (
         <Badge
           size="sm"
-          variant={row.internship.is_mandatory === 1 ? "danger" : "neutral"}
-          label={row.internship.is_mandatory === 1 ? "Obligatoire" : "Optionnel"}
+          variant={row.internship.is_mandatory === 1 ? "warning" : "neutral"}
+          label={row.internship.is_mandatory === 1 ? "En cours" : "passé"}
         />
       ),
     },
@@ -135,6 +135,16 @@ export default function TeacherInternshipListSection({
           isLoading={isLoading}
           paginate={10}
           locale="fr"
+          filters={[
+            {
+              key: "internship.is_mandatory", 
+              label: "Statut",
+              values: [
+                { label: "En cours", value: "1" },
+                { label: "Passés", value: "0" },
+              ],
+            },
+          ]}
         />
       </ContentLayout>
     </div>
