@@ -41,7 +41,7 @@ export function useFeedbackCampaigns() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedAcademicYear]);
 
   // Load campaign report/details
   const loadCampaignReport = useCallback(async (campaignCode: string): Promise<IGetCampaignDetail | null> => {

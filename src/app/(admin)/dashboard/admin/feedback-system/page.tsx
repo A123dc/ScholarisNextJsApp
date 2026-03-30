@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { MessageSquare } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PageHeader from '@/layout/PageHeader';
@@ -27,7 +27,7 @@ type FeedbackSystemTabValue = (typeof FEEDBACK_SYSTEM_TABS)[number];
 const isFeedbackSystemTabValue = (value: string | null): value is FeedbackSystemTabValue =>
   value !== null && (FEEDBACK_SYSTEM_TABS as readonly string[]).includes(value);
 
-export default function FeedbackSystemPage() {
+function FeedbackSystemPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -298,5 +298,13 @@ export default function FeedbackSystemPage() {
         loadingText="Duplication..."
       />
     </>
+  );
+}
+
+export default function FeedbackSystemPageWrapper() {
+  return (
+    <Suspense>
+      <FeedbackSystemPage />
+    </Suspense>
   );
 }

@@ -58,7 +58,7 @@ export function useFeedbackForms() {
   } finally {
     setLoading(false);
   }
-}, []);
+}, [selectedAcademicYear]);
 
   // Load target levels
   const loadTargetLevels = useCallback(async () => {
@@ -72,7 +72,7 @@ export function useFeedbackForms() {
     } catch (err) {
       console.error('Error loading target levels:', err);
     }
-  }, []);
+  }, [selectedAcademicYear]);
 
   const loadSingleForm = useCallback(async (formCode: string): Promise<UIFeedbackForm | null> => {
     try {
