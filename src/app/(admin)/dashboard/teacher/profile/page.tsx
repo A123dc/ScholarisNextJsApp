@@ -25,9 +25,10 @@ import { useUserStore } from '@/store/useAuthStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import ContentLayout from '@/layout/ContentLayout';
-import { forgotPassword, resetPassword, selfUpdate } from '@/actions/userAction';
+import { forgotPassword, resetPassword, selfUpdate, uploadUserAvatar } from '@/actions/userAction';
 import { showToast } from '@/components/ui/showToast';
 import { DatePicker } from '@/components/DatePicker';
+import { ISelfUpdate } from '@/types/userType';
 
 const TeacherProfilePage: React.FC = () => {
   const { user } = useUserStore();
@@ -37,6 +38,7 @@ const TeacherProfilePage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
   // États pour les informations personnelles
   const [personalInfo, setPersonalInfo] = useState({
@@ -49,6 +51,7 @@ const TeacherProfilePage: React.FC = () => {
     country: '',
     city: '',
     addressDetails: '',
+
   });
 
   // États pour le changement de mot de passe
@@ -60,8 +63,8 @@ const TeacherProfilePage: React.FC = () => {
 
   // Charger les données utilisateur au montage
   useEffect(() => {
-      if(user){
-         setIsLoading(true);
+    if (user) {
+      setIsLoading(true);
 
       setPersonalInfo({
         firstName: user?.user.first_name || '',
@@ -274,11 +277,69 @@ const TeacherProfilePage: React.FC = () => {
     });
   };
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      console.log('Uploading photo:', file);
-      // Logique d'upload de photo
+    // Vérifiez que vous avez bien le code utilisateur (user_code)
+    const userCode = user?.user?.user_code;
+
+    if (!file || !userCode) return;
+
+    // 1. Aperçu local immédiat (UI)
+    const reader = new FileReader();
+    reader.onloadend = () => setPhotoPreview(reader.result as string);
+    reader.readAsDataURL(file);
+
+    setIsSaving(true);
+
+    try {
+      // 2. Étape 1 : Upload vers Cloudflare R2
+      const uploadResult = await uploadUserAvatar(file, userCode);
+
+      if (uploadResult.code !== 'success' || !uploadResult.data?.url) {
+        throw new Error(uploadResult.error || "Échec de l'upload");
+      }
+
+      const newAvatarUrl = uploadResult.data.url;
+
+      // 3. Étape 2 : Mise à jour du profil avec l'URL finale
+      const payload: ISelfUpdate = {
+        // Champs obligatoires selon l'interface
+        last_name: personalInfo.lastName,
+        phone_number: personalInfo.phone, // Correspondance avec 'phone' de votre état local
+        country: personalInfo.country,
+        city: personalInfo.city,
+
+        // Champs optionnels (présents dans l'interface et votre formulaire)
+        other_email: personalInfo.email, // Note: l'interface mentionne 'other_email', vérifiez si l'API accepte 'email'
+        address_details: personalInfo.addressDetails,
+        place_of_birth: personalInfo.placeOfBirth,
+        date_of_birth: personalInfo.dateOfBirth,
+        avatar_url: newAvatarUrl, // L'URL récupérée après l'upload sur R2
+      };
+      const updateResult = await selfUpdate(payload);
+
+      if (updateResult.code === 'success') {
+        showToast({
+          variant: 'success-solid',
+          message: 'Photo de profil mise à jour',
+          position: 'top-center',
+        });
+        // Optionnel : Forcer la mise à jour du store si nécessaire
+      } else {
+        throw new Error(updateResult.error || "Une erreur inconnue est survenue");
+      }
+
+    } catch (error: any) {
+      showToast({
+        variant: 'error-solid',
+        message: 'Erreur',
+        description: error.message || "Une erreur est survenue lors de l'importation",
+        position: 'top-center',
+      });
+      // En cas d'erreur, on peut annuler l'aperçu
+      setPhotoPreview(null);
+    } finally {
+      setIsSaving(false);
     }
   };
 

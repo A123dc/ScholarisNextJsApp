@@ -488,7 +488,7 @@ export function DialogCreateInternshipModal({
                             required: "La date de fin est requise",
                             validate: (value) => {
                               if (!startDate || !value) return true;
-                              return new Date(value) >= new Date(startDate) || "La date de fin doit être supérieure à la date de début.";
+                              return new Date(value) >= new Date(startDate) || "La date de fin doit être égale ou supérieure à la date de début";
                             }
                           }}
                           render={({ field }) => (
