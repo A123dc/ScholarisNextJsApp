@@ -509,7 +509,6 @@ export async function updatePlacementLocation(
 
 export interface QueryParams {
     year_code?: string;
-    [property: string]: any;
 }
 
 export async function getStudentListInternships(params: QueryParams) {

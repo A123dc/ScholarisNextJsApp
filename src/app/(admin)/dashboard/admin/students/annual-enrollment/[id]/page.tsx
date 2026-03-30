@@ -32,9 +32,6 @@ import {
   User2,
   Download,
   Edit,
-  ExternalLink,
-  Briefcase,
-  Target
 } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -70,7 +67,7 @@ export default function StudentDetailPage() {
     : undefined;
 
   // 2. On passe ce code au hook des stages
-  const { internships, isLoading: isInternshipLoading, error: internshipError } = useStudentListInternships(effectiveStudentUserCode);
+  const { internships, isLoading: isInternshipLoading} = useStudentListInternships(effectiveStudentUserCode);
 
   const { curriculumList } = useProgramData();
 

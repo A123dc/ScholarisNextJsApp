@@ -4,12 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
   ArrowLeft, User, Mail, MapPin, Shield, Edit, Trash2, Plus,
-  Globe,
   BookOpen,
-  ClipboardCheck,
-  Hash,
   Calendar,
-  LayoutDashboard,
   Award
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -50,7 +46,6 @@ const UserDetailPage = () => {
   const { 
     internships, 
     isLoading: isInternshipLoading, 
-    error: internshipError 
   } = useTeacherListInternships(userDetail?.user_code);
 
   // 2. Optional: Log to track data retrieval

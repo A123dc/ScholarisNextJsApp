@@ -334,7 +334,7 @@ export const useStudentInternships = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [selectedAcademicYear]);
 
   useEffect(() => {
     fetchInternships();
