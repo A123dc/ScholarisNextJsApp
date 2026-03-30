@@ -9,7 +9,9 @@ import {
   updateQuestion,
   deleteFeedbackForm,
   duplicateFeedbackForm,
-  getFeedBackTargetLevel
+  getFeedBackTargetLevel,
+  upsertQuestionsToForm,
+  deleteQuestion
 } from '@/actions/feedbackAction';
 import {
   UIFeedbackForm,
@@ -21,7 +23,8 @@ import {
   transformUIQuestionToAPIUpdate
 } from '@/lib/feedbackTransformers';
 import { showToast } from '@/components/ui/showToast';
-import { IGetFeedbackForm, IGetFeedBackTargetLevel } from '@/types/feedbackTypes';
+import { IDeleteQuestionResponse, IGetFeedbackForm, IGetFeedBackTargetLevel } from '@/types/feedbackTypes';
+import { useAcademicYearStore } from '@/store/useAcademicYearStore';
 
 export function useFeedbackForms() {
   const [forms, setForms] = useState<UIFeedbackForm[]>([]);
@@ -30,17 +33,17 @@ export function useFeedbackForms() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const {selectedAcademicYear} = useAcademicYearStore()
+
   // Load forms list on mount
  const loadForms = useCallback(async () => {
   setLoading(true);
   setError(null);
 
   try {
-    const result = await getFeedbackFormList();
-    // console.log('--- VALID FORM LIST ---', result.data);
+    const result = await getFeedbackFormList(selectedAcademicYear ?? "");
 
     if (result.code === 'success') {
-      // FIX: Ensure body is an array. If it's {} or null, use []
 
       console.log('Available Forms:', result);
       const data: IGetFeedbackForm[] = result.data.body.forms;
@@ -48,7 +51,6 @@ export function useFeedbackForms() {
       setFormsList(data.length > 0 ? Array.from(data).filter(item => item.target_level_code !== "INTERNSHIPS") : []);
     } else {
       setError(result.error || 'Erreur lors du chargement');
-      // ... showToast logic
     }
   } catch (err) {
     console.error('Error loading forms:', err);
@@ -61,7 +63,7 @@ export function useFeedbackForms() {
   // Load target levels
   const loadTargetLevels = useCallback(async () => {
     try {
-      const result = await getFeedBackTargetLevel();
+      const result = await getFeedBackTargetLevel(selectedAcademicYear ?? "");
 
       if (result.code === 'success' && result.data) {
         console.log('--- VALID TARGET LEVELS ---', result.data.body); 
@@ -72,7 +74,6 @@ export function useFeedbackForms() {
     }
   }, []);
 
-  // Load a single form with all details (including questions)
   const loadSingleForm = useCallback(async (formCode: string): Promise<UIFeedbackForm | null> => {
     try {
       const result = await getSingleFeedbackForms(formCode);
@@ -88,7 +89,6 @@ export function useFeedbackForms() {
     }
   }, []);
 
-  // Create a new feedback form
   const createForm = useCallback(async (
     name: string,
     description: string,
@@ -97,7 +97,6 @@ export function useFeedbackForms() {
     questions: UIQuestion[]
   ): Promise<boolean> => {
     try {
-      // Create the form with questions included
       const formData = transformUIFormToAPICreate(name, description, targetLevelCode, isDefault, questions);
 
       const createResult = await apiCreateFeedbackForm(formData);
@@ -135,7 +134,6 @@ export function useFeedbackForms() {
     }
   }, [loadForms]);
 
-  // Update an existing feedback form
   const updateForm = useCallback(async (
     formCode: string,
     name: string,
@@ -146,7 +144,6 @@ export function useFeedbackForms() {
     existingQuestions: UIQuestion[]
   ): Promise<boolean> => {
     try {
-      // Step 1: Update form metadata
       const formData = transformUIFormToAPIUpdate(name, description, targetLevelCode, isDefault);
       console.log('Form data:', formData);
       const updateResult = await apiUpdateFeedbackForm(formData, formCode);
@@ -161,29 +158,34 @@ export function useFeedbackForms() {
         return false;
       }
 
-      // Step 2: Update questions
-      // For now, we'll update existing questions and add new ones
-      // Note: The API doesn't seem to have a delete question endpoint yet
+      const questionsToUpsert: UIQuestion[] = [];
 
       for (let i = 0; i < questions.length; i++) {
         const question = questions[i];
-
-        // If question has an ID that matches a question_code, it's an existing question
-        const existingQuestion = existingQuestions.find(eq => eq.id === question.id);
+        const existingQuestion = existingQuestions.find((eq) => eq.id === question.id);
 
         if (existingQuestion) {
-          // Update existing question
-          const questionData = transformUIQuestionToAPIUpdate(question);
-          console.log('Question data:', questionData);
-          console.log('formCode:', formCode);
-          console.log('question.id:', question.id);
-          await updateQuestion(formCode, question.id, questionData);
+          questionsToUpsert.push({...question, displayOrder: i});
         } else {
-          // Add new question
-          const apiQuestions = [transformUIQuestionToAPI(question, i)];
-          await addQuestionsToForm(formCode, apiQuestions);
+          questionsToUpsert.push({...question, id:'', displayOrder: i});
         }
       }
+
+      
+      const apiQuestions = questionsToUpsert.map((question) =>
+        transformUIQuestionToAPIUpdate(question)
+      );
+      
+      const upsertResult = await upsertQuestionsToForm(formCode, apiQuestions);
+      if (upsertResult.code !== 'success') {
+        showToast({
+          variant: 'error-solid',
+          message: 'Erreur',
+          description: upsertResult.error || 'Erreur lors de la mise à jour des questions',
+          position: 'top-center',
+        });
+      }
+ 
 
       showToast({
         variant: 'success-solid',
@@ -192,7 +194,6 @@ export function useFeedbackForms() {
         position: 'top-center',
       });
 
-      // Reload forms list
       await loadForms();
       return true;
 
@@ -275,6 +276,21 @@ export function useFeedbackForms() {
     loadTargetLevels();
   }, [loadForms, loadTargetLevels]);
 
+  const deleteQuestionMethod = useCallback(async (formCode: string, questionCode: string): Promise<IDeleteQuestionResponse | string | null> => {
+    const result = await deleteQuestion(formCode, questionCode);
+    if(result.code  == "success"){
+      return result.data as IDeleteQuestionResponse;
+    } else {
+      showToast({
+        variant: 'error-solid',
+        message: 'Erreur',
+        description: result.error || 'Une erreur est survenue lors de la supression de la question',
+        position: 'top-center',
+      });
+      return result.error;
+    }
+  }, []);
+
   return {
     forms,
     formsList,
@@ -286,6 +302,7 @@ export function useFeedbackForms() {
     createForm,
     updateForm,
     deleteForm,
-    duplicateForm
+    duplicateForm,
+    deleteQuestionMethod,
   };
 }

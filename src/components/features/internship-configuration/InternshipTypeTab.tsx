@@ -123,7 +123,7 @@ export function InternshipTypeTab({
         }
         contentClassName="px-0 md:px-0"
       >
-        <div className="p-2 md:p-4">
+        <div className="p-4 md:p-6">
           <ResponsiveTable
             columns={columns}
             data={types}

@@ -17,7 +17,8 @@ import {
   AlertCircle,
   ChevronDown,
   ChevronUp,
-  Filter
+  Filter,
+  CircleDot
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Badge from '@/components/custom-ui/Badge'
@@ -39,7 +40,7 @@ const StatusBadge = ({ status }: { status: ICampaignDetails['status'] }) => {
   const configs = {
     PLANNED: {
       label: 'Planifiée',
-      className: 'bg-blue-100 text-blue-700 border-blue-200',
+      className: 'bg-purple-100 text-purple-700 border-purple-200',
       icon: Clock
     },
     ONGOING: {
@@ -52,6 +53,11 @@ const StatusBadge = ({ status }: { status: ICampaignDetails['status'] }) => {
       className: 'bg-gray-100 text-gray-700 border-gray-200',
       icon: CheckCircle2
     },
+    OPEN: {
+      label: 'Ouverte',
+      className: 'bg-blue-100 text-blue-700 border-blue-200',
+      icon: CircleDot
+    },
     CANCELLED: {
       label: 'Annulée',
       className: 'bg-red-100 text-red-700 border-red-200',
@@ -61,7 +67,6 @@ const StatusBadge = ({ status }: { status: ICampaignDetails['status'] }) => {
 
   const config = configs[status]
   const Icon = config.icon
-  //<Badge size="sm" value={row.status_code} label={row.status_code} />) }
   return (
     <Badge icon={Icon} label={config.label} size='sm' value={status}/>
   )
@@ -398,7 +403,7 @@ const QualitativeResults = ({ results }: { results: IQualitativeResult[] }) => {
                             {/* Page numbers */}
                             <div className="flex items-center space-x-1">
                               {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                                let pageNum
+                                let pageNum: number;
                                 if (totalPages <= 5) {
                                   pageNum = i + 1
                                 } else if (page <= 3) {
@@ -462,6 +467,7 @@ const QualitativeResults = ({ results }: { results: IQualitativeResult[] }) => {
 
 // Main Component
 export default function CampaignDetailsPage({ data }: { data: IGetCampaignDetail }) {
+  console.log('-->CampaignDetailsPage.data', data);
   const router = useRouter()
   const { campaign_details, summary, quantitative_results, qualitative_results } = data
 

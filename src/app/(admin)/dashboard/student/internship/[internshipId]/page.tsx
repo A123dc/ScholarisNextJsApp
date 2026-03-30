@@ -71,7 +71,7 @@ const InternshipStudentDetailPage = () => {
             </PageHeader>
 
             <div className="p-2">
-                <div className="p-2 md:p-4 grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <div className="p-4 md:p-6 grid grid-cols-1 xl:grid-cols-2 gap-6">
 
                     <CompactContentLayout
                         title="Affectation et Lieu de Stage"

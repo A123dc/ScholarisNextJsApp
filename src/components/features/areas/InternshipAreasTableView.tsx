@@ -54,7 +54,7 @@ export function InternshipAreasTableView({
       priority: "high",
       render: (_, row: IGetInternshipAreas) => (
         <div className="flex flex-col gap-0">
-          <div className="font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1">
+          <div className="font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1 hover:underline cursor-pointer" onClick={() => router.push(`/dashboard/admin/areas/${row.location.location_code}`)}>
             <Building2 className="w-3.5 h-3.5" />
             {row.location.location_name}
           </div>

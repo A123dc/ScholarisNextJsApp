@@ -6,11 +6,13 @@ import {
 import { Campaign, IGetCampaignDetail } from '@/types/feedbackTypes';
 import { transformAPICampaignListToUI } from '@/lib/feedbackTransformers';
 import { showToast } from '@/components/ui/showToast';
+import { useAcademicYearStore } from '@/store/useAcademicYearStore';
 
 export function useFeedbackCampaigns() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const {selectedAcademicYear} = useAcademicYearStore()
 
   // Load campaigns list
   const loadCampaigns = useCallback(async () => {
@@ -18,7 +20,7 @@ export function useFeedbackCampaigns() {
     setError(null);
 
     try {
-      const result = await apiListCampaigns();
+      const result = await apiListCampaigns(selectedAcademicYear ?? "");
 
       if (result.code === 'success' && result.data) {
         console.log('Loaded campaigns:', result.data.body);

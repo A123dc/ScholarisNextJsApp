@@ -60,12 +60,13 @@ export async function getSessionList() {
 }
 
 export async function cancelSession(session_code: string) {
+  console.log('-->cancelSession', session_code)
   try {
     const session = await verifySession();
     const token = session.accessToken;
 
-    const response = await axios.patch(
-      `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/sessions/${session_code}/status`,
+    const response = await axios.put(
+      `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/sessions/${session_code}/cancel`,
       {"status_code": "TERMINATED"},
       { headers: { Authorization: `Bearer ${token}` } }
     );

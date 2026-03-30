@@ -93,9 +93,6 @@ export default function CoursePlanningTab() {
   }, [selectedFilter, selectedSubFilter]);
 
 
-    // 2. CAPTURE DATES FROM CALENDAR
-  // Update your getFilteredResult or the datesSet handler in Calendar to save current range
-  // Change this:
 const handleCalendarRangeChange = useCallback(async (start: string, end: string) => {
   setCurrentWeekRange({ start, end });
   // Since getFilteredResult is async, we await it here
@@ -160,7 +157,7 @@ const handleCalendarRangeChange = useCallback(async (start: string, end: string)
           title=" planification  des cours"
           description="Dates de début et fin de chaque séquence par filière et niveau"
       />
-      <div className="p-2 md:p-4 xl:p-6">
+      <div className="p-4 md:p-6 xl:p-6">
         <ContentLayout
           title="Calendrier de plannification"
           actions={

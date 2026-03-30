@@ -32,7 +32,7 @@ const MyCoursesTab = () => {
             title="Mes cours"
             description="Liste des unités d’enseignement dont vous êtes responsable"
             icon={<BookOpen className="h-6 w-6 text-primary mt-1" />}
-            contentClassName="p-2 md:p-4"
+            contentClassName="p-4 md:p-6"
             actions={
                 <div className="flex justify-between items-center">
                     <div className="relative w-64">

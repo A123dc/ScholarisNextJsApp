@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { UIFeedbackForm, UIQuestion } from "@/lib/feedbackTransformers";
-import { IGetFeedBackTargetLevel } from "@/types/feedbackTypes";
+import { IDeleteQuestionResponse, IGetFeedBackTargetLevel } from "@/types/feedbackTypes";
 import { Plus, Trash2, X, Star, CheckCircle2, Type, AlertCircle, Save } from "lucide-react";
 import { showToast } from "@/components/ui/showToast";
 
@@ -34,6 +34,10 @@ interface DialogCreateFeedbackFormProps {
   ) => Promise<boolean>;
   editingForm?: UIFeedbackForm | null;
   targetLevels: IGetFeedBackTargetLevel[];
+  onDeleteQuestion?: (
+    formCode: string,
+    questionCode: string
+  ) => Promise<IDeleteQuestionResponse | string | null>;
 }
 
 export function DialogCreateFeedbackForm({
@@ -42,6 +46,7 @@ export function DialogCreateFeedbackForm({
   onSave,
   editingForm,
   targetLevels,
+  onDeleteQuestion,
 }: DialogCreateFeedbackFormProps) {
   const [formData, setFormData] = useState({
     name: '',
@@ -53,8 +58,8 @@ export function DialogCreateFeedbackForm({
   const [existingQuestions, setExistingQuestions] = useState<UIQuestion[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeletingQuestion, setIsDeletingQuestion] = useState(false);
 
-  // Reset form when dialog opens/closes or editing form changes
   useEffect(() => {
     if (open && editingForm) {
       setFormData({
@@ -63,8 +68,12 @@ export function DialogCreateFeedbackForm({
         targetLevelCode: editingForm.type,
         isDefault: editingForm.isDefault
       });
-      setQuestions([...editingForm.questions]);
-      setExistingQuestions([...editingForm.questions]);
+      const normalizedQuestions = editingForm.questions.map((q) => ({
+        ...q,
+        is_required: Boolean(q.is_required === true || q.is_required === 1),
+      }));
+      setQuestions(normalizedQuestions);
+      setExistingQuestions(normalizedQuestions.map((q) => ({ ...q })));
     } else if (!open) {
       setFormData({
         name: '',
@@ -152,7 +161,7 @@ export function DialogCreateFeedbackForm({
       id: `temp_${Date.now()}`, // Temporary ID for new questions
       type,
       text: '',
-      required: false,
+      is_required: false,
       displayOrder: questions.length + 1,
       ...(type === 'multiple_choice' ? { options: ['Option 1', 'Option 2'] } : {})
     };
@@ -163,8 +172,55 @@ export function DialogCreateFeedbackForm({
     setQuestions(questions.map(q => q.id === id ? { ...q, ...updates } : q));
   };
 
-  const deleteQuestion = (id: string) => {
-    setQuestions(questions.filter(q => q.id !== id));
+  const handleDeleteQuestion = async (questionId: string) => {
+    if (isSubmitting || isDeletingQuestion) return;
+
+    // Les questions existantes côté API ont un id réel (question_code),
+    // tandis que les questions ajoutées côté UI ont un id temporaire `temp_*`.
+    const isTemp = questionId.startsWith("temp_");
+
+    if (!isTemp && editingForm?.id && onDeleteQuestion) {
+      setIsDeletingQuestion(true);
+      try {
+        const res = await onDeleteQuestion(editingForm.id, questionId);
+
+        // `string` = erreur (déjà toastée côté hook), `null` = échec "inattendu".
+        if (res === null) {
+          showToast({
+            variant: "error-solid",
+            message: "Erreur",
+            description: "Impossible de supprimer cette question.",
+            position: "top-center",
+          });
+          return;
+        }
+
+        if (typeof res === "string") {
+          // Erreur déjà gérée/toastée côté hook.
+          return;
+        }
+
+        // Succès: suppression côté UI.
+        setQuestions((prev) => prev.filter((q) => q.id !== questionId));
+        setExistingQuestions((prev) => prev.filter((q) => q.id !== questionId));
+        setErrors({});
+
+        showToast({
+          variant: "success-solid",
+          message: "Question supprimée",
+          position: "top-center",
+        });
+      } finally {
+        setIsDeletingQuestion(false);
+      }
+
+      return;
+    }
+
+    // Question ajoutée localement (id temp_*) ou absence callback: suppression purement UI.
+    setQuestions((prev) => prev.filter((q) => q.id !== questionId));
+    setExistingQuestions((prev) => prev.filter((q) => q.id !== questionId));
+    setErrors({});
   };
 
   const addOption = (questionId: string) => {
@@ -339,8 +395,8 @@ export function DialogCreateFeedbackForm({
                             <label className="flex items-center space-x-2 cursor-pointer">
                               <input
                                 type="checkbox"
-                                checked={question.required}
-                                onChange={(e) => updateQuestion(question.id, { required: e.target.checked })}
+                                checked={Boolean(question.is_required)}
+                                onChange={(e) => updateQuestion(question.id, { is_required: e.target.checked })}
                                 disabled={isSubmitting}
                                 className="w-4 h-4 text-blue-600 rounded"
                               />
@@ -348,8 +404,8 @@ export function DialogCreateFeedbackForm({
                             </label>
                             <Button
                               type="button"
-                              onClick={() => deleteQuestion(question.id)}
-                              disabled={isSubmitting}
+                              onClick={() => handleDeleteQuestion(question.id)}
+                              disabled={isSubmitting || isDeletingQuestion}
                               size="sm"
                               variant="ghost"
                               className="p-1.5 text-red-500 hover:bg-red-50"
@@ -446,7 +502,7 @@ export function DialogCreateFeedbackForm({
         <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
           <div className="flex items-center justify-between w-full">
             <p className="text-sm text-slate-600">
-              {questions.length} question{questions.length !== 1 ? 's' : ''} • {questions.filter(q => q.required).length} obligatoire{questions.filter(q => q.required).length !== 1 ? 's' : ''}
+              {questions.length} question{questions.length !== 1 ? 's' : ''} • {questions.filter(q => q.is_required).length} obligatoire{questions.filter(q => q.is_required).length !== 1 ? 's' : ''}
             </p>
             <div className="flex items-center space-x-3 justify-between">
               <Button

@@ -710,3 +710,74 @@ export const REQUEST_STATUS_CONFIG: AdminRequestStatusUiConfig = {
     icon: Archive,
   },
 };
+
+
+export const SESSION_STATUS_LIST = [
+  { value: "PLANNED", label: "Planifié" },
+  { value: "CONFIRMED", label: "Confirmé" },
+  { value: "IN_PROGRESS", label: "En cours" },
+  { value: "COMPLETED", label: "Terminé" },
+  { value: "CANCELLED", label: "Annulé" },
+  { value: "TERMINATED", label: "Terminé" },
+];
+
+/** Statuts de session pour lesquels l'annulation depuis la planification n'est pas permise */
+export const SESSION_STATUSES_NON_ANNULABLES = [
+  "CONFIRMED",
+  "IN_PROGRESS",
+  "COMPLETED",
+  "CANCELLED",
+  "TERMINATED",
+] as const;
+
+export function isSessionCancellationBlocked(
+  statusCode: string | null | undefined,
+): boolean {
+  if (!statusCode) return false;
+  return (SESSION_STATUSES_NON_ANNULABLES as readonly string[]).includes(statusCode);
+}
+
+const SESSION_CANCELLATION_BLOCKED_TOAST: Record<
+  (typeof SESSION_STATUSES_NON_ANNULABLES)[number],
+  { message: string; description: string }
+> = {
+  CONFIRMED: {
+    message: "Annulation refusée",
+    description:
+      "Cette session est confirmée : elle ne peut plus être annulée depuis la planification.",
+  },
+  IN_PROGRESS: {
+    message: "Annulation refusée",
+    description:
+      "La session a déjà commencé : l'annulation n'est plus possible depuis le calendrier.",
+  },
+  COMPLETED: {
+    message: "Annulation refusée",
+    description:
+      "Cette session est terminée : elle ne peut plus être annulée.",
+  },
+  CANCELLED: {
+    message: "Action inutile",
+    description: "Cette session est déjà annulée.",
+  },
+  TERMINATED: {
+    message: "Annulation refusée",
+    description:
+      "Cette session est clôturée (statut terminé côté système) et ne peut plus être annulée.",
+  },
+};
+
+/** Texte de toast d'erreur lorsque l'annulation est interdite pour ce statut ; null si l'annulation est autorisée. */
+export function getSessionCancellationBlockedToast(
+  statusCode: string | null | undefined,
+): { message: string; description: string } | null {
+  if (!statusCode || !isSessionCancellationBlocked(statusCode)) {
+    return null;
+  }
+  const known = SESSION_CANCELLATION_BLOCKED_TOAST[statusCode as (typeof SESSION_STATUSES_NON_ANNULABLES)[number]];
+  if (known) return known;
+  return {
+    message: "Annulation refusée",
+    description: `Le statut « ${statusCode} » ne permet pas d'annuler cette session.`,
+  };
+}

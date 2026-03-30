@@ -49,7 +49,7 @@ export default function ProgramsPage() {
 
       </PageHeader>
       
-      <div className="p-2 md:p-4 xl:pb-6 mx-auto">
+      <div className="p-4 md:p-6 xl:pb-6 mx-auto">
         {/* Header */}
         <div className="flex flex-col gap-4 w-full">
         </div>

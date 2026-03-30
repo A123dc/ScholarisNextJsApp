@@ -62,7 +62,7 @@ export default function ExpenseManagementPage() {
                 </div>
             </PageHeader>
 
-            <div className="space-y-4 p-2 md:p-4">
+            <div className="space-y-4 p-4 md:p-6">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <StatCard title="Total dépenses" value={stats.total} variant="info" compact />
                     <StatCard title="En attente" value={stats.pending} variant="neutral" compact />

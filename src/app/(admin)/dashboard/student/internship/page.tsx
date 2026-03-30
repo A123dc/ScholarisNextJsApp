@@ -46,7 +46,7 @@ export default function StudentInternshipPage() {
         Icon={GraduationCap}
       />
 
-      <div className="space-y-4 p-2 md:p-4">
+      <div className="space-y-4 p-4 md:p-6">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard
             title="Stages en cours"

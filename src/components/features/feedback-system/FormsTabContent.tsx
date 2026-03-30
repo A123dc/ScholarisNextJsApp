@@ -135,21 +135,6 @@ const FormCard = ({ form, onEdit, onDuplicate, onDelete }: {
           </Button>
         </div>
 
-        {/* Footer metadata */}
-        {/* <div className="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-          <p className="text-xs text-slate-400">
-            Code:{' '}
-            <span className="font-mono font-semibold text-slate-600">
-              {form.form_code}
-            </span>
-          </p>
-          <p className="text-xs text-slate-400">
-            Par:{' '}
-            <span className="font-semibold text-slate-600">
-              {form.created_by_user_code}
-            </span>
-          </p>
-        </div> */}
       </CardContent>
     </Card>
   );

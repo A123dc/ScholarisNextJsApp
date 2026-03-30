@@ -384,7 +384,7 @@ export default function InternshipConfiguration() {
         Icon={Settings}
       />
       
-      <div className="p-2 md:p-4 gap-0">
+      <div className="p-4 md:p-6 gap-0">
         {/* Stats Cards */}
         <div className="grid grid-cols-2 gap-4 mb-3">
           <StatCard

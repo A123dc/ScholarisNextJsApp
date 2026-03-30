@@ -244,7 +244,7 @@ export default function StudentsPage() {
       >
       </PageHeader>
 
-      <div className="space-y-6 p-2 md:p-4 mx-auto">
+      <div className="space-y-6 p-4 md:p-6 mx-auto">
         <Tabs defaultValue="etudiants" className="space-y-4" >
           <TabsList
             className="bg-white rounded-xl border border-slate-200 p-1 flex flex-nowrap space-x-1 w-full overflow-x-auto scroll-smooth shadow-sm h-auto mb-2">

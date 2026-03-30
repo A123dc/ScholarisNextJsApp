@@ -562,7 +562,7 @@ function AdminRequestsManagement() {
       >
       </PageHeader>
 
-      <div className="p-2 md:p-4 space-y-4">
+      <div className="p-4 md:p-6 space-y-4">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <StatCard

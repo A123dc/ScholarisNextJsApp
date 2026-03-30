@@ -34,7 +34,7 @@ export function PlanningInternshipAreasCard({
 
   return (
     <Card
-      className="p-2 md:p-4 md:pl-3 md:pr-3 "
+      className="p-4 md:p-6 md:pl-3 md:pr-3 "
     >
       <CardContent className="p-0 md:pl-0.5 md:pr-0.5">
         <div className="flex justify-between items-start gap-4">
