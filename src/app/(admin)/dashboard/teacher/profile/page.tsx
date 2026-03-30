@@ -38,7 +38,6 @@ const TeacherProfilePage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
   // États pour les informations personnelles
   const [personalInfo, setPersonalInfo] = useState({
@@ -286,7 +285,6 @@ const TeacherProfilePage: React.FC = () => {
 
     // 1. Aperçu local immédiat (UI)
     const reader = new FileReader();
-    reader.onloadend = () => setPhotoPreview(reader.result as string);
     reader.readAsDataURL(file);
 
     setIsSaving(true);
@@ -329,6 +327,7 @@ const TeacherProfilePage: React.FC = () => {
         throw new Error(updateResult.error || "Une erreur inconnue est survenue");
       }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       showToast({
         variant: 'error-solid',
@@ -336,8 +335,6 @@ const TeacherProfilePage: React.FC = () => {
         description: error.message || "Une erreur est survenue lors de l'importation",
         position: 'top-center',
       });
-      // En cas d'erreur, on peut annuler l'aperçu
-      setPhotoPreview(null);
     } finally {
       setIsSaving(false);
     }
