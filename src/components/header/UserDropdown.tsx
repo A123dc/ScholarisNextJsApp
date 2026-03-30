@@ -7,9 +7,12 @@ import { useRouter } from "@bprogress/next/app";
 import { useUserStore } from "@/store/useAuthStore";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
+import { DialogSelectRole } from "../auth/modal/DialogSelectRole";
+import { useRoleSwitch } from "@/hooks/useRoleSwitch";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
+  const roleSwitch = useRoleSwitch();
   const router = useRouter();
 
   const user = useUserStore((state) => state.user);
@@ -27,6 +30,12 @@ export default function UserDropdown() {
     clearUser();
     closeDropdown();
     router.push("/signin"); // adjust to your SignIn page route
+  };
+
+  const handleOpenRoleDialog = () => {
+    if (!user) return;
+    roleSwitch.openFromExistingUser(user);
+    closeDropdown();
   };
 
   if (!isHydrated || !user) return null; // hide dropdown until hydrated
@@ -84,6 +93,13 @@ export default function UserDropdown() {
                 </DropdownItem>
               </Link>
             </li>
+            {user.roles.length > 1 && (
+              <li>
+                <DropdownItem onItemClick={handleOpenRoleDialog}>
+                  Changer de profil
+                </DropdownItem>
+              </li>
+            )}
             <li>
               <DropdownItem
                 onItemClick={handleLogout}
@@ -95,6 +111,15 @@ export default function UserDropdown() {
           </ul>
         </Dropdown>
       )}
+
+      <DialogSelectRole
+        open={roleSwitch.open}
+        onOpenChange={roleSwitch.setOpen}
+        roles={roleSwitch.roles}
+        selectedRole={roleSwitch.selectedRole}
+        onSelectRole={roleSwitch.setSelectedRole}
+        onConfirm={roleSwitch.confirm}
+      />
     </div>
   );
 }

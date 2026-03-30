@@ -217,7 +217,7 @@ const Page = () => {
         </div>
       </PageHeader>
 
-      <div className="px-2 pb-2 mt-4 md:px-4 md:pb-4 md:pt-0 mx-auto">
+      <div className="px-2 pb-2 mt-4 md:px-4 md:pb-4 md:pt-0 mx-auto space-y-4">
         {/* Selection Panel */}
         <ContentLayout title="Curriculum">
           <>

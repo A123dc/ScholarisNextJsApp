@@ -8,24 +8,23 @@ import { Button } from "../ui/button";
 import { EyeCloseIcon, EyeIcon } from "@/icons";
 import { ILoginForm } from "@/types/staffType";
 import { getMyProfile, login } from "@/actions/authAction";
-import { showToast } from "../ui/showToast";
-import { useRouter } from "@bprogress/next/app";
 import { useUserStore } from "@/store/useAuthStore";
 import Link from "next/link";
+import { DialogSelectRole } from "./modal/DialogSelectRole";
+import { SessionPayload } from "@/types/authTypes";
+import { useRoleSwitch } from "@/hooks/useRoleSwitch";
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const router = useRouter();
-  const setUser = useUserStore((state) => state.setUser);
   const setHydrated = useUserStore((state) => state.setHydrated);
+  const roleSwitch = useRoleSwitch();
 
   const { handleSubmit, control, formState: { errors, isSubmitting } } = useForm<ILoginForm>({
     defaultValues: { username: "", password: "" },
   });
 
   useEffect(() => {
-    // mark store as hydrated when loaded
     setHydrated(true);
   }, [setHydrated]);
 
@@ -35,60 +34,24 @@ export default function SignInForm() {
     
     if(result.code === 'success') {
       const meResult = await getMyProfile();
-      console.log('-->meResult', meResult);
-
-  const studentNumber = meResult.code === 'success'
-    ? meResult.data.body?.data?.student?.student_number // Path from IUserDetailedInfo
-    : undefined;
-
       const roles = result.data.body.roles as string [];
-      console.log('-->roles', roles);
+      const session: SessionPayload = {
+        accessToken: result.data.body.accessToken,
+        refreshToken: result.data.body.refreshToken,
+        roles: roles || [],
+        email: data.username,
+        expiresAt: new Date(Date.now() + 1 * 60 * 60 * 1000),
+        user: result.data.body.user, // IUserSession
+        userDetailled: meResult.code === "success" ? meResult.data.body : null,
+      };
 
-   
-  setUser({
-    accessToken: result.data.body.accessToken,
-    refreshToken: result.data.body.refreshToken,
-    roles: roles || ["STUDENT"],
-    email: data.username,
-    expiresAt: new Date(Date.now() + 1 * 60 * 60 * 1000),
-    user: {
-      ...result.data.body.user,
-      student_number: studentNumber, // <-- ADDED HERE
-    }, 
-    // The detailed profile is stored here, but we now use the simple user path
-    userDetailled: meResult.code === 'success' ? meResult.data.body : null,
-  });
-
-      showToast({
-        variant: "success-solid",
-        message: 'Connexion réussie',
-        description: `Bienvenue dand votre espace Mr. ` + result.data.body.user.last_name,
-        position: 'top-center',
+      roleSwitch.start(session, {
+        showToast: true,
+        toast: {
+          title: "Connexion réussie",
+          description: `Bienvenue dans votre espace M. ${session.user.last_name}`,
+        },
       });
-      
-      switch (true) {
-        case roles.includes("STUDENT"):
-          router.push('/dashboard/student');
-          break;
-        case roles.includes("TEACHER"):
-          router.push('/dashboard/teacher');
-          break;
-        case roles.includes("FINANCE"):
-          router.push('/dashboard/finance');
-          break;
-        case roles.includes("ADMIN_HR"):
-          router.push('/dashboard/admin/recrutement');
-          break;
-        // case primaryRole === "ADMIN_ACADEMIC":
-        //   router.push('/dashboard/admin/academic');
-        //   break;
-        // case primaryRole === "ADMIN_SUPER":
-        //   router.push('/dashboard/admin/super');
-        //   break;
-        default:
-          router.push('/dashboard/admin');
-          break;
-      }
     } else {
       setLoginError(result.error);
     }
@@ -142,9 +105,20 @@ export default function SignInForm() {
 
           {loginError && <p className="text-red-500 text-sm">{loginError}</p>}
 
-          <Button className="w-full" size="sm" disabled={isSubmitting}>{isSubmitting ? "Connexion..." : "Se connecter"}</Button>
+          <Button className="w-full" size="sm" disabled={isSubmitting} variant={"info"}>
+            {isSubmitting ? "Connexion..." : "Se connecter"}
+          </Button>
         </form>
       </div>
+
+      <DialogSelectRole
+        open={roleSwitch.open}
+        onOpenChange={roleSwitch.setOpen}
+        roles={roleSwitch.roles}
+        selectedRole={roleSwitch.selectedRole}
+        onSelectRole={roleSwitch.setSelectedRole}
+        onConfirm={roleSwitch.confirm}
+      />
     </div>
   );
 }
