@@ -351,41 +351,6 @@ console.log("-->userList", userList);
       });
     }
   };
-
-
-  // const handleConvertToTeacher = async () => {
-  //   if (!selectedUser) return;
-  //   setIsConvertingTeacher(true);
-  //   try {
-  //     const payload = {
-  //       user_code: selectedUser,
-  //     } as unknown as CreateTeacherRequest;
-
-  //     const result = await createTeacher(payload);
-
-  //     if (result.code === "success") {
-  //       setConvertTeacherDialogOpen(false);
-  //       showToast({
-  //         variant: "success-solid",
-  //         message: "Enseignant créé",
-  //         description: "L'utilisateur a été converti en enseignant avec succès.",
-  //         position: "top-center",
-  //       });
-  //       await refresh();
-  //     } else {
-  //       showToast({
-  //         variant: "error-solid",
-  //         message: "Erreur",
-  //         description:
-  //           result.error || "Impossible de convertir l'utilisateur en enseignant.",
-  //         position: "top-center",
-  //       });
-  //     }
-  //   } finally {
-  //     setIsConvertingTeacher(false);
-  //   }
-  // };
-
   return (
     <>
       <ContentLayout

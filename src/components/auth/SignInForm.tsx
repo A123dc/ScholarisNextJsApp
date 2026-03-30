@@ -62,7 +62,7 @@ export default function SignInForm() {
       showToast({
         variant: "success-solid",
         message: 'Connexion réussie',
-        description: `Bien venu dand votre espace Mr. ` + result.data.body.user.last_name,
+        description: `Bienvenue dand votre espace Mr. ` + result.data.body.user.last_name,
         position: 'top-center',
       });
       
