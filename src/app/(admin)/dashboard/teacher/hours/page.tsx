@@ -167,14 +167,12 @@ export default function HoursTrackingPage() {
           <StatCard title="Sessions" value={sessionCount} icon={BarChart3} variant="purple" compact />
         </div>
 
-        <div className="p-2">
-          <TeacherHoursTab 
-            data={currentMonthData}
-            isLoading={isLoading} 
-            error={error} 
-            monthName={getPeriodLabel()}
-          />
-        </div>
+        <TeacherHoursTab 
+          data={currentMonthData}
+          isLoading={isLoading} 
+          error={error} 
+          monthName={getPeriodLabel()}
+        />
       </div>
     </>
   );

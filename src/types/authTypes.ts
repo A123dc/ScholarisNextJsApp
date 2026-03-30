@@ -60,9 +60,10 @@ export type SessionPayload = {
   refreshToken: string;
   email: string;
   roles: string[];
+  selectedRole?: string | null;
   expiresAt: Date;
   user: IUserSession;
-  userDetailled?: IUserDetailedInfo | null;
+  userDetailled?: IUserDetailedInfo;
 }
 
 
