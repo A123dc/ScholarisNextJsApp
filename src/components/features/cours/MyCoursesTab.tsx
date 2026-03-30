@@ -10,9 +10,8 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { v4 as uuidv4 } from "uuid";
-import { Button } from "@/components/ui/button";
 import Badge from "@/components/custom-ui/Badge";
-import { Users, Edit, Eye, Target, Settings } from "lucide-react";
+import { Users, Target } from "lucide-react";
 import { useCoursData } from "@/hooks/feature/cours/useCoursData";
 import ContentLayout from "@/layout/ContentLayout";
 import { useState } from "react";
@@ -33,7 +32,7 @@ const MyCoursesTab = () => {
             title="Mes cours"
             description="Liste des unités d’enseignement dont vous êtes responsable"
             icon={<BookOpen className="h-6 w-6 text-primary mt-1" />}
-            contentClassName="p-2 md:p-4"
+            contentClassName="p-4 md:p-6"
             actions={
                 <div className="flex justify-between items-center">
                     <div className="relative w-64">
@@ -82,20 +81,6 @@ const MyCoursesTab = () => {
                             </CardHeader>
 
                             <CardContent className="space-y-3">
-                                {/* Progress */}
-                                {/* <div className="space-y-2">
-                                    <div className="flex justify-between text-sm">
-                                        <span>Progression</span>
-                                        <span className="font-medium">10%</span>
-                                    </div>
-                                    <Progress
-                                        value={20}
-                                        className={`h-2 ${getProgressColor(20)}`}
-                                    />
-                                    <div className="text-xs text-muted-foreground">
-                                        10h / {course.lecture_hours}h
-                                    </div>
-                                </div> */}
 
                                 {/* Stats */}
                                 <div className="grid grid-cols-2 text-sm">
@@ -107,20 +92,6 @@ const MyCoursesTab = () => {
                                         <Target className="h-4 w-4 text-muted-foreground" />
                                         <span>10 crédits</span>
                                     </div>
-                                </div>
-
-                                {/* Actions */}
-                                <div className="flex space-x-2">
-                                    <Button variant="info" size="sm" className="flex-1">
-                                        <Eye className="h-4 w-4 mr-1" />
-                                        Détails
-                                    </Button>
-                                    <Button variant="outline" size="sm">
-                                        <Edit className="h-4 w-4" />
-                                    </Button>
-                                    <Button variant="outline" size="sm">
-                                        <Settings className="h-4 w-4" />
-                                    </Button>
                                 </div>
                             </CardContent>
                         </Card>

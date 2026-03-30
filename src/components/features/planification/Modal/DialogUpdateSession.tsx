@@ -18,6 +18,8 @@ import { IGetAcademicYearsSchedulesForCurriculum } from "@/types/planificationTy
 import { IGetUECurriculum, IUpdateSessionForm } from "@/types/programTypes";
 import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { Combobox } from "@/components/ui/Combobox";
+import { getSessionCancellationBlockedToast } from "@/constant";
+import { showToast } from "@/components/ui/showToast";
 
 
 interface DialogUpdateSessionProps {
@@ -69,6 +71,7 @@ export function DialogUpdateSession({
   } = useForm<IUpdateSessionForm>();
 
   const [curriculumCode, startTime, endTime] = watch(["curriculum_code", "start_time", "end_time"]);
+  const sessionStatusCode = eventData?.extendedProps?.status_code as string | undefined;
   const isDisabled = isSubmitting || isCanceling;
   const currentAcademicYear = getCurrentAcademicYear();
 
@@ -156,6 +159,15 @@ export function DialogUpdateSession({
   }, [onSave, reset, onOpenChange, setError]);
 
   const handleCancelSessionClick = useCallback(async () => {
+    const blockedToast = getSessionCancellationBlockedToast(sessionStatusCode);
+    if (blockedToast) {
+      showToast({
+        variant: "error-solid",
+        ...blockedToast,
+        position: "top-center",
+      });
+      return;
+    }
     setIsCanceling(true);
     try {
       const success = await onCancelSession();
@@ -166,7 +178,7 @@ export function DialogUpdateSession({
     } finally {
       setIsCanceling(false);
     }
-  }, [onCancelSession, reset, onOpenChange]);
+  }, [sessionStatusCode, onCancelSession, reset, onOpenChange]);
 
   // Reusable field wrapper
   const FieldWrapper = ({ label, required, children, error }: {
@@ -378,7 +390,12 @@ export function DialogUpdateSession({
                 {isSubmitting ? "Mise à jour..." : "Mettre à jour"}
               </Button>
             </div>
-            <Button variant="danger" type="button" onClick={handleCancelSessionClick} disabled={isDisabled}>
+            <Button
+              variant="danger"
+              type="button"
+              onClick={handleCancelSessionClick}
+              disabled={isDisabled}
+            >
                {isCanceling && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {isCanceling ? "Annulation..." : "Annuler la session"}
             </Button>

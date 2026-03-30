@@ -122,7 +122,7 @@ const evaluationsTotales = 212;
         </div>
       </PageHeader>
 
-        <div className='p-2 md:p-4 xl:p-6 max-w-[1600px] mx-auto space-y-6 '>
+        <div className='p-4 md:p-6 xl:p-6 max-w-[1600px] mx-auto space-y-6 '>
             
           {/* Section 1: Performance Académique */}
         <PerformanceMetrics/>

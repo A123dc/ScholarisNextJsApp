@@ -225,7 +225,7 @@ export function ManualAssignmentTab({
         }
         className="p-0"
       >
-        <div className="p-2 md:p-4">
+        <div className="p-4 md:p-6">
           <div className="flex flex-col md:flex-row md:items-end gap-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
               <div className="space-y-2">

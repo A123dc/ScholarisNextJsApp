@@ -182,7 +182,7 @@ export default function RequestConfigurationPage() {
         description="Configurez les types de demande disponibles pour les étudiants et le personnel."
         Icon={Settings}
       />
-      <div className="space-y-4 p-2 md:p-4 mx-auto">
+      <div className="space-y-4 p-4 md:p-6 mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <StatCard
             title="Types configurés"

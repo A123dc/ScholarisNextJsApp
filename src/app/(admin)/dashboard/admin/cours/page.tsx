@@ -372,7 +372,7 @@ export default function TeacherCourses() {
                 </TabsContent>
 
                 <TabsContent value="sessions" className="space-y-4">
-                  <TeacherSessionTab sessionList={upcomingSessions} courseList={mockCourses} />
+                  <TeacherSessionTab />
                 </TabsContent>
 
                 <TabsContent value="planning" className="space-y-4">

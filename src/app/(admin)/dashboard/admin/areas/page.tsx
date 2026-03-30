@@ -161,7 +161,7 @@ export default function InternshipSitesManagement() {
     }
   };
 
-        return (
+  return (
     <>
       <PageHeader title="Gestion des Terrains" description="Suivi des sites de stage" Icon={Building2}>
         <Button variant="info" onClick={() => setCreateDialog(true)}>
@@ -183,9 +183,9 @@ export default function InternshipSitesManagement() {
           description="Gérez et visualisez tous les terrains de stage"
           actions={
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-2 border rounded-lg p-1 bg-white">
+              <div className="flex items-center gap-1 border rounded-lg p-1 bg-white">
                 <Button
-                  variant={viewMode === "grid" ? "default" : "ghost"}
+                  variant={viewMode === "grid" ? "info" : "ghost"}
                   size="sm"
                   onClick={() => setViewMode("grid")}
                   className="h-8 w-10 p-0"
@@ -193,7 +193,7 @@ export default function InternshipSitesManagement() {
                   <Grid3x3 className="w-4 h-4" />
                 </Button>
                 <Button
-                  variant={viewMode === "table" ? "default" : "ghost"}
+                  variant={viewMode === "table" ? "info" : "ghost"}
                   size="sm"
                   onClick={() => setViewMode("table")}
                   className="h-8 w-10 p-0"

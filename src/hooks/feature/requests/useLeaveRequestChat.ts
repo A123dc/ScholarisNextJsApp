@@ -59,6 +59,8 @@ export const useLeaveRequestChat = (
 
       setSendingMessage(true);
       try {
+        console.log("-->data", data);
+        console.log("-->leaveCode", leaveCode);
         const result = await genericChatMessages(leaveCode, data, "LEAVE_REQUEST");
         if (result.code === "success") {
           showToast({

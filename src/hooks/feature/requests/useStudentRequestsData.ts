@@ -33,6 +33,31 @@ export interface IStudentRequest {
   }>;
 }
 
+export interface IRequestEmitter {
+  user_code: string;
+    "user_name": "admin@edu.cm",
+    "email": "mistrand01@yopmail.com",
+    "first_name": "Admin",
+    last_name: string;
+    gender: string;
+    phone_number: string;
+    country: string | null;
+    city: string | null;
+    street: string | null;
+    address_details: string | null;
+    status_code: string;
+    avatar_url: string | null;
+    place_of_birth: string | null;
+    date_of_birth: string | null;
+    ethnicity_code: string | null;
+    marital_status_code: string | null;
+    cni_number: string | null;
+    cni_issue_date: string | null;
+    cni_issue_location: string | null;
+    is_verified: number;
+    curriculum_name: string;
+}
+
 interface UseStudentRequestsDataReturn {
   requests: IStudentRequest[];
   loading: boolean;

@@ -92,7 +92,7 @@ export function AnalyticsTabContent({
 
       {/* Campaigns Analytics Table */}
       <Card className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="p-6 border-b border-slate-200">
+        <div className="px-4 pb-4 border-b border-slate-200">
           <h3 className="text-lg font-bold text-slate-900">Performance des Campagnes</h3>
           <p className="text-sm text-slate-500 mt-1">Cliquez sur une campagne pour voir les détails</p>
         </div>
@@ -116,7 +116,7 @@ export function AnalyticsTabContent({
                     <td className="px-6 py-4">
                       <div>
                         <p className="font-semibold text-slate-900">{campaign.name}</p>
-                        <p className="text-sm text-slate-500">{campaign.formName}</p>
+                        {/* <p className="text-sm text-slate-500">{campaign.formName}</p> */}
                       </div>
                     </td>
                     <td className="px-6 py-4">

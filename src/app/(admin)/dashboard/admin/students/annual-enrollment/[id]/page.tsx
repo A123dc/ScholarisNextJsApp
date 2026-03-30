@@ -217,7 +217,7 @@ export default function StudentDetailPage() {
               </div>
             </PageHeader>
 
-            <div className="space-y-4 p-2 md:p-4">
+            <div className="space-y-4 p-4 md:p-6">
               {/* Vue d'ensemble rapide */}
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                 <StatCard

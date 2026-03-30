@@ -246,8 +246,19 @@ function Step1Content({ control, errors }: StepContentProps) {
             <Controller
               name="emails"
               control={control}
-              rules={{ required: "L'email est requis" }}
-              render={({ field }) => <Input {...field} placeholder="contact@clinique.example" />}
+              rules={{
+                required: "L'email est requis",
+                validate: (value) => {
+                  const t = String(value ?? "").trim();
+                  if (!t) return true;
+                  return (
+                    /^\S+@\S+\.\S+$/.test(t) || "Adresse e-mail invalide"
+                  );
+                },
+              }}
+              render={({ field }) => (
+                <Input {...field} placeholder="contact@clinique.example" />
+              )}
             />
           </FormField>
           <FormField label="Adresse physique complète" required error={errors.address?.message}>

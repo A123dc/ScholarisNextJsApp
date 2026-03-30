@@ -1,28 +1,39 @@
 "use client";
 
 import { useRef, useEffect, useState, useCallback, useMemo } from "react";
-import { Send, Loader2, FileText, Paperclip, X, Download, User, MessageCircle } from "lucide-react";
+import { Send, Loader2, FileText, Paperclip, X, Download, User, MessageCircle, AlertCircle, RotateCcw } from "lucide-react";
 import { useRequestDetails } from "@/hooks/feature/requests/useRequestDetails";
 import { IEnrichRequestType, IGetContent, IGetMessage } from "@/types/requestType";
 import { showToast } from "@/components/ui/showToast";
 import { Button } from "@/components/ui/button";
 import { RequestChatSkeleton } from "./RequestChatSkeleton";
 import { uploadMessageAttachments } from "@/actions/requestSubmissionActions";
+import { useUserStore } from "@/store/useAuthStore";
 import { cn } from "@/lib/utils";
 
 interface RequestChatProps {
   requestCode: string;
   studentUserCode: string;
   requestStatus?: string;
+  messages?: IGetMessage[];
+  messagesLoading?: boolean;
+  onMessageSent?: () => void;
 }
 
-// Fonction utilitaire pour formater l'heure
+type OptimisticStatus = "sending" | "sent" | "failed";
+
+interface OptimisticEntry {
+  message: IGetMessage;
+  status: OptimisticStatus;
+  content: string;
+  uploadedFile?: { title: string; content_url: string; type_code: "DOCUMENT" };
+}
+
 function formatTime(dateString: string): string {
   const date = new Date(dateString);
   return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 }
 
-// Fonction pour grouper les messages par date
 function groupMessagesByDate(messages: IGetMessage[]): Map<string, IGetMessage[]> {
   const groups = new Map<string, IGetMessage[]>();
 
@@ -41,7 +52,7 @@ function groupMessagesByDate(messages: IGetMessage[]): Map<string, IGetMessage[]
       dateKey = date.toLocaleDateString("fr-FR", {
         day: "numeric",
         month: "long",
-        year: date.getFullYear() !== today.getFullYear() ? "numeric" : undefined
+        year: date.getFullYear() !== today.getFullYear() ? "numeric" : undefined,
       });
     }
 
@@ -54,60 +65,63 @@ function groupMessagesByDate(messages: IGetMessage[]): Map<string, IGetMessage[]
   return groups;
 }
 
-// Composant Message Bubble optimisé
 const MessageBubble = ({
   message,
-  isStudent,
+  isCurrentUser,
   authorName,
-  isOptimistic = false
+  optimisticStatus,
+  onRetry,
 }: {
   message: IGetMessage;
-  isStudent: boolean;
+  isCurrentUser: boolean;
   authorName: string;
-  isOptimistic?: boolean;
+  optimisticStatus?: OptimisticStatus;
+  onRetry?: () => void;
 }) => {
-  const activeContents = message.contents?.filter(
-    (content: IGetContent) => content.status_code === "ACTIVE" && content.is_active === 1
-  ) || [];
+  const activeContents =
+    message.contents?.filter(
+      (content: IGetContent) => content.status_code === "ACTIVE" && content.is_active === 1
+    ) || [];
+
+  const isSending = optimisticStatus === "sending";
+  const isFailed = optimisticStatus === "failed";
 
   return (
-    <div className={cn(
-      "flex gap-2 max-w-[85%] sm:max-w-[70%]",
-      isStudent ? "ml-auto flex-row-reverse" : "mr-auto"
-    )}>
-      {/* Avatar compact */}
-      <div className={cn(
-        "w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-white",
-        isStudent
-          ? "bg-primary/80"
-          : "bg-muted-foreground/60"
-      )}>
-        <User className="w-3 h-3" />
-      </div>
+    <div
+      className={cn(
+        "flex gap-2 max-w-[85%] sm:max-w-[70%]",
+        isCurrentUser ? "ml-auto flex-row-reverse" : "mr-auto"
+      )}
+    >
+      {!isCurrentUser && (
+        <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-white bg-muted-foreground/60">
+          <User className="w-3 h-3" />
+        </div>
+      )}
 
-      {/* Bulle de message */}
-      <div className={cn(
-        "rounded-2xl px-3 py-2 max-w-full",
-        isStudent
-          ? "bg-primary text-primary-foreground rounded-tr-sm"
-          : "bg-muted rounded-tl-sm",
-        isOptimistic && "opacity-70"
-      )}>
-        {/* Nom de l'auteur (seulement pour admin) */}
-        {!isStudent && (
-          <p className="text-[10px] font-medium opacity-70 mb-0.5">
-            {authorName}
-          </p>
+      <div
+        className={cn(
+          "rounded-2xl px-3 py-2 max-w-full",
+          isCurrentUser ? "bg-blue-500 text-white rounded-tr-sm" : "bg-muted rounded-tl-sm",
+          isFailed && "ring-1 ring-red-400/60"
+        )}
+      >
+        {!isCurrentUser && (
+          <p className="text-[10px] font-medium text-foreground/80 mb-0.5">{authorName}</p>
         )}
 
-        {/* Contenu du message */}
         {message.content && (
-          <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
+          <p
+            className={cn(
+              "text-sm whitespace-pre-wrap break-words leading-relaxed",
+              isCurrentUser ? "text-white" : "text-foreground",
+              (isSending || isFailed) && "opacity-80"
+            )}
+          >
             {message.content}
           </p>
         )}
 
-        {/* Fichiers joints */}
         {activeContents.length > 0 && (
           <div className={cn("space-y-1", message.content && "mt-2")}>
             {activeContents.map((content: IGetContent) => (
@@ -118,9 +132,9 @@ const MessageBubble = ({
                 rel="noopener noreferrer"
                 className={cn(
                   "flex items-center gap-2 text-xs px-2 py-1.5 rounded-lg transition-colors",
-                  isStudent
-                    ? "bg-primary-foreground/10 hover:bg-primary-foreground/20"
-                    : "bg-background hover:bg-background/80"
+                  isCurrentUser
+                    ? "bg-white/20 hover:bg-white/30 text-white"
+                    : "bg-background hover:bg-background/80 text-foreground"
                 )}
               >
                 <FileText className="w-3.5 h-3.5 flex-shrink-0" />
@@ -131,19 +145,30 @@ const MessageBubble = ({
           </div>
         )}
 
-        {/* Heure */}
-        <div className={cn(
-          "flex items-center gap-1 mt-1",
-          isStudent ? "justify-end" : "justify-start"
-        )}>
-          <span className={cn(
-            "text-[10px]",
-            isStudent ? "text-primary-foreground/60" : "text-muted-foreground"
-          )}>
+        <div
+          className={cn(
+            "flex items-center gap-1 mt-1",
+            isCurrentUser ? "justify-end" : "justify-start"
+          )}
+        >
+          <span className={cn("text-[10px]", isCurrentUser ? "text-white/70" : "text-muted-foreground")}>
             {formatTime(message.sent_at)}
           </span>
-          {isOptimistic && (
-            <Loader2 className="w-2.5 h-2.5 animate-spin opacity-60" />
+
+          {isSending && <Loader2 className="w-2.5 h-2.5 animate-spin text-white/70" />}
+
+          {isFailed && (
+            <>
+              <AlertCircle className="w-2.5 h-2.5 text-red-300 flex-shrink-0" />
+              <button
+                type="button"
+                onClick={onRetry}
+                className="flex items-center gap-0.5 text-[10px] text-red-300 hover:text-red-200 transition-colors"
+                title="Renvoyer"
+              >
+                <RotateCcw className="w-2.5 h-2.5" />
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -151,43 +176,58 @@ const MessageBubble = ({
   );
 };
 
-export function RequestChat({ requestCode, studentUserCode, requestStatus }: RequestChatProps) {
+export function RequestChat({
+  requestCode,
+  studentUserCode,
+  requestStatus,
+  messages: externalMessages,
+  messagesLoading: externalMessagesLoading,
+  onMessageSent,
+}: RequestChatProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadingFile, setUploadingFile] = useState(false);
   const [inputValue, setInputValue] = useState("");
-  const [optimisticMessages, setOptimisticMessages] = useState<IGetMessage[]>([]);
+  const [optimisticEntries, setOptimisticEntries] = useState<OptimisticEntry[]>([]);
 
-  const { messages, sendingMessage, sendMessage, messagesLoading } = useRequestDetails(requestCode);
+  const sessionUser = useUserStore((s) => s.user);
+  const currentUserCode = sessionUser?.user?.user_code ?? null;
 
-  // Combiner messages réels et optimistes
+  const {
+    messages: internalMessages,
+    messagesLoading: internalMessagesLoading,
+    sendingMessage,
+    sendMessage: hookSendMessage,
+  } = useRequestDetails(requestCode);
+
+  const messages = externalMessages ?? internalMessages;
+  const messagesLoading = externalMessagesLoading ?? internalMessagesLoading;
+
   const allMessages = useMemo(() => {
-    const combined = [...messages, ...optimisticMessages];
+    const combined = [...messages, ...optimisticEntries.map((e) => e.message)];
     return combined.sort(
       (a, b) => new Date(a.sent_at).getTime() - new Date(b.sent_at).getTime()
     );
-  }, [messages, optimisticMessages]);
+  }, [messages, optimisticEntries]);
 
-  // Grouper les messages par date
   const groupedMessages = useMemo(() => groupMessagesByDate(allMessages), [allMessages]);
 
-  // Scroll vers le bas
+  useEffect(() => {
+    setOptimisticEntries((prev) => prev.filter((e) => e.status !== "sent"));
+  }, [messages]);
+
   const scrollToBottom = useCallback((smooth = true) => {
     if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({
-        behavior: smooth ? "smooth" : "instant"
-      });
+      messagesEndRef.current.scrollIntoView({ behavior: smooth ? "smooth" : "instant" });
     }
   }, []);
 
-  // Scroll quand les messages changent
   useEffect(() => {
     scrollToBottom();
   }, [allMessages.length, scrollToBottom]);
 
-  // Auto-resize du textarea
   const adjustTextareaHeight = useCallback(() => {
     const textarea = textareaRef.current;
     if (textarea) {
@@ -201,70 +241,102 @@ export function RequestChat({ requestCode, studentUserCode, requestStatus }: Req
     adjustTextareaHeight();
   }, [inputValue, adjustTextareaHeight]);
 
+  const doSendMessage = useCallback(
+    async (
+      optimisticId: string,
+      content: string,
+      uploadedFile?: { title: string; content_url: string; type_code: "DOCUMENT" }
+    ) => {
+      const payload: IEnrichRequestType = {
+        content: content || "",
+        ...(uploadedFile && { file: uploadedFile }),
+      };
+
+      try {
+        const success = await hookSendMessage(payload);
+        if (success) {
+          setOptimisticEntries((prev) =>
+            prev.map((e) =>
+              e.message.message_code === optimisticId ? { ...e, status: "sent" as OptimisticStatus } : e
+            )
+          );
+          onMessageSent?.();
+        } else {
+          setOptimisticEntries((prev) =>
+            prev.map((e) =>
+              e.message.message_code === optimisticId ? { ...e, status: "failed" as OptimisticStatus } : e
+            )
+          );
+        }
+      } catch {
+        setOptimisticEntries((prev) =>
+          prev.map((e) =>
+            e.message.message_code === optimisticId ? { ...e, status: "failed" as OptimisticStatus } : e
+          )
+        );
+        showToast({ variant: "error-solid", message: "Erreur lors de l'envoi" });
+      }
+    },
+    [hookSendMessage, onMessageSent]
+  );
+
   const handleSubmitMessage = useCallback(async () => {
     const content = inputValue.trim();
 
     if (!content && !selectedFile) {
-      showToast({
-        variant: "error-solid",
-        message: "Veuillez saisir un message ou joindre un fichier",
-      });
+      showToast({ variant: "error-solid", message: "Veuillez saisir un message ou joindre un fichier" });
       return;
     }
 
-    // Créer message optimiste
     const optimisticId = `optimistic-${Date.now()}`;
+    const authorCode = currentUserCode ?? studentUserCode;
     const optimisticMessage: IGetMessage = {
       message_code: optimisticId,
       channel_code: "",
-      author_user_code: studentUserCode,
+      author_user_code: authorCode,
       parent_message_code: null,
       content: content,
       sent_at: new Date().toISOString(),
       edited_at: null,
       status: "SENT",
       author: {
-        user_code: studentUserCode,
+        user_code: authorCode,
         first_name: "Moi",
         last_name: "",
         email: "",
         created_at: 0,
         updated_at: 0,
         last_login_at: 0,
-        status_code: "ACTIVE"
+        status_code: "ACTIVE",
       },
-      contents: []
+      contents: [],
     };
 
-    // Ajouter le message optimiste immédiatement
-    setOptimisticMessages(prev => [...prev, optimisticMessage]);
+    setOptimisticEntries((prev) => [
+      ...prev,
+      { message: optimisticMessage, status: "sending", content },
+    ]);
 
-    // Reset le formulaire immédiatement
     setInputValue("");
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-    }
-
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
     const currentFile = selectedFile;
     setSelectedFile(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
 
     let uploadedFile: { title: string; content_url: string; type_code: "DOCUMENT" } | undefined;
 
-    // Upload du fichier si présent
     if (currentFile) {
       setUploadingFile(true);
       try {
         const uploadResult = await uploadMessageAttachments([currentFile], requestCode);
 
         if (uploadResult.code !== "success" || !uploadResult.data?.length) {
-          showToast({
-            variant: "error-solid",
-            message: uploadResult.error || "Erreur lors de l'upload",
-          });
-          setOptimisticMessages(prev => prev.filter(m => m.message_code !== optimisticId));
+          showToast({ variant: "error-solid", message: uploadResult.error || "Erreur lors de l'upload" });
+          setOptimisticEntries((prev) =>
+            prev.map((e) =>
+              e.message.message_code === optimisticId ? { ...e, status: "failed" as OptimisticStatus } : e
+            )
+          );
           setUploadingFile(false);
           return;
         }
@@ -273,14 +345,21 @@ export function RequestChat({ requestCode, studentUserCode, requestStatus }: Req
         uploadedFile = {
           title: attachment.file_name || currentFile.name,
           content_url: attachment.file_url || "",
-          type_code: "DOCUMENT"
+          type_code: "DOCUMENT",
         };
+
+        setOptimisticEntries((prev) =>
+          prev.map((e) =>
+            e.message.message_code === optimisticId ? { ...e, uploadedFile } : e
+          )
+        );
       } catch {
-        showToast({
-          variant: "error-solid",
-          message: "Erreur lors de l'upload du fichier",
-        });
-        setOptimisticMessages(prev => prev.filter(m => m.message_code !== optimisticId));
+        showToast({ variant: "error-solid", message: "Erreur lors de l'upload du fichier" });
+        setOptimisticEntries((prev) =>
+          prev.map((e) =>
+            e.message.message_code === optimisticId ? { ...e, status: "failed" as OptimisticStatus } : e
+          )
+        );
         setUploadingFile(false);
         return;
       } finally {
@@ -288,35 +367,29 @@ export function RequestChat({ requestCode, studentUserCode, requestStatus }: Req
       }
     }
 
-    // Envoyer le message
-    const payload: IEnrichRequestType = {
-      content: content || "",
-      ...(uploadedFile && { file: uploadedFile }),
-    };
+    await doSendMessage(optimisticId, content, uploadedFile);
+  }, [inputValue, selectedFile, currentUserCode, studentUserCode, requestCode, doSendMessage]);
 
-    const success = await sendMessage(payload);
-
-    // Retirer le message optimiste (il sera remplacé par le vrai message)
-    setOptimisticMessages(prev => prev.filter(m => m.message_code !== optimisticId));
-
-    if (!success) {
-      // Si échec, restaurer le fichier sélectionné
-      if (currentFile) {
-        setSelectedFile(currentFile);
-      }
-    }
-  }, [inputValue, selectedFile, studentUserCode, requestCode, sendMessage]);
+  const handleRetry = useCallback(
+    async (entry: OptimisticEntry) => {
+      setOptimisticEntries((prev) =>
+        prev.map((e) =>
+          e.message.message_code === entry.message.message_code
+            ? { ...e, status: "sending" as OptimisticStatus }
+            : e
+        )
+      );
+      await doSendMessage(entry.message.message_code, entry.content, entry.uploadedFile);
+    },
+    [doSendMessage]
+  );
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     const maxSize = 5 * 1024 * 1024;
     if (file.size > maxSize) {
-      showToast({
-        variant: "error-solid",
-        message: "Fichier trop volumineux (max 5MB)",
-      });
+      showToast({ variant: "error-solid", message: "Fichier trop volumineux (max 5MB)" });
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
@@ -332,17 +405,26 @@ export function RequestChat({ requestCode, studentUserCode, requestStatus }: Req
     setInputValue(e.target.value);
   }, []);
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmitMessage();
-    }
-  }, [handleSubmitMessage]);
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSubmitMessage();
+      }
+    },
+    [handleSubmitMessage]
+  );
 
-  const canSendMessage = requestStatus !== "RESOLVED" && requestStatus !== "REJECTED";
+  const canSendMessage =
+    requestStatus !== "RESOLVED" &&
+    requestStatus !== "REJECTED" &&
+    requestStatus !== "APPROVED" &&
+    requestStatus !== "CANCELLED";
+
   const isLoading = sendingMessage || uploadingFile;
+  const isInitialLoad = messagesLoading && allMessages.length === 0;
 
-  if (messagesLoading) {
+  if (isInitialLoad) {
     return <RequestChatSkeleton />;
   }
 
@@ -358,28 +440,34 @@ export function RequestChat({ requestCode, studentUserCode, requestStatus }: Req
         ) : (
           Array.from(groupedMessages.entries()).map(([date, msgs]) => (
             <div key={date} className="space-y-3">
-              {/* Séparateur de date */}
               <div className="flex items-center justify-center">
                 <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
                   {date}
                 </span>
               </div>
 
-              {/* Messages du groupe */}
               {msgs.map((message) => {
-                const isStudent = message.author_user_code === studentUserCode;
+                const isCurrentUserMessage =
+                  currentUserCode != null && message.author_user_code === currentUserCode;
                 const authorName = message.author
                   ? `${message.author.first_name} ${message.author.last_name}`.trim()
                   : "Admin";
-                const isOptimistic = message.message_code.startsWith("optimistic-");
+                const optimisticEntry = optimisticEntries.find(
+                  (e) => e.message.message_code === message.message_code
+                );
 
                 return (
                   <MessageBubble
                     key={message.message_code}
                     message={message}
-                    isStudent={isStudent}
+                    isCurrentUser={isCurrentUserMessage}
                     authorName={authorName}
-                    isOptimistic={isOptimistic}
+                    optimisticStatus={optimisticEntry?.status}
+                    onRetry={
+                      optimisticEntry?.status === "failed"
+                        ? () => handleRetry(optimisticEntry)
+                        : undefined
+                    }
                   />
                 );
               })}
@@ -392,7 +480,6 @@ export function RequestChat({ requestCode, studentUserCode, requestStatus }: Req
       {/* Zone de saisie */}
       {canSendMessage && (
         <div className="border-t bg-background p-3">
-          {/* Fichier sélectionné */}
           {selectedFile && (
             <div className="flex items-center gap-2 mb-2 px-3 py-1.5 bg-muted rounded-lg text-sm">
               <FileText className="w-4 h-4 text-muted-foreground flex-shrink-0" />
@@ -408,9 +495,7 @@ export function RequestChat({ requestCode, studentUserCode, requestStatus }: Req
             </div>
           )}
 
-          {/* Input area */}
-          <div className="flex items-end gap-2">
-            {/* Bouton fichier */}
+          <div className="flex items-end gap-1 rounded-2xl bg-muted/80 border border-border/50 overflow-hidden">
             <input
               ref={fileInputRef}
               type="file"
@@ -424,41 +509,42 @@ export function RequestChat({ requestCode, studentUserCode, requestStatus }: Req
               onClick={() => fileInputRef.current?.click()}
               disabled={isLoading}
               className={cn(
-                "p-2 rounded-full transition-colors flex-shrink-0",
-                "text-muted-foreground hover:text-foreground hover:bg-muted",
+                "p-2.5 flex-shrink-0 transition-colors",
+                "text-muted-foreground hover:text-foreground hover:bg-muted/50",
                 "disabled:opacity-50 disabled:cursor-not-allowed"
               )}
             >
               <Paperclip className="w-5 h-5" />
             </button>
 
-            {/* Textarea */}
-            <div className="flex-1 relative">
+            <div className="flex-1 min-w-0 flex items-end">
               <textarea
                 ref={textareaRef}
                 value={inputValue}
                 onChange={handleInputChange}
                 onKeyDown={handleKeyDown}
-                placeholder="Votre message..."
+                placeholder="Écrire un message..."
                 disabled={isLoading}
                 rows={1}
                 className={cn(
-                  "w-full resize-none rounded-2xl border bg-muted/50 px-4 py-2.5",
+                  "w-full resize-none bg-transparent border-0 px-2 py-2.5",
                   "text-sm placeholder:text-muted-foreground",
-                  "focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent",
+                  "focus:outline-none focus:ring-0",
                   "disabled:opacity-50 disabled:cursor-not-allowed",
                   "min-h-[40px] max-h-[120px] overflow-y-auto"
                 )}
               />
             </div>
 
-            {/* Bouton envoyer */}
             <Button
               type="button"
               size="icon"
               onClick={handleSubmitMessage}
               disabled={isLoading || (!inputValue.trim() && !selectedFile)}
-              className="h-10 w-10 rounded-full flex-shrink-0"
+              className={cn(
+                "h-9 w-9 rounded-full flex-shrink-0 m-1",
+                "bg-blue-500 hover:bg-blue-600 text-white border-0"
+              )}
             >
               {isLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -472,4 +558,3 @@ export function RequestChat({ requestCode, studentUserCode, requestStatus }: Req
     </div>
   );
 }
-

@@ -12,7 +12,7 @@ import {
 } from "@fullcalendar/core";
 import { User, MapPin } from "lucide-react";
 import { ICreateSession, IGetSchedule } from "@/types/planificationType";
-import { CALENDAR_COLORS, SESSION_STATUS_TERMINATED } from "@/constant";
+import { CALENDAR_COLORS, getSessionCancellationBlockedToast, SESSION_STATUS_TERMINATED } from "@/constant";
 import { format } from "date-fns";
 import { cancelSession, createSession, updateSession } from "@/actions/planificationAction";
 import { showToast } from "@/components/ui/showToast";
@@ -57,6 +57,7 @@ export function convertIntoFullCalendarFormat(sessions: IGetSchedule[]): IFullCa
       room: session.resource_name,
       teacher_first_name: session.teacher_first_name,
       teacher_last_name: session.teacher_last_name,
+      status_code: session.status_code,
     },
   }));
 }
@@ -131,6 +132,16 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
 
   const handleCancelEvent = async () => {
     if (selectedEvent) {
+      const statusCode = selectedEvent.extendedProps?.status_code as string | undefined;
+      const blockedToast = getSessionCancellationBlockedToast(statusCode);
+      if (blockedToast) {
+        showToast({
+          variant: "error-solid",
+          ...blockedToast,
+          position: "top-center",
+        });
+        return false;
+      }
       console.log('session canceled', selectedEvent.id)
       const result = await cancelSession(selectedEvent.id);
       console.log("Create Session result:", result);
@@ -283,9 +294,26 @@ const getColorForTitle = (title: string) => {
   return titleColorMap[title];
 };
 
+/** À partir de 1h30, titres et méta en typographie plus lisible dans la cellule. */
+const LONG_EVENT_MINUTES = 90;
+
 export const renderEventContent = (eventInfo: EventContentArg) => {
   const colorClass = `fc-bg-${getColorForTitle(eventInfo.event.title)}`;
   const { teacher_first_name, teacher_last_name, room } = eventInfo.event.extendedProps;
+
+  const start = eventInfo.event.start;
+  const end = eventInfo.event.end;
+  const durationMinutes =
+    start != null && end != null
+      ? Math.max(0, Math.round((end.getTime() - start.getTime()) / 60_000))
+      : 0;
+  const isLongEvent = durationMinutes >= LONG_EVENT_MINUTES;
+
+  const titleClass = isLongEvent
+    ? "font-semibold text-base leading-tight line-clamp-2 mt-1 pl-1"
+    : "font-semibold text-[13px] leading-tight line-clamp-2 mt-1 pl-1";
+  const metaClass = isLongEvent ? "text-sm truncate" : "text-[11px] truncate";
+  const iconSize = isLongEvent ? 14 : 11;
 
   const teacherName = teacher_first_name && teacher_last_name
     ? `${teacher_first_name} ${teacher_last_name}`
@@ -293,19 +321,19 @@ export const renderEventContent = (eventInfo: EventContentArg) => {
 
   return (
     <div className={`event-fc-color fc-event-main ${colorClass} h-full w-full flex justify-center flex-col gap-0.5 overflow-hidden`}>
-      <p className="font-semibold text-[13px] leading-tight line-clamp-2 mt-1 pl-1">
+      <p className={titleClass}>
         {eventInfo.event.title}
       </p>
       {teacherName && (
         <div className="flex items-center gap-1 min-w-0 pl-1">
-          <User size={11} strokeWidth={2} className="shrink-0" />
-          <span className="text-[11px] truncate capitalize">{teacherName}</span>
+          <User size={iconSize} strokeWidth={2} className="shrink-0" />
+          <span className={`${metaClass} capitalize`}>{teacherName}</span>
         </div>
       )}
       {room && (
         <div className="flex items-center gap-1 min-w-0 pl-1">
-          <MapPin size={11} strokeWidth={2} className="shrink-0" />
-          <span className="text-[11px] truncate">{room}</span>
+          <MapPin size={iconSize} strokeWidth={2} className="shrink-0" />
+          <span className={metaClass}>{room}</span>
         </div>
       )}
     </div>

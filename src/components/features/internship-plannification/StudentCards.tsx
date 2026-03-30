@@ -39,7 +39,7 @@ export const StudentCards: React.FC<StudentCardProps> = ({
   return (
     <Card
       className={cn(
-        "group flex flex-col p-2 md:p-4 rounded-xl transition-all duration-200 cursor-pointer relative overflow-hidden",
+        "group flex flex-col p-4 md:p-6 rounded-xl transition-all duration-200 cursor-pointer relative overflow-hidden",
         isSelected
           ? "border-blue-500 bg-blue-50/60 ring-1 ring-blue-500/20"
           : "border-gray-100 bg-white hover:border-blue-200",

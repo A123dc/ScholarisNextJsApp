@@ -119,6 +119,24 @@ export interface IByStatus {
   SUBMITTED: number;
 }
 
+/** Agent assignable (formulaire admin — requêtes étudiants) */
+export interface Agent {
+  id: string;
+  name: string;
+  role: string;
+  department: string;
+  email: string;
+}
+
+/** Réponse prédéfinie (modèles de réponse admin) */
+export interface PredefinedResponse {
+  id: string;
+  title: string;
+  category: string;
+  content: string;
+  createdAt: string;
+}
+
 // Staff Leave Dashboard (Congés)
 export interface IStaffLeaveDashboardByStatus {
   SUBMITTED: number;

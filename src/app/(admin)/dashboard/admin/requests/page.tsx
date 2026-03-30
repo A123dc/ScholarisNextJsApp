@@ -63,158 +63,23 @@ import { adminStudentPendingRequests, manageRequest, takeInChargeOfRequest } fro
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import { DialogCreatePredefinedResponse } from "@/components/features/requests/DialogCreatePredefinedResponse";
 import { DialogUpdatePredefinedResponse } from "@/components/features/requests/DialogUpdatePredefinedResponse";
-import { IAdminGetPendingRequest } from "@/types/requestType";
-import { format } from "date-fns";
-import { fr } from "date-fns/locale";
+import {
+  Agent,
+  IAdminGetPendingRequest,
+  PredefinedResponse,
+} from "@/types/requestType";
 import ContentLayout from "@/layout/ContentLayout";
-import { request_status } from "@/constant";
+import { request_status, requestTypeLabels, REQUEST_STATUS_CONFIG } from "@/constant";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-// Types
-interface Agent {
-  id: string;
-  name: string;
-  role: string;
-  department: string;
-  email: string;
-}
-
-interface PredefinedResponse {
-  id: string;
-  title: string;
-  category: string;
-  content: string;
-  createdAt: string;
-}
-
-// Mapping des types de requêtes
-const requestTypeLabels: Record<string, string> = {
-  ADMIN_DOC: "Document administratif",
-  TRANSCRIPT: "Relevé de notes",
-  ENROLLMENT_CERT: "Certificat d'inscription",
-  DOCUMENT_REQUEST: "Demande de document",
-  TECHNICAL_SUPPORT: "Support technique",
-  SCHEDULING: "Planification",
-  ABSENCE: "Absence",
-  EXAM: "Examen",
-  INTERNSHIP: "Stage",
-  ENROLLMENT: "Inscription",
-  SCHOLARSHIP: "Bourse",
-  OTHER: "Autre",
-};
-
-// Config des statuts (label, couleur, icône)
-const REQUEST_STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ComponentType<{ className?: string }> }> = {
-  SUBMITTED: {
-    label: "En attente",
-    color: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700",
-    icon: Clock,
-  },
-  IN_PROGRESS: {
-    label: "En cours",
-    color: "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700",
-    icon: AlertCircle,
-  },
-  AWAITING_STUDENT: {
-    label: "En attente de l'étudiant",
-    color: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700",
-    icon: UserPlus,
-  },
-  RESOLVED: {
-    label: "Résolue",
-    color: "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700",
-    icon: CheckCircle2,
-  },
-  REJECTED: {
-    label: "Refusée",
-    color: "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700",
-    icon: XCircle,
-  },
-  ARCHIVED: {
-    label: "Archivée",
-    color: "bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600",
-    icon: Archive,
-  },
-  CLOSED: {
-    label: "Fermée",
-    color: "bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600",
-    icon: Archive,
-  },
-};
-
-const generateMockAgents = (): Agent[] => [
-  {
-    id: "1",
-    name: "Sophie Martin",
-    role: "Responsable Scolarité",
-    department: "Service Scolarité",
-    email: "sophie.martin@admin.com",
-  },
-  {
-    id: "2",
-    name: "Pierre Dubois",
-    role: "Support Technique",
-    department: "Service Informatique",
-    email: "pierre.dubois@admin.com",
-  },
-  {
-    id: "3",
-    name: "Claire Lefebvre",
-    role: "Coordinatrice Pédagogique",
-    department: "Coordination Pédagogique",
-    email: "claire.lefebvre@admin.com",
-  },
-  {
-    id: "4",
-    name: "Admin RH",
-    role: "Administrateur RH",
-    department: "Ressources Humaines",
-    email: "admin.rh@admin.com",
-  },
-];
-
-const generateMockPredefinedResponses = (): PredefinedResponse[] => [
-  {
-    id: "1",
-    title: "Relevé de notes disponible",
-    category: "Documents académiques",
-    content:
-      "Votre relevé de notes est prêt. Vous pouvez le récupérer au secrétariat du lundi au vendredi de 9h à 17h. Veuillez vous munir d'une pièce d'identité.",
-    createdAt: "2025-01-10T10:00:00",
-  },
-  {
-    id: "2",
-    title: "Absence justifiée acceptée",
-    category: "Absences",
-    content:
-      "Votre justificatif d'absence a été enregistré et accepté. L'absence sera marquée comme justifiée dans votre dossier.",
-    createdAt: "2025-01-10T10:00:00",
-  },
-  {
-    id: "3",
-    title: "Problème technique en cours de résolution",
-    category: "Support technique",
-    content:
-      "Nous avons bien reçu votre signalement et notre équipe technique travaille activement à la résolution du problème. Nous vous tiendrons informé de l'avancement.",
-    createdAt: "2025-01-10T10:00:00",
-  },
-  {
-    id: "4",
-    title: "Changement de groupe approuvé",
-    category: "Planification",
-    content:
-      "Votre demande de changement de groupe a été approuvée. Le changement sera effectif à partir de la semaine prochaine. Vous recevrez un email de confirmation.",
-    createdAt: "2025-01-10T10:00:00",
-  },
-];
+import { formatDateToText } from "@/lib/utils";
 
 function AdminRequestsManagement() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [requests, setRequests] = useState<IAdminGetPendingRequest[]>([]);
   const [loading, setLoading] = useState(true);
-  const [agents] = useState<Agent[]>(generateMockAgents());
-  const [predefinedResponses, setPredefinedResponses] = useState<PredefinedResponse[]>(generateMockPredefinedResponses());
+  const [agents] = useState<Agent[]>([]);
+  const [predefinedResponses, setPredefinedResponses] = useState<PredefinedResponse[]>([]);
 
   // États pour les modales
   const [detailDialog, setDetailDialog] = useState(false);
@@ -300,18 +165,7 @@ function AdminRequestsManagement() {
     resolved: requests.filter((r) => r.status_code === "RESOLVED").length,
   };
 
-  // Formater la date
-  const formatDate = (dateString: string) => {
-    try {
-      return format(new Date(dateString), "dd MMM yyyy à HH:mm", {
-        locale: fr,
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
-  // Ouvrir la modale de confirmation pour changer le statut
   const handleChangeStatus = useCallback((
     requestCode: string,
     status: "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "RESOLVED" | "REJECTED",
@@ -446,7 +300,6 @@ function AdminRequestsManagement() {
     if (!responseText) return;
 
     // TODO: Implémenter l'envoi de réponse via l'API
-    // Pour l'instant, on simule juste la mise à jour locale
     setRespondDialog(false);
     setRespondForm({
       responseType: "custom",
@@ -581,7 +434,7 @@ function AdminRequestsManagement() {
       priority: "medium",
       render: (value) => (
         <span className="text-sm text-gray-600 dark:text-gray-400">
-          {formatDate(value)}
+          {formatDateToText(value)}
         </span>
       ),
     },
@@ -709,7 +562,7 @@ function AdminRequestsManagement() {
       >
       </PageHeader>
 
-      <div className="p-4 space-y-4 lg:space-y-6 lg:p-6">
+      <div className="p-4 md:p-6 space-y-4">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <StatCard
@@ -992,7 +845,7 @@ function AdminRequestsManagement() {
                         Créée le
                       </p>
                       <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        {formatDate(selectedRequest.created_at)}
+                        {formatDateToText(selectedRequest.created_at)}
                       </p>
                     </div>
                   </div>

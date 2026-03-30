@@ -15,10 +15,9 @@ import {
   Archive,
   CheckCircle as CheckCircleIcon,
   XCircle,
+  RefreshCw,
 } from "lucide-react";
 import { useRequestDetails } from "@/hooks/feature/requests/useRequestDetails";
-import { format } from "date-fns";
-import { fr } from "date-fns/locale";
 import Badge from "@/components/custom-ui/Badge";
 import { RequestChat } from "@/components/features/requests/RequestChat";
 import { RequestDetailPageSkeleton } from "@/components/features/requests/RequestDetailPageSkeleton";
@@ -34,9 +33,10 @@ import {
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import { manageRequest, takeInChargeOfRequest } from "@/actions/requestSubmissionActions";
 import { showToast } from "@/components/ui/showToast";
+import { formatDateToText } from "@/lib/utils";
 
 const STATUS_LABELS: Record<string, string> = {
-  SUBMITTED: "En attente",
+  SUBMITTED: "Soumis",
   IN_PROGRESS: "En cours",
   AWAITING_STUDENT: "En attente de l'étudiant",
   RESOLVED: "Résolue",
@@ -45,23 +45,14 @@ const STATUS_LABELS: Record<string, string> = {
   CLOSED: "Fermée",
 };
 
-const formatDate = (dateString: string) => {
-  try {
-    const date = new Date(dateString.replace(' ', 'T'));
-    return format(date, "dd MMM yyyy à HH:mm", {
-      locale: fr,
-    });
-  } catch {
-    return dateString;
-  }
-};
+
 
 
 export default function RequestDetailPage() {
   const params = useParams();
   const requestCode = params.requestCode as string;
 
-  const { request, loading, refresh } = useRequestDetails(requestCode);
+  const { request, emitter, loading, refresh, messages, messagesLoading, fetchMessages } = useRequestDetails(requestCode);
 
   const [confirmStatusDialog, setConfirmStatusDialog] = useState(false);
   const [isChangingStatus, setIsChangingStatus] = useState(false);
@@ -199,7 +190,7 @@ export default function RequestDetailPage() {
           backUrl="/dashboard/student/requests"
           Icon={MessageSquare}
         />
-        <div className="p-6">
+        <div className="p-4 md:p-6">
           <Alert className="max-w-4xl mx-auto">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
@@ -225,11 +216,8 @@ export default function RequestDetailPage() {
         <div className="flex items-center">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="h-9 px-3 gap-2">
+              <Button variant="ghost" className="h-8 w-8 p-0">
                 <MoreHorizontal className="h-4 w-4" />
-                <span className="hidden sm:inline">
-                  Actions
-                </span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -304,66 +292,138 @@ export default function RequestDetailPage() {
         </div>
       </PageHeader>
 
-      <div className="p-6">
+      <div className="p-4 md:p-6">
         <div className="space-y-6">
           {/* Informations de la requête */}
-          <ContentLayout
-          title="Informations"
-          description="Informations sur la requête"
-          >
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Sujet
-                </p>
-                <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
-                  {request.subject}
-                </p>
+          <div className="grid grid-cols-2 gap-4">
+            <ContentLayout
+              title="Informations"
+              description="Informations sur la requête"
+            >
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Sujet
+                  </p>
+                  <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                    {request.subject}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Detail
+                  </p>
+                  <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                    {request.details}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Code de la requête
+                  </p>
+                  <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                    {request.ticket_number}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-gray-500 dark:text-gray-400">
+                    Créée le
+                  </p>
+                  <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                    {formatDateToText(request.created_at)}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Detail
-                </p>
-                <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
-                  {request.details}
-                </p>
+              {request.updated_at !== request.created_at && (
+                <div>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Dernière mise à jour
+                  </p>
+                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 mt-1">
+                    {formatDateToText(request.updated_at)}
+                  </p>
+                </div>
+              )}
+            </ContentLayout>
+            <ContentLayout
+              title="Informations"
+              description="Informations sur l'étudiant"
+            >
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Matricule
+                  </p>
+                  <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                    {emitter?.user_code || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-gray-500 dark:text-gray-400">
+                    Curriculum
+                  </p>
+                  <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                    {emitter?.curriculum_name || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Nom
+                  </p>
+                  <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                    {(emitter?.last_name + " " + emitter?.first_name) || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Email
+                  </p>
+                  <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                    {emitter?.email || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-gray-500 dark:text-gray-400">
+                    Téléphone
+                  </p>
+                  <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                    {emitter?.phone_number || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-gray-500 dark:text-gray-400">
+                    Genre
+                  </p>
+                  <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
+                    {emitter?.gender || "N/A"}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Code de la requête
-                </p>
-                <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
-                  {request.ticket_number}
-                </p>
-              </div>
-              <div>
-                <p className="text-gray-500 dark:text-gray-400">
-                  Créée le
-                </p>
-                <p className="font-medium text-gray-900 dark:text-gray-100 mt-1">
-                  {formatDate(request.created_at)}
-                </p>
-              </div>
-            </div>
-            {request.updated_at !== request.created_at && (
-              <div>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Dernière mise à jour
-                </p>
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100 mt-1">
-                  {formatDate(request.updated_at)}
-                </p>
-              </div>
-            )}
-          </ContentLayout>
+            </ContentLayout>
+          </div>
           <ContentLayout
             title="Conversation"
             description="Messages et échanges concernant cette requête"
+            actions={
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fetchMessages(true)}
+                disabled={messagesLoading}
+                className="flex items-center gap-2 px-3"
+              >
+                <RefreshCw className={`h-4 w-4 ${messagesLoading ? "animate-spin" : ""}`} />
+                <span>Rafraîchir</span>
+              </Button>
+            }
           >
             <RequestChat
               requestCode={requestCode}
               studentUserCode={request.student_user_code}
               requestStatus={request.status_code}
+              messages={messages}
+              messagesLoading={messagesLoading}
+              onMessageSent={() => fetchMessages(false)}
             />
           </ContentLayout>
         </div>
@@ -384,7 +444,7 @@ export default function RequestDetailPage() {
         title="Prendre en charge la requête"
         description={
           pendingTakeCharge
-            ? `La requête "${pendingTakeCharge.requestSubject || pendingTakeCharge.requestCode}" sera assignée à vous et son statut passera à "En cours". L'étudiant sera notifié.`
+            ? `La requête "${pendingTakeCharge.requestSubject || pendingTakeCharge.requestCode}" vous sera assignée, et son statut passera à "En cours". L'étudiant sera notifié.`
             : ""
         }
         confirmLabel="Confirmer"

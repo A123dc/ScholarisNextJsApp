@@ -111,7 +111,7 @@ export default function MyAbsencesListSection({
 
   return (
     <>
-      <div className="p-2 md:p-4 lg:p-6">
+      <div className="p-4 md:p-6 lg:p-6">
         <ContentLayout
           title="Historique des Absences"
           description="Liste complète de vos absences par chronologie"

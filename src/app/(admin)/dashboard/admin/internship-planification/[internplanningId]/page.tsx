@@ -236,14 +236,14 @@ const InternshipPlanningDetailPage = () => {
                 </div>
             </PageHeader>
 
-            <div className="p-2 md:p-4 space-y-4">
+            <div className="p-4 md:p-6 space-y-4">
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                     {/* 1. Détails et Période */}
                     <CompactContentLayout
                         title="Détails et Période"
                         icon={<Briefcase size={18} className="text-indigo-600" />}
                         cardClassName="shadow-sm border-slate-200"
-                        contentClassName="p-2 md:p-4 pt-0.5 md:pt-1" // Ensures consistent internal padding
+                        contentClassName="p-4 md:p-6 pt-0.5 md:pt-1" // Ensures consistent internal padding
                     >
                         <div className="space-y-4">
                             <div className="space-y-2">
@@ -286,7 +286,7 @@ const InternshipPlanningDetailPage = () => {
                         title="Cursus Statistiques"
                         icon={<BookOpen size={18} className="text-emerald-600" />}
                         cardClassName="shadow-sm border-slate-200"
-                        contentClassName="p-2 md:p-4 pt-0.5 md:pt-1" // Reduced top padding
+                        contentClassName="p-4 md:p-6 pt-0.5 md:pt-1" // Reduced top padding
                     >
                         <div className="space-y-2">
                             {/* Programme: Better handling for long names */}
@@ -330,7 +330,7 @@ const InternshipPlanningDetailPage = () => {
                         icon={<Target size={18} className="text-orange-600" />}
                         className="xl:col-span-2"
                         cardClassName="shadow-sm border-slate-200"
-                        contentClassName="p-2 md:p-4 pt-0.5 md:pt-1" // Reduced top padding to match Cursus Statistiques
+                        contentClassName="p-4 md:p-6 pt-0.5 md:pt-1" // Reduced top padding to match Cursus Statistiques
                     >
                         <div className="space-y-2"> {/* Tightened vertical spacing between card groups */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3">

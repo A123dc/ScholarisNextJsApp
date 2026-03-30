@@ -286,7 +286,7 @@ const StudentProfileDashboard: React.FC = () => {
       </PageHeader> 
 
       <div className="p-2">
-        <div className="p-2 md:p-4">
+        <div className="p-4 md:p-6">
         {/* Quick Stats */}
          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard 

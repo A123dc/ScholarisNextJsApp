@@ -4,7 +4,7 @@ import ContentLayout from "@/layout/ContentLayout";
 export function RequestDetailPageSkeleton() {
   return (
     <div>
-      <div className="p-6">
+      <div className="p-4 md:p-6">
         <div className="space-y-6">
           {/* Informations de la requête skeleton */}
           <ContentLayout

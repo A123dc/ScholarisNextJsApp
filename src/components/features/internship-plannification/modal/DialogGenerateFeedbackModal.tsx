@@ -29,11 +29,9 @@ export function DialogGenerateFeedbackModal({
     internshipTitle,
     loading: isSubmitting,
 }: GenerateFeedbackModalProps) {
-   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-   const { formsList, loading: isLoadingForms, loadForms } = useFeedbackForms();
+   const { formsList, loading: isLoadingForms } = useFeedbackForms();
     const [selectedForm, setSelectedForm] = useState<string>("");
 
-    // Filter strictly for INTERNSHIPS now that we handled the mapping in the hook
     const internshipForms = formsList.filter(
         (f: IGetFeedbackForm) => f.target_level_code === "INTERNSHIPS"
     );
@@ -59,7 +57,6 @@ export function DialogGenerateFeedbackModal({
                     <label className="text-sm font-medium mb-2 block">
                         Modèle de formulaire
                     </label>
-                    {/* 2. In your JSX, map over internshipForms instead of formsList */}
                     {isLoadingForms ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (

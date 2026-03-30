@@ -17,7 +17,7 @@ const CaseDetailSkeleton = () => {
                 status={<Skeleton className="h-6 w-24 rounded-full bg-slate-200" />}
             />
 
-            <div className="p-2 md:p-4">
+            <div className="p-4 md:p-6">
                 <CompactContentLayout
                     title="Détails du Dossier"
                     icon={<Info size={18} className="text-slate-300" />}

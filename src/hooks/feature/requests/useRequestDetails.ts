@@ -7,7 +7,7 @@ import {
   searchMessages,
 } from "@/actions/requestSubmissionActions";
 import { IEnrichRequestType, IGetMessage } from "@/types/requestType";
-import { IStudentRequest } from "./useStudentRequestsData";
+import { IRequestEmitter, IStudentRequest } from "./useStudentRequestsData";
 
 interface UseRequestDetailsReturn {
   request: IStudentRequest | null;
@@ -16,6 +16,7 @@ interface UseRequestDetailsReturn {
   messagesLoading: boolean;
   error: string | null;
   sendingMessage: boolean;
+  emitter: IRequestEmitter | null;
   fetchRequestDetails: () => Promise<void>;
   fetchMessages: (showLoading?: boolean) => Promise<void>;
   sendMessage: (data: IEnrichRequestType) => Promise<boolean>;
@@ -26,6 +27,7 @@ export const useRequestDetails = (
   requestCode: string
 ): UseRequestDetailsReturn => {
   const [request, setRequest] = useState<IStudentRequest | null>(null);
+  const [emitter, setEmitter] = useState<IRequestEmitter | null>(null);
   const [messages, setMessages] = useState<IGetMessage[]>([]);
   const [loading, setLoading] = useState(false);
   const [messagesLoading, setMessagesLoading] = useState(false);
@@ -42,7 +44,9 @@ export const useRequestDetails = (
       const result = await getRequestDetails(requestCode);
       console.log("getRequestDetails.result", result);
       if (result.code === "success") {
+        console.log("getRequestDetails.result.data", result.data);
         setRequest(result.data?.body?.item || result.data || null);
+        setEmitter(result.data?.body?.emitter || null);
       } else {
         showToast({
           variant: "error-solid",
@@ -135,6 +139,7 @@ export const useRequestDetails = (
     fetchMessages,
     sendMessage,
     refresh,
+    emitter,
   };
 };
 

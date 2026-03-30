@@ -22,7 +22,7 @@ export interface UIQuestion {
   type: 'rating' | 'multiple_choice' | 'text';
   text: string;
   options?: string[];
-  required: boolean;
+  is_required: boolean | 0 | 1;
   displayOrder: number;
 }
 
@@ -62,6 +62,11 @@ function transformUIQuestionType(uiType: 'rating' | 'multiple_choice' | 'text'):
   }
 }
 
+/** Normalise is_required API (0/1, boolean) vers boolean pour l’UI */
+function apiIsRequiredToBoolean(value: unknown): boolean {
+  return value === true || value === 1;
+}
+
 // Transform API question to UI question
 export function transformAPIQuestionToUI(apiQuestion: IGetSingleQuestion): UIQuestion {
   let options: string[] | undefined;
@@ -81,7 +86,7 @@ export function transformAPIQuestionToUI(apiQuestion: IGetSingleQuestion): UIQue
     type: transformQuestionType(apiQuestion.question_type),
     text: apiQuestion.question_text,
     options,
-    required: false, // API doesn't have required field yet
+    is_required: apiIsRequiredToBoolean(apiQuestion.is_required),
     displayOrder: apiQuestion.display_order
   };
 }
@@ -162,12 +167,17 @@ export function transformUIQuestionToAPIUpdate(uiQuestion: UIQuestion): IUpdateF
     optionsJson = '';
   }
 
-  return {
+  const q: IUpdateFeedbackQuestion = {
     question_text: uiQuestion.text,
     question_type: transformUIQuestionType(uiQuestion.type),
     options_json: optionsJson,
-    display_order: uiQuestion.displayOrder
+    display_order: uiQuestion.displayOrder,
+    is_required: Boolean(uiQuestion.is_required),
   };
+  if (uiQuestion.id) {
+    q.question_code = uiQuestion.id;
+  }
+  return q;
 }
 
 // ============= Student Feedback Transformers =============

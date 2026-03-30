@@ -84,8 +84,8 @@ export function PendingLeaveRequestsView({
         priority: "high",
         render: (_, row) => (
           <div className="space-y-0.5">
-            <p className="font-medium">{row.teacherName}</p>
-            <p className="text-xs text-muted-foreground">{row.email}</p>
+            <p className="font-medium hover:underline cursor-pointer" onClick={() => onViewDetails(row)}>{row.teacherName}</p>
+            <p className="text-sm text-muted-foreground">{row.email}</p>
           </div>
         ),
       },

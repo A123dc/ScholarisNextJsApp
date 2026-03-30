@@ -7,7 +7,7 @@ export interface Question {
   type: QuestionType;
   text: string;
   options?: string[];
-  required: boolean;
+  is_required: boolean;
 }
 
 export interface FeedbackForm {
@@ -90,9 +90,20 @@ export interface IUpdateFeedbackQuestion {
   "question_text": string,
   "question_type": string,
   "options_json": string, //"{\"min\":1,\"max\":5}" when question_type is SCALE_1_5
-  "display_order": number
+  "display_order": number,
+  "is_required": boolean,
+  "question_code"?: string
 }
 
+export interface IDeleteQuestionResponse {
+  created_at: string;
+  created_by_user_code: string;
+  description?: string;
+  form_code: string;
+  is_default: boolean;
+  target_level_code: string;
+  title: string;
+}
 export interface IAddQuestionsToForm {
   question_text: string;
   question_type: 'SCALE_1_5' | 'TEXT' | 'MULTIPLE_CHOICE';
@@ -107,6 +118,8 @@ export interface IGetSingleQuestion {
   question_type: 'SCALE_1_5' | 'TEXT' | 'MULTIPLE_CHOICE';
   options_json?: string | null;
   display_order: number;
+  /** API peut renvoyer 0/1 ou boolean */
+  is_required?: boolean | 0 | 1;
 }
 
 export interface IGetSingleFeedbackForm {

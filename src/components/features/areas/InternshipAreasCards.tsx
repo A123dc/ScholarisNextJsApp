@@ -47,17 +47,17 @@ export function InternshipAreaCard({
         {/* Top Row: Title and Actions */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
-            <CardTitle className="text-lg font-bold  dark:text-indigo-400 flex items-center gap-2 group-hover:text-indigo-600 transition-colors">
+            <CardTitle className="text-lg font-bold  dark:text-indigo-400 flex items-center gap-2 transition-colors hover:underline cursor-pointer" onClick={() => router.push(`/dashboard/admin/areas/${site.location.location_code}`)}>
               <Building2 className="w-5 h-5 shrink-0" />
               <span className="truncate">{location.location_name}</span>
             </CardTitle>
             
-            <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1.5 font-medium">
+            <div className="flex items-center gap-1.5 text-sm text-slate-500 mt-1.5 font-medium">
               <MapPin className="w-3.5 h-3.5 shrink-0 text-slate-400" />
               <span className="truncate">{location.address}</span>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-slate-400 px-1 mt-1">
+            <div className="flex items-center gap-2 text-sm text-slate-400 px-1 mt-1">
                 <Mail className="w-3.5 h-3.5" />
                 <span className="italic truncate">{location.emails || "Aucun email"}</span>
             </div>
@@ -126,16 +126,16 @@ export function InternshipAreaCard({
               </span>
             </div>
             
-            <div className="flex items-center gap-2 text-xs text-slate-500">
+            <div className="flex items-center gap-2 text-sm text-slate-500">
                 <Phone className="w-3.5 h-3.5 text-indigo-400" />
                 <span>{primary_person.phone_number}</span>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-slate-500">
+            <div className="flex items-center gap-2 text-sm text-slate-500">
                 <Mail className="w-3.5 h-3.5 text-indigo-400" />
                 <span className="truncate">{primary_person.email}</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-500">
+            <div className="flex items-center gap-2 text-sm text-slate-500">
                 <Mail className="w-3.5 h-3.5 text-indigo-400" />
                 <span className="truncate">{primary_person.address}</span>
             </div>
@@ -152,7 +152,7 @@ export function InternshipAreaCard({
             <span className="font-medium">{location.location_name}</span>
           </div>
 
-          <div className="flex items-start gap-2 text-xs text-slate-500">
+          <div className="flex items-start gap-2 text-sm text-slate-500">
             <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
             <span>{location.availability || "Disponibilité non spécifiée"}</span>
           </div>
@@ -229,12 +229,12 @@ export function InternshipAreaCard({
 //               <span className="truncate">{site.location_name}</span>
 //             </CardTitle>
             
-//             <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1.5 font-medium">
+//             <div className="flex items-center gap-1.5 text-sm text-slate-500 mt-1.5 font-medium">
 //               <MapPin className="w-3.5 h-3.5 shrink-0 text-slate-400" />
 //               <span className="truncate">{site.city}, {site.region}, {site.address}</span>
 //             </div>
 
-//             <div className="flex items-center gap-2 text-xs text-slate-400 px-1">
+//             <div className="flex items-center gap-2 text-sm text-slate-400 px-1">
 //                 <Mail className="w-3.5 h-3.5" />
 //                 <span className="italic">Contact: {site.contact || "N/A"}</span>
 //             </div>
@@ -302,7 +302,7 @@ export function InternshipAreaCard({
             
 //             {/* Supervisor Phone */}
 //             {site.supervisor_phone && (
-//             <div className="flex items-center gap-2 text-xs text-slate-500">
+//             <div className="flex items-center gap-2 text-sm text-slate-500">
 //                 <Phone className="w-3.5 h-3.5 text-indigo-400" />
 //                 <span>{site.supervisor_phone}</span>
 //             </div>
@@ -310,7 +310,7 @@ export function InternshipAreaCard({
 
 //             {/* Supervisor Email */}
 //             {site.supervisor_email && (
-//             <div className="flex items-center gap-2 text-xs text-slate-500">
+//             <div className="flex items-center gap-2 text-sm text-slate-500">
 //                 <Mail className="w-3.5 h-3.5 text-indigo-400" />
 //                 <span className="truncate">{site.supervisor_email}</span>
 //             </div>
@@ -324,7 +324,7 @@ export function InternshipAreaCard({
 //             <span className="font-medium">{site.service_name}</span>
 //           </div>
 
-//           <div className="flex items-start gap-2 text-xs text-slate-500">
+//           <div className="flex items-start gap-2 text-sm text-slate-500">
 //             <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
 //             <span>{site.availability || "Horaires non définis"}</span>
 //           </div>
