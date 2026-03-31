@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAcademicYears } from "@/hooks/feature/planifincation/useAcademicYears"
@@ -17,7 +17,7 @@ import CalendrierTab from "@/components/features/programs/CalendrierTab";
 
 
 
-export default function ProgramsPage() {
+function ProgramsPage() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
@@ -109,4 +109,12 @@ export default function ProgramsPage() {
   );
 }
 
+
+export default function ProgramsPageWrapper() {
+  return (
+    <Suspense>
+      <ProgramsPage />
+    </Suspense>
+  );
+}
 

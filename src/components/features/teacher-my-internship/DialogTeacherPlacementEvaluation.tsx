@@ -319,14 +319,13 @@ export function DialogTeacherPlacementEvaluation({
                                             <span className="text-red-500 ml-1">*</span>
                                         </h4>
                                         <p className="text-xs text-slate-500">
-                                            Attribuez une note quantitative globale au stage et rédigez une appréciation
-                                            synthétique qui sera enregistrée dans le dossier de l&#39;étudiant.
+                                            Attribuez une note finale globale au stage et rédigez une appréciation.
                                         </p>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-                                    <div className="md:col-span-1 space-y-2">
+                                <div className="grid grid-cols-1 gap-4 items-start">
+                                    <div className="space-y-2">
                                         <label className="text-sm font-semibold text-slate-800">
                                             Note finale sur 20
                                             <span className="text-red-500 ml-1">*</span>
@@ -344,12 +343,9 @@ export function DialogTeacherPlacementEvaluation({
                                             })}
                                             className="w-full"
                                         />
-                                        <p className="text-xs text-slate-500 mt-1">
-                                            Entrez une note comprise entre 0 et 20.
-                                        </p>
                                     </div>
 
-                                    <div className="md:col-span-2 space-y-2">
+                                    <div className="space-y-2">
                                         <label className="text-sm font-semibold text-slate-800">
                                             Appréciation globale
                                             <span className="text-red-500 ml-1">*</span>

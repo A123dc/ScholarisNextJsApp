@@ -24,9 +24,10 @@ type UETableProps = {
   ues: IGetUEPerModule[];
   compact?: boolean; // optionnel: lignes plus serrées
   refresh: () => void;
+  curriculumCode: string;
 };
 
-const UETable: React.FC<UETableProps> = ({ ues, compact = true, refresh }) => {
+const UETable: React.FC<UETableProps> = ({ ues, compact = true, refresh, curriculumCode }) => {
   const [selectedUE, setSelectedUE] = useState<ICreateUE | null>(null);
   const [isUpdateUEDialogOpen, setIsUpdateUEDialogOpen] = useState(false);
   const [isAssignTeacherDialogOpen, setIsAssignTeacherDialogOpen] = useState(false);
@@ -180,6 +181,7 @@ const UETable: React.FC<UETableProps> = ({ ues, compact = true, refresh }) => {
         onOpenChange={setIsUpdateUEDialogOpen}
         open={isUpdateUEDialogOpen}
         moduleCode={selectedUE.module_code}
+        curriculumCode={curriculumCode}
         onSave={handleUpdateUE}
       />}
       

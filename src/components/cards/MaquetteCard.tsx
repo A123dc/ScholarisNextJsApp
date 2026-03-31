@@ -54,6 +54,7 @@ const TrainingSequenceBadge = ({
   label,
   sequence,
   onOpenEditSequence,
+  editable = true,
 }: {
   curriculumCode: string
   label: string
@@ -62,10 +63,11 @@ const TrainingSequenceBadge = ({
     'sequence_code' | 'sequence_name' | 'sequence_number' | 'description' | 'status_code'
   > | null
   onOpenEditSequence: (seq: ICreateSemester) => void
+  editable?: boolean
 }) => (
   <Badge className="flex items-center gap-2 h-6 whitespace-nowrap">
     {label}
-    {sequence ? (
+    {sequence && editable ? (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
@@ -149,6 +151,11 @@ function ModuleRow({
   const [isUpdateModuleDialogOpen, setIsUpdateModuleDialogOpen] = useState(false)
   const [isCreateUEDialogOpen, setIsCreateUEDialogOpen] = useState(false)
 
+  const resolvedSequence =
+    module.training_sequence ??
+    sequenceList.find((seq) => seq.sequence_code === module.sequence_code) ??
+    null
+
   const refreshUEs = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: programKeys.uesForModule(module.module_code) })
   }, [queryClient, module.module_code])
@@ -199,18 +206,19 @@ function ModuleRow({
             <span className="font-medium">
               {module.module_name}
             </span>
-            {module.training_sequence?.sequence_name && (
+            {resolvedSequence?.sequence_name && (
               <TrainingSequenceBadge
                 curriculumCode={curriculumCode}
-                label={module.training_sequence.sequence_name}
+                label={resolvedSequence.sequence_name}
                 sequence={{
-                  sequence_code: module.training_sequence.sequence_code,
-                  sequence_name: module.training_sequence.sequence_name,
-                  sequence_number: module.training_sequence.sequence_number,
-                  description: module.training_sequence.description,
+                  sequence_code: resolvedSequence.sequence_code,
+                  sequence_name: resolvedSequence.sequence_name,
+                  sequence_number: resolvedSequence.sequence_number,
+                  description: resolvedSequence.description,
                   status_code: "",
                 }}
                 onOpenEditSequence={onOpenEditSequence}
+                editable={false}
               />
             )}
             {loadingUE && (
@@ -248,7 +256,7 @@ function ModuleRow({
                 Aucune UE pour ce module.
               </div>
             ) : (
-              <UETable ues={ues} refresh={refreshUEs} />
+              <UETable ues={ues} refresh={refreshUEs} curriculumCode={curriculumCode} />
             )}
         </CollapsibleContent>
       </Collapsible>
@@ -453,24 +461,24 @@ const MaquetteCard = ({ curriculum, programName }: MyComponentProps) => {
 
   // URL-persisted expansion state
   const [isCardExpanded, setIsCardExpandedRaw] = useState(() =>
-    (searchParams.get('open') ?? '').split(',').includes(curriculum.curriculum_code)
+    (searchParams.get('open') ?? '') === curriculum.curriculum_code
   )
 
   const [expandedItems, setExpandedItems] = useState<Set<string>>(() => {
     const val = searchParams.get('domains')
-    return new Set(val ? val.split(',').filter(Boolean) : [])
+    return new Set(val ? [val].filter(Boolean) : [])
   })
 
   const [expandedModules, setExpandedModules] = useState<Set<string>>(() => {
     const val = searchParams.get('modules')
-    return new Set(val ? val.split(',').filter(Boolean) : [])
+    return new Set(val ? [val].filter(Boolean) : [])
   })
 
-  // Sync a URL param without overwriting others
-  const syncUrlParam = useCallback(
-    (key: string, set: Set<string>) => {
+  // Sync a URL param without overwriting others (store only last value)
+  const syncUrlLastValue = useCallback(
+    (key: string, value: string | null) => {
       const params = new URLSearchParams(searchParams.toString())
-      if (set.size > 0) params.set(key, [...set].join(','))
+      if (value) params.set(key, value)
       else params.delete(key)
       router.replace(`${pathname}?${params.toString()}`, { scroll: false })
     },
@@ -479,10 +487,12 @@ const MaquetteCard = ({ curriculum, programName }: MyComponentProps) => {
 
   const handleCardExpandChange = (expanded: boolean) => {
     setIsCardExpandedRaw(expanded)
-    const current = new Set((searchParams.get('open') ?? '').split(',').filter(Boolean))
-    if (expanded) current.add(curriculum.curriculum_code)
-    else current.delete(curriculum.curriculum_code)
-    syncUrlParam('open', current)
+    if (expanded) {
+      syncUrlLastValue('open', curriculum.curriculum_code)
+    } else {
+      const current = searchParams.get('open') ?? ''
+      syncUrlLastValue('open', current === curriculum.curriculum_code ? null : current || null)
+    }
   }
 
   const toggleDomainExpanded = (domainId: string) => {
@@ -490,7 +500,7 @@ const MaquetteCard = ({ curriculum, programName }: MyComponentProps) => {
     if (newExpanded.has(domainId)) newExpanded.delete(domainId)
     else newExpanded.add(domainId)
     setExpandedItems(newExpanded)
-    syncUrlParam('domains', newExpanded)
+    syncUrlLastValue('domains', newExpanded.has(domainId) ? domainId : null)
   }
 
   const toggleModuleExpanded = (moduleId: string) => {
@@ -498,7 +508,7 @@ const MaquetteCard = ({ curriculum, programName }: MyComponentProps) => {
     if (newExpanded.has(moduleId)) newExpanded.delete(moduleId)
     else newExpanded.add(moduleId)
     setExpandedModules(newExpanded)
-    syncUrlParam('modules', newExpanded)
+    syncUrlLastValue('modules', newExpanded.has(moduleId) ? moduleId : null)
   }
 
   // Curriculum-level mutations

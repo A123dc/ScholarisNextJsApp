@@ -47,9 +47,13 @@ export function DialogCreateModule({
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.module_name) newErrors.module_name = "Nom module requis";
-    if (!formData.internal_code) newErrors.internal_code = "Code interne requis";
-    if (formData.coefficient === undefined || formData.coefficient === null)
+    if (!formData.module_name?.trim()) newErrors.module_name = "Nom module requis";
+    if (!formData.internal_code?.trim()) newErrors.internal_code = "Code interne requis";
+    if (
+      formData.coefficient === undefined ||
+      formData.coefficient === null ||
+      Number.isNaN(Number(formData.coefficient))
+    )
       newErrors.coefficient = "Coefficient requis";
     if (!formData.sequence_code?.trim())
       newErrors.sequence_code = "Séquence requise";
@@ -207,9 +211,23 @@ export function DialogCreateModule({
               id="coefficient"
               type="number"
               value={formData.coefficient ?? ""}
-              onChange={(e) =>
-                handleFieldChange("coefficient", Number(e.target.value))
-              }
+              onChange={(e) => {
+                const raw = e.target.value;
+                setFormData((prev) => {
+                  const next = { ...prev };
+                  if (raw === "") {
+                    delete next.coefficient;
+                  } else {
+                    next.coefficient = Number(raw);
+                  }
+                  return next;
+                });
+                if (errors.coefficient) {
+                  const nextErr = { ...errors };
+                  delete nextErr.coefficient;
+                  setErrors(nextErr);
+                }
+              }}
               disabled={isSubmitting}
               className={errors.coefficient ? "border-red-500" : ""}
             />

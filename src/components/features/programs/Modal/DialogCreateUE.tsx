@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -31,14 +31,33 @@ export function DialogCreateUE({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+    setFormData({ module_code: module.module_code });
+    setErrors({});
+  }, [open, module.module_code]);
+
   // Validation des champs
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.course_unit_code) newErrors.course_unit_code = "Code UE requis";
-    if (!formData.course_unit_name) newErrors.course_unit_name = "Nom UE requis";
-    if (!formData.internal_code) newErrors.internal_code = "Code interne requis";
-    if (formData.lecture_hours === undefined || formData.lecture_hours < 0) newErrors.lecture_hours = "Heures cours requises";
-    if (formData.lab_tutorial_hours === undefined || formData.lab_tutorial_hours < 0) newErrors.lab_tutorial_hours = "Heures TP/TD requises";
+    if (!formData.module_code?.trim()) newErrors.module_code = "Module requis";
+    if (!formData.course_unit_code?.trim()) newErrors.course_unit_code = "Code UE requis";
+    if (!formData.course_unit_name?.trim()) newErrors.course_unit_name = "Nom UE requis";
+    if (!formData.internal_code?.trim()) newErrors.internal_code = "Code interne requis";
+    if (
+      formData.lecture_hours === undefined ||
+      formData.lecture_hours === null ||
+      Number.isNaN(Number(formData.lecture_hours)) ||
+      Number(formData.lecture_hours) < 0
+    )
+      newErrors.lecture_hours = "Heures cours requises";
+    if (
+      formData.lab_tutorial_hours === undefined ||
+      formData.lab_tutorial_hours === null ||
+      Number.isNaN(Number(formData.lab_tutorial_hours)) ||
+      Number(formData.lab_tutorial_hours) < 0
+    )
+      newErrors.lab_tutorial_hours = "Heures TP/TD requises";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -147,8 +166,24 @@ export function DialogCreateUE({
             <Input
               id="lecture_hours"
               type="number"
-              value={formData.lecture_hours || ""}
-              onChange={(e) => handleFieldChange("lecture_hours", Number(e.target.value))}
+              value={formData.lecture_hours ?? ""}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setFormData((prev) => {
+                  const next = { ...prev };
+                  if (raw === "") {
+                    delete next.lecture_hours;
+                  } else {
+                    next.lecture_hours = Number(raw);
+                  }
+                  return next;
+                });
+                if (errors.lecture_hours) {
+                  const nextErr = { ...errors };
+                  delete nextErr.lecture_hours;
+                  setErrors(nextErr);
+                }
+              }}
               disabled={isSubmitting}
               className={errors.lecture_hours ? "border-red-500" : ""}
             />
@@ -161,8 +196,24 @@ export function DialogCreateUE({
             <Input
               id="lab_tutorial_hours"
               type="number"
-              value={formData.lab_tutorial_hours || ""}
-              onChange={(e) => handleFieldChange("lab_tutorial_hours", Number(e.target.value))}
+              value={formData.lab_tutorial_hours ?? ""}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setFormData((prev) => {
+                  const next = { ...prev };
+                  if (raw === "") {
+                    delete next.lab_tutorial_hours;
+                  } else {
+                    next.lab_tutorial_hours = Number(raw);
+                  }
+                  return next;
+                });
+                if (errors.lab_tutorial_hours) {
+                  const nextErr = { ...errors };
+                  delete nextErr.lab_tutorial_hours;
+                  setErrors(nextErr);
+                }
+              }}
               disabled={isSubmitting}
               className={errors.lab_tutorial_hours ? "border-red-500" : ""}
             />

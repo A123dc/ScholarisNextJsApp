@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// CREATE A SPECIFIC INSTERNSHIP
 export interface ICreateInternship {
   academic_year_code: string;
   course_unit_code: string | null;
@@ -13,6 +12,7 @@ export interface ICreateInternship {
   skills_to_acquire: string;
   start_date: string;
   title: string;
+  max_grade: number;
 }
 
 // UPDATE 
@@ -59,6 +59,7 @@ export interface InternshipDetails {
   start_date: string;
   end_date: string;
   is_mandatory: number;
+  max_grade: number;
   created_at: string;
   updated_at: string;
 }
@@ -174,6 +175,7 @@ export interface IInternship {
   academic_year_code: string;
   start_date: string;
   end_date: string;
+  max_grade: number;
   created_at: string;
   updated_at: string;
 }
@@ -335,6 +337,7 @@ export interface InternshipDetails {
   academic_year_code: string;
   start_date: string; // ISO Date string
   end_date: string;
+  max_grade: number;
   created_at: string;
   updated_at: string;
 
