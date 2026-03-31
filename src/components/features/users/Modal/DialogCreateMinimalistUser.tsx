@@ -137,7 +137,7 @@ export function DialogCreateMinimalistUser({
             </Label>
             <Input
               {...register("last_name", { required: true })}
-            autoComplete="off"
+              autoComplete="off"
               placeholder="Dupont"
               disabled={isSubmitting}
             />
@@ -209,13 +209,22 @@ export function DialogCreateMinimalistUser({
               Téléphone <span className="text-red-500">*</span>
             </Label>
             <Input
-              {...register("phone_number", { required: true })}
+              {...register("phone_number", {
+                required: "Le numéro de téléphone est requis",
+                pattern: {
+                  // Regex: Starts with +237, then exactly 9 digits (ignoring or allowing spaces)
+                 value: /^\+237(\s?\d{3}){3}$/,
+                 message: "Format invalide. Exemple: +237 677 988 469"
+                }
+              })}
               autoComplete="off"
-              placeholder="+237 6 77 12 34 00"
+              placeholder="+237 677 988 469"
               disabled={isSubmitting}
             />
             {errors.phone_number && (
-              <p className="text-xs text-red-500">Téléphone requis</p>
+              <p className="text-xs text-red-500">
+                {errors.phone_number.message as string}
+              </p>
             )}
           </div>
         </div>
@@ -335,17 +344,17 @@ export function DialogCreateMinimalistUser({
 
   return (
     <Dialog open={open} onOpenChange={handleCancel}>
-      <DialogContent className="sm:max-w-xl w-full max-h-[95vh] sm:max-h-[90vh] p-0 gap-0 overflow-hidden flex flex-col">
-        <DialogHeader className="p-3 sm:p-4 border-b border-slate-200 bg-slate-50 shrink-0 gap-0">
-          <DialogTitle className="text-left text-xl sm:text-2xl font-bold text-slate-900">
+      <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+          <DialogTitle className="text-left text-2xl font-bold text-slate-900">
             Créer un utilisateur (minimal)
           </DialogTitle>
-          <DialogDescription className="text-left text-xs sm:text-sm text-slate-500 mt-1">
+          <DialogDescription className="text-left text-sm text-slate-500 mt-1">
             Renseignez uniquement les informations obligatoires pour créer l&apos;utilisateur.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="p-3 sm:p-4 space-y-4 sm:space-y-6 overflow-y-auto flex-1">
+        <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto">
           <form
             onSubmit={handleSubmit(onSubmit, onInvalid)}
             className="space-y-4"
@@ -355,8 +364,8 @@ export function DialogCreateMinimalistUser({
           </form>
         </div>
 
-        <DialogFooter className="p-3 sm:p-4 border-t border-slate-200 bg-slate-50 shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div className="flex w-full items-center justify-between gap-2">
+        <DialogFooter className="p-4 md:p-6 border-t border-slate-200 bg-slate-50">
+          <div className="flex items-center space-x-3 justify-end">
             <div className="text-xs sm:text-sm text-slate-600">
               Étape {currentStep}/2
             </div>

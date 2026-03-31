@@ -103,6 +103,16 @@ export default function StudentRequests() {
     }
   };
 
+  const requestStatusLabels: Record<string, string> = {
+    SUBMITTED: "Envoyée",
+    IN_PROGRESS: "En cours",
+    AWAITING_STUDENT: "Action requise",
+    RESOLVED: "Résolue",
+    ARCHIVED: "Archivée",
+    PENDING: "En attente",
+    REJECTED: "Refusée",
+  };
+
   const columns: TableColumn<IStudentRequest>[] = useMemo(
     () => [
       {
@@ -125,9 +135,10 @@ export default function StudentRequests() {
         label: "Statut",
         priority: "low",
         render: (value) => {
+          const label = requestStatusLabels[value] || value;
           return (
             <Badge
-              label={value}
+              label={label}
               value={value}
               size="sm"
             />
@@ -276,6 +287,7 @@ export default function StudentRequests() {
               filters={[
                 {
                   key: "status_code",
+                  label: "Filtrer par statut",
                   values: [
                     { label: "En attente", value: "PENDING" },
                     { label: "En cours", value: "IN_PROGRESS" },
@@ -283,13 +295,13 @@ export default function StudentRequests() {
                     { label: "Refusée", value: "REJECTED" },
                   ],
                 },
-                {
-                  key: "type_code",
-                  values: Object.entries(requestTypeLabels).map(([value, label]) => ({
-                    label,
-                    value,
-                  })),
-                },
+                // {
+                //   key: "type_code",
+                //   values: Object.entries(requestTypeLabels).map(([value, label]) => ({
+                //     label,
+                //     value,
+                //   })),
+                // },
               ]}
               isLoading={loading}
             />

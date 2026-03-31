@@ -477,6 +477,96 @@ export async function getDeliberationDashboardData(params: IDeliberationDashboar
 }
 
 
+export interface StudentsListByDemeographyParams {
+    academicYear: string;
+}
+export async function StudentsListByDemography(params: StudentsListByDemeographyParams) {
+    const { academicYear} = params;
+
+    console.log('--> Fetching PDF for:', academicYear);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.REPORT_WORKER_ENDPONT}/pdf/students/demography-report`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                    academicYear:academicYear,
+                },
+                responseType: 'arraybuffer',
+
+            }
+        );
+
+        const base64 = Buffer.from(response.data).toString('base64');
+
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+
+        };
+
+    } catch (error: unknown) {
+        console.error('--> StudentsListByDemeography.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}
+
+
+
+export interface StudentsListDemeographyByCurriculumParams {
+    academicYear: string;
+    curriculumCode: string;
+
+}
+export async function StudentsListDemeographyByCurriculuuum(params: StudentsListDemeographyByCurriculumParams) {
+    const { academicYear, curriculumCode} = params;
+
+    console.log('--> Fetching PDF for:', academicYear);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.REPORT_WORKER_ENDPONT}/pdf/students/demography-report/${curriculumCode}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                    academicYear:academicYear,
+                },
+                responseType: 'arraybuffer',
+
+            }
+        );
+
+        const base64 = Buffer.from(response.data).toString('base64');
+
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+
+        };
+
+    } catch (error: unknown) {
+        console.error('--> StudentsListByDemeography.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
+}
+
+
+
 //  Admin get student internship
 
 export interface QueryIntternshipParams {

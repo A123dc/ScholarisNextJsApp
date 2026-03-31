@@ -15,6 +15,9 @@ import { useFactorizedProgramStore } from "@/store/programStore";
 import DialogExportStudentsByCurriculum from "./modals/exports/DialogStudentCurriculumViewerModal";
 import Link from "next/link";
 import { ACTUAL_STUDENT_STATUS } from "@/constant";
+import DialogStudentDemographyViewerModal from "./modals/exports/DialogStudentDemographyViewerModal";
+import DialogStudentDemographyByCurriculumViewerModal from "./modals/exports/DialogStudentDemographyByCurriculumViewerModal";
+import DialogStudentExportSelectorModal from "./modals/exports/DialogStudentExportSelectorModal";
 
 
 
@@ -55,6 +58,9 @@ const CurrentStudents = ({
   const router = useRouter();
   const { factorizedPrograms } = useFactorizedProgramStore();
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [isDemoModalOpen, setIsDemoModalpen] = useState(false);
+  const [isDemoByCurrModalOpen, setIsDemoByCurrModalpen] = useState(false);
+  const [isSelectorOpen, setIsSelectorOpen] = useState(false);
   const curriculumFilterOptions = useMemo(
     () =>
       factorizedPrograms.flatMap((fp) => fp.curriculums).map((c) => ({
@@ -63,6 +69,12 @@ const CurrentStudents = ({
       })),
     [factorizedPrograms]
   );
+
+  const handleExportSelect = (type: "LIST" | "DEMO_CURRICULUM" | "DEMO_ACADEMIC") => {
+    if (type === "LIST") setIsExportModalOpen(true);
+    if (type === "DEMO_ACADEMIC") setIsDemoModalpen(true);
+    if (type === "DEMO_CURRICULUM") setIsDemoByCurrModalpen(true);
+  };
   const handleViewStudentDetails = (id: string) => router.push(`/dashboard/admin/students/annual-enrollment/${id}`);
   const mappingConfig: FieldMapping[] = [
     { key: 'curriculum_code', label: 'Curriculum', type: 'SHEET_NAME' as const, dataType: 'string', required: true },
@@ -198,11 +210,38 @@ const CurrentStudents = ({
             <Button
               variant="outline"
               className="w-full md:w-auto"
+              onClick={() => setIsSelectorOpen(true)}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Exporter
+            </Button>
+{/*             
+            <Button
+              variant="outline"
+              className="w-full md:w-auto"
               onClick={() => setIsExportModalOpen(true)}
             >
               <Download className="h-4 w-4 mr-2" />
               Exporter
             </Button>
+
+             <Button
+              variant="outline"
+              className="w-full md:w-auto"
+              onClick={() => setIsDemoModalpen(true)}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Exporter
+            </Button>
+
+            <Button
+              variant="outline"
+              className="w-full md:w-auto"
+              onClick={() => setIsDemoByCurrModalpen(true)}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Exporter
+            </Button> */}
             <Button variant="outline" className="w-full md:w-auto" onClick={() => setDialogOpen(true)}>
               <Upload className="h-4 w-4 mr-2" />
               Importer
@@ -242,9 +281,26 @@ const CurrentStudents = ({
         mapping={mappingConfig}
       />
 
+      <DialogStudentExportSelectorModal
+        isOpen={isSelectorOpen}
+        onClose={() => setIsSelectorOpen(false)}
+        onSelect={handleExportSelect}
+      />
+
       <DialogExportStudentsByCurriculum
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
+        curriculumOptions={curriculumFilterOptions}
+      />
+
+       <DialogStudentDemographyViewerModal
+        isOpen={isDemoModalOpen}
+        onClose={() => setIsDemoModalpen(false)}
+      />
+
+      <DialogStudentDemographyByCurriculumViewerModal
+        isOpen={isDemoByCurrModalOpen}
+        onClose={() => setIsDemoByCurrModalpen(false)}
         curriculumOptions={curriculumFilterOptions}
       />
     </>
