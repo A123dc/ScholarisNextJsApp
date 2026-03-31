@@ -649,6 +649,7 @@ function AdminRequestsManagement() {
                       { label: "En attente", value: "SUBMITTED" },
                       { label: "En cours", value: "IN_PROGRESS" },
                       { label: "Résolue", value: "RESOLVED" },
+                      { label: "Archivée", value: "ARCHIVED" },
                       { label: "Refusée", value: "REJECTED" },
                     ],
                   },

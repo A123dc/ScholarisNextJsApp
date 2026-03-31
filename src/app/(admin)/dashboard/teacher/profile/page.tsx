@@ -318,16 +318,16 @@ const TeacherProfilePage: React.FC = () => {
       };
       const updateResult = await selfUpdate(payload);
 
-      if (updateResult.code === 'success') {
-        showToast({
-          variant: 'success-solid',
-          message: 'Photo de profil mise à jour',
-          position: 'top-center',
-        });
-        // Optionnel : Forcer la mise à jour du store si nécessaire
-      } else {
-        throw new Error(updateResult.error || "Une erreur inconnue est survenue");
-      }
+      // if (updateResult.code === 'success') {
+      //   showToast({
+      //     variant: 'success-solid',
+      //     message: 'Photo de profil mise à jour',
+      //     position: 'top-center',
+      //   });
+      //   // Optionnel : Forcer la mise à jour du store si nécessaire
+      // } else {
+      //   throw new Error(updateResult.error || "Une erreur inconnue est survenue");
+      // }
 
     } catch (error: any) {
       showToast({
@@ -415,12 +415,40 @@ const TeacherProfilePage: React.FC = () => {
                 <div className="space-y-8">
                   {/* Photo de profil */}
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 pb-6 border-b border-gray-200">
-                    <div className="relative">
+                    {/* <div className="relative">
                       <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-3xl font-bold">
                         {personalInfo.firstName.charAt(0)}{personalInfo.lastName.charAt(0)}
                       </div>
                       {isEditing && (
                         <label htmlFor="photo-upload" className="absolute bottom-0 right-0 bg-white rounded-full p-2 shadow-lg cursor-pointer hover:bg-gray-50 border border-gray-200">
+                          <Camera className="w-4 h-4 text-gray-600" />
+                          <input
+                            id="photo-upload"
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={handlePhotoUpload}
+                          />
+                        </label>
+                      )}
+                    </div> */}
+                    <div className="relative">
+                      <div className="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-3xl font-bold border-2 border-white shadow-md">
+                        {/* 1. Priority: Local preview while uploading */}
+                        {photoPreview ? (
+                          <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+                        ) :
+                          /* 2. Secondary: Saved avatar from the user store */
+                          user?.userDetailled?.avatar_url ? (
+                            <img src={user.userDetailled.avatar_url} alt="Profile" className="w-full h-full object-cover" />
+                          ) : (
+                            /* 3. Fallback: Initials if no image exists */
+                            <span>{personalInfo.firstName.charAt(0)}{personalInfo.lastName.charAt(0)}</span>
+                          )}
+                      </div>
+
+                      {isEditing && (
+                        <label htmlFor="photo-upload" className="absolute bottom-0 right-0 bg-white rounded-full p-2 shadow-lg cursor-pointer hover:bg-gray-50 border border-gray-200 transition-transform hover:scale-110">
                           <Camera className="w-4 h-4 text-gray-600" />
                           <input
                             id="photo-upload"

@@ -148,7 +148,7 @@ const navItems: NavItem[] = [
   },
   {
     icon: <Inbox className="w-5 h-5" />,
-    name: "Requetes",
+    name: "Requêtes",
     path: "/dashboard/student/requests",
     authorizedRoles: [
       "STUDENT",

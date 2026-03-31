@@ -25,9 +25,10 @@ import { useUserStore } from '@/store/useAuthStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import ContentLayout from '@/layout/ContentLayout';
-import { forgotPassword, resetPassword, selfUpdate } from '@/actions/userAction';
+import { forgotPassword, resetPassword, selfUpdate, uploadUserAvatar } from '@/actions/userAction';
 import { showToast } from '@/components/ui/showToast';
 import { DatePicker } from '@/components/DatePicker';
+import { ISelfUpdate } from '@/types/userType';
 
 const StudentProfilePage: React.FC = () => {
   const { user } = useUserStore();
@@ -37,6 +38,7 @@ const StudentProfilePage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
   // États pour les informations personnelles
   const [personalInfo, setPersonalInfo] = useState({
@@ -278,11 +280,50 @@ const StudentProfilePage: React.FC = () => {
     });
   };
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      console.log('Uploading photo:', file);
-      // Logique d'upload de photo
+    const userCode = user?.user?.user_code;
+
+    if (!file || !userCode) return;
+    const reader = new FileReader();
+    reader.onloadend = () => setPhotoPreview(reader.result as string);
+    reader.readAsDataURL(file);
+
+    setIsSaving(true);
+
+    try {
+      const uploadResult = await uploadUserAvatar(file, userCode);
+
+      if (uploadResult.code !== 'success' || !uploadResult.data?.url) {
+        throw new Error(uploadResult.error || "Échec de l'upload");
+      }
+
+      const newAvatarUrl = uploadResult.data.url;
+
+      const payload: ISelfUpdate = {
+        last_name: personalInfo.lastName,
+        phone_number: personalInfo.phone,
+        country: personalInfo.country,
+        city: personalInfo.city,
+        other_email: personalInfo.email, 
+        address_details: personalInfo.addressDetails,
+        place_of_birth: personalInfo.placeOfBirth,
+        date_of_birth: personalInfo.dateOfBirth,
+        avatar_url: newAvatarUrl, 
+      };
+      const updateResult = await selfUpdate(payload);
+
+    } catch (error: any) {
+      showToast({
+        variant: 'error-solid',
+        message: 'Erreur',
+        description: error.message || "Une erreur est survenue lors de l'importation",
+        position: 'top-center',
+      });
+      // En cas d'erreur, on peut annuler l'aperçu
+      setPhotoPreview(null);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -359,11 +400,19 @@ const StudentProfilePage: React.FC = () => {
                   {/* Photo de profil */}
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 pb-6 border-b border-gray-200">
                     <div className="relative">
-                      <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-3xl font-bold">
-                        {personalInfo.firstName.charAt(0)}{personalInfo.lastName.charAt(0)}
+                      <div className="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-3xl font-bold border-2 border-white shadow-md">
+                        {photoPreview ? (
+                          <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+                        ) :
+                          user?.userDetailled?.avatar_url ? (
+                            <img src={user.userDetailled.avatar_url} alt="Profile" className="w-full h-full object-cover" />
+                          ) : (
+                            <span>{personalInfo.firstName.charAt(0)}{personalInfo.lastName.charAt(0)}</span>
+                          )}
                       </div>
+
                       {isEditing && (
-                        <label htmlFor="photo-upload" className="absolute bottom-0 right-0 bg-white rounded-full p-2 shadow-lg cursor-pointer hover:bg-gray-50 border border-gray-200">
+                        <label htmlFor="photo-upload" className="absolute bottom-0 right-0 bg-white rounded-full p-2 shadow-lg cursor-pointer hover:bg-gray-50 border border-gray-200 transition-transform hover:scale-110">
                           <Camera className="w-4 h-4 text-gray-600" />
                           <input
                             id="photo-upload"
@@ -463,7 +512,7 @@ const StudentProfilePage: React.FC = () => {
                           // }}
                           onChange={() => { }}
                           disabled
-                          // selected={personalInfo.dateOfBirth ? new Date(personalInfo.dateOfBirth) : undefined}
+                        // selected={personalInfo.dateOfBirth ? new Date(personalInfo.dateOfBirth) : undefined}
                         />
                       </div>
                     </div>
@@ -474,7 +523,7 @@ const StudentProfilePage: React.FC = () => {
                         id="placeOfBirth"
                         value={personalInfo.placeOfBirth}
                         // onChange={(e) => handlePersonalInfoChange('placeOfBirth', e.target.value)}
-                         onChange={() => { }}
+                        onChange={() => { }}
                         readOnly
                         className="bg-slate-100 cursor-not-allowed border-slate-200"
                       />
