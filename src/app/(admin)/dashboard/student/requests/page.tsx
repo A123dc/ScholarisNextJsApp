@@ -29,17 +29,6 @@ import { DialogUpdateRequest } from "@/components/features/requests/DialogUpdate
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import { REQUEST_TYPES } from "@/constant";
 
-const requestTypeLabels: Record<string, string> = {
-  DOCUMENT_REQUEST: "Demande de document",
-  TECHNICAL_SUPPORT: "Support technique",
-  SCHEDULING: "Planification",
-  ABSENCE: "Absence",
-  EXAM: "Examen",
-  INTERNSHIP: "Stage",
-  ENROLLMENT: "Inscription",
-  SCHOLARSHIP: "Bourse",
-  OTHER: "Autre",
-};
 
 const requestStatusLabels: Record<string, string> = {
   SUBMITTED: "Envoyée",
@@ -136,7 +125,7 @@ export default function StudentRequests() {
         key: "status_code",
         label: "Statut",
         priority: "low",
-        render: (value, row) => {
+        render: (value) => {
           const label = requestStatusLabels[value] || value;
           return (
             <Badge
