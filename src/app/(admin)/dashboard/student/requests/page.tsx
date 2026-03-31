@@ -27,6 +27,7 @@ import Badge from "@/components/custom-ui/Badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { DialogUpdateRequest } from "@/components/features/requests/DialogUpdateRequest";
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
+import { REQUEST_TYPES } from "@/constant";
 
 const requestTypeLabels: Record<string, string> = {
   DOCUMENT_REQUEST: "Demande de document",
@@ -121,11 +122,12 @@ export default function StudentRequests() {
         priority: "medium",
         render: (value, row) => (
           <div>
-            <div className="font-semibold text-gray-900 dark:text-gray-100">
+            <div className="font-semibold">
               {value}
             </div>
-            <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              {requestTypeLabels[row.type_code] || row.type_code}
+            <div className="text-xs font-medium text-slate-600 mt-0.5">
+              {/* Using the central constant here */}
+              {REQUEST_TYPES[row.type_code as keyof typeof REQUEST_TYPES] || row.type_code}
             </div>
           </div>
         ),
@@ -134,7 +136,7 @@ export default function StudentRequests() {
         key: "status_code",
         label: "Statut",
         priority: "low",
-        render: (value) => {
+        render: (value, row) => {
           const label = requestStatusLabels[value] || value;
           return (
             <Badge
@@ -143,6 +145,7 @@ export default function StudentRequests() {
               size="sm"
             />
           );
+
         },
       },
       {
@@ -181,16 +184,23 @@ export default function StudentRequests() {
 
               <DropdownMenuSeparator />
 
-              {row.status_code === "SUBMITTED" && (
-                <>
-                  <DropdownMenuItem
-                    onClick={() => openDeleteModal(row)}
-                    className="text-red-600 focus:text-red-600 focus:bg-red-50"
-                  >
-                    <Trash2 className="mr-2 h-4 w-4" /> Supprimer
-                  </DropdownMenuItem>
-                </>
-              )}
+              {
+                <DropdownMenuItem
+                  onClick={() => {
+                    if (row.status_code === "SUBMITTED") {
+                      openDeleteModal(row);
+                    }
+                  }}
+                  disabled={row.status_code !== "SUBMITTED"}
+                  className={`text-red-600 ${row.status_code !== "SUBMITTED"
+                    ? "opacity-50 cursor-not-allowed"
+                    : "focus:text-red-600 focus:bg-red-50"
+                    }`}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Supprimer
+                </DropdownMenuItem>
+              }
             </DropdownMenuContent>
           </DropdownMenu>
         ),
@@ -294,15 +304,17 @@ export default function StudentRequests() {
                     { label: "En cours", value: "IN_PROGRESS" },
                     { label: "Résolue", value: "RESOLVED" },
                     { label: "Refusée", value: "REJECTED" },
+                    { label: "Envoyée", value: "SUBMITTED" },
                   ],
                 },
-                // {
-                //   key: "type_code",
-                //   values: Object.entries(requestTypeLabels).map(([value, label]) => ({
-                //     label,
-                //     value,
-                //   })),
-                // },
+                {
+                  key: "type_code",
+                  label: "Filtrer par catégorie",
+                  values: Object.entries(REQUEST_TYPES).map(([value, label]) => ({
+                    label,
+                    value,
+                  })),
+                },
               ]}
               isLoading={loading}
             />

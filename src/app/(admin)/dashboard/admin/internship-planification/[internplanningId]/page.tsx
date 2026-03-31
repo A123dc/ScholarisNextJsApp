@@ -22,7 +22,7 @@ import {
     useInternshipCandidates,
     invalidateInternshipAssignmentQueries,
 } from '@/hooks/feature/plannification-area/useplanningInternshipArea';
-import { associateLocationToInternship, updateInternshipPlanning, CreateAffectationInternshipLocation, updatePlacementLocation } from '@/actions/plannificationInternshipAreaAction';
+import { associateLocationToInternship, updateInternshipPlanning, CreateAffectationInternshipLocation, updatePlacementLocation, createMultipleAffectationInternshipLocation } from '@/actions/plannificationInternshipAreaAction';
 import PageHeader from '@/layout/PageHeader';
 import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
 import Badge from "@/components/custom-ui/Badge";
@@ -36,9 +36,9 @@ import { DialogAssociateLocationModal } from '@/components/features/internship-p
 import { DialogCreateAffectationModal } from '@/components/features/internship-plannification/modal/DialogCreateAffectationModal';
 import { DialogInitializeEvaluationModal } from '@/components/features/internship-plannification/modal/DialogInitializeEvaluationModal';
 import DialogUpdateStudentPlacementModal from '@/components/features/internship-plannification/modal/DialogUpdateStudentPlacementModal';
-import { IUpdateInternshipPlanning, IAssociateLocationToInternship, ICreateAffectation, IUpdateAffectation, InternshipCandidate } from '@/types/plannificationInternshipAreasTypes';
-import { InternshipStatusCode, InternshipTypeOptions } from '@/constant';
-import { translateInternshipStatus } from '@/lib/utils';
+import { IUpdateInternshipPlanning, IAssociateLocationToInternship, ICreateAffectation, IUpdateAffectation, InternshipCandidate, ICreateMultipleAffectation } from '@/types/plannificationInternshipAreasTypes';
+import { InternshipTypeOptions } from '@/constant';
+import { DialogCreateMultipleAffectationModal } from '@/components/features/internship-plannification/modal/DialogCreateMultipleAffectationModal';
 
 const InternshipPlanningDetailPage = () => {
     const params = useParams();
@@ -61,9 +61,19 @@ const InternshipPlanningDetailPage = () => {
     const [selectedSiteId, setSelectedSiteId] = useState("");
     const [editingCandidate, setEditingCandidate] = useState<InternshipCandidate | null>(null);
     const [isUpdatingPlacement, setIsUpdatingPlacement] = useState(false);
+    const [isSubmittingMultiple, setIsSubmittingMultiple] = useState(false);
     // --- LOGIC ---
+    // Find this function in InternshipPlanningDetailPage.tsx and replace it:
+
     const handleSelectStudent = (id: string) => {
-        setSelectedStudents(prev => prev.includes(id) ? [] : [id]);
+        const candidate = candidates.find(c => c.student.user_code === id);
+        if (candidate?.assigned) return; // Strict check: Don't select if already assigned
+
+        setSelectedStudents(prev =>
+            prev.includes(id)
+                ? prev.filter(item => item !== id)
+                : [...prev, id]
+        );
     };
 
     const filteredCandidates = useMemo(() => {
@@ -173,6 +183,43 @@ const InternshipPlanningDetailPage = () => {
         }
     };
 
+    const handleMultipleSaveAffectation = async (
+        location_code: string,
+        payload: ICreateMultipleAffectation
+    ) => {
+        setIsSubmittingMultiple(true);
+        try {
+            // We use the location_code provided by the modal's dropdown
+            const result = await createMultipleAffectationInternshipLocation(location_code, payload);
+
+            if (result.code === "success") {
+                showToast({
+                    variant: "success-solid",
+                    message: "Succès",
+                    description: `${payload.enrollment_codes.length} étudiant(s) affecté(s) avec succès.`,
+                    position: "top-center",
+                });
+
+                setIsManualModalOpen(false); // Close modal
+                setSelectedStudents([]);      // Reset checkboxes
+
+                // Refresh data
+                invalidateInternshipAssignmentQueries(queryClient, internshipCode);
+            } else {
+                showToast({
+                    variant: "error-solid",
+                    message: "Erreur",
+                    description: result.error || "L'affectation a échoué.",
+                    position: "top-center",
+                });
+            }
+        } catch (err) {
+            console.error("Batch assignment error:", err);
+        } finally {
+            setIsSubmittingMultiple(false);
+        }
+    };
+
     if (isLoading) return <BoxedSkeleton />;
     if (error || !data) return <div className="p-6 text-center"><Button onClick={() => router.back()}>Retour</Button></div>;
 
@@ -194,24 +241,24 @@ const InternshipPlanningDetailPage = () => {
                 backUrl='/dashboard/admin/internship-planification'
                 status={
                     <Badge
-                        size="xs"
-                        label={translateInternshipStatus(internship.status_code)}
-                        value={internship.status_code}
+                        size='sm'
+                        // value={internship.is_mandatory === 1 ? 'OBLIGATOIRE' : 'OPTIONNEL'}
+                        label={internship.is_mandatory === 1 ? 'En cours' : 'Passé'}
+                        variant={internship.is_mandatory === 1 ? "warning" : "neutral"}
                     />
                 }
                 description={getInternshipTypeLabel(internship.internship_type_code)}
-                
+
             >
                 <div className="flex items-center gap-2">
                     <Button
                         disabled={
-                            selectedStudents.length !== 1 ||
-                            selectedStudentData?.assigned === true // Empêche de cliquer si déjà affecté
+                            selectedStudents.length === 0 // Disable only if nothing is selected
                         }
                         onClick={() => setIsManualModalOpen(true)}
                         variant={'info'}
                     >
-                        <Plus className="w-4 h-4 mr-2" /> Affecter Étudiant
+                        <Plus className="w-4 h-4 mr-2" /> Affecter Étudiant ({selectedStudents.length})
                     </Button>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -228,7 +275,7 @@ const InternshipPlanningDetailPage = () => {
                             <DropdownMenuItem onClick={() => setAssociateDialog(true)}>
                                 <PlusCircle className="mr-2 h-4 w-4 text-emerald-600" /> Assigner un terrain
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setInitEvalModalOpen(true)} disabled={internship.status_code !== InternshipStatusCode.DONE}>
+                            <DropdownMenuItem onClick={() => setInitEvalModalOpen(true)}>
                                 <ClipboardList className="mr-2 h-4 w-4 text-violet-600" /> Initialiser l&apos;évaluation
                             </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -375,14 +422,14 @@ const InternshipPlanningDetailPage = () => {
                     actions={
 
                         <Button
-                            disabled={
-                                selectedStudents.length !== 1 ||
-                                selectedStudentData?.assigned === true // Empêche de cliquer si déjà affecté
-                            }
+                            // REMOVE !selectedSiteId if the site is selected INSIDE the modal
+                            // KEEP IT if the user MUST click a card on the right first
+                            disabled={selectedStudents.length === 0}
                             onClick={() => setIsManualModalOpen(true)}
                             variant={'info'}
                         >
-                            <Plus /> Affecter Étudiant
+                            <Plus className="w-4 h-4 mr-2" />
+                            Affecter ({selectedStudents.length}) Étudiant{selectedStudents.length > 1 ? 's' : ''}
                         </Button>
                     }
                 >
@@ -460,15 +507,22 @@ const InternshipPlanningDetailPage = () => {
             {/* MODALS */}
             {/* Change this line in InternshipPlanningDetailPage */}
             {isManualModalOpen && (
-                <DialogCreateAffectationModal
+                <DialogCreateMultipleAffectationModal
                     isOpen={isManualModalOpen}
-                    onClose={() => setIsManualModalOpen(false)}
-                    onSave={handleSaveAffectation}
+                    onOpenChange={setIsManualModalOpen}
+                    onConfirm={handleMultipleSaveAffectation}
+                    isSubmitting={isSubmittingMultiple}
+
+                    // Pass the IDs from your candidates list based on the selected checkboxes
+                    selectedEnrollmentCodes={candidates
+                        .filter(c => selectedStudents.includes(c.student.user_code))
+                        .map(c => c.enrollment.enrollment_code)
+                    }
+
                     internshipCode={internshipCode}
-                    // Use optional chaining to prevent crashing if data isn't found yet
-                    enrollmentCode={selectedStudentData?.enrollment?.enrollment_code || ""}
-                    studentName={selectedStudentData ? `${selectedStudentData.student.first_name} ${selectedStudentData.student.last_name}` : "Chargement..."}
-                    defaultDates={{ start: internship.start_date, end: internship.end_date }}
+                    defaultStartDate={internship.start_date}
+                    defaultEndDate={internship.end_date}
+                    students={candidates} // If you need to show student names in the modal later
                 />
             )}
 
