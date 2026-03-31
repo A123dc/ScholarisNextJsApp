@@ -38,7 +38,6 @@ export function DialogCreateDomain({
   // Validation des champs
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.domain_code) newErrors.domain_code = "Code domaine requis";
     if (!formData.domain_name) newErrors.domain_name = "Nom domaine requis";
     if (!formData.internal_code) newErrors.internal_code = "Code interne requis";
     if (!formData.sequence_code) newErrors.sequence_code = "Séquence requise";

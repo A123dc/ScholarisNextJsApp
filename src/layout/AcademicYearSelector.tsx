@@ -29,9 +29,6 @@ const AcademicYearSelector: React.FC = () => {
     setIsChangingYear(true, yearLabel);
     setSelectedAcademicYear(academicYearCode);
 
-    // setTimeout(() => {
-    //   window.location.reload();
-    // }, 500);
   };
 
   const selectedYearLabel = useMemo(() => {

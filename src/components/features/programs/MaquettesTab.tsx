@@ -9,6 +9,7 @@ import {
 import MaquetteCard from "@/components/cards/MaquetteCard";
 import { ICreateCurriculum, ICurriculumDetail } from "@/types/programTypes";
 import { useState, useMemo, useEffect } from "react";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { createCurriculum } from "@/actions/programsAction";
 import { showToast } from "@/components/ui/showToast";
 import { DialogCreateCurriculum } from "./Modal/DialogCreateCurriculum";
@@ -26,10 +27,24 @@ type MyComponentProps = {
 const PAGE_SIZE = 6;
 
 const MaquettesTab = ({curriculumList, refresh, isLoading}: MyComponentProps) => {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
   // ---- Curriculum ----
   const [isCreateCurriculumDialogOpen, setIsCreateCurriculumDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(() => {
+    const p = parseInt(searchParams.get('page') ?? '1', 10);
+    return Number.isFinite(p) && p > 0 ? p : 1;
+  });
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('page', String(page));
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
 
   const handleCreateCurriculum = async (curriculum: ICreateCurriculum) => {
     const result = await createCurriculum(curriculum);
@@ -73,7 +88,10 @@ const MaquettesTab = ({curriculumList, refresh, isLoading}: MyComponentProps) =>
   // Réinitialiser la page lors d'un changement de recherche
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm]);
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('page');
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [searchTerm]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pagination
   const totalPages = Math.max(1, Math.ceil(filteredCurriculums.length / PAGE_SIZE));
@@ -144,7 +162,7 @@ const MaquettesTab = ({curriculumList, refresh, isLoading}: MyComponentProps) =>
                     <Pagination
                       currentPage={currentPage}
                       totalPages={totalPages}
-                      onPageChange={setCurrentPage}
+                      onPageChange={handlePageChange}
                     />
                   </div>
                 )}

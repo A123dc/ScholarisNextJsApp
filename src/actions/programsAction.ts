@@ -942,11 +942,13 @@ export async function createModule(moduleInfo: ICreateModule){
         const session = await verifySession();
         
         const token = session.accessToken;
-        
 
-        const response = await axios.post(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/modules`, {
-        ...moduleInfo
-        },{
+        const body: Record<string, unknown> = { ...moduleInfo };
+        if (!String(moduleInfo.module_code ?? '').trim()) {
+            delete body.module_code;
+        }
+
+        const response = await axios.post(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/modules`, body,{
         headers: {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
@@ -973,7 +975,8 @@ export async function updateModule(moduleInfo: ICreateModule){
         
 
         const response = await axios.put(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/modules/${moduleInfo.module_code}`, {
-        ...moduleInfo
+        ...moduleInfo,
+        description: moduleInfo.description ?? "",
         },{
         headers: {
             Authorization: `Bearer ${token}`,

@@ -8,7 +8,7 @@ import { useUserStore } from "@/store/useAuthStore";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { DialogSelectRole } from "../auth/modal/DialogSelectRole";
-import { useRoleSwitch } from "@/hooks/useRoleSwitch";
+import { useRoleSwitch, type ProfileDialogValue, canOpenProfileSwitcher } from "@/hooks/useRoleSwitch";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
@@ -93,7 +93,7 @@ export default function UserDropdown() {
                 </DropdownItem>
               </Link>
             </li>
-            {user.roles.length > 1 && (
+            {canOpenProfileSwitcher(user.roles) && (
               <li>
                 <DropdownItem onItemClick={handleOpenRoleDialog}>
                   Changer de profil
@@ -115,9 +115,9 @@ export default function UserDropdown() {
       <DialogSelectRole
         open={roleSwitch.open}
         onOpenChange={roleSwitch.setOpen}
-        roles={roleSwitch.roles}
-        selectedRole={roleSwitch.selectedRole}
-        onSelectRole={roleSwitch.setSelectedRole}
+        options={roleSwitch.dialogOptions}
+        selectedValue={roleSwitch.selectedProfile}
+        onSelectValue={(v) => roleSwitch.setSelectedProfile(v as ProfileDialogValue)}
         onConfirm={roleSwitch.confirm}
       />
     </div>

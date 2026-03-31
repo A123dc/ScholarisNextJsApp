@@ -130,7 +130,6 @@ export const ResponsiveTable = <T extends Record<string, any>>({
 }: DataTableProps<T>) => {
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
-  // État local de l'input de recherche (affiché dans le champ), valable dans les deux modes
   const [searchInputDisplay, setSearchInputDisplay] = useState("");
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string>>({});
   const defaultPageSize = paginate ?? 20;
@@ -142,7 +141,6 @@ export const ResponsiveTable = <T extends Record<string, any>>({
   const mediumPriorityColumns = columns.filter((col) => col.priority === 'medium');
   const lowPriorityColumns = columns.filter((col) => col.priority === 'low');
 
-  // Filtrage local uniquement en mode selfPaginate
   const localFilteredData = selfPaginate ? data.filter((row) => {
     let matchesSearch = true;
     if (searchTerm) {
@@ -226,8 +224,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
       externalPagination?.onSearchChange?.(searchInputDisplay);
     }, 600);
     return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchInputDisplay, selfPaginate]);
+  }, [externalPagination, searchInputDisplay, selfPaginate]);
 
   const handleSearchChange = (term: string) => {
     setSearchInputDisplay(term);

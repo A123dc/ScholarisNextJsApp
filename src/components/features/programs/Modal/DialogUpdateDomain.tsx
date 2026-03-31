@@ -140,7 +140,6 @@ export function DialogUpdateDomain({
                     </SelectContent>
                 </Select>
                 {errors.sequence_code && <p className="text-red-600 text-sm">{errors.sequence_code}</p>}
-                {errors.sequence_code && <p className="text-red-600 text-sm">{errors.sequence_code}</p>}
             </div>
 
           {/* Nom domaine */}

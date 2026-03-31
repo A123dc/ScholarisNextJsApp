@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-// import { v4 as uuiv4 } from "uuid";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAcademicYears } from "@/hooks/feature/planifincation/useAcademicYears"
 import {
@@ -11,7 +10,6 @@ import {
   BookOpen,
 } from "lucide-react";
 import { useProgramData } from "@/hooks/feature/programs/useProgramData";
-// import StatCard from "@/components/cards/StatCard";
 import PageHeader from "@/layout/PageHeader";
 import FilieresTab from "@/components/features/programs/FilieresTab";
 import MaquettesTab from "@/components/features/programs/MaquettesTab";

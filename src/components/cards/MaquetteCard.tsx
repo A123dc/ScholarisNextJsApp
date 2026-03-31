@@ -5,7 +5,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui
 import { Calendar, ChevronDown, ChevronRight, Edit, Eye, Loader2, MoreHorizontal, Plus, Trash2 } from 'lucide-react'
 import { ICreateCurriculum, ICreateDomain, ICreateModule, ICreateSemester, ICreateUE, ICurriculumDetail, IModulePerDomain, IGetUEPerModule } from '@/types/programTypes'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
-import { v4 as uuidv4 } from 'uuid'
 import { Badge } from '../ui/badge'
 import { getStatusColor } from '@/lib/utils'
 import { createDomain, createModule, createSemester, createUE, getModuleListPerDomain, getUEListPerModule, updateCurriculum, updateDomain, updateModule, updateSemester } from '@/actions/programsAction'
@@ -21,7 +20,8 @@ import { DialogCreateModule } from '../features/programs/Modal/DialogCreateModul
 import { DialogUpdateModule } from '../features/programs/Modal/DialogUpdateModule'
 import { DialogCreateUE } from '../features/programs/Modal/DialogCreateUE'
 import { Button } from '../ui/button'
-import { useRouter } from "@bprogress/next/app";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { v4 as uuidv4 } from 'uuid';
 import { Separator } from '../ui/separator'
 
 type MyComponentProps = {
@@ -31,18 +31,105 @@ type MyComponentProps = {
   isLoading: boolean;
 }
 
+/** Badge séquence (même apparence que l’en-tête curriculum), actions optionnelles */
+const TrainingSequenceBadge = ({
+  curriculumCode,
+  label,
+  sequence,
+  onOpenEditSequence,
+}: {
+  curriculumCode: string
+  label: string
+  sequence: Pick<
+    ICreateSemester,
+    'sequence_code' | 'sequence_name' | 'sequence_number' | 'description' | 'status_code'
+  > | null
+  onOpenEditSequence: (seq: ICreateSemester) => void
+}) => (
+  <Badge className="flex items-center gap-2 h-6 whitespace-nowrap">
+    {label}
+    {sequence ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            className="h-3 w-5 p-0 bg-blue-500 rounded"
+          >
+            <MoreHorizontal className="h-4 w-7" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+          <DropdownMenuItem onClick={() => {}}>
+            <Eye className="mr-2 h-4 w-4" />
+            Détail
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => {
+              onOpenEditSequence({
+                curriculum_code: curriculumCode,
+                sequence_code: sequence.sequence_code,
+                sequence_name: sequence.sequence_name,
+                sequence_number: sequence.sequence_number,
+                description: sequence.description ?? '',
+                status_code: sequence.status_code,
+              })
+            }}
+          >
+            <Edit className="mr-2 h-4 w-4" />
+            Modifier
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => {}}>
+            <Trash2 className="mr-2 h-4 w-4 text-red-600" />
+            Supprimer
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : null}
+  </Badge>
+)
+
 const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyComponentProps) => {
-  // État pour gérer l'expansion du card principal
-  const [isCardExpanded, setIsCardExpanded] = useState(false);
-  
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
-  const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set())
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+
+  // État pour gérer l'expansion du card principal — initialisé depuis l'URL
+  const [isCardExpanded, setIsCardExpandedRaw] = useState(() =>
+    (searchParams.get('open') ?? '').split(',').includes(curriculum.curriculum_code)
+  );
+
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(() => {
+    const val = searchParams.get('domains');
+    return new Set(val ? val.split(',').filter(Boolean) : []);
+  });
+
+  const [expandedModules, setExpandedModules] = useState<Set<string>>(() => {
+    const val = searchParams.get('modules');
+    return new Set(val ? val.split(',').filter(Boolean) : []);
+  });
+
   const [fetchedModuleList, setFetchedModuleList] = useState<IModulePerDomain[]>([])
   const [fetchedUEList, setFetchedUEList] = useState<IGetUEPerModule[]>([])
   const [loadingModules, setLoadingModules] = useState<Set<string>>(new Set())
   const [loadingUE, setLoadingUE] = useState<Set<string>>(new Set())
   const [selectedCurriculum, setSelectedCurriculum] = useState<ICreateCurriculum | null>(null);
-  const router = useRouter();
+
+  // Sync un paramètre URL sans écraser les autres
+  const syncUrlParam = (key: string, set: Set<string>) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (set.size > 0) params.set(key, [...set].join(','));
+    else params.delete(key);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  const handleCardExpandChange = (expanded: boolean) => {
+    setIsCardExpandedRaw(expanded);
+    const current = new Set((searchParams.get('open') ?? '').split(',').filter(Boolean));
+    if (expanded) current.add(curriculum.curriculum_code);
+    else current.delete(curriculum.curriculum_code);
+    syncUrlParam('open', current);
+  };
   
   const [isUpdateCurriculumDialogOpen, setIsUpdateCurriculumDialogOpen] = useState(false);
   
@@ -53,6 +140,7 @@ const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyCompone
 
   // ---- Module ----
   const [selectedModule, setSelectedModule] = useState<ICreateModule | null>(null);
+  const [updateModuleDomainName, setUpdateModuleDomainName] = useState('');
   const [isCreateModuleDialogOpen, setIsCreateModuleDialogOpen] = useState(false);
   const [isUpdateModuleDialogOpen, setIsUpdateModuleDialogOpen] = useState(false);
 
@@ -276,18 +364,20 @@ const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyCompone
     if (newExpanded.has(domainId)) {
       newExpanded.delete(domainId)
     } else {
-      if (!fetchedModuleList.some((mod) => mod.domain_code === domainId)) {
-        setLoadingModules((prev) => new Set(prev).add(domainId))
-        await getModuleInfo(domainId)
-        setLoadingModules((prev) => {
-          const copy = new Set(prev)
-          copy.delete(domainId)
-          return copy
-        })
-      }
       newExpanded.add(domainId)
     }
     setExpandedItems(newExpanded)
+    syncUrlParam('domains', newExpanded)
+
+    if (newExpanded.has(domainId) && !fetchedModuleList.some((mod) => mod.domain_code === domainId)) {
+      setLoadingModules((prev) => new Set(prev).add(domainId))
+      await getModuleInfo(domainId)
+      setLoadingModules((prev) => {
+        const copy = new Set(prev)
+        copy.delete(domainId)
+        return copy
+      })
+    }
   }
 
   const toggleModuleExpanded = async (moduleId: string) => {
@@ -295,22 +385,25 @@ const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyCompone
     if (newExpanded.has(moduleId)) {
       newExpanded.delete(moduleId)
     } else {
-      if (!fetchedUEList.some((ue) => ue.module_code === moduleId)) {
-        setLoadingUE((prev) => new Set(prev).add(moduleId))
-        await getUEInfo(moduleId)
-        setLoadingUE((prev) => {
-          const copy = new Set(prev)
-          copy.delete(moduleId)
-          return copy
-        })
-      }
       newExpanded.add(moduleId)
     }
     setExpandedModules(newExpanded)
+    syncUrlParam('modules', newExpanded)
+
+    if (newExpanded.has(moduleId) && !fetchedUEList.some((ue) => ue.module_code === moduleId)) {
+      setLoadingUE((prev) => new Set(prev).add(moduleId))
+      await getUEInfo(moduleId)
+      setLoadingUE((prev) => {
+        const copy = new Set(prev)
+        copy.delete(moduleId)
+        return copy
+      })
+    }
   }
 
   const getModuleInfo = async (domainId: string) => {
     const moduleResult = await getModuleListPerDomain(domainId)
+    console.log('moduleResult', moduleResult)
     if (moduleResult.code == 'success') {
       setFetchedModuleList((mod) => [...mod, ...moduleResult.data.body])
     }
@@ -323,11 +416,22 @@ const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyCompone
     }
   }
 
+  const moduleRowToForm = (mod: IModulePerDomain): ICreateModule => ({
+    module_code: mod.module_code,
+    domain_code: mod.domain_code,
+    sequence_code: mod.sequence_code || mod.training_sequence?.sequence_code || '',
+    module_name: mod.module_name,
+    internal_code: mod.internal_code,
+    coefficient: mod.coefficient,
+    description: mod.description ?? null,
+    max_score: mod.max_score ?? 0,
+  })
+
   return (
     <>
       <Collapsible
         open={isCardExpanded}
-        onOpenChange={setIsCardExpanded}
+        onOpenChange={handleCardExpandChange}
         className="w-full"
       >
         <Card className="border-l-4 border-l-blue-500 gap-4">
@@ -405,50 +509,16 @@ const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyCompone
 
             <div className="flex flex-wrap gap-2 text-sm mt-2">
               {curriculum.training_sequences.map((seq) => (
-                <Badge
-                  key={uuidv4()}
-                  className="flex items-center gap-2 h-6 whitespace-nowrap"
-                >
-                  {seq.sequence_name}
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        className="h-3 w-5 p-0 bg-blue-500 rounded"
-                      >
-                        <MoreHorizontal className="h-4 w-7" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem onClick={() => {}}>
-                        <Eye className="mr-2 h-4 w-4" />
-                        Détail
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => {
-                          setSelectedSequence({
-                            curriculum_code: curriculum.curriculum_code,
-                            sequence_code: seq.sequence_code,
-                            sequence_name: seq.sequence_name,
-                            sequence_number: seq.sequence_number,
-                            description: seq.description ?? "",
-                            status_code: seq.status_code,
-                          });
-
-                          setIsUpdateSequenceDialogOpen(true);
-                        }}
-                      >
-                        <Edit className="mr-2 h-4 w-4" />
-                        Modifier
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => {}}>
-                        <Trash2 className="mr-2 h-4 w-4 text-red-600" />
-                        Supprimer
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </Badge>
+                <TrainingSequenceBadge
+                  key={seq.sequence_code}
+                  curriculumCode={curriculum.curriculum_code}
+                  label={seq.sequence_name}
+                  sequence={seq}
+                  onOpenEditSequence={(payload) => {
+                    setSelectedSequence(payload)
+                    setIsUpdateSequenceDialogOpen(true)
+                  }}
+                />
               ))}
               <Button
                 className="text-sm h-6 rounded ml-3"
@@ -475,7 +545,26 @@ const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyCompone
               <Plus className="h-4 w-4" /> Nouveau domaine
             </Button>
             <CardContent>
-              {curriculum.domains.map((domain) => (
+              {curriculum.domains.map((domain) => {
+                const resolvedDomainSequence =
+                  domain.training_sequence &&
+                  typeof domain.training_sequence === 'object'
+                    ? domain.training_sequence
+                    : domain.sequence_code
+                      ? curriculum.training_sequences.find(
+                          (s) => s.sequence_code === domain.sequence_code
+                        ) ?? null
+                      : null
+
+                const domainSequenceLabel =
+                  typeof domain.training_sequence === 'string'
+                    ? domain.training_sequence
+                    : domain.training_sequence &&
+                        typeof domain.training_sequence === 'object'
+                      ? domain.training_sequence.sequence_name
+                      : resolvedDomainSequence?.sequence_name ?? null
+
+                return (
                 <Collapsible
                   key={domain.domain_code}
                   open={expandedItems.has(domain.domain_code)}
@@ -483,20 +572,44 @@ const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyCompone
                   className="w-full"
                 >
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between w-full p-2 bg-gray-50 rounded-lg hover:bg-gray-100 mb-3 gap-2">
-                    <CollapsibleTrigger className="flex items-center justify-between w-full md:w-auto">
-                      <div className="flex gap-2 items-center">
-                        {expandedItems.has(domain.domain_code) ? (
-                          <ChevronDown className="w-4" />
-                        ) : (
-                          <ChevronRight className="w-4" />
-                        )}
-                        <Calendar className="h-4 w-4 text-purple-600" />
-                        <span className="font-medium">{domain.domain_name}</span>
-                        {loadingModules.has(domain.domain_code) && (
-                          <Loader2 className="w-4 h-4 ml-2 animate-spin" />
-                        )}
-                      </div>
-                    </CollapsibleTrigger>
+                    <div className="flex flex-wrap gap-2 items-center min-w-0 flex-1 md:w-auto">
+                      <CollapsibleTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 shrink-0 p-0"
+                          aria-expanded={expandedItems.has(domain.domain_code)}
+                          aria-label={
+                            expandedItems.has(domain.domain_code)
+                              ? 'Réduire le domaine'
+                              : 'Développer le domaine'
+                          }
+                        >
+                          {expandedItems.has(domain.domain_code) ? (
+                            <ChevronDown className="w-4 h-4" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4" />
+                          )}
+                        </Button>
+                      </CollapsibleTrigger>
+                      <Calendar className="h-4 w-4 shrink-0 text-purple-600" />
+                      <span className="font-medium">{domain.domain_name}</span>
+                      {/* {domainSequenceLabel ? (
+                        <TrainingSequenceBadge
+                          curriculumCode={curriculum.curriculum_code}
+                          label={domainSequenceLabel}
+                          sequence={resolvedDomainSequence}
+                          onOpenEditSequence={(payload) => {
+                            setSelectedSequence(payload)
+                            setIsUpdateSequenceDialogOpen(true)
+                          }}
+                        />
+                      ) : null} */}
+                      {loadingModules.has(domain.domain_code) && (
+                        <Loader2 className="w-4 h-4 ml-2 shrink-0 animate-spin" />
+                      )}
+                    </div>
                     <div className="flex flex-wrap gap-2">
                       <Button
                         className="text-sm h-6 rounded"
@@ -554,41 +667,57 @@ const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyCompone
                         .filter((mod) => mod.domain_code === domain.domain_code)
                         .map((mod) => (
                           <Collapsible
-                            key={mod.module_code}
+                            key={uuidv4()}
                             open={expandedModules.has(mod.module_code)}
                             onOpenChange={() => toggleModuleExpanded(mod.module_code)}
                             className="w-full"
                           >
                             <div className="flex flex-col md:flex-row md:items-center md:justify-between w-full p-2 bg-blue-50 rounded-lg hover:bg-blue-100 mb-2 gap-2">
-                              <CollapsibleTrigger className="flex items-center justify-between w-full md:w-auto">
-                                <div className="flex gap-2 items-center">
-                                  {expandedModules.has(mod.module_code) ? (
-                                    <ChevronDown className="w-4" />
-                                  ) : (
-                                    <ChevronRight className="w-4" />
-                                  )}
-                                  <span className="font-medium">
-                                    {mod.module_name}
-                                  </span>
-                                  {loadingUE.has(mod.module_code) && (
-                                    <Loader2 className="w-4 h-4 ml-2 animate-spin" />
-                                  )}
-                                </div>
-                              </CollapsibleTrigger>
+                              <div className="flex gap-2 items-center flex-wrap min-w-0 flex-1">
+                                <CollapsibleTrigger asChild>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-8 w-8 shrink-0 p-0"
+                                  >
+                                    {expandedModules.has(mod.module_code) ? (
+                                      <ChevronDown className="w-4 h-4" />
+                                    ) : (
+                                      <ChevronRight className="w-4 h-4" />
+                                    )}
+                                  </Button>
+                                </CollapsibleTrigger>
+                                <span className="font-medium">
+                                  {mod.module_name}
+                                </span>
+                                {mod.training_sequence?.sequence_name && (
+                                  <TrainingSequenceBadge
+                                    curriculumCode={curriculum.curriculum_code}
+                                    label={mod.training_sequence.sequence_name}
+                                    sequence={{
+                                      sequence_code: mod.training_sequence.sequence_code,
+                                      sequence_name: mod.training_sequence.sequence_name,
+                                      sequence_number: mod.training_sequence.sequence_number,
+                                      description: mod.training_sequence.description,
+                                      status_code: "",
+                                    }}
+                                    onOpenEditSequence={(payload) => {
+                                      setSelectedSequence(payload);
+                                      setIsUpdateSequenceDialogOpen(true);
+                                    }}
+                                  />
+                                )}
+                                {loadingUE.has(mod.module_code) && (
+                                  <Loader2 className="w-4 h-4 ml-2 animate-spin" />
+                                )}
+                              </div>
                               <div className="flex flex-wrap gap-2">
                                 <Button
                                   className="text-sm h-6 rounded"
                                   variant={"outline"}
                                   onClick={() => {
-                                    setSelectedModule({
-                                      coefficient: mod.coefficient,
-                                      module_code: mod.module_code,
-                                      module_name: mod.module_name,
-                                      description: mod.description ?? "",
-                                      internal_code: mod.internal_code,
-                                      domain_code: mod.domain_code,
-                                      sequence_code: mod.sequence_code ?? "",
-                                    });
+                                    setSelectedModule(moduleRowToForm(mod));
 
                                     setIsCreateUEDialogOpen(true);
                                   }}
@@ -600,15 +729,9 @@ const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyCompone
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => {
-                                    setSelectedModule({
-                                      coefficient: mod.coefficient,
-                                      module_code: mod.module_code,
-                                      module_name: mod.module_name,
-                                      description: mod.description ?? "",
-                                      internal_code: mod.internal_code,
-                                      domain_code: mod.domain_code,
-                                      sequence_code: mod.sequence_code ?? "",
-                                    });
+                                    setSelectedSequenceList(curriculum.training_sequences);
+                                    setUpdateModuleDomainName(domain.domain_name);
+                                    setSelectedModule(moduleRowToForm(mod));
 
                                     setIsUpdateModuleDialogOpen(true);
                                   }}
@@ -645,7 +768,8 @@ const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyCompone
                     )}
                   </CollapsibleContent>
                 </Collapsible>
-              ))}
+                )
+              })}
             </CardContent>
           </CollapsibleContent>
         </Card>
@@ -702,7 +826,8 @@ const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyCompone
         open={isCreateModuleDialogOpen}
         onSave={handleCreateModule}
         domain={selectedDomain}
-
+        curriculumName={curriculum.curriculum_name}
+        sequenceList={selectedSequenceList}
       />}
 
       {(selectedModule && isUpdateModuleDialogOpen) && <DialogUpdateModule
@@ -710,6 +835,9 @@ const MaquetteCard = ({ curriculum, programName, refresh, isLoading }: MyCompone
         initialData={selectedModule}
         open={isUpdateModuleDialogOpen}
         onUpdate={handleUpdateModule}
+        curriculumName={curriculum.curriculum_name}
+        domainName={updateModuleDomainName}
+        sequenceList={selectedSequenceList}
       />}
 
       {/* UE Dialogs */}
