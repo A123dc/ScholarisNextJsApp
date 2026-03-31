@@ -1,8 +1,7 @@
 'use client'
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
-// import { v4 as uuiv4 } from "uuid";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAcademicYears } from "@/hooks/feature/planifincation/useAcademicYears"
 import {
@@ -11,7 +10,6 @@ import {
   BookOpen,
 } from "lucide-react";
 import { useProgramData } from "@/hooks/feature/programs/useProgramData";
-// import StatCard from "@/components/cards/StatCard";
 import PageHeader from "@/layout/PageHeader";
 import FilieresTab from "@/components/features/programs/FilieresTab";
 import MaquettesTab from "@/components/features/programs/MaquettesTab";
@@ -19,7 +17,7 @@ import CalendrierTab from "@/components/features/programs/CalendrierTab";
 
 
 
-export default function ProgramsPage() {
+function ProgramsPage() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
@@ -79,7 +77,7 @@ export default function ProgramsPage() {
             </TabsList>
                 {/* Maquettes Tab */}
                 <TabsContent value="maquettes" className="space-y-4">
-                  <MaquettesTab curriculumList={curriculumList} refresh={refresh} isLoading = {loading} />
+                  <MaquettesTab curriculumList={curriculumList} isLoading={loading} />
                 </TabsContent>
 
 
@@ -111,4 +109,12 @@ export default function ProgramsPage() {
   );
 }
 
+
+export default function ProgramsPageWrapper() {
+  return (
+    <Suspense>
+      <ProgramsPage />
+    </Suspense>
+  );
+}
 

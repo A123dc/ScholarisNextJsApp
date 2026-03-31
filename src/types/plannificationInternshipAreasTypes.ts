@@ -1,5 +1,6 @@
+import { InternshipStatusCodeType } from "@/constant";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// CREATE A SPECIFIC INSTERNSHIP
 export interface ICreateInternship {
   academic_year_code: string;
   course_unit_code: string | null;
@@ -13,6 +14,7 @@ export interface ICreateInternship {
   skills_to_acquire: string;
   start_date: string;
   title: string;
+  max_grade: number;
 }
 
 // UPDATE 
@@ -59,6 +61,7 @@ export interface InternshipDetails {
   start_date: string;
   end_date: string;
   is_mandatory: number;
+  max_grade: number;
   created_at: string;
   updated_at: string;
 }
@@ -174,6 +177,8 @@ export interface IInternship {
   academic_year_code: string;
   start_date: string;
   end_date: string;
+  status_code: InternshipStatusCodeType;
+  max_grade: number;
   created_at: string;
   updated_at: string;
 }
@@ -273,6 +278,9 @@ export interface IPlacementForEvaluation {
   placement_start_date: string;
   placement_end_date: string;
   response_code: string;
+  max_grade: number;
+  final_grade: number | null;
+  final_notes: string | null;
   campaign_code: string;
   response_status: string;
   evaluator_code: string;
@@ -280,6 +288,7 @@ export interface IPlacementForEvaluation {
   student_last_name: string;
   student_number: string;
   student_email: string;
+  placement_status: string;
 }
 
 /** Réponse API placements pour évaluations. */
@@ -335,8 +344,10 @@ export interface InternshipDetails {
   academic_year_code: string;
   start_date: string; // ISO Date string
   end_date: string;
+  max_grade: number;
   created_at: string;
   updated_at: string;
+  status_code: InternshipStatusCodeType;
 
 
   status?: string;

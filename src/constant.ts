@@ -730,6 +730,15 @@ export const SESSION_STATUSES_NON_ANNULABLES = [
   "TERMINATED",
 ] as const;
 
+
+export enum InternshipStatusCode {
+  FEBACK_GENERATED = "FEBACK_GENERATED",
+  DONE = "DONE",
+  PLANNED = "PLANNED",
+}
+
+export type InternshipStatusCodeType =  'FEBACK_GENERATED' | 'DONE' | 'PLANNED'
+
 export function isSessionCancellationBlocked(
   statusCode: string | null | undefined,
 ): boolean {

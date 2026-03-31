@@ -16,15 +16,18 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { IPlacementForEvaluation } from "@/types/plannificationInternshipAreasTypes";
 import { UIStudentFeedbackForm, UIStudentQuestion } from "@/types/feedbackTypes";
-import { SubmitResponseForEvaluation } from "@/actions/internshipAction";
+import { SubmitResponseForEvaluation, finalizePlacement } from "@/actions/internshipAction";
+import { IFinalizePlacement } from "@/types/internshipAreaType";
 import { transformUIAnswerToAPI } from "@/lib/feedbackTransformers";
 import { showToast } from "@/components/ui/showToast";
 
 interface DialogTeacherPlacementEvaluationProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    maxGrade: number;
     placement: IPlacementForEvaluation | null;
     feedbackForm: UIStudentFeedbackForm | null;
     formLoading?: boolean;
@@ -34,6 +37,7 @@ interface DialogTeacherPlacementEvaluationProps {
 export function DialogTeacherPlacementEvaluation({
     open,
     onOpenChange,
+    maxGrade,
     placement,
     feedbackForm,
     formLoading = false,
@@ -44,12 +48,14 @@ export function DialogTeacherPlacementEvaluation({
     const [ratingValues, setRatingValues] = useState<{ [key: string]: number }>({});
     const [answers, setAnswers] = useState<{ [key: string]: any }>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [showFinalStep, setShowFinalStep] = useState(false);
 
     useEffect(() => {
         if (open && placement) {
             setCurrentQuestionIndex(0);
             setRatingValues({});
             setAnswers({});
+            setShowFinalStep(false);
             reset();
         }
     }, [open, placement, reset]);
@@ -60,9 +66,11 @@ export function DialogTeacherPlacementEvaluation({
     const currentQuestion: UIStudentQuestion | undefined = feedbackForm?.questions[currentQuestionIndex];
     const showLoadingOrEmpty = formLoading || !feedbackForm || !currentQuestion;
     const isLastQuestion = feedbackForm != null && currentQuestionIndex === feedbackForm.questions.length - 1;
-    const progress = feedbackForm?.questions.length
-        ? ((currentQuestionIndex + 1) / feedbackForm.questions.length) * 100
+    const totalQuestions = feedbackForm?.questions.length ?? 0;
+    const baseProgress = totalQuestions
+        ? ((currentQuestionIndex + 1) / totalQuestions) * 100
         : 0;
+    const progress = showFinalStep ? 100 : baseProgress;
 
     const handleRatingClick = (questionId: string, rating: number) => {
         setRatingValues((prev) => ({ ...prev, [questionId]: rating }));
@@ -81,7 +89,21 @@ export function DialogTeacherPlacementEvaluation({
     };
 
     const handlePrevious = () => {
+        if (showFinalStep) {
+            setShowFinalStep(false);
+            return;
+        }
         if (currentQuestionIndex > 0) setCurrentQuestionIndex((i) => i - 1);
+    };
+
+    const handleGoToFinalStep = async () => {
+        if (!currentQuestion) return;
+        const isValid = await trigger(currentQuestion.id);
+        const currentValue = watch(currentQuestion.id);
+        if (!currentValue) return;
+        if (isValid) {
+            setShowFinalStep(true);
+        }
     };
 
     const handleFormSubmit = async (data: any) => {
@@ -92,15 +114,32 @@ export function DialogTeacherPlacementEvaluation({
                 transformUIAnswerToAPI(q.id, q.type, data[q.id] ?? answers[q.id])
             );
             console.log('-->apiAnswers', apiAnswers);
+            console.log('-->data', data);
             console.log('-->placement.response_code', placement.response_code);
             const result = await SubmitResponseForEvaluation(placement.response_code, apiAnswers);
-            ;
 
-            if (result.code === "success") {
+            if (result.code !== "success") {
+                showToast({
+                    variant: "error-solid",
+                    message: "Erreur",
+                    description: result.error || "Erreur lors de la soumission des réponses",
+                    position: "top-center",
+                });
+                return;
+            }
+
+            const finalizePayload: IFinalizePlacement = {
+                finalGrade: Number(data.finalGrade),
+                comment: data.finalComment ?? "",
+            };
+
+            const finalizeResult = await finalizePlacement(placement.placement_code, finalizePayload);
+
+            if (finalizeResult.code === "success") {
                 showToast({
                     variant: "success-solid",
                     message: "Succès",
-                    description: "L'évaluation a été soumise avec succès.",
+                    description: "L'évaluation a été soumise et le stage a été finalisé avec succès.",
                     position: "top-center",
                 });
                 onSuccess?.();
@@ -109,7 +148,7 @@ export function DialogTeacherPlacementEvaluation({
                 showToast({
                     variant: "error-solid",
                     message: "Erreur",
-                    description: result.error || "Erreur lors de la soumission",
+                    description: finalizeResult.error || "Les réponses ont été enregistrées mais la finalisation du stage a échoué.",
                     position: "top-center",
                 });
             }
@@ -149,7 +188,7 @@ export function DialogTeacherPlacementEvaluation({
         <Dialog open={open} onOpenChange={handleClose}>
             <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
                 <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
-                    <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center justify-between mb-4">
                         <div>
                             <DialogTitle className="text-left text-2xl font-bold text-slate-900">
                                 {campaignTitle}
@@ -159,7 +198,9 @@ export function DialogTeacherPlacementEvaluation({
                             </DialogDescription>
                         </div>
                         <Badge className="px-3 py-1.5 bg-blue-100 text-blue-700 text-sm font-semibold rounded-full border border-blue-200">
-                            Question {currentQuestionIndex + 1}/{feedbackForm.questions.length}
+                            {showFinalStep
+                                ? "Étape finale"
+                                : `Question ${currentQuestionIndex + 1}/${feedbackForm.questions.length}`}
                         </Badge>
                     </div>
                     <div className="space-y-2">
@@ -176,94 +217,161 @@ export function DialogTeacherPlacementEvaluation({
 
                 <div className="p-6 max-h-[calc(95vh-160px)] overflow-y-auto">
                     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
-                        <div className="flex flex-col">
-                            <div className="mb-6">
-                                <div className="flex items-start space-x-3 mb-6">
-                                    <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg text-white font-bold text-lg shadow-lg shadow-blue-500/30">
-                                        {currentQuestionIndex + 1}
+                        {!showFinalStep && (
+                            <div className="flex flex-col">
+                                <div className="mb-6">
+                                    <div className="flex items-start space-x-3 mb-6">
+                                        <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg text-white font-bold text-lg shadow-lg shadow-blue-500/30">
+                                            {currentQuestionIndex + 1}
+                                        </div>
+                                        <div className="flex-1">
+                                            <h4 className="text-lg font-bold text-slate-900 mb-1">
+                                                {currentQuestion.text}
+                                                <span className="text-red-500 ml-1">*</span>
+                                            </h4>
+                                            <p className="text-xs text-slate-500">
+                                                {currentQuestion.type === "rating" && "Cliquez sur les étoiles pour noter"}
+                                                {currentQuestion.type === "multiple_choice" && "Sélectionnez une option"}
+                                                {currentQuestion.type === "text" && "Rédigez votre réponse"}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {currentQuestion.type === "rating" && (
+                                        <div className="flex flex-col items-center justify-center py-8 bg-gradient-to-br from-slate-50 to-blue-50 rounded-xl border border-slate-200">
+                                            <div className="flex items-center space-x-2 mb-4">
+                                                {[1, 2, 3, 4, 5].map((rating) => (
+                                                    <button
+                                                        key={rating}
+                                                        type="button"
+                                                        onClick={() => handleRatingClick(currentQuestion.id, rating)}
+                                                        className="transition-all duration-200 hover:scale-110"
+                                                    >
+                                                        <Star
+                                                            className={`w-12 h-12 transition-all duration-200 ${
+                                                                (ratingValues[currentQuestion.id] || 0) >= rating
+                                                                    ? "text-yellow-400 fill-yellow-400"
+                                                                    : "text-slate-300"
+                                                            }`}
+                                                        />
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            {ratingValues[currentQuestion.id] != null && (
+                                                <p className="text-2xl font-bold text-slate-900">
+                                                    {ratingValues[currentQuestion.id]} / 5
+                                                </p>
+                                            )}
+                                            <input
+                                                type="hidden"
+                                                {...register(currentQuestion.id, { required: true })}
+                                                value={ratingValues[currentQuestion.id] ?? ""}
+                                            />
+                                        </div>
+                                    )}
+                                    {currentQuestion.type === "multiple_choice" && currentQuestion.options && (
+                                        <div className="space-y-3">
+                                            {currentQuestion.options.map((option, index) => (
+                                                <label
+                                                    key={index}
+                                                    className="flex items-center space-x-4 p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 hover:border-blue-300 hover:bg-blue-50 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50"
+                                                >
+                                                    <input
+                                                        type="radio"
+                                                        {...register(currentQuestion.id, { required: true })}
+                                                        value={option}
+                                                        className="w-5 h-5 text-blue-600 focus:ring-blue-500"
+                                                    />
+                                                    <span className="flex-1 font-medium text-slate-900">{option}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {currentQuestion.type === "text" && (
+                                        <div>
+                                            <Textarea
+                                                {...register(currentQuestion.id, { required: true })}
+                                                placeholder="Entrez votre réponse ici..."
+                                                rows={8}
+                                                className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 resize-none"
+                                            />
+                                        </div>
+                                    )}
+
+                                    {errors[currentQuestion.id] && (
+                                        <div className="flex items-center space-x-2 mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                                            <AlertCircle className="w-5 h-5 text-red-600" />
+                                            <p className="text-sm text-red-600 font-medium">
+                                                Cette question est obligatoire
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {showFinalStep && (
+                            <div className="space-y-6">
+                                <div className="flex items-start space-x-3 mb-4">
+                                    <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg text-white font-bold text-lg shadow-lg shadow-emerald-500/30">
+                                        ✓
                                     </div>
                                     <div className="flex-1">
                                         <h4 className="text-lg font-bold text-slate-900 mb-1">
-                                            {currentQuestion.text}
+                                            Note finale et appréciation
                                             <span className="text-red-500 ml-1">*</span>
                                         </h4>
                                         <p className="text-xs text-slate-500">
-                                            {currentQuestion.type === "rating" && "Cliquez sur les étoiles pour noter"}
-                                            {currentQuestion.type === "multiple_choice" && "Sélectionnez une option"}
-                                            {currentQuestion.type === "text" && "Rédigez votre réponse"}
+                                            Attribuez une note finale globale au stage et rédigez une appréciation.
                                         </p>
                                     </div>
                                 </div>
 
-                                {currentQuestion.type === "rating" && (
-                                    <div className="flex flex-col items-center justify-center py-8 bg-gradient-to-br from-slate-50 to-blue-50 rounded-xl border border-slate-200">
-                                        <div className="flex items-center space-x-2 mb-4">
-                                            {[1, 2, 3, 4, 5].map((rating) => (
-                                                <button
-                                                    key={rating}
-                                                    type="button"
-                                                    onClick={() => handleRatingClick(currentQuestion.id, rating)}
-                                                    className="transition-all duration-200 hover:scale-110"
-                                                >
-                                                    <Star
-                                                        className={`w-12 h-12 transition-all duration-200 ${
-                                                            (ratingValues[currentQuestion.id] || 0) >= rating
-                                                                ? "text-yellow-400 fill-yellow-400"
-                                                                : "text-slate-300"
-                                                        }`}
-                                                    />
-                                                </button>
-                                            ))}
-                                        </div>
-                                        {ratingValues[currentQuestion.id] != null && (
-                                            <p className="text-2xl font-bold text-slate-900">
-                                                {ratingValues[currentQuestion.id]} / 5
-                                            </p>
-                                        )}
-                                        <input
-                                            type="hidden"
-                                            {...register(currentQuestion.id, { required: true })}
-                                            value={ratingValues[currentQuestion.id] ?? ""}
+                                <div className="grid grid-cols-1 gap-4 items-start">
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-semibold text-slate-800">
+                                            Note finale sur {maxGrade}
+                                            <span className="text-red-500 ml-1">*</span>
+                                        </label>
+                                        <Input
+                                            type="number"
+                                            min={0}
+                                            max={maxGrade}
+                                            step={0.5}
+                                            {...register("finalGrade", {
+                                                required: true,
+                                                min: 0,
+                                                max: maxGrade,
+                                                valueAsNumber: true,
+                                            })}
+                                            className="w-full"
                                         />
                                     </div>
-                                )}
-                                {currentQuestion.type === "multiple_choice" && currentQuestion.options && (
-                                    <div className="space-y-3">
-                                        {currentQuestion.options.map((option, index) => (
-                                            <label
-                                                key={index}
-                                                className="flex items-center space-x-4 p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 hover:border-blue-300 hover:bg-blue-50 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50"
-                                            >
-                                                <input
-                                                    type="radio"
-                                                    {...register(currentQuestion.id, { required: true })}
-                                                    value={option}
-                                                    className="w-5 h-5 text-blue-600 focus:ring-blue-500"
-                                                />
-                                                <span className="flex-1 font-medium text-slate-900">{option}</span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                )}
-                                {currentQuestion.type === "text" && (
-                                    <div>
-                                        <Textarea
-                                            {...register(currentQuestion.id, { required: true })}
-                                            placeholder="Entrez votre réponse ici..."
-                                            rows={8}
-                                            className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 resize-none"
-                                        />
-                                    </div>
-                                )}
 
-                                {errors[currentQuestion.id] && (
-                                    <div className="flex items-center space-x-2 mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-semibold text-slate-800">
+                                            Appréciation globale
+                                            <span className="text-red-500 ml-1">*</span>
+                                        </label>
+                                        <Textarea
+                                            {...register("finalComment", { required: true })}
+                                            placeholder="Décrivez brièvement les forces, axes d&#39;amélioration et la performance globale de l&#39;étudiant pendant son stage..."
+                                            rows={6}
+                                            className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 resize-none bg-white"
+                                        />
+                                    </div>
+                                </div>
+
+                                {(errors.finalGrade || errors.finalComment) && (
+                                    <div className="flex items-center space-x-2 mt-2 p-3 bg-red-50 border border-red-200 rounded-lg">
                                         <AlertCircle className="w-5 h-5 text-red-600" />
-                                        <p className="text-sm text-red-600 font-medium">Cette question est obligatoire</p>
+                                        <p className="text-sm text-red-600 font-medium">
+                                            La note finale et l&#39;appréciation sont obligatoires pour finaliser le stage.
+                                        </p>
                                     </div>
                                 )}
                             </div>
-                        </div>
+                        )}
                     </form>
                 </div>
 
@@ -272,7 +380,7 @@ export function DialogTeacherPlacementEvaluation({
                         <Button
                             type="button"
                             onClick={handlePrevious}
-                            disabled={currentQuestionIndex === 0 || isSubmitting}
+                            disabled={(currentQuestionIndex === 0 && !showFinalStep) || isSubmitting}
                             variant="secondary"
                             className="px-6 py-2 text-slate-700 hover:bg-slate-100 border border-slate-300 rounded-lg transition-all duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                         >
@@ -291,7 +399,7 @@ export function DialogTeacherPlacementEvaluation({
                                 Annuler
                             </Button>
 
-                            {isLastQuestion ? (
+                            {showFinalStep ? (
                                 <Button
                                     type="submit"
                                     onClick={handleSubmit(handleFormSubmit)}
@@ -299,7 +407,17 @@ export function DialogTeacherPlacementEvaluation({
                                     className="px-6 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg shadow-blue-500/30 font-medium flex items-center space-x-2"
                                 >
                                     <Send className="w-4 h-4" />
-                                    <span>{isSubmitting ? "Envoi..." : "Soumettre"}</span>
+                                    <span>{isSubmitting ? "Envoi..." : "Terminer l'évaluation"}</span>
+                                </Button>
+                            ) : isLastQuestion ? (
+                                <Button
+                                    type="button"
+                                    onClick={handleGoToFinalStep}
+                                    disabled={isSubmitting}
+                                    className="px-6 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg shadow-blue-500/30 font-medium flex items-center space-x-2"
+                                >
+                                    <span>Continuer vers la note finale</span>
+                                    <ChevronRight className="w-4 h-4 ml-2" />
                                 </Button>
                             ) : (
                                 <Button

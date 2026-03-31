@@ -23,6 +23,7 @@ import { showToast } from "@/components/ui/showToast";
 import { DialogUpdateInternshipPlanningModal } from "./modal/DialogUpdateInternshipModal";
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import { DialogGenerateFeedbackModal } from "./modal/DialogGenerateFeedbackModal";
+import { translateInternshipStatus } from "@/lib/utils";
 
 
 type InternshipConfigurationTabProps = {
@@ -252,15 +253,17 @@ export default function InternshipConfigurationTab({
       )
     },
     {
-      key: "internship.is_mandatory",
+      key: "row.internship.status_code",
       label: "Statut",
       priority: 'low',
       render: (_, row) => (
-        <Badge
-          size="sm"
-          variant={row.internship.is_mandatory === 1 ? "warning" : "neutral"}
-          label={row.internship.is_mandatory === 1 ? "En cour" : "passé"}
-        />
+        row ?
+          <Badge
+              size="xs"
+              label={translateInternshipStatus(row.internship.status_code)}
+              value={row.internship.status_code}
+          /> :
+          <div>NA</div>
       )
     },
     {

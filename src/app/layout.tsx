@@ -10,6 +10,8 @@ import BarProvider from "@/context/BarContext";
 import ToastProvider from '@/components/ui/ToastProvider';
 import AcademicYearChangeOverlay from '@/components/layout/AcademicYearChangeOverlay';
 import AcademicYearChangeHandler from '@/components/layout/AcademicYearChangeHandler';
+import ProfileChangeOverlay from '@/components/layout/ProfileChangeOverlay';
+import ProfileChangeHandler from '@/components/layout/ProfileChangeHandler';
 import { QueryProvider } from '@/lib/react-query/QueryProvider';
 
 const SpaceGrotesk = Space_Grotesk({
@@ -35,6 +37,8 @@ export default function RootLayout({
         </BarProvider>
         <AcademicYearChangeOverlay />
         <AcademicYearChangeHandler />
+        <ProfileChangeOverlay />
+        <ProfileChangeHandler />
       </QueryProvider>
       </body>
     </html>

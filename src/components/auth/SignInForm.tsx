@@ -12,7 +12,7 @@ import { useUserStore } from "@/store/useAuthStore";
 import Link from "next/link";
 import { DialogSelectRole } from "./modal/DialogSelectRole";
 import { SessionPayload } from "@/types/authTypes";
-import { useRoleSwitch } from "@/hooks/useRoleSwitch";
+import { useRoleSwitch, type ProfileDialogValue } from "@/hooks/useRoleSwitch";
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -114,9 +114,9 @@ export default function SignInForm() {
       <DialogSelectRole
         open={roleSwitch.open}
         onOpenChange={roleSwitch.setOpen}
-        roles={roleSwitch.roles}
-        selectedRole={roleSwitch.selectedRole}
-        onSelectRole={roleSwitch.setSelectedRole}
+        options={roleSwitch.dialogOptions}
+        selectedValue={roleSwitch.selectedProfile}
+        onSelectValue={(v) => roleSwitch.setSelectedProfile(v as ProfileDialogValue)}
         onConfirm={roleSwitch.confirm}
       />
     </div>

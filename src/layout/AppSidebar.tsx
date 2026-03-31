@@ -364,7 +364,6 @@ const AppSidebar: React.FC = () => {
     return Array.from(new Set(paths)); // garantir unicité
   }, []);
 
-  // On ignore la query/hash pour le matching "active" du menu.
   const normalizePath = (p: string) => {
     const base = p.split("?")[0].split("#")[0];
     return base === "/" ? "/" : base.replace(/\/+$/, "");
@@ -433,12 +432,20 @@ const AppSidebar: React.FC = () => {
 
    
 
+  const effectiveRoles = useMemo(() => {
+    const selectedRole = user?.selectedRole;
+    if (selectedRole === "TEACHER") return ["TEACHER"];
+    if (selectedRole === "STUDENT") return ["STUDENT"];
+    // Mode staff : on exclut TEACHER et STUDENT pour éviter le mélange
+    return userRoles.filter((r) => r !== "TEACHER" && r !== "STUDENT");
+  }, [user?.selectedRole, userRoles]);
+
   const filteredNavItems = useMemo(() => {
     return navItems
       .map((nav) => {
         // Vérifie si l'utilisateur peut voir le nav principal
         const canSeeNav = nav.authorizedRoles.some((r) =>
-          userRoles.includes(r)
+          effectiveRoles.includes(r)
         );
 
         if (!canSeeNav) return null;
@@ -447,7 +454,7 @@ const AppSidebar: React.FC = () => {
         let subItems = nav.subItems;
         if (subItems) {
           subItems = subItems.filter((sub) =>
-            sub.authorizedRoles.some((r) => userRoles.includes(r))
+            sub.authorizedRoles.some((r) => effectiveRoles.includes(r))
           );
           if (subItems.length === 0) {
             // si plus aucun subItem autorisé → pas d'affichage du parent
@@ -458,7 +465,7 @@ const AppSidebar: React.FC = () => {
         return { ...nav, subItems };
       })
       .filter(Boolean) as NavItem[];
-  }, [userRoles]);
+  }, [effectiveRoles]);
 
   const renderMenuItems = (items: NavItem[]) => (
     <ul className="flex flex-col gap-4">

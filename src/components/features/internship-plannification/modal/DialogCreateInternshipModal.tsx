@@ -82,6 +82,7 @@ export function DialogCreateInternshipModal({
       skills_to_acquire: "",
       is_mandatory: 1,
       notes: "",
+      max_grade: 20,
     },
   });
 
@@ -200,7 +201,7 @@ export function DialogCreateInternshipModal({
 
   const onSubmit = async (data: ICreateInternship) => {
     console.log("Submitting data:", data);
-    const isSuccess = await onSave(data);
+    const isSuccess = await onSave({...data, max_grade: Number(data.max_grade)});
     if (isSuccess) onClose();
   };
 
@@ -309,6 +310,31 @@ export function DialogCreateInternshipModal({
                       />
                       {errors.title && shouldShowError("title") && (
                         <p className="text-sm font-medium text-destructive">{errors.title.message}</p>
+                      )}
+                    </div>
+
+                    
+                    <div className="space-y-1.5">
+                      <Label className="flex items-center gap-2">
+                        Note maximale <span className="text-red-500">*</span>
+                      </Label>
+                      <Controller
+                        name="max_grade"
+                        control={control}
+                        rules={{ required: "La note maximale est requise" }}
+                        render={({ field }) => (
+                            <Input
+                              id="max_grade"
+                              value={field.value}
+                              onChange={(e) => field.onChange(e.target.value)}
+                              placeholder="Renseignez la note maximale..."
+                              disabled={isSubmitting}
+                              className={errors.title ? 'border-red-500' : ''}
+                            />
+                        )}
+                      />
+                      {errors.max_grade && shouldShowError("max_grade") && (
+                        <p className="text-sm font-medium text-destructive">{errors.max_grade.message}</p>
                       )}
                     </div>
 

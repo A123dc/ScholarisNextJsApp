@@ -1,28 +1,97 @@
 'use client'
 
 import React, { useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { 
-  FileDown,
+  Bell,
+  ListTodo,
+  Sparkles,
+  Circle,
+  CheckCircle2,
+  Users,
+  Calendar,
 } from 'lucide-react';
 import PageHeader from '@/layout/PageHeader';
-import PerformanceMetrics from './dashboard/PerformanceMetrics';
-import FiliereAnalysis from './dashboard/FiliereAnalysis';
-import DifficultUEOverview from './dashboard/DifficultUEOverview';
-import AttendanceAnalysis from './dashboard/AttendanceAnalysis';
-import AdministrativeTracking from './dashboard/AdministrativeTracking';
-import AcademicPlanning from './dashboard/AcademicPlanning';
-import { AtRiskStudent } from '@/types/dashboardType';
-import DirectorAuditDashboard from './dashboard/DirectorAuditDashboard';
-import FinancialAuditDashboard from './dashboard/FinancialAuditDashboard';
-import TeacherAuditDashboard from './dashboard/TeacherAuditDashboard';
-import StudentAuditDashboard from './dashboard/StudentAuditDashboard';
+import { useUserStore } from '@/store/useAuthStore';
 import DialogExportStudentEnrollment from './dashboard/modal/DialogExportStudentEnrollment';
 import { useFactorizedProgramStore } from "@/store/programStore";
+import Badge from '@/components/custom-ui/Badge';
+import { useAcademicYearStore } from '@/store/useAcademicYearStore';
+import CompactContentLayout from '@/layout/CompactContentLayout';
 
 const DashboardPerformance = () => {
   const [isEnrollmentModalOpen, setIsEnrollmentModalOpen] = useState(false);
   const { factorizedPrograms } = useFactorizedProgramStore();
+  const { academicYears, selectedAcademicYear } = useAcademicYearStore();
+  const sessionUser = useUserStore((s) => s.user);
+  
+  const selectedYearLabel = useMemo(() => {
+    if (!selectedAcademicYear) return "Sélectionner...";
+    
+    const currentYear = academicYears.find(
+      (ay) => ay.academic_year_code === selectedAcademicYear
+    );
+    
+    if (!currentYear) return "Année invalide";
+    
+    return `${currentYear.start_date.split('-')[0]} - ${currentYear.end_date.split('-')[0]}`;
+  }, [selectedAcademicYear, academicYears]);
+
+  const welcomeTasks = useMemo(
+    () => [
+      {
+        id: 't1',
+        label: 'Valider les demandes de congés en attente (4)',
+        done: false,
+        priority: 'urgent' as const,
+      },
+      {
+        id: 't2',
+        label: 'Relancer les enseignants pour la saisie des notes — Semestre 2',
+        done: false,
+        priority: 'normal' as const,
+      },
+      {
+        id: 't3',
+        label: 'Préparer le rapport mensuel pour la direction',
+        done: true,
+        priority: 'normal' as const,
+      },
+      {
+        id: 't4',
+        label: 'Confirmer les créneaux d’examens avec les salles concernées',
+        done: false,
+        priority: 'urgent' as const,
+      },
+    ],
+    []
+  );
+
+  const welcomeNotifications = useMemo(
+    () => [
+      {
+        id: 'n1',
+        title: 'Nouvelle requête étudiante',
+        body: 'Attestation de scolarité — dossier prioritaire.',
+        time: 'Il y a 12 min',
+        unread: true,
+      },
+      {
+        id: 'n2',
+        title: 'Rappel calendrier',
+        body: 'Conseil pédagogique prévu demain à 09h00.',
+        time: 'Il y a 1 h',
+        unread: true,
+      },
+      {
+        id: 'n3',
+        title: 'Synchronisation terminée',
+        body: 'Les données d’inscription ont été rafraîchies.',
+        time: 'Il y a 3 h',
+        unread: false,
+      },
+    ],
+    []
+  );
 
   const curriculumOptions = useMemo(() => {
     const allCurriculums = (factorizedPrograms || []).flatMap((fp) => fp.curriculums || []);
@@ -32,142 +101,128 @@ const DashboardPerformance = () => {
     }));
   }, [factorizedPrograms]);
  
-  // Données mockées
-  const filiereData = [
-    { name: 'Informatique', taux: 85, objectif: 80, etudiants: 156 },
-    { name: 'Gestion', taux: 76, objectif: 80, etudiants: 203 },
-    { name: 'Commerce', taux: 72, objectif: 80, etudiants: 178 },
-    { name: 'Marketing', taux: 68, objectif: 80, etudiants: 145 },
-    { name: 'Comptabilité', taux: 81, objectif: 80, etudiants: 189 }
-  ];
 
-  const topUEDifficiles = [
-    { rang: 1, code: 'UE_IDE_WORK_METHOD', intitule: 'Méthode de Travail', enseignant: 'Martin BADAWE', tauxEchec: 52, etudiants: 89 },
-    { rang: 2, code: 'UE_IDE_END_SYS_1', intitule: 'Systéme Endronicien', enseignant: 'Christophe Alain MANRE', tauxEchec: 48, etudiants: 67 },
-    { rang: 3, code: 'UE_IDE_NERVE_SYS_1', intitule: 'Systéme Nerveaux', enseignant: 'Angele Claire NGOUMOUE NZETCHE', tauxEchec: 45, etudiants: 123 },
-    { rang: 4, code: 'UE_IDE_URIN_SYS_1', intitule: 'Systéme Urinaire', enseignant: 'Josue TEKOURCHOK MINEO', tauxEchec: 43, etudiants: 95 },
-    { rang: 5, code: 'UE_IDE_DIGEST_SYS_1', intitule: 'Systéme Digestif', enseignant: 'Test Teacher', tauxEchec: 41, etudiants: 108 }
-  ];
-
-  const assiduiteParNiveau = [
-    { niveau: 'L1', taux: 15.2, seuil: 10, etudiants: 45 },
-    { niveau: 'L2', taux: 11.8, seuil: 10, etudiants: 32 },
-    { niveau: 'L3', taux: 8.5, seuil: 10, etudiants: 18 },
-    { niveau: 'M1', taux: 6.2, seuil: 10, etudiants: 12 },
-    { niveau: 'M2', taux: 4.1, seuil: 10, etudiants: 7 }
-  ];
-
-  const enseignantsRetard = [
-    { nom: 'Martin BADAWE', ue: 'UE_IDE_WORK_METHOD', dateLimite: '15/02/2026', joursRetard: 10 },
-    { nom: 'Christophe Alain MANRE', ue: 'UE_IDE_END_SYS_1', dateLimite: '18/02/2026', joursRetard: 7 },
-    { nom: 'Angele Claire NGOUMOUE NZETCHE', ue: 'UE_IDE_NERVE_SYS_1', dateLimite: '09/03/2026', joursRetard: 5 }
-  ];
-
-  const requetesEtudiantes = [
-    { id: 1, etudiant: 'MAXIM ABBA', type: 'Relevé de notes', date: '21/02/2026', heures: 72 },
-    { id: 2, etudiant: 'CHRISTINE AABOU', type: 'Attestation', date: '24/02/2026', heures: 96 },
-    { id: 3, etudiant: 'OUMAR MAHAMAT ABBAS', type: 'Transfert dossier', date: '02/03/2026', heures: 120 }
-  ];
-
-  const tachesPedagogiques = [
-    { id: 1, label: 'Valider emplois du temps Semestre 2', done: false, urgent: true },
-    { id: 2, label: 'Approuver reports évaluations (5 demandes)', done: false, urgent: false },
-    { id: 3, label: 'Clôturer semestre Automne 2024', done: false, urgent: true },
-    { id: 4, label: 'Planifier sessions rattrapage', done: true, urgent: false }
-  ];
-
-  const evenementsCalendrier = [
-    { date: '28/11/2025', type: 'examen', titre: 'Examens finaux L1-L2' },
-    { date: '05/12/2025', type: 'soutenance', titre: 'Soutenances M2' },
-    { date: '12/02/2026', type: 'deliberation', titre: 'Conseil pédagogique' },
-    { date: '10/02/2026', type: 'examen', titre: 'Rattrapages' }
-  ];
-
-
-  const mockRiskStudents: AtRiskStudent[] = [...Array(10)].map((_, i) => ({
-    id: i + 1,
-    etudiant: `Étudiant ${i + 1}`,
-    niveau: `L${Math.floor(Math.random() * 3) + 1}`,
-    absences: Math.floor(Math.random() * 20) + 15,
-    taux: Math.random() * 15 + 15,
-}));
-
-
-const notesSaisies = 142;
-const evaluationsTotales = 212;
 
   return (
     <>
       <PageHeader 
-        title='Tableau de Bord Académique' 
-        description='Performance et Assiduité - Année 2024-2025'
-      >
-        <div className="flex items-center gap-2 md:gap-3 w-full sm:w-auto">
-         <Button 
-            variant="outline" 
-            className="gap-2 hover:bg-white" 
-            size="sm"
-            onClick={() => setIsEnrollmentModalOpen(true)}
-          >
-            <FileDown className="h-4 w-4" />
-            <span className="hidden sm:inline">Rapport</span>
-          </Button>
-          <Button 
-            className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all" 
-            size="sm"
-          >
-            <FileDown className="h-4 w-4" />
-            Liste À Risque
-          </Button>
-        </div>
-      </PageHeader>
+        title='Tableau de Bord Académique'
+      />
 
-        <div className='p-4 md:p-6 xl:p-6 max-w-[1600px] mx-auto space-y-6 '>
-            
-          {/* Section 1: Performance Académique */}
-        <PerformanceMetrics/>
+        <div className='p-4 md:p-6 xl:p-6 mx-auto space-y-6 '>
 
-          {/* Audit Global*/}
-        <DirectorAuditDashboard />
+          <section className="space-y-4" aria-label="Accueil">
+            <div className="rounded-xl border bg-card p-6 md:p-8 text-card-foreground flex flex-col py-4 w-full pb-1 pt-0 overflow-hidden gap-3 border-slate-200/80 shadow-sm dark:border-slate-800">
+              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div className="space-y-2 max-w-2xl">
+                  <Badge variant="info" label="Scholaris — plateforme de pilotage EPFPS" icon={Sparkles} size="sm" />
+                  <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                    Bienvenue
+                    {sessionUser?.user?.first_name ? (
+                      <span className="text-primary">
+                        {`, ${sessionUser.user.first_name}`}
+                        {sessionUser.user.last_name ? ` ${sessionUser.user.last_name}` : ''}
+                      </span>
+                    ) : null}
+                  </h2>
+                  <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
+                    Vous êtes sur <strong className="font-semibold text-foreground">Scholaris</strong>
+                    , l’espace staff de la plateforme institutionnelle. Centralisez vos tâches, restez informé des
+                    sollicitations et accédez aux indicateurs clés depuis un seul tableau de bord.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2 md:justify-end">
+                  <Badge variant="info" label="Staff administratif" icon={Users} size="sm" />
+                  <Badge variant="info" label={selectedYearLabel} icon={Calendar} size="sm" />
+                </div>
+              </div>
+            </div>
 
-        {/* Finanacial Global */}
-        <FinancialAuditDashboard />
+            <div className="grid gap-4 lg:grid-cols-2">
+              <CompactContentLayout
+                title="Tâches du moment"
+                description={
+                  <span className="text-xs md:text-sm">Aperçu mocké — à traiter cette semaine</span>
+                }
+                icon={
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-200">
+                    <ListTodo className="h-4 w-4" />
+                  </div>
+                }
+                cardClassName="border-slate-200/80 shadow-sm dark:border-slate-800"
+                contentClassName="space-y-2"
+              >
+                {welcomeTasks.map((task) => (
+                  <div
+                    key={task.id}
+                    className={`flex gap-3 rounded-xl border px-3 py-3 transition-colors ${
+                      task.done
+                        ? 'border-slate-200/80 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/30'
+                        : task.priority === 'urgent'
+                          ? 'border-amber-200/90 bg-amber-50/40 dark:border-amber-900/40 dark:bg-amber-950/20'
+                          : 'border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950/20'
+                    }`}
+                  >
+                    {task.done ? (
+                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
+                    ) : (
+                      <Circle className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={`text-sm font-medium leading-snug ${
+                          task.done ? 'text-slate-500 line-through dark:text-slate-500' : 'text-slate-900 dark:text-slate-100'
+                        }`}
+                      >
+                        {task.label}
+                      </p>
+                      {task.priority === 'urgent' && !task.done ? (
+                        <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+                          Prioritaire
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </CompactContentLayout>
 
-        {/*  Teacher & Accademic Global */}
-        <TeacherAuditDashboard/>
-
-           {/*  Student Global */}
-        <StudentAuditDashboard/>
-
-          {/* Section 2: Analyse par Filière */}
-        <FiliereAnalysis data={filiereData}/>
-
-        
-            {/* Tableau Top 5 UE */}
-           <DifficultUEOverview data={topUEDifficiles} />
-
-          {/* Section 3: Assiduité */}
-         <AttendanceAnalysis
-            attendanceData={assiduiteParNiveau} 
-            atRiskStudents={mockRiskStudents} 
-        />
-
-          {/* Section 4: Suivi Administratif */}
-            <AdministrativeTracking 
-            data={{
-                notes: {
-                saisies: notesSaisies,
-                totales: evaluationsTotales,
-                retards: enseignantsRetard
-                },
-                requetes: requetesEtudiantes,
-                taches: tachesPedagogiques
-            }}
-            />
-         {/* Section 5: Calendrier & Planning */}
-            <AcademicPlanning events={evenementsCalendrier} />
+              <CompactContentLayout
+                title="Notifications"
+                description={
+                  <span className="text-xs md:text-sm">Exemple de fil d’activité institutionnel</span>
+                }
+                icon={
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-200">
+                    <Bell className="h-4 w-4" />
+                  </div>
+                }
+                actions={<Badge variant="info" label="Mock" icon={Bell} size="sm" />}
+                cardClassName="border-slate-200/80 shadow-sm dark:border-slate-800"
+                contentClassName="space-y-3"
+              >
+                {welcomeNotifications.map((n) => (
+                  <div
+                    key={n.id}
+                    className={`rounded-xl border px-3 py-3 transition-colors ${
+                      n.unread
+                        ? 'border-blue-200/80 bg-blue-50/40 dark:border-blue-900/50 dark:bg-blue-950/25'
+                        : 'border-slate-200/70 bg-white dark:border-slate-800 dark:bg-slate-950/15'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{n.title}</p>
+                      {n.unread ? (
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400" aria-label="Non lu" />
+                      ) : null}
+                    </div>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{n.body}</p>
+                    <p className="mt-2 text-[10px] font-medium text-slate-400 dark:text-slate-500">{n.time}</p>
+                  </div>
+                ))}
+              </CompactContentLayout>
+            </div>
+          </section>
           
-
       </div>
 
      <DialogExportStudentEnrollment 

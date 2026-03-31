@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -32,15 +32,18 @@ export default function DialogUpdateProgram({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    setFormData(program);
+  }, [program]);
+
   // Validation des champs requis
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.program_code) newErrors.program_code = "Code du programme requis";
-    if (!formData.program_name) newErrors.program_name = "Nom du programme requis";
-    if (!formData.internal_code) newErrors.internal_code = "Code interne requis";
-    if (!formData.degree_name) newErrors.degree_name = "Nom du diplôme requis";
-    if (!formData.degree_code) newErrors.degree_code = "Code du diplôme requis";
-    if (!formData.description) newErrors.description = "Description requise";
+    if (!formData.program_code?.trim()) newErrors.program_code = "Code du programme requis";
+    if (!formData.program_name?.trim()) newErrors.program_name = "Nom du programme requis";
+    if (!formData.internal_code?.trim()) newErrors.internal_code = "Code interne requis";
+    if (!formData.degree_name?.trim()) newErrors.degree_name = "Nom du diplôme requis";
+    if (!formData.degree_code?.trim()) newErrors.degree_code = "Code du diplôme requis";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;

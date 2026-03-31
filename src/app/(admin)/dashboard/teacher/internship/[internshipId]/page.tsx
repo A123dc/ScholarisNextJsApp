@@ -21,24 +21,37 @@ import { transformAPIStudentFormToUI } from '@/lib/feedbackTransformers';
 import type { UIStudentFeedbackForm } from '@/types/feedbackTypes';
 import type { IGetFeedbackFormFromResponse } from '@/types/feedbackTypes';
 import { showToast } from '@/components/ui/showToast';
+import { translateInternshipStatus } from '@/lib/utils';
 
 const InternshipTeacherDetailPage = () => {
     const params = useParams();
     const router = useRouter();
     const internshipCode = params.internshipId as string;
 
-    const { data, isLoading, error } = useInternshipPlanningDetails(internshipCode);
+    const {
+        data,
+        isLoading,
+        error,
+        refresh: refreshInternshipDetails,
+    } = useInternshipPlanningDetails(internshipCode);
     const evaluatorUserCode = data?.evaluator?.user_code;
     const { placements, isLoading: loadingPlacements, refresh: refreshPlacements } =
         useInternshipPlacementsForEvaluations(internshipCode, evaluatorUserCode);
 
     const [sharedEvaluationForm, setSharedEvaluationForm] = useState<UIStudentFeedbackForm | null>(null);
     const [formLoading, setFormLoading] = useState(false);
+    const [maxGrade, setMaxGrade] = useState(20);
+
+    const handleEvaluationSuccess = useCallback(async () => {
+        await Promise.all([refreshPlacements(), refreshInternshipDetails()]);
+    }, [refreshPlacements, refreshInternshipDetails]);
 
     const loadSharedForm = useCallback(async () => {
         console.log('-->loadSharedForm.placements', placements);
         if (placements.length === 0) return;
         const firstResponseCode = placements[0].response_code;
+        const maxGrade = placements[0].max_grade;
+        setMaxGrade(maxGrade);
         setFormLoading(true);
         setSharedEvaluationForm(null);
         try {
@@ -117,9 +130,8 @@ const InternshipTeacherDetailPage = () => {
                 status={
                     <Badge
                         size='sm'
-                        // value={internship.is_mandatory === 1 ? 'OBLIGATOIRE' : 'OPTIONNEL'}
-                        label={internship.is_mandatory === 1 ? 'En cour' : 'Passé'}
-                        variant={internship.is_mandatory === 1 ? "warning" : "neutral"}
+                        label={translateInternshipStatus(internship.status_code)}
+                        value={internship.status_code}
                     />
                 }
                 description={getInternshipTypeLabel(internship.internship_type_code)}
@@ -242,7 +254,8 @@ const InternshipTeacherDetailPage = () => {
                             isLoading={loadingPlacements}
                             feedbackForm={sharedEvaluationForm}
                             formLoading={formLoading}
-                            onSuccess={refreshPlacements}
+                            maxGrade={maxGrade}
+                            onSuccess={handleEvaluationSuccess}
                         />
                     </CompactContentLayout>
                 </div>

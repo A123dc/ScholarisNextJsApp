@@ -52,7 +52,7 @@ const getVariantFromValue = (value: string): BadgeVariant => {
   // Statuts de progression/complétés (bleu)
   if ([
     'CONVERTED', 'COMPLETED', 'GRADUATED', 'AVAILABLE', 
-    'PROMOTED', 'TRANSFERRED', 'PARTIALLY_PAID', 'CLOSED'
+    'PROMOTED', 'TRANSFERRED', 'PARTIALLY_PAID', 'CLOSED', 'FEBACK_GENERATED'
   ].includes(upperValue)) {
     return 'info';
   }
@@ -185,7 +185,7 @@ const Badge: React.FC<BadgeProps> = ({
     return (
         <div className={`inline-flex items-center flex-nowrap ${sizing.gap} ${sizing.padding} rounded-lg ${style.bg} border ${style.border} ${className}`}>
             {Icon && (
-                <Icon className={style.iconColor} size={sizing.iconSize} />
+                <span className='mb-0.5'><Icon className={style.iconColor} size={sizing.iconSize}/></span>
             )}
             {label !== null && (
                 <span className={`${style.valueColor} font-semibold ${sizing.valueSize} whitespace-nowrap`}>

@@ -116,8 +116,21 @@ export interface ICreateModule {
   internal_code: string;
   coefficient: number;
   description: string | null;
+  max_score: number;
 }
 
+/*
+{
+    "module_code": "MOD_ATMS_PHARMA",
+    "domain_code": "DOM_ATMS_BASE_SCI",
+    "sequence_code": "SEQ_ATMS_S1",
+    "module_name": "Pharmacologie générale",
+    "internal_code": "ATMS_AM_S2_D1_M1",
+    "description": "",
+    "coefficient": 1,
+    "max_score": 77
+}
+*/
 export interface IModulePerDomain {
   module_code: string;
   domain_code: string;
@@ -126,6 +139,17 @@ export interface IModulePerDomain {
   internal_code: string;
   description: string | null;
   coefficient: number;
+  max_score?: number;
+  training_sequence : {
+    curriculum_code: string;
+    sequence_code: string;
+    sequence_name: string;
+    sequence_number: string;
+    description: string | null;
+    created_at: string;
+    updated_at: string | null;
+    is_active: number;
+  } | null;
 }
 export interface IGetModulePerCurriculum {
   module_code: string;
@@ -270,6 +294,9 @@ export interface IDomainPerCurriculum {
   domain_name: string;
   description: string | null;
   internal_code: string;
+  updated_at: string | null;
+  is_active: number;
+  training_sequence: string | IGetTrainingSequenceForCurriculum | null;
 }
 
 

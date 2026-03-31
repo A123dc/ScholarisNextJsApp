@@ -26,6 +26,9 @@ import { Eye, EyeOff, Save } from "lucide-react";
 
 const PASSWORD_MIN_LENGTH = 8;
 
+/** Même règle que la réinitialisation de mot de passe (format e-mail standard). */
+const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
+
 interface DialogCreateMinimalistUserProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -180,13 +183,24 @@ export function DialogCreateMinimalistUser({
             </Label>
             <Input
               type="email"
-              {...register("email", { required: true })}
+              {...register("email", {
+                required: "Email requis",
+                setValueAs: (v) =>
+                  typeof v === "string" ? v.trim() : v,
+                pattern: {
+                  value: EMAIL_PATTERN,
+                  message:
+                    "Format d'email invalide (ex. prenom.nom@institution.fr)",
+                },
+              })}
               autoComplete="off"
               placeholder="user@efspa.edu"
               disabled={isSubmitting}
             />
             {errors.email && (
-              <p className="text-xs text-red-500">Email requis</p>
+              <p className="text-xs text-red-500">
+                {(errors.email.message as string) || "Email requis"}
+              </p>
             )}
           </div>
 

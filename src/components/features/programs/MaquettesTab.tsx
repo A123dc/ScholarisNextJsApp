@@ -9,53 +9,50 @@ import {
 import MaquetteCard from "@/components/cards/MaquetteCard";
 import { ICreateCurriculum, ICurriculumDetail } from "@/types/programTypes";
 import { useState, useMemo, useEffect } from "react";
-import { createCurriculum } from "@/actions/programsAction";
-import { showToast } from "@/components/ui/showToast";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { DialogCreateCurriculum } from "./Modal/DialogCreateCurriculum";
 import ContentLayout from "@/layout/ContentLayout";
 import MaquetteCardSkeleton from "./MaquetteCardSkeleton";
 import Pagination from "@/components/tables/Pagination";
+import { useCreateCurriculumMutation } from "@/hooks/feature/programs/useCurriculumMutations";
 
 type MyComponentProps = {
   curriculumList: ICurriculumDetail[];
-  refresh: () => void;
   isLoading: boolean;
-
 };
 
 const PAGE_SIZE = 6;
 
-const MaquettesTab = ({curriculumList, refresh, isLoading}: MyComponentProps) => {
+const MaquettesTab = ({curriculumList, isLoading}: MyComponentProps) => {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const { mutateAsync: createCurriculumMutate } = useCreateCurriculumMutation();
+
   // ---- Curriculum ----
   const [isCreateCurriculumDialogOpen, setIsCreateCurriculumDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(() => {
+    const p = parseInt(searchParams.get('page') ?? '1', 10);
+    return Number.isFinite(p) && p > 0 ? p : 1;
+  });
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('page', String(page));
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
 
   const handleCreateCurriculum = async (curriculum: ICreateCurriculum) => {
-    const result = await createCurriculum(curriculum);
-    console.log("Create curriculum result:", result);
-
-    if (result.code === 'success') {
-      showToast({
-          variant: "success-solid",
-          message: 'Curriculum créé avec succès',
-          description: `${curriculum.curriculum_name} a été ajouté.`,
-          position: 'top-center',
-      })
-      refresh()
+    try {
+      await createCurriculumMutate(curriculum);
       return true;
-    } else {
-      if(result.code === '500'){
-        showToast({
-          variant: "error-solid",
-          message: "Il existe deja un curriculum avec ce code",
-          description: "Veuillez vérifier le code du curriculum et réessayer.",
-          position: 'top-center',
-        })
-      }
+    } catch {
       return false;
     }
-  }
+  };
 
   // Filtrer les curriculums par nom de programme
   const filteredCurriculums = useMemo(() => {
@@ -73,7 +70,10 @@ const MaquettesTab = ({curriculumList, refresh, isLoading}: MyComponentProps) =>
   // Réinitialiser la page lors d'un changement de recherche
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm]);
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('page');
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [searchTerm]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pagination
   const totalPages = Math.max(1, Math.ceil(filteredCurriculums.length / PAGE_SIZE));
@@ -131,9 +131,7 @@ const MaquettesTab = ({curriculumList, refresh, isLoading}: MyComponentProps) =>
                   <MaquetteCard
                     key={curric.curriculum_code}
                     curriculum={curric}
-                    refresh={refresh}
                     programName={curric.program.program_name}
-                    isLoading={isLoading}
                   />
                 ))}
                 {totalPages > 1 && (
@@ -144,7 +142,7 @@ const MaquettesTab = ({curriculumList, refresh, isLoading}: MyComponentProps) =>
                     <Pagination
                       currentPage={currentPage}
                       totalPages={totalPages}
-                      onPageChange={setCurrentPage}
+                      onPageChange={handlePageChange}
                     />
                   </div>
                 )}
@@ -168,7 +166,6 @@ const MaquettesTab = ({curriculumList, refresh, isLoading}: MyComponentProps) =>
         onOpenChange={setIsCreateCurriculumDialogOpen}
         onSave={handleCreateCurriculum}
         open={isCreateCurriculumDialogOpen}
-
       />
     </div>
   )
