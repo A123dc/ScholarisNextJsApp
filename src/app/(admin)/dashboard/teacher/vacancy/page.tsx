@@ -114,7 +114,7 @@ export default function LeaveManagementPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeFilters]);
 
   useEffect(() => {
     loadLeaves();
