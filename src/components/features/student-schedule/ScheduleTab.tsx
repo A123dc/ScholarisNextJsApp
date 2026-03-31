@@ -15,6 +15,7 @@ import { CALENDAR_COLORS } from "@/constant";
 
 type CalendarViewType = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek';
 
+
 interface ScheduleTabProps {
   calendarRef: React.RefObject<FullCalendar | null>;
   calendarView: CalendarViewType;
@@ -84,9 +85,11 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => setIsModalOpen(true)}>
-                <Download className="h-4 w-4 mr-2" /> Exporter PDF
-              </Button>
+             {calendarView === 'timeGridWeek' && (
+                <Button variant="outline" size="sm" onClick={() => setIsModalOpen(true)}>
+                  <Download className="h-4 w-4 mr-2" /> Exporter PDF
+                </Button>
+              )}
 
               <div className="flex items-center gap-1 border rounded-lg p-1 bg-slate-50">
                 <Button variant="ghost" size="sm" onClick={handlePrevious} className="h-8 w-8 p-0"><ChevronLeft className="h-4 w-4" /></Button>
@@ -95,7 +98,7 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
               </div>
 
               <div className="flex items-center gap-1 border rounded-lg p-1 bg-slate-50">
-                {(['dayGridMonth', 'timeGridWeek', 'listWeek'] as const).map((view) => (
+                {(['dayGridMonth', 'timeGridWeek', 'timeGridDay'] as const).map((view) => (
                   <Button
                     key={view}
                     variant={calendarView === view ? 'default' : 'ghost'}
@@ -103,7 +106,7 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({
                     onClick={() => handleViewChange(view)}
                     className="h-8 px-3 text-xs capitalize"
                   >
-                    {view.includes('Month') ? 'Mois' : view.includes('Week') ? 'Semaine' : 'Liste'}
+                    {view.includes('Month') ? 'Mois' : view.includes('Week') ? 'Semaine' : 'Jour'}
                   </Button>
                 ))}
               </div>

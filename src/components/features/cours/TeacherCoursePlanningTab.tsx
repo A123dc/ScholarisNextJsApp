@@ -93,7 +93,7 @@ export const TeacherCoursePlanningTab: React.FC<TeacherCoursePlanningTabProps> =
               </div>
 
               <div className="flex items-center gap-1 border rounded-lg p-1 bg-slate-50">
-                {(['dayGridMonth', 'timeGridWeek', 'listWeek'] as const).map((view) => (
+                {(['dayGridMonth', 'timeGridWeek', 'timeGridDay'] as const).map((view) => (
                   <Button
                     key={view}
                     variant={calendarView === view ? 'default' : 'ghost'}
@@ -101,7 +101,7 @@ export const TeacherCoursePlanningTab: React.FC<TeacherCoursePlanningTabProps> =
                     onClick={() => handleViewChange(view)}
                     className="h-8 px-3 text-xs capitalize"
                   >
-                    {view.includes('Month') ? 'Mois' : view.includes('Week') ? 'Semaine' : 'Liste'}
+                    {view.includes('Month') ? 'Mois' : view.includes('Week') ? 'Semaine' : 'Jour'}
                   </Button>
                 ))}
               </div>
