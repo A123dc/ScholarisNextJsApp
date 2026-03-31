@@ -1,4 +1,4 @@
-import { PV_STATUS, STUDENT_ANNUAL_RESULT_STATUS, VERDICT_CODE } from "@/constant";
+import { InternshipStatusCode, InternshipStatusCodeType, PV_STATUS, STUDENT_ANNUAL_RESULT_STATUS, VERDICT_CODE } from "@/constant";
 import { defaultToastOptions, ToastType } from "@/types/uiTypes";
 import { IArrondissement, IArrondissementMap, ICountryMap, IDepartement, IDepartmentMap, IRegion, IRegionMap } from "@/types/utilitiesTypes";
 import { clsx, type ClassValue } from "clsx"
@@ -412,4 +412,14 @@ export const translatePVStatus = (code: PV_STATUS): string => {
 
 export const translateStudentAnnualResultStatus = (code: STUDENT_ANNUAL_RESULT_STATUS): string => {
   return STUDENT_ANNUAL_RESULT_STATUS_LABELS[code] || code;
+};
+
+export const INTERNSHIP_STATUS_LABELS: Record<InternshipStatusCodeType, string> = {
+  [InternshipStatusCode.FEBACK_GENERATED]: "En cours d'évaluation",
+  [InternshipStatusCode.DONE]: "Terminé",
+  [InternshipStatusCode.PLANNED]: "Planifié",
+};
+
+export const translateInternshipStatus = (code: InternshipStatusCodeType): string => {
+  return INTERNSHIP_STATUS_LABELS[code] || code;
 };

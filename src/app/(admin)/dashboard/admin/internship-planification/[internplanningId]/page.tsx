@@ -37,7 +37,8 @@ import { DialogCreateAffectationModal } from '@/components/features/internship-p
 import { DialogInitializeEvaluationModal } from '@/components/features/internship-plannification/modal/DialogInitializeEvaluationModal';
 import DialogUpdateStudentPlacementModal from '@/components/features/internship-plannification/modal/DialogUpdateStudentPlacementModal';
 import { IUpdateInternshipPlanning, IAssociateLocationToInternship, ICreateAffectation, IUpdateAffectation, InternshipCandidate } from '@/types/plannificationInternshipAreasTypes';
-import { InternshipTypeOptions } from '@/constant';
+import { InternshipStatusCode, InternshipTypeOptions } from '@/constant';
+import { translateInternshipStatus } from '@/lib/utils';
 
 const InternshipPlanningDetailPage = () => {
     const params = useParams();
@@ -193,10 +194,9 @@ const InternshipPlanningDetailPage = () => {
                 backUrl='/dashboard/admin/internship-planification'
                 status={
                     <Badge
-                        size='sm'
-                        // value={internship.is_mandatory === 1 ? 'OBLIGATOIRE' : 'OPTIONNEL'}
-                        label={internship.is_mandatory === 1 ? 'En cours' : 'Passé'}
-                        variant={internship.is_mandatory === 1 ? "warning" : "neutral"}
+                        size="xs"
+                        label={translateInternshipStatus(internship.status_code)}
+                        value={internship.status_code}
                     />
                 }
                 description={getInternshipTypeLabel(internship.internship_type_code)}
@@ -228,7 +228,7 @@ const InternshipPlanningDetailPage = () => {
                             <DropdownMenuItem onClick={() => setAssociateDialog(true)}>
                                 <PlusCircle className="mr-2 h-4 w-4 text-emerald-600" /> Assigner un terrain
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setInitEvalModalOpen(true)}>
+                            <DropdownMenuItem onClick={() => setInitEvalModalOpen(true)} disabled={internship.status_code !== InternshipStatusCode.DONE}>
                                 <ClipboardList className="mr-2 h-4 w-4 text-violet-600" /> Initialiser l&apos;évaluation
                             </DropdownMenuItem>
                         </DropdownMenuContent>

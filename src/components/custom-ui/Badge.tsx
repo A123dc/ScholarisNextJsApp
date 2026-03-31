@@ -52,7 +52,7 @@ const getVariantFromValue = (value: string): BadgeVariant => {
   // Statuts de progression/complétés (bleu)
   if ([
     'CONVERTED', 'COMPLETED', 'GRADUATED', 'AVAILABLE', 
-    'PROMOTED', 'TRANSFERRED', 'PARTIALLY_PAID', 'CLOSED'
+    'PROMOTED', 'TRANSFERRED', 'PARTIALLY_PAID', 'CLOSED', 'FEBACK_GENERATED'
   ].includes(upperValue)) {
     return 'info';
   }

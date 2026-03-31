@@ -27,6 +27,7 @@ import { showToast } from "@/components/ui/showToast";
 interface DialogTeacherPlacementEvaluationProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    maxGrade: number;
     placement: IPlacementForEvaluation | null;
     feedbackForm: UIStudentFeedbackForm | null;
     formLoading?: boolean;
@@ -36,6 +37,7 @@ interface DialogTeacherPlacementEvaluationProps {
 export function DialogTeacherPlacementEvaluation({
     open,
     onOpenChange,
+    maxGrade,
     placement,
     feedbackForm,
     formLoading = false,
@@ -112,6 +114,7 @@ export function DialogTeacherPlacementEvaluation({
                 transformUIAnswerToAPI(q.id, q.type, data[q.id] ?? answers[q.id])
             );
             console.log('-->apiAnswers', apiAnswers);
+            console.log('-->data', data);
             console.log('-->placement.response_code', placement.response_code);
             const result = await SubmitResponseForEvaluation(placement.response_code, apiAnswers);
 
@@ -327,18 +330,18 @@ export function DialogTeacherPlacementEvaluation({
                                 <div className="grid grid-cols-1 gap-4 items-start">
                                     <div className="space-y-2">
                                         <label className="text-sm font-semibold text-slate-800">
-                                            Note finale sur 20
+                                            Note finale sur {maxGrade}
                                             <span className="text-red-500 ml-1">*</span>
                                         </label>
                                         <Input
                                             type="number"
                                             min={0}
-                                            max={20}
+                                            max={maxGrade}
                                             step={0.5}
                                             {...register("finalGrade", {
                                                 required: true,
                                                 min: 0,
-                                                max: 20,
+                                                max: maxGrade,
                                                 valueAsNumber: true,
                                             })}
                                             className="w-full"

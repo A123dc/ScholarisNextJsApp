@@ -15,6 +15,7 @@ interface PlacementEvaluationListSectionProps {
     isLoading: boolean;
     feedbackForm: UIStudentFeedbackForm | null;
     formLoading?: boolean;
+    maxGrade: number;
     onSuccess?: () => void;
 }
 
@@ -23,10 +24,22 @@ export const PlacementEvaluationListSection: React.FC<PlacementEvaluationListSec
     isLoading,
     feedbackForm,
     formLoading = false,
+    maxGrade,
     onSuccess,
 }) => {
     const [evaluationDialogOpen, setEvaluationDialogOpen] = useState(false);
     const [selectedPlacement, setSelectedPlacement] = useState<IPlacementForEvaluation | null>(null);
+
+    const translatePlacementStatus = (status?: string) => {
+        switch (status) {
+            case "PLANNED":
+                return "Planifié";
+            case "DONE":
+                return "Terminé";
+            default:
+                return status ?? "N/A";
+        }
+    };
 
     const handleEvaluateClick = (placement: IPlacementForEvaluation) => {
         setSelectedPlacement(placement);
@@ -91,9 +104,9 @@ export const PlacementEvaluationListSection: React.FC<PlacementEvaluationListSec
                 row.response_status ?
                 <Badge
                     size="xs"
-                    label={row.response_status === "OPEN" ? "Ouvert" : row.response_status}
+                    label={translatePlacementStatus(row.placement_status)}
                     value={row.response_status}
-                    variant={row.response_status === "OPEN" ? "warning" : "success"}
+                    variant={row.placement_status === "PLANNED" ? "purple" : "success"}
                 /> :
                 <div>NA</div>
             ),
@@ -108,6 +121,7 @@ export const PlacementEvaluationListSection: React.FC<PlacementEvaluationListSec
                     size="sm"
                     className="gap-1.5"
                     onClick={() => handleEvaluateClick(row)}
+                    disabled={row.placement_status !== "PLANNED"}
                 >
                     <ClipboardCheck size={14} />
                     Évaluer
@@ -130,6 +144,7 @@ export const PlacementEvaluationListSection: React.FC<PlacementEvaluationListSec
             <DialogTeacherPlacementEvaluation
                 open={evaluationDialogOpen}
                 onOpenChange={handleEvaluationClose}
+                maxGrade={maxGrade}
                 placement={selectedPlacement}
                 feedbackForm={feedbackForm}
                 formLoading={formLoading}

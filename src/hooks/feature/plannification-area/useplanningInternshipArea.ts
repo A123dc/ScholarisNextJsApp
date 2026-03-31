@@ -43,6 +43,7 @@ export const useInternships = () => {
     queryKey: internshipPlanningListQueryKeys.list(),
     queryFn: async () => {
       const result = await getListInternships();
+      console.log('-->getListInternships.result', result);
       if (result.code === "success") {
         return normalizePlannificationListPayload(result.data);
       }
@@ -145,6 +146,7 @@ export function useInternshipPlanningDetails(internshipCode: string) {
 
     try {
       const result = await getInternshipPlanningDetails(internshipCode);
+      console.log('-->fetchDetails.result', result);
 
       if (result.code === "success") {
         /**
@@ -564,7 +566,7 @@ export function useInternshipPlacementsForEvaluations(
 
     try {
       const result = await getInternshipPlacementForEvaluations(internshipCode, evaluatorUserCode);
-
+      console.log('-->fetchPlacements.result', result);
       if (result.code === "success" && result.data) {
         const response = result.data as IGetPlacementsForEvaluationResponse;
         setPlacements(response.body ?? []);
