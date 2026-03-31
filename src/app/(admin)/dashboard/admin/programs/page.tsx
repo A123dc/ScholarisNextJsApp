@@ -77,7 +77,7 @@ export default function ProgramsPage() {
             </TabsList>
                 {/* Maquettes Tab */}
                 <TabsContent value="maquettes" className="space-y-4">
-                  <MaquettesTab curriculumList={curriculumList} refresh={refresh} isLoading = {loading} />
+                  <MaquettesTab curriculumList={curriculumList} isLoading={loading} />
                 </TabsContent>
 
 

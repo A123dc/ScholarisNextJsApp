@@ -3,7 +3,7 @@
 import { verifySession } from "@/lib/session";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
-import { IAddContactPayload, IAddExistingContact, ICreateInternshipAreas, ICreateInternshipType, ILinkExistingPersonRequest, IUpdateInternshipAreas, IUpdatePrimaryPersonRequest } from "@/types/internshipAreaType";
+import { IAddContactPayload, IAddExistingContact, ICreateInternshipAreas, ICreateInternshipType, IFinalizePlacement, ILinkExistingPersonRequest, IUpdateInternshipAreas, IUpdatePrimaryPersonRequest } from "@/types/internshipAreaType";
 import { IParamPaginationInternship } from "@/types/requestType";
 import { ISubmitResponse } from "@/types/feedbackTypes";
 
@@ -38,6 +38,35 @@ export async function updateInternshipSites(areas: IUpdateInternshipAreas, id: s
   }
 }
 
+export async function finalizePlacement(placement_code: string, payload: IFinalizePlacement) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.put(
+      `${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/placements/${placement_code}/finalize`,
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    console.log("--> finalizePlacement.result", response.data);
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data,
+    };
+  } catch (error: unknown) {
+    console.log("--> finalizePlacement.error");
+    const errResult = actionErrorHandler(error);
+    return errResult;
+  }
+}
 export async function getInternshipAreasList() {
     console.log('-->getInternshipAreasList')
     try {

@@ -64,6 +64,11 @@ export interface IUpdateInternshipAreas{
   primary_person?: Partial<IPrimaryPerson>;
 }
 
+export interface IFinalizePlacement {
+  finalGrade: number;
+  comment: string;
+}
+
 
 // Create add New contact
 export interface IPerson {
