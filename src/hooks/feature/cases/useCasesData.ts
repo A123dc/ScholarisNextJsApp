@@ -42,7 +42,7 @@ export const useListCasesTypeData = () => {
 
 
 // List Cases
-export const useListCasesData = () => {
+export const useListCasesData = (academic_year_code: string | null) => {
     const [dataCases, setData] = useState<ICaseResponseBody | null>(null);
     const [loadingCases, setLoading] = useState<boolean>(true);
     const [errorCases, setError] = useState<string | null>(null);
@@ -52,7 +52,7 @@ export const useListCasesData = () => {
         setError(null);
 
         try {
-            const result = await getListCases();
+            const result = await getListCases(academic_year_code ?? "");
             console.log("case code ", result);
             if (result.code === 'success') {
                 // const studentBody = (result.data).body;
@@ -67,7 +67,7 @@ export const useListCasesData = () => {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [academic_year_code]);
     useEffect(() => {
         fetchListCasesData();
     }, [fetchListCasesData]);

@@ -4,7 +4,7 @@ import React, { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { X, Loader2, AlertCircle, FileText, ChevronRight } from "lucide-react";
-import { useStudentsListbyCurriculum, useStudentsListDemographyByCurriculum } from "@/hooks/feature/students/useEnrollmentHistory";
+import { useStudentsListDemographyByCurriculum } from "@/hooks/feature/students/useEnrollmentHistory";
 import { Combobox, Option } from "@/components/ui/Combobox";
 
 interface DialogStudentDemographyByCurriculumViewerModalProps {

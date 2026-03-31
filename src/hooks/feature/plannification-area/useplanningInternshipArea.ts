@@ -38,11 +38,11 @@ export const internshipPlanningListQueryKeys = {
 /**
  * Liste des stages planifiés (cache partagé, refetch sans vider le tableau).
  */
-export const useInternships = () => {
+export const useInternships = (academic_year_code: string | null) => {
   const query = useQuery({
     queryKey: internshipPlanningListQueryKeys.list(),
     queryFn: async () => {
-      const result = await getListInternships();
+      const result = await getListInternships(academic_year_code ?? "");
       console.log('-->getListInternships.result', result);
       if (result.code === "success") {
         return normalizePlannificationListPayload(result.data);

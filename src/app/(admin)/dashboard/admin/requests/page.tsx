@@ -72,6 +72,7 @@ import ContentLayout from "@/layout/ContentLayout";
 import { request_status, requestTypeLabels, REQUEST_STATUS_CONFIG } from "@/constant";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDateToText } from "@/lib/utils";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 
 function AdminRequestsManagement() {
   const router = useRouter();
@@ -116,6 +117,15 @@ function AdminRequestsManagement() {
     customResponse: "",
     predefinedResponseId: "",
   });
+  const { selectedAcademicYear, academicYears } = useAcademicYearStore();
+
+  const selectedAcademicYearData = useMemo(
+    () =>
+      academicYears.find((year) => year.academic_year_code === selectedAcademicYear) ??
+      academicYears.find((year) => year.status_code === "IN_PROGRESS") ??
+      null,
+    [academicYears, selectedAcademicYear],
+  );
 
   // Charger les requêtes
   const loadRequests = useCallback(async () => {
@@ -126,8 +136,8 @@ function AdminRequestsManagement() {
         offset: 0,
         query: "",
         limit: 100,
-        start_date: "",
-        end_date: "",
+        start_date: selectedAcademicYearData?.start_date ?? "",
+        end_date: selectedAcademicYearData?.end_date ?? "",
       });
       console.log('-->loadRequests.result', result)
       if (result.code === "success" && result.data?.body) {
@@ -151,7 +161,7 @@ function AdminRequestsManagement() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedAcademicYearData?.end_date, selectedAcademicYearData?.start_date]);
 
   useEffect(() => {
     loadRequests();

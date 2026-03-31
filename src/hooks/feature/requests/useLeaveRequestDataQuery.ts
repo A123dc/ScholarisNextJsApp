@@ -219,11 +219,11 @@ export function useStaffUpdateLeaveRequestMutation() {
 /**
  * Hook pour récupérer les statistiques du tableau de bord des congés (Staff)
  */
-export function useStaffLeaveDashboardQuery() {
+export function useStaffLeaveDashboardQuery(academic_year_code: string | null) {
   return useQuery<IStaffLeaveDashboardResponse | null>({
     queryKey: leaveRequestKeys.dashboard(),
     queryFn: async () => {
-      const result = await STAFFDashboard();
+      const result = await STAFFDashboard(academic_year_code);
       if (result.code === "success") {
         return result.data as IStaffLeaveDashboardResponse;
       }

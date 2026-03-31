@@ -734,7 +734,7 @@ export async function adminGetPendingLeaveRequestList(params: IParamPagination) 
   }
 }
 
-export async function STAFFDashboard() {
+export async function STAFFDashboard(academic_year_code: string | null) {
     try {
         const session = await verifySession();
         const token = session.accessToken;
@@ -743,6 +743,9 @@ export async function STAFFDashboard() {
             {
                 headers: {
                 Authorization: `Bearer ${token}`,
+                },
+                params: {
+                    academic_year_code: academic_year_code,
                 },
             }
         );

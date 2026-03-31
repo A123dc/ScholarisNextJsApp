@@ -44,6 +44,13 @@ export default function UserDropdown() {
   const firstName = (user as any)?.firstname || "";
   const lastName = (user as any)?.lastname || "";
   const fullName = firstName && lastName ? `${firstName} ${lastName}` : user.roles[0] || "Utilisateur";
+  const activeRole = user.selectedRole ?? user.roles[0];
+  const profilePath =
+    activeRole === "STUDENT"
+      ? "/dashboard/student/profile"
+      : activeRole === "TEACHER"
+        ? "/dashboard/teacher/profile"
+        : "/dashboard/admin";
 
   return (
     <div className="relative">
@@ -73,26 +80,19 @@ export default function UserDropdown() {
 
           <ul className="flex flex-col gap-1">
             <li>
-              <Link href="/edit-profile">
+              <Link href={profilePath}>
                 <DropdownItem onItemClick={closeDropdown}>
-                  Edit Profile
+                  Profile
                 </DropdownItem>
               </Link>
             </li>
-            <li>
-              <Link href="/profile">
-                <DropdownItem onItemClick={closeDropdown}>
-                  Account Profile
-                </DropdownItem>
-              </Link>
-            </li>
-            <li>
+            {/* <li>
               <Link href="/support">
                 <DropdownItem onItemClick={closeDropdown}>
                   Support
                 </DropdownItem>
               </Link>
-            </li>
+            </li> */}
             {canOpenProfileSwitcher(user.roles) && (
               <li>
                 <DropdownItem onItemClick={handleOpenRoleDialog}>

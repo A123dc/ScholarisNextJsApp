@@ -32,11 +32,18 @@ export function DialogCreateProgram({
   // Validation par champ
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.program_code?.trim()) newErrors.program_code = "Code du programme requis";
     if (!formData.program_name?.trim()) newErrors.program_name = "Nom du programme requis";
     if (!formData.internal_code?.trim()) newErrors.internal_code = "Code interne requis";
     if (!formData.degree_name?.trim()) newErrors.degree_name = "Nom du diplôme requis";
     if (!formData.degree_code?.trim()) newErrors.degree_code = "Code du diplôme requis";
+    if (
+      formData.duration_in_months === undefined ||
+      formData.duration_in_months === null ||
+      Number.isNaN(Number(formData.duration_in_months)) ||
+      Number(formData.duration_in_months) <= 0
+    ) {
+      newErrors.duration_in_months = "Durée (en mois) requise";
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -85,23 +92,6 @@ export function DialogCreateProgram({
 
         <div className="p-6 space-y-6 max-h-[calc(95vh-180px)] overflow-y-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Code programme */}
-            <div className="space-y-1">
-              <Label htmlFor="program_code">
-                Code programme <span className="text-red-600">*</span>
-              </Label>
-              <Input
-                id="program_code"
-                value={formData.program_code || ""}
-                onChange={(e) => handleFieldChange("program_code", e.target.value)}
-                disabled={isSubmitting}
-                className={errors.program_code ? "border-red-500" : ""}
-              />
-              {errors.program_code && (
-                <p className="text-red-600 text-sm">{errors.program_code}</p>
-              )}
-            </div>
-
             {/* Nom programme */}
             <div className="space-y-1">
               <Label htmlFor="program_name">
@@ -167,6 +157,24 @@ export function DialogCreateProgram({
               />
               {errors.degree_code && (
                 <p className="text-red-600 text-sm">{errors.degree_code}</p>
+              )}
+            </div>
+
+            {/* Durée */}
+            <div className="space-y-1">
+              <Label htmlFor="duration_in_months">
+                Durée (mois) <span className="text-red-600">*</span>
+              </Label>
+              <Input
+                id="duration_in_months"
+                type="number"
+                value={formData.duration_in_months ?? ""}
+                onChange={(e) => handleFieldChange("duration_in_months", Number(e.target.value))}
+                disabled={isSubmitting}
+                className={errors.duration_in_months ? "border-red-500" : ""}
+              />
+              {errors.duration_in_months && (
+                <p className="text-red-600 text-sm">{errors.duration_in_months}</p>
               )}
             </div>
 

@@ -12,12 +12,14 @@ import { ICreateCaseType } from "@/types/caseType";
 import { CreateCasesType } from "@/actions/casesAction";
 import { useListCasesData, useListCasesTypeData } from "@/hooks/feature/cases/useCasesData";
 import { CasesTableView } from "@/components/features/cases/CasesTableView";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 
 
 export default function CasesPage() {
     const [activeTab, setActiveTab] = useState("cases");
+    const { selectedAcademicYear } = useAcademicYearStore();
     const { data, loading, refresh } = useListCasesTypeData();
-    const {dataCases, refreshCases } = useListCasesData();
+    const {dataCases, refreshCases } = useListCasesData(selectedAcademicYear);
     const [createDialog, setCreateDialog] = useState(false);
 
     const handleSave = async (formData: ICreateCaseType): Promise<boolean> => {

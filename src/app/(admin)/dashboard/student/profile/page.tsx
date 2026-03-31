@@ -1,5 +1,6 @@
 'use client'
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -311,8 +312,9 @@ const StudentProfilePage: React.FC = () => {
         date_of_birth: personalInfo.dateOfBirth,
         avatar_url: newAvatarUrl, 
       };
-      const updateResult = await selfUpdate(payload);
+      await selfUpdate(payload);
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       showToast({
         variant: 'error-solid',
@@ -402,10 +404,24 @@ const StudentProfilePage: React.FC = () => {
                     <div className="relative">
                       <div className="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-3xl font-bold border-2 border-white shadow-md">
                         {photoPreview ? (
-                          <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+                          <Image
+                            src={photoPreview}
+                            alt="Aperçu de la photo de profil"
+                            width={96}
+                            height={96}
+                            className="h-full w-full object-cover"
+                            unoptimized
+                          />
                         ) :
                           user?.userDetailled?.avatar_url ? (
-                            <img src={user.userDetailled.avatar_url} alt="Profile" className="w-full h-full object-cover" />
+                            <Image
+                              src={user.userDetailled.avatar_url}
+                              alt="Photo de profil"
+                              width={96}
+                              height={96}
+                              className="h-full w-full object-cover"
+                              unoptimized
+                            />
                           ) : (
                             <span>{personalInfo.firstName.charAt(0)}{personalInfo.lastName.charAt(0)}</span>
                           )}

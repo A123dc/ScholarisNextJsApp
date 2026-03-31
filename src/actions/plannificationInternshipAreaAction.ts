@@ -76,7 +76,7 @@ export async function associateLocationToInternship(data: IAssociateLocationToIn
     }
 }
 
-export async function getListInternships() {
+export async function getListInternships(academic_year_code: string) {
     console.log('-->getListInternships')
     try {
         const session = await verifySession();
@@ -86,6 +86,9 @@ export async function getListInternships() {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
+            },
+            params: {
+                academic_year_code: academic_year_code,
             },
         });
 

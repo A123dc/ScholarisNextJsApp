@@ -13,12 +13,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Edit, MoreHorizontal, Trash2 } from "lucide-react";
+import { CheckCircle2, Edit, MoreHorizontal, Power, Trash2 } from "lucide-react";
 import { DialogUpdateUE } from "../Modal/DialogUpdateUE";
 import { showToast } from "@/components/ui/showToast";
 import { assignATeacherToACourseUnit, updateUE } from "@/actions/programsAction";
 import { useTeacherStore } from "@/store/useTeacherStore";
 import { DialogAssignUEToTeacher } from "../Modal/DialogAssignUEToTeacher";
+import { useToggleUEStatusMutation } from "@/hooks/feature/programs/useMaquetteMutations";
 
 type UETableProps = {
   ues: IGetUEPerModule[];
@@ -32,6 +33,9 @@ const UETable: React.FC<UETableProps> = ({ ues, compact = true, refresh, curricu
   const [isUpdateUEDialogOpen, setIsUpdateUEDialogOpen] = useState(false);
   const [isAssignTeacherDialogOpen, setIsAssignTeacherDialogOpen] = useState(false);
   const { teacherList } = useTeacherStore();
+  const { mutateAsync: toggleUEStatusMutate, isPending: isTogglingUE } = useToggleUEStatusMutation();
+
+  const isUEActive = (ue: IGetUEPerModule) => (ue.status_code ?? "").toUpperCase() === "ACTIVE";
 
   if (!ues || ues.length === 0) {
     return (
@@ -93,6 +97,19 @@ const UETable: React.FC<UETableProps> = ({ ues, compact = true, refresh, curricu
     return;
   };
 
+  const handleToggleUEStatus = async (ue: IGetUEPerModule) => {
+    try {
+      await toggleUEStatusMutate({
+        ueCode: ue.course_unit_code,
+        moduleCode: ue.module_code,
+        isActive: !isUEActive(ue),
+      });
+      refresh();
+    } catch {
+      // toast shown inside mutation
+    }
+  };
+
 
   return (
     <div className="rounded-md border mb-2">
@@ -136,7 +153,7 @@ const UETable: React.FC<UETableProps> = ({ ues, compact = true, refresh, curricu
               </TableCell>
 
               <TableCell>
-                <Badge size="sm" value={ue.status_code} label={ue.status_code} />
+                <Badge size="sm" value={ue.is_active == 1 ? "ACTIVE" : "INACTIVE"} label={ue.is_active == 1 ? "Actif" : "Inactif"} />
               </TableCell>
 
               <TableCell className="text-right">
@@ -161,6 +178,15 @@ const UETable: React.FC<UETableProps> = ({ ues, compact = true, refresh, curricu
                     }}>
                       <Edit className="mr-2 h-4 w-4" />
                       Assigner un enseignant
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={isTogglingUE}
+                      onClick={() => handleToggleUEStatus(ue)}
+                    >
+                      {isUEActive(ue)
+                        ? <Power className="mr-2 h-4 w-4" />
+                        : <CheckCircle2 className="mr-2 h-4 w-4" />}
+                      {isUEActive(ue) ? "Désactiver" : "Activer"}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem className="text-red-600" onClick={() => {}}>

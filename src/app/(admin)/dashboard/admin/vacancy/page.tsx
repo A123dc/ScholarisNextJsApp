@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
@@ -7,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
-  Calendar, CheckCircle2, XCircle, Clock, Building, TrendingUp, Zap, Loader2
+  Calendar, CheckCircle2, XCircle, Clock, Zap, Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +35,7 @@ import { PendingLeaveRequestsView } from '@/components/features/vacancy/PendingL
 import { DialogConfirmLeaveAction } from '@/components/features/vacancy/modal/DialogConfirmLeaveAction';
 import { useRouter } from "@bprogress/next/app"; 
 import { useSearchParams } from "next/navigation";
+import { useAcademicYearStore } from '@/store/useAcademicYearStore';
 
 
 const typeConfig = {
@@ -73,8 +72,9 @@ const transformLeaveRequest = (item: ILeaveRequestItem): TransformedLeaveRequest
 function LeaveManagementPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { selectedAcademicYear } = useAcademicYearStore()
   const { data, isLoading, error } = useAdminPendingLeaveRequestsQuery();
-  const { data: leaveDashboard } = useStaffLeaveDashboardQuery();
+  const { data: leaveDashboard } = useStaffLeaveDashboardQuery(selectedAcademicYear);
   const approveMutation = useHRApproveLeaveRequestMutation();
   const rejectMutation = useRejectLeaveRequestMutation();
 
@@ -144,6 +144,7 @@ function LeaveManagementPage() {
   }, [leaves]);
 
   const filteredEvents = useMemo(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return calendarEvents.filter((event: any) => {
       const leave = event.extendedProps as TransformedLeaveRequest;
       const matchTeacher =
@@ -154,6 +155,7 @@ function LeaveManagementPage() {
     });
   }, [calendarEvents, selectedTeacher, selectedType]);
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleEventClick = (info: any) => {
     const leave = info.event.extendedProps as TransformedLeaveRequest;
     router.push(`/dashboard/admin/vacancy/${leave.leave_code}`);
@@ -185,6 +187,7 @@ function LeaveManagementPage() {
       });
       setShowApproveConfirm(false);
       setPendingAction(null);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       let description = 'Impossible d\'approuver la demande.';
       if(error.code === '403') {
@@ -215,6 +218,7 @@ function LeaveManagementPage() {
       });
       setShowRejectConfirm(false);
       setPendingAction(null);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       let description = 'Impossible d\'approuver la demande.';
       if(error.code === '403') {

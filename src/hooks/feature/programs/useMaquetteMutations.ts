@@ -2,7 +2,13 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { programKeys } from "@/lib/react-query/programQueryKeys";
-import { createModule, updateModule, createUE } from "@/actions/programsAction";
+import {
+  createModule,
+  updateModule,
+  createUE,
+  toggleModuleStatus,
+  toggleUEStatus,
+} from "@/actions/programsAction";
 import { showToast } from "@/components/ui/showToast";
 import { ICreateModule, ICreateUE } from "@/types/programTypes";
 
@@ -78,6 +84,72 @@ export function useCreateUEMutation() {
         variant: "success-solid",
         message: "UE créée avec succès",
         description: `${ue.course_unit_name} a été ajoutée.`,
+        position: "top-center",
+      });
+    },
+  });
+}
+
+export function useToggleModuleStatusMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      moduleCode,
+      domainCode,
+      isActive,
+    }: {
+      moduleCode: string;
+      domainCode: string;
+      isActive: boolean;
+    }) => {
+      const result = await toggleModuleStatus(isActive, moduleCode);
+      if (result.code !== "success") {
+        const msg = result.error ?? "Impossible de mettre à jour le statut du module";
+        showToast({ variant: "error-solid", message: msg, position: "top-center" });
+        throw new Error(msg);
+      }
+      return { moduleCode, domainCode, isActive };
+    },
+    onSuccess: ({ domainCode, isActive }) => {
+      queryClient.invalidateQueries({
+        queryKey: programKeys.modulesForDomain(domainCode),
+      });
+      showToast({
+        variant: "success-solid",
+        message: isActive ? "Module activé" : "Module désactivé",
+        position: "top-center",
+      });
+    },
+  });
+}
+
+export function useToggleUEStatusMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      ueCode,
+      moduleCode,
+      isActive,
+    }: {
+      ueCode: string;
+      moduleCode: string;
+      isActive: boolean;
+    }) => {
+      const result = await toggleUEStatus(isActive, ueCode);
+      if (result.code !== "success") {
+        const msg = result.error ?? "Impossible de mettre à jour le statut de l'UE";
+        showToast({ variant: "error-solid", message: msg, position: "top-center" });
+        throw new Error(msg);
+      }
+      return { ueCode, moduleCode, isActive };
+    },
+    onSuccess: ({ moduleCode, isActive }) => {
+      queryClient.invalidateQueries({
+        queryKey: programKeys.uesForModule(moduleCode),
+      });
+      showToast({
+        variant: "success-solid",
+        message: isActive ? "UE activée" : "UE désactivée",
         position: "top-center",
       });
     },

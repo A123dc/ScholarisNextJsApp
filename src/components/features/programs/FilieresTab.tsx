@@ -145,6 +145,7 @@ const FilieresTab = ({
                   degree_code: filiere.program.degree_code,
                   description: filiere.program.description || '',
                   program_code: filiere.program.program_code,
+                  duration_in_months: filiere.program.duration_in_months ?? 0,
                 });
                 setIsEditProgramOpen(true);
               }}

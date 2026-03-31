@@ -15,10 +15,12 @@ import { createInternship } from "@/actions/plannificationInternshipAreaAction";
 import { DialogCreateInternshipModal } from "@/components/features/internship-plannification/modal/DialogCreateInternshipModal";
 import InternshipConfigurationTab from "@/components/features/internship-plannification/InternshipConfigurationTab";
 import { useInternships, useVerifyPartnerLocation } from "@/hooks/feature/plannification-area/useplanningInternshipArea";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 
 export default function InternshipPlanningManagement() {
   // NEW CREATE INTERNSHIP STATE
-  const { data, loading, refresh, isFetching } = useInternships();
+  const { selectedAcademicYear } = useAcademicYearStore();
+  const { data, loading, refresh, isFetching } = useInternships(selectedAcademicYear);
   const { verify} = useVerifyPartnerLocation();
   const [createDialog, setCreateDialog] = useState(false);
   const [activeInternshipCode, setActiveInternshipCode] = useState<string>("");
@@ -103,7 +105,7 @@ export default function InternshipPlanningManagement() {
         <Tabs defaultValue="configuration">
           <TabsList className="bg-white rounded-xl border border-slate-200 inline-flex space-x-1 h-auto w-full mb-2 overflow-x-auto">
             <TabsTrigger value="configuration" className="px-3 sm:px-6 py-1.5 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base whitespace-nowrap data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
-              ><FileText className="w-4 h-4 mr-2" /> Configuration des stages</TabsTrigger>
+              ><FileText className="w-4 h-4 mr-2" /> Session de stages</TabsTrigger>
             <TabsTrigger value="manual"className="px-3 sm:px-6 py-1.5 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base whitespace-nowrap data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
               ><Target className="w-4 h-4 mr-2" /> Affectation</TabsTrigger>
           </TabsList>

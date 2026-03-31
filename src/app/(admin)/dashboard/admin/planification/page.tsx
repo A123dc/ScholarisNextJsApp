@@ -58,6 +58,7 @@ export default function CoursePlanningTab() {
     setIsLoadingCalendarData(true);
 
     try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let result: any;
       switch (key) {
         case String(PlanificationStatus.CURRICULUM):
@@ -215,6 +216,7 @@ export default function CoursePlanningTab() {
                   onDateChange={handleCalendarRangeChange}
                   onViewChange={setCurrentView}
                   curriculum_code={String(selectedFilter.value) == PlanificationStatus.CURRICULUM ? selectedSubFilter?.value : null}
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   refreshData={getFilteredResult as any}
                 />
               ) : (

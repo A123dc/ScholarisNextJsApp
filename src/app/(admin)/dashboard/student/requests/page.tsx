@@ -40,6 +40,16 @@ const requestTypeLabels: Record<string, string> = {
   OTHER: "Autre",
 };
 
+const requestStatusLabels: Record<string, string> = {
+  SUBMITTED: "Envoyée",
+  IN_PROGRESS: "En cours",
+  AWAITING_STUDENT: "Action requise",
+  RESOLVED: "Résolue",
+  ARCHIVED: "Archivée",
+  PENDING: "En attente",
+  REJECTED: "Refusée",
+};
+
 
 const formatDate = (dateString: string) => {
   try {
@@ -101,16 +111,6 @@ export default function StudentRequests() {
       setDeleteDialog(false);
       setSelectedRequest(null);
     }
-  };
-
-  const requestStatusLabels: Record<string, string> = {
-    SUBMITTED: "Envoyée",
-    IN_PROGRESS: "En cours",
-    AWAITING_STUDENT: "Action requise",
-    RESOLVED: "Résolue",
-    ARCHIVED: "Archivée",
-    PENDING: "En attente",
-    REJECTED: "Refusée",
   };
 
   const columns: TableColumn<IStudentRequest>[] = useMemo(
@@ -289,6 +289,7 @@ export default function StudentRequests() {
                   key: "status_code",
                   label: "Filtrer par statut",
                   values: [
+                    { label: "Envoyée", value: "SUBMITTED"},
                     { label: "En attente", value: "PENDING" },
                     { label: "En cours", value: "IN_PROGRESS" },
                     { label: "Résolue", value: "RESOLVED" },

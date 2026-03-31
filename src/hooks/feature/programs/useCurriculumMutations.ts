@@ -9,6 +9,9 @@ import {
   updateDomain,
   createSemester,
   updateSemester,
+  toggleProgramStatus,
+  toggleSemesterStatus,
+  toggleDomainStatus,
 } from "@/actions/programsAction";
 import { showToast } from "@/components/ui/showToast";
 import { ICreateCurriculum, ICreateDomain, ICreateSemester } from "@/types/programTypes";
@@ -173,6 +176,93 @@ export function useUpdateSemesterMutation() {
         variant: "success-solid",
         message: "Séquence mise à jour avec succès",
         description: `${sequence.sequence_name} a été modifiée.`,
+        position: "top-center",
+      });
+    },
+  });
+}
+
+export function useToggleCurriculumStatusMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      curriculumCode,
+      isActive,
+    }: {
+      curriculumCode: string;
+      isActive: boolean;
+    }) => {
+      const result = await toggleProgramStatus(isActive, curriculumCode);
+      if (result.code !== "success") {
+        const msg = result.error ?? "Impossible de mettre à jour le statut du curriculum";
+        showToast({ variant: "error-solid", message: msg, position: "top-center" });
+        throw new Error(msg);
+      }
+      return { curriculumCode, isActive };
+    },
+    onSuccess: ({ isActive }) => {
+      invalidateCurriculumList(queryClient);
+      showToast({
+        variant: "success-solid",
+        message: isActive ? "Curriculum activé" : "Curriculum désactivé",
+        position: "top-center",
+      });
+    },
+  });
+}
+
+export function useToggleSemesterStatusMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      sequenceCode,
+      isActive,
+    }: {
+      sequenceCode: string;
+      isActive: boolean;
+    }) => {
+      const result = await toggleSemesterStatus(isActive, sequenceCode);
+      if (result.code !== "success") {
+        const msg = result.error ?? "Impossible de mettre à jour le statut de la séquence";
+        showToast({ variant: "error-solid", message: msg, position: "top-center" });
+        throw new Error(msg);
+      }
+      return { sequenceCode, isActive };
+    },
+    onSuccess: ({ isActive }) => {
+      invalidateCurriculumList(queryClient);
+      showToast({
+        variant: "success-solid",
+        message: isActive ? "Séquence activée" : "Séquence désactivée",
+        position: "top-center",
+      });
+    },
+  });
+}
+
+export function useToggleDomainStatusMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      domainCode,
+      isActive,
+    }: {
+      domainCode: string;
+      isActive: boolean;
+    }) => {
+      const result = await toggleDomainStatus(isActive, domainCode);
+      if (result.code !== "success") {
+        const msg = result.error ?? "Impossible de mettre à jour le statut du domaine";
+        showToast({ variant: "error-solid", message: msg, position: "top-center" });
+        throw new Error(msg);
+      }
+      return { domainCode, isActive };
+    },
+    onSuccess: ({ isActive }) => {
+      invalidateCurriculumList(queryClient);
+      showToast({
+        variant: "success-solid",
+        message: isActive ? "Domaine activé" : "Domaine désactivé",
         position: "top-center",
       });
     },

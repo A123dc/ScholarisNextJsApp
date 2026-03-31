@@ -93,7 +93,7 @@ export default function DialogStudentDemographyViewerModal({
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center flex-1 text-slate-500 italic">
-              Aucune donnée disponible pour l'année sélectionnée.
+              Aucune donnée disponible pour l&apos;année sélectionnée.
             </div>
           )}
         </div>
