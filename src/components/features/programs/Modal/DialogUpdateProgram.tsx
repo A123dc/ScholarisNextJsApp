@@ -189,11 +189,10 @@ export default function DialogUpdateProgram({
               Annuler
             </Button>
             <Button
+              variant="info"
               onClick={handleSave}
               disabled={isSubmitting}
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
             >
-
               <Save className="w-4 h-4 mr-2" />
               {isSubmitting ? "Mise à jour..." : "Enregistrer"}
             </Button>

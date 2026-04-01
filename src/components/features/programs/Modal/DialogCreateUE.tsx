@@ -299,7 +299,7 @@ export function DialogCreateUE({
           <Button variant="outline" onClick={handleCancel} disabled={isSubmitting}>
             Annuler
           </Button>
-          <Button onClick={handleSave} disabled={isSubmitting}>
+          <Button variant="info" onClick={handleSave} disabled={isSubmitting}>
             {isSubmitting ? "Création..." : "Créer l'UE"}
           </Button>
         </DialogFooter>

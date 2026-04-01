@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ICreateModule, ICreateSemester } from "@/types/programTypes";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/Combobox";
 
 interface DialogUpdateModuleProps {
   open: boolean;
@@ -22,7 +22,7 @@ interface DialogUpdateModuleProps {
   onUpdate: (data: ICreateModule) => Promise<boolean>;
   initialData: ICreateModule;
   curriculumName: string;
-  domainName: string;
+  domainOptions: { label: string; value: string }[];
   sequenceList: ICreateSemester[];
 }
 
@@ -32,7 +32,7 @@ export function DialogUpdateModule({
   onUpdate,
   initialData,
   curriculumName,
-  domainName,
+  domainOptions,
   sequenceList,
 }: DialogUpdateModuleProps) {
   const [formData, setFormData] = useState<Partial<ICreateModule>>(initialData);
@@ -55,6 +55,8 @@ export function DialogUpdateModule({
       newErrors.coefficient = "Coefficient requis";
     if (!formData.sequence_code?.trim())
       newErrors.sequence_code = "Séquence requise";
+    if (!formData.domain_code?.trim())
+      newErrors.domain_code = "Domaine requis";
     if (
       formData.max_score === undefined ||
       formData.max_score === null ||
@@ -77,7 +79,7 @@ export function DialogUpdateModule({
 
       const payload: ICreateModule = {
         module_code: initialData.module_code,
-        domain_code: initialData.domain_code,
+        domain_code: formData.domain_code!.trim(),
         sequence_code: formData.sequence_code!.trim(),
         module_name: formData.module_name!,
         internal_code: formData.internal_code!,
@@ -134,31 +136,31 @@ export function DialogUpdateModule({
 
           <div className="space-y-1">
             <Label>Domaine</Label>
-            <Input value={domainName} disabled />
+            <Combobox
+              options={domainOptions}
+              value={formData.domain_code || ""}
+              onChange={(value) => handleFieldChange("domain_code", value)}
+              placeholder="Choisissez un domaine"
+              disabled={isSubmitting || domainOptions.length === 0}
+              className={errors.domain_code ? "border-red-500" : ""}
+            />
+            {errors.domain_code && (
+              <p className="text-red-600 text-sm">{errors.domain_code}</p>
+            )}
           </div>
 
           <div className="space-y-1 col-span-2">
             <Label htmlFor="sequence_code">
               Séquence <span className="text-red-600">*</span>
             </Label>
-            <Select
+            <Combobox
+              options={sequenceList.map((seq) => ({ label: seq.sequence_name, value: seq.sequence_code }))}
               value={formData.sequence_code || ""}
-              onValueChange={(value) => handleFieldChange("sequence_code", value)}
-            >
-              <SelectTrigger
-                className={`w-full ${errors.sequence_code ? "border-red-500" : ""}`}
-                disabled={isSubmitting || sequenceList.length === 0}
-              >
-                <SelectValue placeholder="Choisissez une séquence" />
-              </SelectTrigger>
-              <SelectContent className="w-full">
-                {sequenceList.map((seq) => (
-                  <SelectItem key={seq.sequence_code} value={seq.sequence_code}>
-                    {seq.sequence_name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onChange={(value) => handleFieldChange("sequence_code", value)}
+              placeholder="Choisissez une séquence"
+              disabled={isSubmitting || sequenceList.length === 0}
+              className={errors.sequence_code ? "border-red-500" : ""}
+            />
             {errors.sequence_code && (
               <p className="text-red-600 text-sm">{errors.sequence_code}</p>
             )}
@@ -287,7 +289,7 @@ export function DialogUpdateModule({
           <Button variant="outline" onClick={handleCancel} disabled={isSubmitting}>
             Annuler
           </Button>
-          <Button onClick={handleUpdate} disabled={isSubmitting}>
+          <Button variant="info" onClick={handleUpdate} disabled={isSubmitting}>
             {isSubmitting ? "Mise à jour..." : "Mettre à jour le module"}
           </Button>
         </DialogFooter>

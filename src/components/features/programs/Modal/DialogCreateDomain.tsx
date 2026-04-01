@@ -13,7 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ICreateDomain, ICreateSemester } from "@/types/programTypes";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";import { Textarea } from "@/components/ui/textarea";
+import { Textarea } from "@/components/ui/textarea";
+import { Combobox } from "@/components/ui/Combobox";
 
 
 interface DialogCreateDomainProps {
@@ -107,24 +108,14 @@ export function DialogCreateDomain({
             {/* Code séquence */}
             <div className="space-y-1">
                 <Label htmlFor="sequence_code">Séquence <span className="text-red-600">*</span></Label>
-                <Select
+                <Combobox
+                    options={sequenceList.map(seq => ({ label: seq.sequence_name, value: seq.sequence_code }))}
                     value={formData.sequence_code || ""}
-                    onValueChange={(value) => handleFieldChange("sequence_code", value)}
-                >
-                    <SelectTrigger className={`w-full ${errors.sequence_code ? "border-red-500" : ""}`}>
-                        <SelectValue placeholder="Choisissez une séquence" />
-                    </SelectTrigger>
-                    <SelectContent className="w-full">
-                        {sequenceList.map(seq => (
-                            <SelectItem
-                                key={seq.sequence_code}
-                                value={seq.sequence_code}
-                            >
-                                {seq.sequence_name}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                    onChange={(value) => handleFieldChange("sequence_code", value)}
+                    placeholder="Choisissez une séquence"
+                    disabled={isSubmitting}
+                    className={errors.sequence_code ? "border-red-500" : ""}
+                />
                 {errors.sequence_code && <p className="text-red-600 text-sm">{errors.sequence_code}</p>}
             </div>
 
@@ -170,7 +161,7 @@ export function DialogCreateDomain({
           <Button variant="outline" onClick={handleCancel} disabled={isSubmitting}>
             Annuler
           </Button>
-          <Button onClick={handleSave} disabled={isSubmitting}>
+          <Button variant="info" onClick={handleSave} disabled={isSubmitting}>
             {isSubmitting ? "Création..." : "Créer le domaine"}
           </Button>
         </DialogFooter>

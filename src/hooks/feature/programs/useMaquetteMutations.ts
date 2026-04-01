@@ -29,7 +29,7 @@ export function useCreateModuleMutation() {
         queryKey: programKeys.modulesForDomain(module.domain_code),
       });
       showToast({
-        variant: "success-solid",
+        variant: "info-solid",
         message: "Module créé avec succès",
         description: `${module.module_name} a été ajouté.`,
         position: "top-center",
@@ -55,7 +55,7 @@ export function useUpdateModuleMutation() {
         queryKey: programKeys.modulesForDomain(module.domain_code),
       });
       showToast({
-        variant: "success-solid",
+        variant: "info-solid",
         message: "Module mis à jour avec succès",
         description: `${module.module_name} a été modifié.`,
         position: "top-center",
@@ -81,7 +81,7 @@ export function useCreateUEMutation() {
         queryKey: programKeys.uesForModule(ue.module_code),
       });
       showToast({
-        variant: "success-solid",
+        variant: "info-solid",
         message: "UE créée avec succès",
         description: `${ue.course_unit_name} a été ajoutée.`,
         position: "top-center",

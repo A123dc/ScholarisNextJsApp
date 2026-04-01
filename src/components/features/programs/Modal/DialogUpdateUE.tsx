@@ -12,16 +12,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { ICreateUE, IGetModulePerCurriculum } from "@/types/programTypes";
 import { getModuleListPerCurriculum } from "@/actions/programsAction";
-import { Loader2 } from "lucide-react";
+import { Combobox } from "@/components/ui/Combobox";
 
 interface DialogUpdateUEProps {
   open: boolean;
@@ -239,30 +232,18 @@ export function DialogUpdateUE({
           {/* Module */}
           <div className="col-span-2 space-y-1">
             <Label>Module <span className="text-red-600">*</span></Label>
-            {loadingModules ? (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground h-9">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Chargement des modules...
-              </div>
-            ) : (
-              <Select
-                value={formData.module_code || ""}
-                onValueChange={(val) => handleFieldChange("module_code", val)}
-                disabled={isSubmitting}
-              >
-                <SelectTrigger className={errors.module_code ? "border-red-500" : ""}>
-                  <SelectValue placeholder="Sélectionner un module" />
-                </SelectTrigger>
-                <SelectContent>
-                  {moduleList.map((mod) => (
-                    <SelectItem key={mod.module_code} value={mod.module_code}>
-                      {mod.module_name}
-                      {mod.internal_code ? ` (${mod.internal_code})` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
+            <Combobox
+              options={moduleList.map((mod) => ({
+                label: mod.module_name + (mod.internal_code ? ` (${mod.internal_code})` : ""),
+                value: mod.module_code,
+              }))}
+              value={formData.module_code || ""}
+              onChange={(val) => handleFieldChange("module_code", val)}
+              placeholder="Sélectionner un module"
+              disabled={isSubmitting}
+              isLoading={loadingModules}
+              className={errors.module_code ? "border-red-500" : ""}
+            />
             {errors.module_code && <p className="text-red-600 text-sm">{errors.module_code}</p>}
           </div>
 
@@ -332,7 +313,7 @@ export function DialogUpdateUE({
           <Button variant="outline" onClick={handleCancel} disabled={isSubmitting}>
             Annuler
           </Button>
-          <Button onClick={handleSave} disabled={isSubmitting}>
+          <Button variant="info" onClick={handleSave} disabled={isSubmitting}>
             {isSubmitting ? "Mise à jour..." : "Mettre à jour l'UE"}
           </Button>
         </DialogFooter>

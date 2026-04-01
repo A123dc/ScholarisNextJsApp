@@ -38,7 +38,7 @@ export function useCreateCurriculumMutation() {
     onSuccess: (curriculum) => {
       invalidateCurriculumList(queryClient);
       showToast({
-        variant: "success-solid",
+        variant: "info-solid",
         message: "Curriculum créé avec succès",
         description: `${curriculum.curriculum_name} a été ajouté.`,
         position: "top-center",
@@ -68,7 +68,7 @@ export function useUpdateCurriculumMutation() {
     onSuccess: (curriculum) => {
       invalidateCurriculumList(queryClient);
       showToast({
-        variant: "success-solid",
+        variant: "info-solid",
         message: "Curriculum mis à jour avec succès",
         description: `${curriculum.curriculum_name} a été modifié.`,
         position: "top-center",
@@ -95,7 +95,7 @@ export function useCreateDomainMutation() {
     onSuccess: (domain) => {
       invalidateCurriculumList(queryClient);
       showToast({
-        variant: "success-solid",
+        variant: "info-solid",
         message: "Domaine créé avec succès",
         description: `${domain.domain_name} a été ajouté.`,
         position: "top-center",
@@ -119,7 +119,7 @@ export function useUpdateDomainMutation() {
     onSuccess: (domain) => {
       invalidateCurriculumList(queryClient);
       showToast({
-        variant: "success-solid",
+        variant: "info-solid",
         message: "Domaine mis à jour avec succès",
         description: `${domain.domain_name} a été modifié.`,
         position: "top-center",
@@ -143,7 +143,7 @@ export function useCreateSemesterMutation() {
     onSuccess: (sequence) => {
       invalidateCurriculumList(queryClient);
       showToast({
-        variant: "success-solid",
+        variant: "info-solid",
         message: "Séquence créée avec succès",
         description: `${sequence.sequence_name} a été ajoutée.`,
         position: "top-center",
@@ -173,7 +173,7 @@ export function useUpdateSemesterMutation() {
     onSuccess: (sequence) => {
       invalidateCurriculumList(queryClient);
       showToast({
-        variant: "success-solid",
+        variant: "info-solid",
         message: "Séquence mise à jour avec succès",
         description: `${sequence.sequence_name} a été modifiée.`,
         position: "top-center",

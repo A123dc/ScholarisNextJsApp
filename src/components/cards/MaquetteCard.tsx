@@ -151,7 +151,7 @@ interface ModuleRowProps {
   sequenceList: ICreateSemester[]
   curriculumCode: string
   curriculumName: string
-  domainName: string
+  domainOptions: { label: string; value: string }[]
   onOpenEditSequence: (seq: ICreateSemester) => void
 }
 
@@ -173,7 +173,7 @@ function ModuleRow({
   sequenceList,
   curriculumCode,
   curriculumName,
-  domainName,
+  domainOptions,
   onOpenEditSequence,
 }: ModuleRowProps) {
   const queryClient = useQueryClient()
@@ -198,6 +198,7 @@ function ModuleRow({
   const handleUpdateModule = async (mod: ICreateModule) => {
     try {
       await updateModuleMutate(mod)
+      queryClient.invalidateQueries({ queryKey: programKeys.modulesForDomain(module.domain_code) })
       setIsUpdateModuleDialogOpen(false)
       return true
     } catch {
@@ -331,7 +332,7 @@ function ModuleRow({
         open={isUpdateModuleDialogOpen}
         onUpdate={handleUpdateModule}
         curriculumName={curriculumName}
-        domainName={domainName}
+        domainOptions={domainOptions}
         sequenceList={sequenceList}
       />
 
@@ -356,6 +357,7 @@ interface DomainRowProps {
   sequenceList: ICreateSemester[]
   curriculumCode: string
   curriculumName: string
+  curriculumDomains: IDomainPerCurriculum[]
   onOpenEditSequence: (seq: ICreateSemester) => void
 }
 
@@ -368,6 +370,7 @@ function DomainRow({
   sequenceList,
   curriculumCode,
   curriculumName,
+  curriculumDomains,
   onOpenEditSequence,
 }: DomainRowProps) {
   const { data: modules, isLoading: loadingModules } = useModulesForDomainQuery(
@@ -506,7 +509,10 @@ function DomainRow({
                 sequenceList={sequenceList}
                 curriculumCode={curriculumCode}
                 curriculumName={curriculumName}
-                domainName={domain.domain_name}
+                domainOptions={curriculumDomains.map((d) => ({
+                  label: d.domain_name,
+                  value: d.domain_code,
+                }))}
                 onOpenEditSequence={onOpenEditSequence}
               />
             ))
@@ -824,6 +830,7 @@ const MaquetteCard = ({ curriculum, programName }: MyComponentProps) => {
                   sequenceList={curriculum.training_sequences}
                   curriculumCode={curriculum.curriculum_code}
                   curriculumName={curriculum.curriculum_name}
+                  curriculumDomains={curriculum.domains}
                   onOpenEditSequence={handleOpenEditSequence}
                 />
               ))}

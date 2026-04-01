@@ -56,7 +56,7 @@ const UETable: React.FC<UETableProps> = ({ ues, compact = true, refresh, curricu
     if (result.code === 'success') {
       setIsUpdateUEDialogOpen(false);
       showToast({
-        variant: "success-solid",
+        variant: "info-solid",
         message: 'UE mise à jour avec succès',
         description: `${ue.course_unit_name} a été modifiée.`,
         position: 'top-center',
