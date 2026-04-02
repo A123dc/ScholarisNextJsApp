@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -30,9 +30,7 @@ import { IGetPlan, IInstallment } from "@/types/financialTypes"
 export default function GrilleTarifairePage() {
   const {
     planData,
-    listAllPlan,
     loadingFinData,
-    listAllFeeTypes,
     feeList,
     createPlanWithInstallments,
     processingFinData,
@@ -41,7 +39,7 @@ export default function GrilleTarifairePage() {
     addInstallmentToExistingPlan,
     updateInstallment,
     deleteInstallment
-  } = useFinancialData()
+  } = useFinancialData({ fetchPlans: true, fetchFees: true })
   const [selectedProgramFilter, setSelectedProgramFilter] = useState<string>("")
   const [isDialogOpen, setIsDialogOpen] = useState(false)
 
@@ -59,12 +57,6 @@ export default function GrilleTarifairePage() {
   const { selectedAcademicYear, academicYears } = useAcademicYearStore();
   const { factorizedPrograms } = useFactorizedProgramStore();
   const curriculumList = factorizedPrograms.flatMap((fp) => fp.curriculums);
-
-  useEffect(() => {
-    listAllPlan();
-    listAllFeeTypes();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   // Filtrer les plans par programme
   const filteredPlanData = selectedProgramFilter
@@ -114,8 +106,6 @@ export default function GrilleTarifairePage() {
         description: "La grille tarifaire a été créée avec succès",
         position: "top-center",
       });
-
-      listAllPlan();
 
       return true;
     } else {

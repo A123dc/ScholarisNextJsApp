@@ -52,12 +52,12 @@ const navItems: NavItem[] = [
     icon: <Briefcase className="w-5 h-5" />,
     name: "Vacances",
     path: "/dashboard/admin/vacancy",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "STAFF"],
     subItems: [
       {
         name: "Traitement",
         path: "/dashboard/admin/vacancy",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "STAFF"],
       },
       {
         name: "Configuration",
@@ -184,7 +184,7 @@ const navItems: NavItem[] = [
     icon: <BarChart3 className="w-5 h-5" />,
     name: "Timesheet",
     path: "/dashboard/admin/teacher-hours",
-    authorizedRoles: ["ADMIN_SUPER"],
+    authorizedRoles: ["ADMIN_SUPER", "TIMESHEET_ADMIN"],
   },
   {
     icon: <Users className="w-5 h-5" />,
@@ -196,13 +196,13 @@ const navItems: NavItem[] = [
     icon: <BookOpen className="w-5 h-5" />,
     name: "Programmes",
     path: "/dashboard/admin/programs",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ACADEMIC_AGENT"],
   },
   {
     icon: <GraduationCap className="w-5 h-5" />,
     name: "Etudiants",
     path: "/dashboard/admin/students",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ACADEMIC_AGENT", "STUDENT_APPLICATION_MANAGER"],
   },
   {
     icon: <UserCheck className="w-5 h-5" />,
@@ -226,44 +226,44 @@ const navItems: NavItem[] = [
     icon: <ClipboardX className="w-5 h-5" />,
     name: "Absences",
     path: "/dashboard/admin/absences",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ATTENDANCE_ADMIN", "ACADEMIC_AGENT"],
   },
   {
     icon: <Calendar className="w-5 h-5" />,
     name: "Planing & Ressources",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ACADEMIC_AGENT"],
     subItems: [
       {
         name: "Planification des Cours",
         path: "/dashboard/admin/planification",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ACADEMIC_AGENT"],
       },
       {
         name: "Ressources matérielles",
         path: "/dashboard/admin/classroom",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ACADEMIC_AGENT"],
       },
     ],
   },
   {
     icon: <Calendar className="w-5 h-5" />,
     name: "Planing des evaluations",
-    authorizedRoles: ["ADMIN_SUPER"],
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "GRADES_MANAGER", "GRADES_AGENT"],
     subItems: [
       {
         name: "Planification des Évaluations",
         path: "/dashboard/admin/exam-planning",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "GRADES_MANAGER"],
       },
       {
         name: "Gestion des notes",
         path: "/dashboard/admin/grade-management",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "GRADES_MANAGER", "GRADES_AGENT"],
       },
       {
         name: "Procès-verbaux",
         path: "/dashboard/admin/grade-publishment",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "GRADES_MANAGER"],
       },
     ],
   },
@@ -294,22 +294,22 @@ const navItems: NavItem[] = [
   {
     icon: <DollarSign className="w-5 h-5" />,
     name: "Gestion Financière",
-    authorizedRoles: ["ADMIN_SUPER", "FINANCE"],
+    authorizedRoles: ["ADMIN_SUPER", "FINANCE", "FINANCIAL_AGENT", "FINANCIAL_MANAGER"],
     subItems: [
       {
         name: "Gestion des Paiements",
         path: "/dashboard/admin/payment-management",
-        authorizedRoles: ["ADMIN_SUPER", "FINANCE"],
+        authorizedRoles: ["ADMIN_SUPER", "FINANCE", "FINANCIAL_AGENT", "FINANCIAL_MANAGER"],
       },
       {
         name: "Frais universitaires",
         path: "/dashboard/admin/payment-setup",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "ADMIN_ACADEMIC", "TEACHER", "FINANCE"],
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "ADMIN_ACADEMIC", "TEACHER", "FINANCE", "FINANCIAL_MANAGER"],
       },
-       {
+      {
         name: "Gestion des dépenses",
         path: "/dashboard/admin/expenses-tracking",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "ADMIN_ACADEMIC", "TEACHER", "FINANCE"],
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "ADMIN_ACADEMIC", "TEACHER", "FINANCE", "FINANCIAL_MANAGER"],
       },
 
     ],

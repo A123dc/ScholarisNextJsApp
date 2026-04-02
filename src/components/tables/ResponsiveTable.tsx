@@ -53,6 +53,7 @@ interface DataTableProps<T> {
   selfPaginate?: boolean;
   externalPagination?: ExternalPaginationConfig;
   getRowClassName?: (row: T) => string;
+  expandedRowRender?: (row: T) => React.ReactNode;
 }
 
 const SkeletonRow = React.memo(({ columnsCount }: { columnsCount: number }) => (
@@ -127,6 +128,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
   selfPaginate = true,
   externalPagination,
   getRowClassName,
+  expandedRowRender,
 }: DataTableProps<T>) => {
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
@@ -136,6 +138,24 @@ export const ResponsiveTable = <T extends Record<string, any>>({
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set());
+
+  const getRowKey = (row: T): string => String((row as any)[keyField] ?? '');
+
+  const toggleExpand = (key: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setExpandedKeys(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  };
+
+  const effectiveColumnCount = columns.length + (expandedRowRender ? 1 : 0);
 
   const highPriorityColumns = columns.filter((col) => col.priority === 'high');
   const mediumPriorityColumns = columns.filter((col) => col.priority === 'medium');
@@ -362,61 +382,83 @@ export const ResponsiveTable = <T extends Record<string, any>>({
             </div>
           </div>
         ) : (
-          resolvedPaginatedData.map((row) => (
-            <div
-              key={uuidv4()}
-              onClick={() => onRowClick?.(row)}
-              className={cn(
-                "bg-white dark:bg-gray-800 rounded-xl px-5 py-3 shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-lg hover:border-blue-200 dark:hover:border-blue-800 cursor-pointer transition-all duration-300 transform hover:-translate-y-1",
-                getRowClassName?.(row),
-              )}
-            >
-              <div className="space-y-3">
-                {highPriorityColumns.map((col) => (
-                  <div key={uuidv4()} className="flex justify-between items-start gap-3">
-                    <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 min-w-fit">
-                      {col.label}:
-                    </span>
-                    <span className="text-sm text-right text-gray-900 dark:text-gray-100 font-medium">
-                      {col.render ? col.render(getValueByKey(row, col.key), row) : getValueByKey(row, col.key)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              {mediumPriorityColumns.length > 0 && (
-                <div className="border-t border-gray-100 dark:border-gray-700 mb-3 mt-2"></div>
-              )}
-              <div className="space-y-2">
-                {mediumPriorityColumns.map((col) => (
-                  <div key={uuidv4()} className="flex justify-between items-start gap-3">
-                    <span className="text-sm font-medium text-gray-600 dark:text-gray-400 min-w-fit">
-                      {col.label}:
-                    </span>
-                    <span className="text-sm text-right text-gray-800 dark:text-gray-200">
-                      {col.render ? col.render(getValueByKey(row, col.key), row) : getValueByKey(row, col.key)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              {lowPriorityColumns.length > 0 && (
-                <>
-                  <div className="border-t border-gray-100 dark:border-gray-700 my-3"></div>
-                  <div className="space-y-2">
-                    {lowPriorityColumns.map((col) => (
-                      <div key={uuidv4()} className="flex justify-between items-start gap-3">
-                        <span className="text-xs text-gray-500 dark:text-gray-400 min-w-fit">
-                          {col.label}:
-                        </span>
-                        <span className="text-xs text-right text-gray-700 dark:text-gray-300">
-                          {col.render ? col.render(getValueByKey(row, col.key), row) : getValueByKey(row, col.key)}
-                        </span>
+          resolvedPaginatedData.map((row) => {
+            const rKey = getRowKey(row) || uuidv4();
+            const isExpanded = expandedKeys.has(rKey);
+            return (
+              <div
+                key={rKey}
+                onClick={() => onRowClick?.(row)}
+                className={cn(
+                  "bg-white dark:bg-gray-800 rounded-xl px-5 py-3 shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-lg hover:border-blue-200 dark:hover:border-blue-800 cursor-pointer transition-all duration-300 transform hover:-translate-y-1",
+                  getRowClassName?.(row),
+                )}
+              >
+                <div className="space-y-3">
+                  {highPriorityColumns.map((col) => (
+                    <div key={uuidv4()} className="flex justify-between items-start gap-3">
+                      <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 min-w-fit">
+                        {col.label}:
+                      </span>
+                      <span className="text-sm text-right text-gray-900 dark:text-gray-100 font-medium">
+                        {col.render ? col.render(getValueByKey(row, col.key), row) : getValueByKey(row, col.key)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {mediumPriorityColumns.length > 0 && (
+                  <div className="border-t border-gray-100 dark:border-gray-700 mb-3 mt-2"></div>
+                )}
+                <div className="space-y-2">
+                  {mediumPriorityColumns.map((col) => (
+                    <div key={uuidv4()} className="flex justify-between items-start gap-3">
+                      <span className="text-sm font-medium text-gray-600 dark:text-gray-400 min-w-fit">
+                        {col.label}:
+                      </span>
+                      <span className="text-sm text-right text-gray-800 dark:text-gray-200">
+                        {col.render ? col.render(getValueByKey(row, col.key), row) : getValueByKey(row, col.key)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {lowPriorityColumns.length > 0 && (
+                  <>
+                    <div className="border-t border-gray-100 dark:border-gray-700 my-3"></div>
+                    <div className="space-y-2">
+                      {lowPriorityColumns.map((col) => (
+                        <div key={uuidv4()} className="flex justify-between items-start gap-3">
+                          <span className="text-xs text-gray-500 dark:text-gray-400 min-w-fit">
+                            {col.label}:
+                          </span>
+                          <span className="text-xs text-right text-gray-700 dark:text-gray-300">
+                            {col.render ? col.render(getValueByKey(row, col.key), row) : getValueByKey(row, col.key)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {expandedRowRender && (
+                  <>
+                    <div className="border-t border-gray-100 dark:border-gray-700 mt-3 pt-2">
+                      <button
+                        className="flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400"
+                        onClick={(e) => { e.stopPropagation(); toggleExpand(rKey, e); }}
+                      >
+                        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", isExpanded && "rotate-180")} />
+                        {isExpanded ? (locale === "fr" ? "Masquer le détail" : "Hide details") : (locale === "fr" ? "Voir le détail" : "Show details")}
+                      </button>
+                    </div>
+                    {isExpanded && (
+                      <div className="mt-2 pt-2">
+                        {expandedRowRender(row)}
                       </div>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          ))
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })
         )}
       </div>
 
@@ -426,7 +468,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
           <thead>
             {/* Ligne de recherche et filtres */}
             <tr className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 border-b border-gray-200 dark:border-gray-700">
-              <th colSpan={columns.length} className="px-6 py-3">
+              <th colSpan={effectiveColumnCount} className="px-6 py-3">
                 <div className="flex items-end gap-3">
                   {/* Barre de recherche compacte */}
                   <div className="relative flex-1 max-w-md flex flex-col gap-1">
@@ -491,6 +533,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
 
             {/* Ligne d'en-têtes de colonnes */}
             <tr className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+              {expandedRowRender && <th className="w-8 px-3 py-3" />}
               {columns.map((col) => (
                 <th
                   key={uuidv4()}
@@ -513,13 +556,13 @@ export const ResponsiveTable = <T extends Record<string, any>>({
               ))
             ) : resolvedPaginatedData.length === 0 && data.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="p-0">
+                <td colSpan={effectiveColumnCount} className="p-0">
                   <EmptyState locale={locale} />
                 </td>
               </tr>
             ) : resolvedPaginatedData.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="text-center py-12">
+                <td colSpan={effectiveColumnCount} className="text-center py-12">
                   <div className="flex flex-col items-center">
                     <div className="w-16 h-16 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600 rounded-2xl flex items-center justify-center mb-4">
                       <Search className="w-8 h-8 text-gray-400 dark:text-gray-500" />
@@ -534,25 +577,46 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                 </td>
               </tr>
             ) : (
-              resolvedPaginatedData.map((row) => (
-                <tr
-                  key={uuidv4()}
-                  className={cn(
-                    "hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 dark:hover:from-blue-900/10 dark:hover:to-indigo-900/10 cursor-pointer transition-all duration-200",
-                    getRowClassName?.(row),
-                  )}
-                  onClick={() => onRowClick?.(row)}
-                >
-                  {columns.map((col) => (
-                    <td
-                      key={uuidv4()}
-                      className="px-6 py-2 text-gray-800 dark:text-gray-200"
+              resolvedPaginatedData.map((row) => {
+                const rKey = getRowKey(row) || uuidv4();
+                const isExpanded = expandedKeys.has(rKey);
+                return (
+                  <React.Fragment key={rKey}>
+                    <tr
+                      className={cn(
+                        "hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 dark:hover:from-blue-900/10 dark:hover:to-indigo-900/10 cursor-pointer transition-all duration-200",
+                        isExpanded && "bg-blue-50/40 dark:bg-blue-900/10",
+                        getRowClassName?.(row),
+                      )}
+                      onClick={(e) => {
+                        if (expandedRowRender) toggleExpand(rKey, e);
+                        onRowClick?.(row);
+                      }}
                     >
-                      {col.render ? col.render(getValueByKey(row, col.key), row) : getValueByKey(row, col.key)}
-                    </td>
-                  ))}
-                </tr>
-              ))
+                      {expandedRowRender && (
+                        <td className="w-8 px-3 py-2 text-gray-400">
+                          <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", isExpanded && "rotate-180")} />
+                        </td>
+                      )}
+                      {columns.map((col) => (
+                        <td
+                          key={uuidv4()}
+                          className="px-6 py-2 text-gray-800 dark:text-gray-200"
+                        >
+                          {col.render ? col.render(getValueByKey(row, col.key), row) : getValueByKey(row, col.key)}
+                        </td>
+                      ))}
+                    </tr>
+                    {expandedRowRender && isExpanded && (
+                      <tr className="bg-blue-50/30 dark:bg-blue-900/5">
+                        <td colSpan={effectiveColumnCount} className="px-8 py-3 border-b border-blue-100 dark:border-blue-900/30">
+                          {expandedRowRender(row)}
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })
             )}
           </tbody>
         </table>

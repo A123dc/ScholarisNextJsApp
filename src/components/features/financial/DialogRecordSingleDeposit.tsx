@@ -13,6 +13,8 @@ import { DatePicker } from "@/components/DatePicker"
 import { getStudentFinancialSummary } from "@/actions/financialAction"
 import { useAcademicYearStore } from "@/store/useAcademicYearStore"
 import { IListStudent } from "@/types/staffType"
+import { showToast } from "@/components/ui/showToast"
+import { PAYMENT_METHODS } from "@/constant"
 
 interface DialogRecordSingleDepositProps {
   open: boolean;
@@ -20,13 +22,6 @@ interface DialogRecordSingleDepositProps {
   student: IListStudent | null;
   onSave: (deposit: IRecordDeposit) => Promise<boolean>;
 }
-
-const PAYMENT_METHODS = [
-  { value: "BANK_DEPOSIT", label: "Dépôt bancaire" },
-  { value: "CASH", label: "Espèces"},
-  { value: "MOBILE_MONEY", label: "Mobile Money"},
-  { value: "CHECK", label: "Chèque"},
-]
 
 const formatMontant = (montant: number) => {
   return new Intl.NumberFormat('fr-FR', {
@@ -68,6 +63,13 @@ export default function DialogRecordSingleDeposit({
             if (result.data.body.remaining_balance > 0) {
               setValue("amount", result.data.body.remaining_balance);
             }
+          } else if (result.code === "enrollment_404") {
+            showToast({
+              variant: "error-solid",
+              message: "Erreur",
+              description: "L'étudiant n'a pas inscrit dans l'année scolaire",
+              position: "top-center",
+            });
           }
         } catch (error) {
           console.error("Error fetching student summary:", error);
