@@ -2,14 +2,26 @@ import { NextRequest, NextResponse } from 'next/server'
 import { decrypt } from './lib/session'
 import { cookies } from 'next/headers'
 
-// 👉 Routes autorisées par rôle
+// Routes autorisées par rôle
 const routeRoles: Record<string, string[]> = {
   'STUDENT': ['/dashboard/student', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/dashboard/feedback', '/dashboard/student/requests'],
   'TEACHER': ['/dashboard/teacher', '/dashboard/support', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/dashboard/requests'],
   'ADMIN_SUPER': ['/dashboard/admin', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/feedback-system', '/dashboard/admin/vacancy'],
   'ADMIN_ACADEMIC': ['/dashboard/admin', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/dashboard/feedback-system'],
-  'FINANCE': ['/dashboard/admin', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/dashboard/feedback-system'],
-  'ADMIN_HR': ["/dashboard/admin/vacancy", "/dashboard/admin/recrutement", "/dashboard/admin/teacher-hours", "/dashboard/admin/users", "/dashboard/admin/payment-setup"],
+  'FINANCE': ['/dashboard/admin', '/dashboard/settings', '/dashboard/profile', '/dashboard/images', '/dashboard/admin/payment-management', '/dashboard/admin/payment-setup', '/dashboard/admin/expenses-tracking', '/dashboard/admin/teacher-hours'],
+  'ADMIN_HR': ['/dashboard/admin', '/dashboard/admin/vacancy', '/dashboard/admin/recrutement', '/dashboard/admin/teacher-hours', '/dashboard/admin/users', '/dashboard/admin/payment-setup', '/dashboard/settings', '/dashboard/profile', '/dashboard/images'],
+  
+
+  'DEPT_HEAD': ['/dashboard/admin', '/dashboard/admin/teachers', '/dashboard/admin/feedback-system', '/dashboard/settings', '/dashboard/profile', '/dashboard/images'],
+  'STAFF': ['/dashboard/admin', '/dashboard/admin/vacancy', '/dashboard/settings', '/dashboard/profile', '/dashboard/images'],
+  'FINANCIAL_AGENT': ['/dashboard/admin', '/dashboard/admin/payment-management', '/dashboard/settings', '/dashboard/profile', '/dashboard/images'],
+  'FINANCIAL_MANAGER': ['/dashboard/admin', '/dashboard/admin/payment-management', '/dashboard/admin/payment-setup', '/dashboard/admin/expenses-tracking', '/dashboard/settings', '/dashboard/profile', '/dashboard/images'],
+  'ATTENDANCE_ADMIN': ['/dashboard/admin', '/dashboard/admin/absences', '/dashboard/settings', '/dashboard/profile', '/dashboard/images'],
+  'TIMESHEET_ADMIN': ['/dashboard/admin', '/dashboard/admin/teacher-hours', '/dashboard/settings', '/dashboard/profile', '/dashboard/images'],
+  'GRADES_MANAGER': ['/dashboard/admin', '/dashboard/admin/grade-management', '/dashboard/admin/grade-publishment', '/dashboard/admin/exam-planning', '/dashboard/settings', '/dashboard/profile', '/dashboard/images'],
+  'GRADES_AGENT': ['/dashboard/admin', '/dashboard/admin/grade-management', '/dashboard/settings', '/dashboard/profile', '/dashboard/images'],
+  'ACADEMIC_AGENT': ['/dashboard/admin', '/dashboard/admin/students', '/dashboard/admin/programs', '/dashboard/admin/planification', '/dashboard/admin/classroom', '/dashboard/admin/absences', '/dashboard/settings', '/dashboard/profile', '/dashboard/images'],
+  'STUDENT_APPLICATION_MANAGER': ['/dashboard/admin', '/dashboard/admin/students', '/dashboard/admin/enrollment', '/dashboard/admin/annual-enrollment', '/dashboard/settings', '/dashboard/profile', '/dashboard/images'],
 };
 
 const publicRoutes = [

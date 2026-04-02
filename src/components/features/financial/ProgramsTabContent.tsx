@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Download, Search, CheckCircle2, Clock, Users, DollarSign, Edit, MoreHorizontal } from "lucide-react";
+import { Download, Upload, Search, CheckCircle2, Clock, Users, DollarSign, Edit, MoreHorizontal } from "lucide-react";
 import ContentLayout from "@/layout/ContentLayout";
 import StatCard from "@/components/cards/StatCard";
 import { Combobox } from "@/components/ui/Combobox";
@@ -21,6 +22,8 @@ import ProgramCard from "./ProgramCard";
 import DialogStudentFinancialViewerModal from "../admin-students/modals/exports/DialogStudentFinancialViewerModal";
 import { IGetStudentDetail } from "@/types/userType";
 import DialogCurriculumFinancialReportViewerModal from "./DialogCurriculumFinancialReportViewerModal";
+import StudentImportWizard from "./StudentImportWizard";
+import StudentPaymentsExpandedContent from "./StudentPaymentsExpandedContent";
 
 export interface FinancialDataWrapper extends IStudentGetFinancialInfo {
   isPaidOff: boolean;
@@ -41,7 +44,10 @@ interface ProgramsTabContentProps {
   loadingFinData: boolean;
   onSelectStudent: (student: FinancialDataWrapper) => void;
   onCurriculumChange?: (curriculumCode: string) => void;
+  academicYearCode: string | undefined;
+  onImportComplete?: () => void | Promise<void>;
 }
+
 
 const formatMontant = (montant: number) => {
   return new Intl.NumberFormat('fr-FR', {
@@ -56,12 +62,18 @@ export default function ProgramsTabContent({
   loadingFinData,
   onSelectStudent,
   onCurriculumChange,
+  academicYearCode,
+  onImportComplete,
 }: ProgramsTabContentProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [selectedProgram, setSelectedProgram] = useState<string>("");
   const [selectedCurriculum, setSelectedCurriculum] = useState<string>("");
   const [searchProgram, setSearchProgram] = useState("");
   const [isFinanceModalOpen, setIsFinanceModalOpen] = useState(false);
   const [isFinanceCurriculumOpen, setIsFinanceCurriculumOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
   const [selectedStudentForFinance, setSelectedStudentForFinance] = useState<IGetStudentDetail | null>(null);
 
   const selectedCurriculumData = useMemo(() => {
@@ -75,26 +87,12 @@ export default function ProgramsTabContent({
     return null;
   }, [factorizedPrograms, selectedCurriculum]);
 
-  // const handleOpenFinanceViewer = (data: FinancialDataWrapper) => {
-  //   const studentDetail = {
-  //     ...data.enrollment,
-  //     user_code: data.enrollment.user_code,
-  //   } as any as IGetStudentDetail;
-
-  //   setSelectedStudentForFinance(studentDetail);
-  //   setIsFinanceModalOpen(true);
-  // };
 
   const handleOpenFinanceViewer = (data: FinancialDataWrapper) => {
-    // We cast to IGetStudentDetail directly or spread the enrollment 
-    // data which likely contains the bulk of the required fields.
     const studentDetail: IGetStudentDetail = {
       ...data.enrollment,
       user_code: data.enrollment.user_code,
-    } as unknown as IGetStudentDetail; 
-    // Using 'as unknown' is safer than 'any' if the types don't overlap perfectly,
-    // but better yet, ensure IStudentGetFinancialInfo['enrollment'] 
-    // is compatible with IGetStudentDetail.
+    } as unknown as IGetStudentDetail;
 
     setSelectedStudentForFinance(studentDetail);
     setIsFinanceModalOpen(true);
@@ -102,9 +100,11 @@ export default function ProgramsTabContent({
 
   const handleCurriculumChange = (curriculumCode: string) => {
     setSelectedCurriculum(curriculumCode);
-    if (onCurriculumChange) {
-      onCurriculumChange(curriculumCode);
-    }
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", "programs");
+    params.set("program", selectedProgram);
+    params.set("curriculum", curriculumCode);
+    router.push(`?${params.toString()}`, { scroll: false });
   };
 
   const stats = useMemo(() => {
@@ -238,19 +238,6 @@ export default function ProgramsTabContent({
               <Download className="mr-2 h-4 w-4" />
               <span>Exporter Rapport Financier</span>
             </DropdownMenuItem>
-
-            {/* <DropdownMenuSeparator/> */}
-
-            {/* <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                console.log("Voir historique:", data);
-              }}
-              className="gap-2 cursor-pointer"
-            >
-              <DollarSignIcon className="mr-2 h-4 w-4"/>
-              <span>Voir l&apos;historique</span>
-            </DropdownMenuItem> */}
           </DropdownMenuContent>
         </DropdownMenu>
       ),
@@ -260,7 +247,50 @@ export default function ProgramsTabContent({
   const handleBack = () => {
     setSelectedProgram("");
     setSelectedCurriculum("");
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", "programs");
+    params.delete("program");
+    params.delete("curriculum");
+    router.push(`?${params.toString()}`, { scroll: false });
   };
+
+  const handleProgramSelect = useCallback((programCode: string) => {
+    setSelectedProgram(programCode);
+    setSelectedCurriculum("");
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", "programs");
+    params.set("program", programCode);
+    params.delete("curriculum");
+    router.push(`?${params.toString()}`, { scroll: false });
+  }, [router, searchParams]);
+
+  useEffect(() => {
+    if (!factorizedPrograms.length) return;
+
+    const programFromUrl = searchParams.get("program") ?? "";
+    const curriculumFromUrl = searchParams.get("curriculum") ?? "";
+
+    const validProgram = factorizedPrograms.find(
+      (p) => p.program.program_code === programFromUrl
+    );
+
+    if (!validProgram) {
+      setSelectedProgram("");
+      setSelectedCurriculum("");
+      return;
+    }
+
+    setSelectedProgram(validProgram.program.program_code);
+
+    const validCurriculum = validProgram.curriculums.find(
+      (c) => c.curriculum_code === curriculumFromUrl
+    );
+    setSelectedCurriculum(validCurriculum?.curriculum_code ?? "");
+  }, [factorizedPrograms, searchParams]);
+
+  useEffect(() => {
+    onCurriculumChange?.(selectedCurriculum);
+  }, [onCurriculumChange, selectedCurriculum]);
 
   return (
     <ContentLayout
@@ -286,7 +316,7 @@ export default function ProgramsTabContent({
                 programCode={item.program.program_code}
                 programName={item.program.program_name}
                 curriculumCount={item.curriculums.length}
-                onSelect={setSelectedProgram}
+                onSelect={handleProgramSelect}
               />
             ))}
           </div>
@@ -307,6 +337,14 @@ export default function ProgramsTabContent({
             <Button
               variant="outline"
               className="gap-2 w-full sm:w-auto"
+              onClick={() => setIsImportOpen(true)}
+            >
+              <Upload className="h-4 w-4" />
+              Importer
+            </Button>
+            <Button
+              variant="outline"
+              className="gap-2 w-full sm:w-auto"
               onClick={() => setIsFinanceCurriculumOpen(true)}
             >
               <Download className="h-4 w-4" />
@@ -322,6 +360,7 @@ export default function ProgramsTabContent({
               icon={CheckCircle2}
               variant="success"
               main
+              compact
             />
             <StatCard
               title="Reste à Percevoir"
@@ -345,7 +384,6 @@ export default function ProgramsTabContent({
               value={formatMontant(stats.paid)}
               icon={CheckCircle2}
               variant="success"
-              main
               compact
             />
             <StatCard
@@ -374,12 +412,16 @@ export default function ProgramsTabContent({
             filters={[
               {
                 key: 'isPaidOff',
+                label: 'Statut',
                 values: [
                   { label: 'Soldé', value: 'true' },
                   { label: 'Non soldé', value: 'false' },
                 ],
               },
             ]}
+            expandedRowRender={(data) => (
+              <StudentPaymentsExpandedContent student_user_code={data.enrollment.user_code} />
+            )}
           />
         </>
       )}
@@ -400,6 +442,14 @@ export default function ProgramsTabContent({
         onClose={() => setIsFinanceCurriculumOpen(false)}
         curriculumCode={selectedCurriculum}
         curriculumName={selectedCurriculumData?.curriculum_name}
+      />
+
+      <StudentImportWizard
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        studentList={wrappedData.map(d => d.enrollment)}
+        academicYearCode={academicYearCode}
+        onImportComplete={onImportComplete}
       />
     </ContentLayout>
   );

@@ -3,23 +3,65 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   getTaskDetail,
-  getTaskList,
   getTaskType,
   listPendingTasksByRoles,
   listTaskTypes,
+  listMyToDoTasks,
+  ListMyOngoingTasks,
+  ListMyCompletedTasks,
 } from "@/actions/taskAction";
 import { taskKeys } from "@/lib/react-query/taskQueryKeys";
 import { IGetTaskListQueryParam, ITask } from "@/types/taskType";
 
-export function useTaskListQuery(params: IGetTaskListQueryParam = {}) {
+export function useMyToDoTasksQuery(params: IGetTaskListQueryParam = {}) {
   const query = useQuery({
-    queryKey: taskKeys.list(params),
+    queryKey: taskKeys.toDo(params),
     queryFn: async () => {
-      console.log('-->params', params);
-      const result = await getTaskList(params);
-      console.log('-->result', result);
+      const result = await listMyToDoTasks(params);
       if (result.code !== "success") {
-        throw new Error(result.error ?? "Impossible de récupérer la liste des tâches");
+        throw new Error(result.error ?? "Impossible de récupérer les tâches à faire");
+      }
+      return result.data.body.items as ITask[];
+    },
+    staleTime: 2 * 60 * 1000,
+  });
+
+  return {
+    tasks: query.data ?? [],
+    isLoading: query.isLoading,
+    error: query.error,
+    refetch: query.refetch,
+  };
+}
+
+export function useMyOngoingTasksQuery(params: IGetTaskListQueryParam = {}) {
+  const query = useQuery({
+    queryKey: taskKeys.ongoing(params),
+    queryFn: async () => {
+      const result = await ListMyOngoingTasks(params);
+      if (result.code !== "success") {
+        throw new Error(result.error ?? "Impossible de récupérer les tâches en cours");
+      }
+      return result.data.body.items as ITask[];
+    },
+    staleTime: 2 * 60 * 1000,
+  });
+
+  return {
+    tasks: query.data ?? [],
+    isLoading: query.isLoading,
+    error: query.error,
+    refetch: query.refetch,
+  };
+}
+
+export function useMyCompletedTasksQuery(params: IGetTaskListQueryParam = {}) {
+  const query = useQuery({
+    queryKey: taskKeys.completed(params),
+    queryFn: async () => {
+      const result = await ListMyCompletedTasks(params);
+      if (result.code !== "success") {
+        throw new Error(result.error ?? "Impossible de récupérer les tâches terminées");
       }
       return result.data.body.items as ITask[];
     },

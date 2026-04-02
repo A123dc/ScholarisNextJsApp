@@ -730,7 +730,8 @@ export async function getListAcademicYearsSchedulesForCurriculum(curriculum_code
     try {
         const session = await verifySession();
         const token = session.accessToken;
-
+        console.log('-->curriculum_code', curriculum_code);
+        console.log('-->academic_year_code', academic_year_code);
         const response = await axios.get(
         `${process.env.CURRICULUM_WORKER_ENDPOINT}/api/academics/academic-years/schedules`,
         {

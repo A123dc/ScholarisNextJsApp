@@ -793,3 +793,105 @@ export function getSessionCancellationBlockedToast(
     description: `Le statut « ${statusCode} » ne permet pas d'annuler cette session.`,
   };
 }
+
+
+
+export const PAYMENT_METHODS = [
+  { value: "BANK_DEPOSIT", label: "Dépôt bancaire" },
+  { value: "CASH", label: "Espèces"},
+  { value: "MOBILE_MONEY", label: "Mobile Money"},
+  { value: "CHECK", label: "Chèque"},
+]
+
+export enum UserRole {
+  ADMIN_SUPER = 'ADMIN_SUPER',
+  ADMIN_HR = 'ADMIN_HR',
+  ADMIN_ACADEMIC = 'ADMIN_ACADEMIC',
+  FINANCE = 'FINANCE',
+  DEPT_HEAD = 'DEPT_HEAD',
+  TEACHER = 'TEACHER',
+  STUDENT = 'STUDENT',
+  STAFF = 'STAFF',
+  FINANCIAL_AGENT = 'FINANCIAL_AGENT',
+  FINANCIAL_MANAGER = 'FINANCIAL_MANAGER',
+  ATTENDANCE_ADMIN = 'ATTENDANCE_ADMIN',
+  TIMESHEET_ADMIN = 'TIMESHEET_ADMIN',
+  GRADES_MANAGER = 'GRADES_MANAGER',
+  GRADES_AGENT = 'GRADES_AGENT',
+  ACADEMIC_AGENT = 'ACADEMIC_AGENT',
+  STUDENT_APPLICATION_MANAGER = 'STUDENT_APPLICATION_MANAGER'
+}
+
+export type UserRoleCode = keyof typeof UserRole;
+
+export interface IRoleDefinition {
+  title: string;
+  description: string;
+}
+
+export const ROLE_DETAILS: Record<UserRole, IRoleDefinition> = {
+  [UserRole.ADMIN_SUPER]: {
+    title: "Super Administrateur",
+    description: "Full system access, including ownership/promoter level decisions."
+  },
+  [UserRole.ADMIN_HR]: {
+    title: "Administrateur RH",
+    description: "Manages employee lifecycle (hiring, contracts, leave)."
+  },
+  [UserRole.ADMIN_ACADEMIC]: {
+    title: "Administrateur Académique",
+    description: "Manages student lifecycle and all curriculum data."
+  },
+  [UserRole.FINANCE]: {
+    title: "Comptable / Service Financier",
+    description: "Manages payroll, fees, and financial records."
+  },
+  [UserRole.DEPT_HEAD]: {
+    title: "Chef de Département",
+    description: "Managerial role for initiating recruitment and evaluating staff."
+  },
+  [UserRole.TEACHER]: {
+    title: "Enseignant",
+    description: "Manages courses, students, and grades."
+  },
+  [UserRole.STUDENT]: {
+    title: "Étudiant",
+    description: "Access to personal academic dossier and portal."
+  },
+  [UserRole.STAFF]: {
+    title: "Personnel / Collaborateur",
+    description: "General non-teaching, non-admin employee role."
+  },
+  [UserRole.FINANCIAL_AGENT]: {
+    title: "Agent Financier",
+    description: "Handles daily financial transactions and fee collection."
+  },
+  [UserRole.FINANCIAL_MANAGER]: {
+    title: "Responsable Financier",
+    description: "Oversees financial operations, budgeting, and reporting."
+  },
+  [UserRole.ATTENDANCE_ADMIN]: {
+    title: "Administrateur des Présences",
+    description: "Manages and audits student and staff attendance records."
+  },
+  [UserRole.TIMESHEET_ADMIN]: {
+    title: "Gestionnaire des Feuilles de Temps",
+    description: "Manages staff working hours and timesheet validations."
+  },
+  [UserRole.GRADES_MANAGER]: {
+    title: "Responsable des Notes",
+    description: "High-level oversight of academic results and grade validation."
+  },
+  [UserRole.GRADES_AGENT]: {
+    title: "Agent de Saisie des Notes",
+    description: "Data entry and processing of student marks and transcripts."
+  },
+  [UserRole.ACADEMIC_AGENT]: {
+    title: "Agent Académique",
+    description: "Assists in academic administration and curriculum support."
+  },
+  [UserRole.STUDENT_APPLICATION_MANAGER]: {
+    title: "Responsable des Admissions",
+    description: "Oversees the admissions pipeline and enrollment decisions."
+  }
+};

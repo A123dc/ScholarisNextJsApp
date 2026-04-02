@@ -34,14 +34,14 @@ export async function createTask(taskInfo: ICreateTask){
     }
 }
 
-export async function getTaskList(queryParam: IGetTaskListQueryParam){
+export async function listMyToDoTasks(queryParam: IGetTaskListQueryParam){
     try {
         const session = await verifySession();
         
         const token = session.accessToken;
         
 
-        const response = await axios.get(`${process.env.DASHBOARD_WORKER_ENDPOINT}/api/tasks`, {
+        const response = await axios.get(`${process.env.DASHBOARD_WORKER_ENDPOINT}/api/tasks/to-do`, {
             params: queryParam,
             headers: {
                 Authorization: `Bearer ${token}`,
@@ -60,6 +60,72 @@ export async function getTaskList(queryParam: IGetTaskListQueryParam){
         return errResult;
     }
 }
+
+export async function ListMyOngoingTasks(queryParam: IGetTaskListQueryParam){
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+
+        const response = await axios.get(`${process.env.DASHBOARD_WORKER_ENDPOINT}/api/tasks/list/ongoing`, {
+            params: queryParam,
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->getTaskList.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+export async function ListMyCompletedTasks(queryParam: IGetTaskListQueryParam){
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+
+        const response = await axios.get(`${process.env.DASHBOARD_WORKER_ENDPOINT}/api/tasks/list/closed`, {
+            params: queryParam,
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->ListMyCompletedTasks.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
 export async function getTaskDetail(task_code: string){
     

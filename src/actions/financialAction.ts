@@ -3,7 +3,7 @@
 import { verifySession } from "@/lib/session";
 import axios from "axios";
 import { actionErrorHandler } from "./errorManagement";
-import { IAddInstallmentToExistingPlan, ICreateFeeTypes, IRecordDeposit, IUpdateInstallment, IUpdatePlan } from "@/types/financialTypes";
+import { IAddInstallmentToExistingPlan, ICreateFeeTypes, IRecordDeposit, IUpdateInstallment, IUpdatePayment, IUpdatePaymentAndReAllocate, IUpdatePlan } from "@/types/financialTypes";
 
 
 
@@ -252,15 +252,16 @@ export async function getStudentFinancialSummary (student_user_code: string, aca
     }
 }
 
-export async function recordDeposite(payload: IRecordDeposit) {
+export async function recordDeposite(payload: IRecordDeposit, academic_year_code: string) {
     try {
         const session = await verifySession();
         const token = session.accessToken;
-        
 
-        const response = await axios.post(`${process.env.FINANCIAL_WORKER_ENDPOINT}/api/payments/record-and-allocate`,
-            {...payload},
+        const response = await axios.post(
+            `${process.env.FINANCIAL_WORKER_ENDPOINT}/api/payments/record-and-allocate`,
+            { ...payload },
             {
+                params: { academic_year_code },
                 headers: {
                     Authorization: `Bearer ${token}`,
                     'Content-Type': 'application/json',
@@ -280,6 +281,66 @@ export async function recordDeposite(payload: IRecordDeposit) {
     }
 }
 
+export async function recordDepositeBulk(payload: IRecordDeposit[], academic_year_code: string) {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.post(
+            `${process.env.FINANCIAL_WORKER_ENDPOINT}/api/payments/record-and-allocate/bulk`,
+            payload,
+            {
+                params: { academic_year_code },
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+            }
+        );
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->recordDepositeBulk.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+
+export async function updatePayment(payment_code: string, payload: IUpdatePayment) {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+        const response = await axios.put(
+            `${process.env.FINANCIAL_WORKER_ENDPOINT}/api/payments/${payment_code}`,
+            payload,
+            { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
+        );
+        return { code: 'success' as const, error: null, data: response.data };
+    } catch (error: unknown) {
+        console.error('-->updatePayment.error', error);
+        return actionErrorHandler(error);
+    }
+}
+
+export async function deletePayment(payment_code: string) {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+        await axios.delete(
+            `${process.env.FINANCIAL_WORKER_ENDPOINT}/api/payments/${payment_code}`,
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+        return { code: 'success' as const, error: null, data: null };
+    } catch (error: unknown) {
+        console.error('-->deletePayment.error', error);
+        return actionErrorHandler(error);
+    }
+}
 
 export async function getFeesTypes () {
     try {
@@ -301,6 +362,35 @@ export async function getFeesTypes () {
         };
     } catch (error: unknown) {
         console.error('-->getFeesTypes.error', error);
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+export async function updatePaymentAndReAllocate(payment_code: string, payload: IUpdatePaymentAndReAllocate) {
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+        
+
+        const response = await axios.put(
+            `${process.env.FINANCIAL_WORKER_ENDPOINT}/api/payments/${payment_code}/update-and-re-allocate`,
+            payload,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+            }
+        );
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->updatePaymentAndReAllocate.error')
         const errResult = actionErrorHandler(error);
         return errResult;
     }
