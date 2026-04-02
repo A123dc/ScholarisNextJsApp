@@ -8,7 +8,8 @@ const Backdrop: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-gray-900/50 lg:hidden"
+      aria-hidden
+      className="fixed top-0 right-0 bottom-0 z-40 left-[290px] bg-gray-900/50 lg:hidden"
       onClick={toggleMobileSidebar}
     />
   );
