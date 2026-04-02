@@ -480,7 +480,12 @@ export async function createProgram(programInfo: ICreateProgram){
         
 
         const response = await axios.post(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/programs`, {
-        ...programInfo
+        program_name: programInfo.program_name,
+        internal_code: programInfo.internal_code,
+        degree_name: programInfo.degree_name,
+        degree_code: programInfo.degree_code,
+        description: programInfo.description,
+        duration_in_months: programInfo.duration_in_months,
         },{
         headers: {
             Authorization: `Bearer ${token}`,
@@ -508,7 +513,12 @@ export async function updateProgram(programInfo: ICreateProgram){
         
 
         const response = await axios.put(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/programs/${programInfo.program_code}`, {
-        ...programInfo
+        program_name: programInfo.program_name,
+        internal_code: programInfo.internal_code,
+        degree_name: programInfo.degree_name,
+        degree_code: programInfo.degree_code,
+        description: programInfo.description,
+        duration_in_months: programInfo.duration_in_months,
         },{
         headers: {
             Authorization: `Bearer ${token}`,
@@ -578,6 +588,33 @@ export async function getProgramDetail(programCode: string) {
     const errResult = actionErrorHandler(error);
     return errResult;
   }
+}
+export async function toggleProgramStatus(is_active: boolean, curriculum_code: string){
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+
+        const response = await axios.patch(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/curriculums/${curriculum_code}/set-active`, {
+        is_active: is_active
+        },{
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->toggleProgramStatus.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
 }
 
 
@@ -774,6 +811,33 @@ export async function createSemester(semesterInfo: ICreateSemester){
         return errResult;
     }
 }
+export async function toggleSemesterStatus(is_active: boolean, sequence_code: string){
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+
+        const response = await axios.patch(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/sequences/${sequence_code}/set-active`, {
+        is_active: is_active
+        },{
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->toggleSemesterStatus.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
 export async function updateSemester(semesterInfo: ICreateSemester, semester_code: string){
     console.log('-->updateSemester', semesterInfo)
     try {
@@ -851,6 +915,7 @@ export async function getSemesterForCurriculum(idCurriculum: string){
     }
 }
 
+
 // matiere
 export async function createDomain(domainInfo: ICreateDomain){
     console.log('-->createDomain', domainInfo)
@@ -904,6 +969,34 @@ export async function updateDomain(domainInfo: ICreateDomain){
         }
     } catch (error: unknown) {
         console.log('-->updateDomain.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+
+export async function toggleDomainStatus(is_active: boolean, domain_code: string){
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+
+        const response = await axios.patch(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/domains/${domain_code}/set-active`, {
+        is_active: is_active
+        },{
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->toggleDomainStatus.error')
         const errResult = actionErrorHandler(error);
         return errResult;
     }
@@ -962,6 +1055,33 @@ export async function createModule(moduleInfo: ICreateModule){
         }
     } catch (error: unknown) {
         console.log('-->createModule.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
+export async function toggleModuleStatus(is_active: boolean, domain_code: string){
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+
+        const response = await axios.patch(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/modules/${domain_code}/set-active`, {
+        is_active: is_active
+        },{
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->toggleModuleStatus.error')
         const errResult = actionErrorHandler(error);
         return errResult;
     }
@@ -1074,6 +1194,33 @@ export async function createUE(UEInfo: ICreateUE){
         return errResult;
     }
 }
+export async function toggleUEStatus(is_active: boolean, ue_code: string){
+    try {
+        const session = await verifySession();
+        
+        const token = session.accessToken;
+        
+
+        const response = await axios.patch(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/course-units/${ue_code}/set-active`, {
+        is_active: is_active
+        },{
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+        
+        return {
+            code: 'success',
+            error: null,
+            data: response.data
+        }
+    } catch (error: unknown) {
+        console.log('-->toggleUEStatus.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
+}
 export async function updateUE(UEInfo: ICreateUE){
     console.log('-->updateUE', UEInfo)
     try {
@@ -1083,7 +1230,13 @@ export async function updateUE(UEInfo: ICreateUE){
         
 
         const response = await axios.put(`${process.env.CURRICULUM_WORKER_ENDPOINT}/api/course-units/${UEInfo.course_unit_code}`, {
-        ...UEInfo
+        module_code: UEInfo.module_code,
+        course_unit_name: UEInfo.course_unit_name,
+        internal_code: UEInfo.internal_code,
+        lecture_hours: UEInfo.lecture_hours,
+        lab_tutorial_hours: UEInfo.lab_tutorial_hours,
+        coefficient: UEInfo.coefficient,
+        max_score: UEInfo.max_score,
         },{
         headers: {
             Authorization: `Bearer ${token}`,

@@ -22,7 +22,7 @@ import {
     useInternshipCandidates,
     invalidateInternshipAssignmentQueries,
 } from '@/hooks/feature/plannification-area/useplanningInternshipArea';
-import { associateLocationToInternship, updateInternshipPlanning, CreateAffectationInternshipLocation, updatePlacementLocation, createMultipleAffectationInternshipLocation } from '@/actions/plannificationInternshipAreaAction';
+import { associateLocationToInternship, updateInternshipPlanning, updatePlacementLocation, createMultipleAffectationInternshipLocation } from '@/actions/plannificationInternshipAreaAction';
 import PageHeader from '@/layout/PageHeader';
 import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
 import Badge from "@/components/custom-ui/Badge";
@@ -33,7 +33,7 @@ import { StudentCards } from '@/components/features/internship-plannification/St
 import { PlanningInternshipAreasCard } from '@/components/features/internship-plannification/PlanningInternshipAreasCards';
 import { DialogUpdateInternshipPlanningModal } from '@/components/features/internship-plannification/modal/DialogUpdateInternshipModal';
 import { DialogAssociateLocationModal } from '@/components/features/internship-plannification/modal/DialogAssociateLocationModal';
-import { DialogCreateAffectationModal } from '@/components/features/internship-plannification/modal/DialogCreateAffectationModal';
+// import { DialogCreateAffectationModal } from '@/components/features/internship-plannification/modal/DialogCreateAffectationModal';
 import { DialogInitializeEvaluationModal } from '@/components/features/internship-plannification/modal/DialogInitializeEvaluationModal';
 import DialogUpdateStudentPlacementModal from '@/components/features/internship-plannification/modal/DialogUpdateStudentPlacementModal';
 import { IUpdateInternshipPlanning, IAssociateLocationToInternship, ICreateAffectation, IUpdateAffectation, InternshipCandidate, ICreateMultipleAffectation } from '@/types/plannificationInternshipAreasTypes';
@@ -88,42 +88,42 @@ const InternshipPlanningDetailPage = () => {
         });
     }, [candidates, searchStudent, filterStatus]);
 
-    const selectedStudentData = useMemo(() => {
-        if (selectedStudents.length === 0) return null;
-        return candidates.find(c => c.student.user_code === selectedStudents[0]);
-    }, [selectedStudents, candidates]);
+    // const selectedStudentData = useMemo(() => {
+    //     if (selectedStudents.length === 0) return null;
+    //     return candidates.find(c => c.student.user_code === selectedStudents[0]);
+    // }, [selectedStudents, candidates]);
 
-    const handleSaveAffectation = async (formData: ICreateAffectation) => {
-        const result = await CreateAffectationInternshipLocation(formData);
+    // const handleSaveAffectation = async (formData: ICreateAffectation) => {
+    //     const result = await CreateAffectationInternshipLocation(formData);
 
-        // On vérifie le code de succès renvoyé par votre action
-        if (result.code === "success") {
-            showToast({
-                variant: "success-solid",
-                message: "Succès",
-                description: "L'affectation a été créée."
-            });
+    //     // On vérifie le code de succès renvoyé par votre action
+    //     if (result.code === "success") {
+    //         showToast({
+    //             variant: "success-solid",
+    //             message: "Succès",
+    //             description: "L'affectation a été créée."
+    //         });
 
-            // ACTIONS CRUCIALES MANQUANTES :
-            setIsManualModalOpen(false); // Fermer la modal
-            setSelectedStudents([]);      // Vider la sélection pour mettre à jour les boutons
+    //         // ACTIONS CRUCIALES MANQUANTES :
+    //         setIsManualModalOpen(false); // Fermer la modal
+    //         setSelectedStudents([]);      // Vider la sélection pour mettre à jour les boutons
 
-            invalidateInternshipAssignmentQueries(queryClient, internshipCode);
-            await refresh();
+    //         invalidateInternshipAssignmentQueries(queryClient, internshipCode);
+    //         await refresh();
 
-            return true;
-        } else {
-            showToast({
-                variant: "error-solid",
-                message: "Conflit d'affectation",
-                description: "Cet étudiant est déjà affecté à cette période."
-            });
-            // Même en cas de 409, on ferme souvent la modal car l'action est "finie"
-            setIsManualModalOpen(false);
-            return false;
-        }
-        return false;
-    };
+    //         return true;
+    //     } else {
+    //         showToast({
+    //             variant: "error-solid",
+    //             message: "Conflit d'affectation",
+    //             description: "Cet étudiant est déjà affecté à cette période."
+    //         });
+    //         // Même en cas de 409, on ferme souvent la modal car l'action est "finie"
+    //         setIsManualModalOpen(false);
+    //         return false;
+    //     }
+    //     return false;
+    // };
     const getInternshipTypeLabel = (code: string) => {
         return InternshipTypeOptions.find(opt => opt.value === code)?.label || code;
     };

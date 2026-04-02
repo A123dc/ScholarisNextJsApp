@@ -35,7 +35,7 @@ export async function getListCasesType() {
 }
 
 // Get Cases
-export async function getListCases() {
+export async function getListCases(academic_year_code: string) {
   try {
     const session = await verifySession();
     const token = session.accessToken;
@@ -45,6 +45,9 @@ export async function getListCases() {
       {
         headers: {
           Authorization: `Bearer ${token}`,
+        },
+        params: {
+          academic_year_code: academic_year_code,
         },
       }
     );

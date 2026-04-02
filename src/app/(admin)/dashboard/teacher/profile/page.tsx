@@ -1,5 +1,6 @@
 'use client'
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -38,6 +39,7 @@ const TeacherProfilePage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
   // États pour les informations personnelles
   const [personalInfo, setPersonalInfo] = useState({
@@ -283,8 +285,8 @@ const TeacherProfilePage: React.FC = () => {
 
     if (!file || !userCode) return;
 
-    // 1. Aperçu local immédiat (UI)
     const reader = new FileReader();
+    reader.onloadend = () => setPhotoPreview(reader.result as string);
     reader.readAsDataURL(file);
 
     setIsSaving(true);
@@ -314,18 +316,8 @@ const TeacherProfilePage: React.FC = () => {
         date_of_birth: personalInfo.dateOfBirth,
         avatar_url: newAvatarUrl, // L'URL récupérée après l'upload sur R2
       };
-      const updateResult = await selfUpdate(payload);
-
-      // if (updateResult.code === 'success') {
-      //   showToast({
-      //     variant: 'success-solid',
-      //     message: 'Photo de profil mise à jour',
-      //     position: 'top-center',
-      //   });
-      //   // Optionnel : Forcer la mise à jour du store si nécessaire
-      // } else {
-      //   throw new Error(updateResult.error || "Une erreur inconnue est survenue");
-      // }
+      await selfUpdate(payload);
+      
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
@@ -335,6 +327,7 @@ const TeacherProfilePage: React.FC = () => {
         description: error.message || "Une erreur est survenue lors de l'importation",
         position: 'top-center',
       });
+      setPhotoPreview(null);
     } finally {
       setIsSaving(false);
     }
@@ -433,11 +426,25 @@ const TeacherProfilePage: React.FC = () => {
                       <div className="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-3xl font-bold border-2 border-white shadow-md">
                         {/* 1. Priority: Local preview while uploading */}
                         {photoPreview ? (
-                          <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+                          <Image
+                            src={photoPreview}
+                            alt="Aperçu de la photo de profil"
+                            width={96}
+                            height={96}
+                            className="h-full w-full object-cover"
+                            unoptimized
+                          />
                         ) :
                           /* 2. Secondary: Saved avatar from the user store */
                           user?.userDetailled?.avatar_url ? (
-                            <img src={user.userDetailled.avatar_url} alt="Profile" className="w-full h-full object-cover" />
+                            <Image
+                              src={user.userDetailled.avatar_url}
+                              alt="Photo de profil"
+                              width={96}
+                              height={96}
+                              className="h-full w-full object-cover"
+                              unoptimized
+                            />
                           ) : (
                             /* 3. Fallback: Initials if no image exists */
                             <span>{personalInfo.firstName.charAt(0)}{personalInfo.lastName.charAt(0)}</span>

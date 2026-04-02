@@ -41,7 +41,7 @@ type NavItem = {
 const navItems: NavItem[] = [
   {
     icon: <LayoutDashboard className="w-5 h-5" />,
-    name: "Dashboard",
+    name: "Dashboard Taches",
     path: "/dashboard/admin",
     authorizedRoles: [
       "ADMIN_SUPER",
@@ -176,7 +176,7 @@ const navItems: NavItem[] = [
   },
   {
     icon: <BarChart3 className="w-5 h-5" />,
-    name: "Dashboard",
+    name: "Dashboard RH",
     path: "/dashboard/admin/teacher-hours",
     authorizedRoles: ["ADMIN_HR"],
   },

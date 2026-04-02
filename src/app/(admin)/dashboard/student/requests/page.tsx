@@ -29,16 +29,15 @@ import { DialogUpdateRequest } from "@/components/features/requests/DialogUpdate
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import { REQUEST_TYPES } from "@/constant";
 
-const requestTypeLabels: Record<string, string> = {
-  DOCUMENT_REQUEST: "Demande de document",
-  TECHNICAL_SUPPORT: "Support technique",
-  SCHEDULING: "Planification",
-  ABSENCE: "Absence",
-  EXAM: "Examen",
-  INTERNSHIP: "Stage",
-  ENROLLMENT: "Inscription",
-  SCHOLARSHIP: "Bourse",
-  OTHER: "Autre",
+
+const requestStatusLabels: Record<string, string> = {
+  SUBMITTED: "Envoyée",
+  IN_PROGRESS: "En cours",
+  AWAITING_STUDENT: "Action requise",
+  RESOLVED: "Résolue",
+  ARCHIVED: "Archivée",
+  PENDING: "En attente",
+  REJECTED: "Refusée",
 };
 
 
@@ -104,16 +103,6 @@ export default function StudentRequests() {
     }
   };
 
-  const requestStatusLabels: Record<string, string> = {
-    SUBMITTED: "Envoyée",
-    IN_PROGRESS: "En cours",
-    AWAITING_STUDENT: "Action requise",
-    RESOLVED: "Résolue",
-    ARCHIVED: "Archivée",
-    PENDING: "En attente",
-    REJECTED: "Refusée",
-  };
-
   const columns: TableColumn<IStudentRequest>[] = useMemo(
     () => [
       {
@@ -136,7 +125,7 @@ export default function StudentRequests() {
         key: "status_code",
         label: "Statut",
         priority: "low",
-        render: (value, row) => {
+        render: (value) => {
           const label = requestStatusLabels[value] || value;
           return (
             <Badge
@@ -299,6 +288,7 @@ export default function StudentRequests() {
                   key: "status_code",
                   label: "Filtrer par statut",
                   values: [
+                    { label: "Envoyée", value: "SUBMITTED"},
                     { label: "En attente", value: "PENDING" },
                     { label: "En cours", value: "IN_PROGRESS" },
                     { label: "Résolue", value: "RESOLVED" },

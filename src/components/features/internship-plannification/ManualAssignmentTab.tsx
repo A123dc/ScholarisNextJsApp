@@ -30,6 +30,7 @@ import {
 } from "@/actions/plannificationInternshipAreaAction";
 import { ICreateMultipleAffectation, InternshipCandidate, IUpdateAffectation } from "@/types/plannificationInternshipAreasTypes";
 import DialogUpdateStudentPlacementModal from "./modal/DialogUpdateStudentPlacementModal";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 
 interface ManualAssignmentTabProps {
   selectedStudents: string[];
@@ -57,7 +58,8 @@ export function ManualAssignmentTab({
 
   const queryClient = useQueryClient();
   const { factorizedPrograms, fetchPrograms, loading: loadingPrograms } = useFactorizedProgramStore();
-  const { data: allInternships } = useInternships();
+  const { selectedAcademicYear } = useAcademicYearStore();
+  const { data: allInternships } = useInternships(selectedAcademicYear);
   const { locations, loading: loadingSites } = useInternshipLocations(internship_code);
   const { candidates, isLoading: loadingCandidates } = useInternshipCandidates(internship_code);
 

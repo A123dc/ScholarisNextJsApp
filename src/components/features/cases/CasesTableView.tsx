@@ -25,6 +25,7 @@ import { DialogUpdateCaseModal } from "./modal/DialogUpdateCaseModal";
 import { useListCasesData } from "@/hooks/feature/cases/useCasesData";
 import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import ContentLayout from "@/layout/ContentLayout";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 
 interface CasesTableViewProps {
     data: IGetCases[];
@@ -46,7 +47,8 @@ export function CasesTableView({
     const [isUpdating, setIsUpdating] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    const { loadingCases, refreshCases } = useListCasesData();
+    const { selectedAcademicYear } = useAcademicYearStore();
+    const { loadingCases, refreshCases } = useListCasesData(selectedAcademicYear);
 
     // 1. Prepare unique categories for the table's filter dropdown
     const categoryFilterOptions = useMemo(() => {

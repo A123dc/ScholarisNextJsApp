@@ -58,6 +58,20 @@ export function DialogCreateUE({
       Number(formData.lab_tutorial_hours) < 0
     )
       newErrors.lab_tutorial_hours = "Heures TP/TD requises";
+    if (
+      formData.coefficient === undefined ||
+      formData.coefficient === null ||
+      Number.isNaN(Number(formData.coefficient)) ||
+      Number(formData.coefficient) < 0
+    )
+      newErrors.coefficient = "Coefficient requis";
+    if (
+      formData.max_score === undefined ||
+      formData.max_score === null ||
+      Number.isNaN(Number(formData.max_score)) ||
+      Number(formData.max_score) < 0
+    )
+      newErrors.max_score = "Note maximale requise";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -219,13 +233,73 @@ export function DialogCreateUE({
             />
             {errors.lab_tutorial_hours && <p className="text-red-600 text-sm">{errors.lab_tutorial_hours}</p>}
           </div>
+
+          {/* Coefficient */}
+          <div className="space-y-1">
+            <Label htmlFor="coefficient">Coefficient <span className="text-red-600">*</span></Label>
+            <Input
+              id="coefficient"
+              type="number"
+              value={formData.coefficient ?? ""}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setFormData((prev) => {
+                  const next = { ...prev };
+                  if (raw === "") {
+                    delete next.coefficient;
+                  } else {
+                    next.coefficient = Number(raw);
+                  }
+                  return next;
+                });
+                if (errors.coefficient) {
+                  const nextErr = { ...errors };
+                  delete nextErr.coefficient;
+                  setErrors(nextErr);
+                }
+              }}
+              disabled={isSubmitting}
+              className={errors.coefficient ? "border-red-500" : ""}
+            />
+            {errors.coefficient && <p className="text-red-600 text-sm">{errors.coefficient}</p>}
+          </div>
+
+          {/* Note maximale */}
+          <div className="space-y-1">
+            <Label htmlFor="max_score">Note maximale <span className="text-red-600">*</span></Label>
+            <Input
+              id="max_score"
+              type="number"
+              value={formData.max_score ?? ""}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setFormData((prev) => {
+                  const next = { ...prev };
+                  if (raw === "") {
+                    delete next.max_score;
+                  } else {
+                    next.max_score = Number(raw);
+                  }
+                  return next;
+                });
+                if (errors.max_score) {
+                  const nextErr = { ...errors };
+                  delete nextErr.max_score;
+                  setErrors(nextErr);
+                }
+              }}
+              disabled={isSubmitting}
+              className={errors.max_score ? "border-red-500" : ""}
+            />
+            {errors.max_score && <p className="text-red-600 text-sm">{errors.max_score}</p>}
+          </div>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={handleCancel} disabled={isSubmitting}>
             Annuler
           </Button>
-          <Button onClick={handleSave} disabled={isSubmitting}>
+          <Button variant="info" onClick={handleSave} disabled={isSubmitting}>
             {isSubmitting ? "Création..." : "Créer l'UE"}
           </Button>
         </DialogFooter>

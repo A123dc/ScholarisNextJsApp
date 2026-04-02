@@ -50,6 +50,7 @@ export interface ICreateProgram {
   degree_name: string;
   degree_code: string;
   description: string;
+  duration_in_months: number;
 }
 
 export interface ICurriculum {
@@ -140,6 +141,8 @@ export interface IModulePerDomain {
   description: string | null;
   coefficient: number;
   max_score?: number;
+  status_code?: string;
+  is_active?: number;
   training_sequence : {
     curriculum_code: string;
     sequence_code: string;
@@ -177,6 +180,8 @@ export interface ICreateUE {
   internal_code: string;
   lecture_hours: number;
   lab_tutorial_hours: number;
+  coefficient: number;
+  max_score: number;
 }
 
 export interface IGetUEForTeacher {
@@ -215,6 +220,7 @@ export interface IGetUEPerModule {
   is_mandatory: number; // 1 = oui, 0 = non
   is_module_coordinator: number; // 1 = oui, 0 = non
   status_code: 'ACTIVE' | 'INACTIVE' | string; // peut être élargi selon les valeurs possibles
+  is_active?: number;
   max_score: number;
   teacher: ITeacher | null;
 }
@@ -250,6 +256,7 @@ export interface ICreateProgram {
   degree_name: string;
   degree_code: string;
   description: string;
+  duration_in_months: number;
 }
 export interface IGetCurriculumDetail {
   curriculum_code: string;
@@ -267,6 +274,7 @@ export interface ICreateSemester {
   sequence_number: string;
   description: string | null;
   "status_code": string;
+  is_active?: number;
 }
 
 

@@ -1,7 +1,7 @@
 'use client'
 import React, { useState, useCallback } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
-import { Calendar, ChevronDown, ChevronRight, Edit, Eye, Loader2, MoreHorizontal, Plus, Trash2 } from 'lucide-react'
+import { Calendar, CheckCircle2, ChevronDown, ChevronRight, Edit, Eye, Loader2, MoreHorizontal, Plus, Power, Trash2 } from 'lucide-react'
 import {
   ICreateCurriculum,
   ICreateDomain,
@@ -36,16 +36,33 @@ import {
   useUpdateDomainMutation,
   useCreateSemesterMutation,
   useUpdateSemesterMutation,
+  useToggleCurriculumStatusMutation,
+  useToggleSemesterStatusMutation,
+  useToggleDomainStatusMutation,
 } from '@/hooks/feature/programs/useCurriculumMutations'
 import {
   useCreateModuleMutation,
   useUpdateModuleMutation,
   useCreateUEMutation,
+  useToggleModuleStatusMutation,
 } from '@/hooks/feature/programs/useMaquetteMutations'
 import {
   useModulesForDomainQuery,
   useUEsForModuleQuery,
 } from '@/hooks/feature/programs/useMaquetteQueries'
+
+const isEntityActive = (entity: { status_code?: string | null; is_active?: number | null }) => {
+  if (typeof entity.is_active === 'number') return entity.is_active === 1
+  return (entity.status_code ?? '').toUpperCase() === 'ACTIVE'
+}
+
+const getEntityStatusCode = (entity: { status_code?: string | null; is_active?: number | null }) =>
+  isEntityActive(entity) ? 'ACTIVE' : 'INACTIVE'
+
+type SequenceStatusItem = Pick<
+  ICreateSemester,
+  'sequence_code' | 'sequence_name' | 'sequence_number' | 'description' | 'status_code'
+>
 
 // ─── TrainingSequenceBadge ────────────────────────────────────────────────────
 
@@ -54,6 +71,8 @@ const TrainingSequenceBadge = ({
   label,
   sequence,
   onOpenEditSequence,
+  onToggleStatus,
+  isTogglePending = false,
   editable = true,
 }: {
   curriculumCode: string
@@ -63,6 +82,8 @@ const TrainingSequenceBadge = ({
     'sequence_code' | 'sequence_name' | 'sequence_number' | 'description' | 'status_code'
   > | null
   onOpenEditSequence: (seq: ICreateSemester) => void
+  onToggleStatus: (sequence: SequenceStatusItem) => Promise<void>
+  isTogglePending?: boolean
   editable?: boolean
 }) => (
   <Badge className="flex items-center gap-2 h-6 whitespace-nowrap">
@@ -98,6 +119,19 @@ const TrainingSequenceBadge = ({
             <Edit className="mr-2 h-4 w-4" />
             Modifier
           </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={isTogglePending}
+            onClick={() => {
+              if (sequence) {
+                onToggleStatus(sequence)
+              }
+            }}
+          >
+            {isEntityActive(sequence)
+              ? <Power className="mr-2 h-4 w-4" />
+              : <CheckCircle2 className="mr-2 h-4 w-4" />}
+            {isEntityActive(sequence) ? 'Désactiver' : 'Activer'}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => {}}>
             <Trash2 className="mr-2 h-4 w-4 text-red-600" />
             Supprimer
@@ -117,7 +151,7 @@ interface ModuleRowProps {
   sequenceList: ICreateSemester[]
   curriculumCode: string
   curriculumName: string
-  domainName: string
+  domainOptions: { label: string; value: string }[]
   onOpenEditSequence: (seq: ICreateSemester) => void
 }
 
@@ -139,7 +173,7 @@ function ModuleRow({
   sequenceList,
   curriculumCode,
   curriculumName,
-  domainName,
+  domainOptions,
   onOpenEditSequence,
 }: ModuleRowProps) {
   const queryClient = useQueryClient()
@@ -147,6 +181,7 @@ function ModuleRow({
 
   const { mutateAsync: updateModuleMutate } = useUpdateModuleMutation()
   const { mutateAsync: createUEMutate } = useCreateUEMutation()
+  const { mutateAsync: toggleModuleStatusMutate, isPending: isTogglingModule } = useToggleModuleStatusMutation()
 
   const [isUpdateModuleDialogOpen, setIsUpdateModuleDialogOpen] = useState(false)
   const [isCreateUEDialogOpen, setIsCreateUEDialogOpen] = useState(false)
@@ -163,6 +198,7 @@ function ModuleRow({
   const handleUpdateModule = async (mod: ICreateModule) => {
     try {
       await updateModuleMutate(mod)
+      queryClient.invalidateQueries({ queryKey: programKeys.modulesForDomain(module.domain_code) })
       setIsUpdateModuleDialogOpen(false)
       return true
     } catch {
@@ -177,6 +213,19 @@ function ModuleRow({
       return true
     } catch {
       return false
+    }
+  }
+
+  const handleToggleModuleStatus = async () => {
+    const nextIsActive = !isEntityActive(module as unknown as { status_code?: string; is_active?: number })
+    try {
+      await toggleModuleStatusMutate({
+        moduleCode: module.module_code,
+        domainCode: module.domain_code,
+        isActive: nextIsActive,
+      })
+    } catch {
+      // toast shown inside mutation
     }
   }
 
@@ -206,6 +255,9 @@ function ModuleRow({
             <span className="font-medium">
               {module.module_name}
             </span>
+            <Badge className={getStatusColor(getEntityStatusCode(module as unknown as { status_code?: string; is_active?: number }))}>
+              {getEntityStatusCode(module as unknown as { status_code?: string; is_active?: number })}
+            </Badge>
             {resolvedSequence?.sequence_name && (
               <TrainingSequenceBadge
                 curriculumCode={curriculumCode}
@@ -218,6 +270,7 @@ function ModuleRow({
                   status_code: "",
                 }}
                 onOpenEditSequence={onOpenEditSequence}
+                onToggleStatus={async () => {}}
                 editable={false}
               />
             )}
@@ -240,6 +293,18 @@ function ModuleRow({
               onClick={() => setIsUpdateModuleDialogOpen(true)}
             >
               <Edit className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={isTogglingModule}
+              onClick={handleToggleModuleStatus}
+            >
+              {isTogglingModule
+                ? <Loader2 className="h-4 w-4 animate-spin" />
+                : isEntityActive(module as unknown as { status_code?: string; is_active?: number })
+                ? <Power className="h-4 w-4" />
+                : <CheckCircle2 className="h-4 w-4" />}
             </Button>
             <Button variant="ghost" size="sm">
               <Trash2 className="h-4 w-4" />
@@ -267,7 +332,7 @@ function ModuleRow({
         open={isUpdateModuleDialogOpen}
         onUpdate={handleUpdateModule}
         curriculumName={curriculumName}
-        domainName={domainName}
+        domainOptions={domainOptions}
         sequenceList={sequenceList}
       />
 
@@ -292,6 +357,7 @@ interface DomainRowProps {
   sequenceList: ICreateSemester[]
   curriculumCode: string
   curriculumName: string
+  curriculumDomains: IDomainPerCurriculum[]
   onOpenEditSequence: (seq: ICreateSemester) => void
 }
 
@@ -304,6 +370,7 @@ function DomainRow({
   sequenceList,
   curriculumCode,
   curriculumName,
+  curriculumDomains,
   onOpenEditSequence,
 }: DomainRowProps) {
   const { data: modules, isLoading: loadingModules } = useModulesForDomainQuery(
@@ -313,6 +380,7 @@ function DomainRow({
 
   const { mutateAsync: updateDomainMutate } = useUpdateDomainMutation()
   const { mutateAsync: createModuleMutate } = useCreateModuleMutation()
+  const { mutateAsync: toggleDomainStatusMutate, isPending: isTogglingDomain } = useToggleDomainStatusMutation()
 
   const [isUpdateDomainDialogOpen, setIsUpdateDomainDialogOpen] = useState(false)
   const [isCreateModuleDialogOpen, setIsCreateModuleDialogOpen] = useState(false)
@@ -333,6 +401,18 @@ function DomainRow({
       return true
     } catch {
       return false
+    }
+  }
+
+  const handleToggleDomainStatus = async () => {
+    const nextIsActive = !isEntityActive({ is_active: domain.is_active })
+    try {
+      await toggleDomainStatusMutate({
+        domainCode: domain.domain_code,
+        isActive: nextIsActive,
+      })
+    } catch {
+      // toast shown inside mutation
     }
   }
 
@@ -373,6 +453,9 @@ function DomainRow({
             </CollapsibleTrigger>
             <Calendar className="h-4 w-4 shrink-0 text-purple-600" />
             <span className="font-medium">{domain.domain_name}</span>
+            <Badge className={getStatusColor(getEntityStatusCode({ is_active: domain.is_active }))}>
+              {getEntityStatusCode({ is_active: domain.is_active })}
+            </Badge>
             {loadingModules && (
               <Loader2 className="w-4 h-4 ml-2 shrink-0 animate-spin" />
             )}
@@ -392,6 +475,18 @@ function DomainRow({
               onClick={() => setIsUpdateDomainDialogOpen(true)}
             >
               <Edit className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={isTogglingDomain}
+              onClick={handleToggleDomainStatus}
+            >
+              {isTogglingDomain
+                ? <Loader2 className="h-4 w-4 animate-spin" />
+                : isEntityActive({ is_active: domain.is_active })
+                ? <Power className="h-4 w-4" />
+                : <CheckCircle2 className="h-4 w-4" />}
             </Button>
             <Button variant="ghost" size="sm">
               <Trash2 className="h-4 w-4" />
@@ -414,7 +509,10 @@ function DomainRow({
                 sequenceList={sequenceList}
                 curriculumCode={curriculumCode}
                 curriculumName={curriculumName}
-                domainName={domain.domain_name}
+                domainOptions={curriculumDomains.map((d) => ({
+                  label: d.domain_name,
+                  value: d.domain_code,
+                }))}
                 onOpenEditSequence={onOpenEditSequence}
               />
             ))
@@ -516,6 +614,8 @@ const MaquetteCard = ({ curriculum, programName }: MyComponentProps) => {
   const { mutateAsync: createDomainMutate } = useCreateDomainMutation()
   const { mutateAsync: createSemesterMutate } = useCreateSemesterMutation()
   const { mutateAsync: updateSemesterMutate } = useUpdateSemesterMutation()
+  const { mutateAsync: toggleCurriculumStatusMutate, isPending: isTogglingCurriculum } = useToggleCurriculumStatusMutation()
+  const { mutateAsync: toggleSemesterStatusMutate, isPending: isTogglingSemester } = useToggleSemesterStatusMutation()
 
   // Curriculum-level dialog states
   const [selectedCurriculum, setSelectedCurriculum] = useState<ICreateCurriculum | null>(null)
@@ -568,6 +668,35 @@ const MaquetteCard = ({ curriculum, programName }: MyComponentProps) => {
   const handleOpenEditSequence = (seq: ICreateSemester) => {
     setSelectedSequence(seq)
     setIsUpdateSequenceDialogOpen(true)
+  }
+
+  const handleToggleCurriculumStatus = async () => {
+    const nextIsActive = !isEntityActive({ status_code: curriculum.status_code })
+    try {
+      await toggleCurriculumStatusMutate({
+        curriculumCode: curriculum.curriculum_code,
+        isActive: nextIsActive,
+      })
+    } catch {
+      // toast shown inside mutation
+    }
+  }
+
+  const handleToggleSequenceStatus = async (
+    sequence: Pick<
+      ICreateSemester,
+      'sequence_code' | 'sequence_name' | 'sequence_number' | 'description' | 'status_code'
+    >,
+  ) => {
+    const nextIsActive = !isEntityActive({ status_code: sequence.status_code })
+    try {
+      await toggleSemesterStatusMutate({
+        sequenceCode: sequence.sequence_code,
+        isActive: nextIsActive,
+      })
+    } catch {
+      // toast shown inside mutation
+    }
   }
 
   return (
@@ -639,6 +768,15 @@ const MaquetteCard = ({ curriculum, programName }: MyComponentProps) => {
                         <Edit className="mr-2 h-4 w-4" />
                         Modifier
                       </DropdownMenuItem>
+                      <DropdownMenuItem
+                        disabled={isTogglingCurriculum}
+                        onClick={handleToggleCurriculumStatus}
+                      >
+                        {isEntityActive({ status_code: curriculum.status_code })
+                          ? <Power className="mr-2 h-4 w-4" />
+                          : <CheckCircle2 className="mr-2 h-4 w-4" />}
+                        {isEntityActive({ status_code: curriculum.status_code }) ? 'Désactiver' : 'Activer'}
+                      </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => {}}>
                         <Trash2 className="mr-2 h-4 w-4 text-red-600" />
                         Supprimer
@@ -657,6 +795,8 @@ const MaquetteCard = ({ curriculum, programName }: MyComponentProps) => {
                   label={seq.sequence_name}
                   sequence={seq}
                   onOpenEditSequence={handleOpenEditSequence}
+                  onToggleStatus={handleToggleSequenceStatus}
+                  isTogglePending={isTogglingSemester}
                 />
               ))}
               <Button
@@ -690,6 +830,7 @@ const MaquetteCard = ({ curriculum, programName }: MyComponentProps) => {
                   sequenceList={curriculum.training_sequences}
                   curriculumCode={curriculum.curriculum_code}
                   curriculumName={curriculum.curriculum_name}
+                  curriculumDomains={curriculum.domains}
                   onOpenEditSequence={handleOpenEditSequence}
                 />
               ))}

@@ -12,16 +12,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { ICreateUE, IGetModulePerCurriculum } from "@/types/programTypes";
 import { getModuleListPerCurriculum } from "@/actions/programsAction";
-import { Loader2 } from "lucide-react";
+import { Combobox } from "@/components/ui/Combobox";
 
 interface DialogUpdateUEProps {
   open: boolean;
@@ -83,6 +76,20 @@ export function DialogUpdateUE({
       Number(formData.lab_tutorial_hours) < 0
     )
       newErrors.lab_tutorial_hours = "Heures TP/TD requises";
+    if (
+      formData.coefficient === undefined ||
+      formData.coefficient === null ||
+      Number.isNaN(Number(formData.coefficient)) ||
+      Number(formData.coefficient) < 0
+    )
+      newErrors.coefficient = "Coefficient requis";
+    if (
+      formData.max_score === undefined ||
+      formData.max_score === null ||
+      Number.isNaN(Number(formData.max_score)) ||
+      Number(formData.max_score) < 0
+    )
+      newErrors.max_score = "Note maximale requise";
     if (!formData.module_code?.trim()) newErrors.module_code = "Module requis";
 
     setErrors(newErrors);
@@ -225,31 +232,79 @@ export function DialogUpdateUE({
           {/* Module */}
           <div className="col-span-2 space-y-1">
             <Label>Module <span className="text-red-600">*</span></Label>
-            {loadingModules ? (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground h-9">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Chargement des modules...
-              </div>
-            ) : (
-              <Select
-                value={formData.module_code || ""}
-                onValueChange={(val) => handleFieldChange("module_code", val)}
-                disabled={isSubmitting}
-              >
-                <SelectTrigger className={errors.module_code ? "border-red-500" : ""}>
-                  <SelectValue placeholder="Sélectionner un module" />
-                </SelectTrigger>
-                <SelectContent>
-                  {moduleList.map((mod) => (
-                    <SelectItem key={mod.module_code} value={mod.module_code}>
-                      {mod.module_name}
-                      {mod.internal_code ? ` (${mod.internal_code})` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
+            <Combobox
+              options={moduleList.map((mod) => ({
+                label: mod.module_name + (mod.internal_code ? ` (${mod.internal_code})` : ""),
+                value: mod.module_code,
+              }))}
+              value={formData.module_code || ""}
+              onChange={(val) => handleFieldChange("module_code", val)}
+              placeholder="Sélectionner un module"
+              disabled={isSubmitting}
+              isLoading={loadingModules}
+              className={errors.module_code ? "border-red-500" : ""}
+            />
             {errors.module_code && <p className="text-red-600 text-sm">{errors.module_code}</p>}
+          </div>
+
+          {/* Coefficient */}
+          <div className="space-y-1">
+            <Label htmlFor="coefficient">Coefficient <span className="text-red-600">*</span></Label>
+            <Input
+              id="coefficient"
+              type="number"
+              value={formData.coefficient ?? ""}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setFormData((prev) => {
+                  const next = { ...prev };
+                  if (raw === "") {
+                    delete next.coefficient;
+                  } else {
+                    next.coefficient = Number(raw);
+                  }
+                  return next;
+                });
+                if (errors.coefficient) {
+                  const nextErr = { ...errors };
+                  delete nextErr.coefficient;
+                  setErrors(nextErr);
+                }
+              }}
+              disabled={isSubmitting}
+              className={errors.coefficient ? "border-red-500" : ""}
+            />
+            {errors.coefficient && <p className="text-red-600 text-sm">{errors.coefficient}</p>}
+          </div>
+
+          {/* Note maximale */}
+          <div className="space-y-1">
+            <Label htmlFor="max_score">Note maximale <span className="text-red-600">*</span></Label>
+            <Input
+              id="max_score"
+              type="number"
+              value={formData.max_score ?? ""}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setFormData((prev) => {
+                  const next = { ...prev };
+                  if (raw === "") {
+                    delete next.max_score;
+                  } else {
+                    next.max_score = Number(raw);
+                  }
+                  return next;
+                });
+                if (errors.max_score) {
+                  const nextErr = { ...errors };
+                  delete nextErr.max_score;
+                  setErrors(nextErr);
+                }
+              }}
+              disabled={isSubmitting}
+              className={errors.max_score ? "border-red-500" : ""}
+            />
+            {errors.max_score && <p className="text-red-600 text-sm">{errors.max_score}</p>}
           </div>
 
         </div>
@@ -258,7 +313,7 @@ export function DialogUpdateUE({
           <Button variant="outline" onClick={handleCancel} disabled={isSubmitting}>
             Annuler
           </Button>
-          <Button onClick={handleSave} disabled={isSubmitting}>
+          <Button variant="info" onClick={handleSave} disabled={isSubmitting}>
             {isSubmitting ? "Mise à jour..." : "Mettre à jour l'UE"}
           </Button>
         </DialogFooter>

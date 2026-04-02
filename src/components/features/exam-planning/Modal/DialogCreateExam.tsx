@@ -150,6 +150,33 @@ export default function DialogCreateExam({
           <div className="p-6 space-y-6 max-h-[calc(95vh-180px)] overflow-y-auto">
             <div className="grid grid-cols-2 gap-4">
 
+            {/* Curriculum */}
+            <div className="space-y-1">
+              <Label>Curriculum</Label>
+              <Controller
+                name="curriculum_code"
+                control={control}
+                rules={{ required: "Curriculum requis" }}
+                render={({ field, fieldState }) => (
+                  <>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Sélectionner un curriculum" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {curriculumList.map((c) => (
+                          <SelectItem key={c.curriculum_code} value={c.curriculum_code}>
+                            {c.curriculum_name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldState.error && <p className="text-red-600 text-sm">{fieldState.error.message}</p>}
+                  </>
+                )}
+              />
+            </div>
+
             {/* Schedule */}
             <div className="space-y-1">
               <Label>Semestre / Séquence</Label>
@@ -222,33 +249,6 @@ export default function DialogCreateExam({
                       />
                     </PopoverContent>
                   </Popover>
-                )}
-              />
-            </div>
-
-            {/* Curriculum */}
-            <div className="space-y-1 col-span-2">
-              <Label>Curriculum</Label>
-              <Controller
-                name="curriculum_code"
-                control={control}
-                rules={{ required: "Curriculum requis" }}
-                render={({ field, fieldState }) => (
-                  <>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Sélectionner un curriculum" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {curriculumList.map((c) => (
-                          <SelectItem key={c.curriculum_code} value={c.curriculum_code}>
-                            {c.curriculum_name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {fieldState.error && <p className="text-red-600 text-sm">{fieldState.error.message}</p>}
-                  </>
                 )}
               />
             </div>
