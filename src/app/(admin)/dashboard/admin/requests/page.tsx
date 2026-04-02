@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
-import { useRouter } from "@bprogress/next/app"; 
-import { useSearchParams } from "next/navigation";
+import { useRouter } from "@bprogress/next/app";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { Button } from "@/components/ui/button";
 import {
@@ -70,13 +69,11 @@ import {
 } from "@/types/requestType";
 import ContentLayout from "@/layout/ContentLayout";
 import { request_status, requestTypeLabels, REQUEST_STATUS_CONFIG } from "@/constant";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDateToText } from "@/lib/utils";
 import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 
 function AdminRequestsManagement() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [requests, setRequests] = useState<IAdminGetPendingRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [agents] = useState<Agent[]>([]);
@@ -554,13 +551,6 @@ function AdminRequestsManagement() {
     "Autre",
   ];
 
-  type RequestsTab = "processing" | "configuration";
-  const tabParam = searchParams.get("tab");
-  const [activeTab, setActiveTab] = useState<RequestsTab>("processing");
-
-  useEffect(() => {
-    setActiveTab(tabParam === "configuration" ? "configuration" : "processing");
-  }, [tabParam]);
 
   return (
     <div>
@@ -604,120 +594,46 @@ function AdminRequestsManagement() {
             compact
           />
         </div>
-        <Tabs
-          value={activeTab}
-          onValueChange={(value) => setActiveTab(value === "configuration" ? "configuration" : "processing")}
-          className="gap-0"
+        
+        <ContentLayout
+          title="Liste des requêtes étudiantes"
+          description="Gérez et traitez les requêtes des étudiants"
+          actions={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={loadRequests}
+              disabled={loading}
+              className="flex items-center gap-2 px-3"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+              <span>Rafraîchir</span>
+            </Button>
+          }
         >
-          <TabsList className="bg-white rounded-xl border border-slate-200 p-1 flex flex-nowrap space-x-1 shadow-sm h-auto w-full overflow-x-auto">
-            <TabsTrigger
-              value="processing"
-              className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
-            >
-              <UserCheck className="w-4 h-4 mr-2" />
-              Traitement
-            </TabsTrigger>
-            <TabsTrigger
-              value="configuration"
-              className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
-            >
-              <FileText className="w-4 h-4 mr-2" />
-              Configuration
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="processing" className="mt-4">
-            <ContentLayout
-              title="Liste des requêtes étudiantes"
-              description="Gérez et traitez les requêtes des étudiants"
-              actions={
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={loadRequests}
-                  disabled={loading}
-                  className="flex items-center gap-2 px-3"
-                >
-                  <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-                  <span>Rafraîchir</span>
-                </Button>
-              }
-            >
-              <ResponsiveTable
-                columns={requestColumns}
-                data={requests}
-                searchKey={["ticket_number", "subject", "type_code"]}
-                paginate={10}
-                isLoading={loading}
-                locale="fr"
-                keyField="request_code"
-                filters={[
-                  {
-                    key: "status_code",
-                    label: "Statut",
-                    values: [
-                      { label: "En attente", value: "SUBMITTED" },
-                      { label: "En cours", value: "IN_PROGRESS" },
-                      { label: "Résolue", value: "RESOLVED" },
-                      { label: "Archivée", value: "ARCHIVED" },
-                      { label: "Refusée", value: "REJECTED" },
-                    ],
-                  },
-                ]}
-              />
-            </ContentLayout>
-          </TabsContent>
-
-          <TabsContent value="configuration" className="mt-4">
-            <ContentLayout
-              title="Réponses prédéfinies"
-              description="Créez et gérez des modèles de réponse pour gagner du temps"
-              actions={
-                <Button
-                  variant="info"
-                  size="sm"
-                  onClick={() => setCreateResponseDialog(true)}
-                  className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
-                >
-                  <UserPlus className="h-4 w-4 mr-2" />
-                  Nouvelle réponse
-                </Button>
-              }
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {predefinedResponses.map((r) => (
-                  <Card key={r.id} className="border-gray-200 dark:border-gray-700">
-                    <CardContent className="p-4 space-y-2">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="font-semibold text-gray-900 dark:text-gray-100 truncate">
-                            {r.title}
-                          </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
-                            {r.category}
-                          </p>
-                        </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedResponse(r);
-                            setEditResponseDialog(true);
-                          }}
-                        >
-                          Modifier
-                        </Button>
-                      </div>
-                      <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-4 whitespace-pre-wrap">
-                        {r.content}
-                      </p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </ContentLayout>
-          </TabsContent>
-        </Tabs>
+          <ResponsiveTable
+            columns={requestColumns}
+            data={requests}
+            searchKey={["ticket_number", "subject", "type_code"]}
+            paginate={10}
+            isLoading={loading}
+            locale="fr"
+            keyField="request_code"
+            filters={[
+              {
+                key: "status_code",
+                label: "Statut",
+                values: [
+                  { label: "En attente", value: "SUBMITTED" },
+                  { label: "En cours", value: "IN_PROGRESS" },
+                  { label: "Résolue", value: "RESOLVED" },
+                  { label: "Archivée", value: "ARCHIVED" },
+                  { label: "Refusée", value: "REJECTED" },
+                ],
+              },
+            ]}
+          />
+        </ContentLayout>
       </div>
 
       {/* Dialog: Détails de la requête */}

@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input as SInput } from "@/components/ui/input";
-import Input from "@/components/form/input/InputField";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -24,8 +23,7 @@ import {
 import { ICreateStudent } from "@/types/staffType";
 import { useFactorizedProgramStore } from "@/store/programStore";
 import { Combobox } from "@/components/ui/Combobox";
-import { useState } from "react";
-import { EyeClosedIcon, EyeIcon, Save } from "lucide-react";
+import { Save } from "lucide-react";
 
 const emptyDefaults: ICreateStudent = {
   first_name: "",
@@ -37,6 +35,7 @@ const emptyDefaults: ICreateStudent = {
   gender: "FEMALE",
   curriculum_code: "",
   education_level_code: "",
+  user_code: "",
 };
 
 interface DialogCreateStudentProps {
@@ -63,7 +62,6 @@ export function DialogCreateStudent({
   } = useForm<ICreateStudent>({
     defaultValues: emptyDefaults,
   });
-  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -209,7 +207,7 @@ export function DialogCreateStudent({
             {/* SECTION: Informations académiques */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* SECTION: Sécurité */}
-              <div className="space-y-1">
+              {/* <div className="space-y-1">
                 <Label htmlFor="password_plaintext" className="font-medium text-gray-700">
                   Mot de passe {mode === "CREATE" ? <span className="text-red-500">*</span> : null}
                 </Label>
@@ -251,7 +249,7 @@ export function DialogCreateStudent({
                 {errors.password_plaintext && (
                   <p className="text-red-500 text-sm">{errors.password_plaintext.message}</p>
                 )}
-              </div>
+              </div> */}
 
               {/* Diplôme d'entrée */}
               <div className="space-y-1">

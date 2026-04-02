@@ -62,6 +62,20 @@ export function formatDateToText(dateString: string | null): string {
   });
 }
 
+export function formatTimeToText(dateString: string | null): string {
+  if (!dateString) {
+    return "-";
+  }
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) {
+    return "-";
+  }
+  return date.toLocaleTimeString("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export function capitalize(str: string): string {
   if(!str) return str
   const trimmed = str.trim();

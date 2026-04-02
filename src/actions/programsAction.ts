@@ -347,7 +347,7 @@ export async function updateUser (student: ICreateStudent) {
         const token = session.accessToken;
         
 
-        const response = await axios.put(`${process.env.AIM_WORKER_ENDPOINT}/api/students/enroll-existing`, {
+        const response = await axios.post(`${process.env.AIM_WORKER_ENDPOINT}/api/students/enroll-existing`, {
         ...student
         },{
         headers: {
