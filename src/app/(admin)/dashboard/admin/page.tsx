@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import {
-  Bell,
   ListTodo,
   Sparkles,
   Circle,
@@ -17,7 +16,9 @@ import { useFactorizedProgramStore } from "@/store/programStore";
 import Badge from '@/components/custom-ui/Badge';
 import { useAcademicYearStore } from '@/store/useAcademicYearStore';
 import CompactContentLayout from '@/layout/CompactContentLayout';
-import { useTaskListQuery } from '@/hooks/feature/tasks/useTaskQueries';
+import { ResponsiveTable, type TableColumn } from '@/components/tables/ResponsiveTable';
+import { useMyToDoTasksQuery, useMyOngoingTasksQuery, useMyCompletedTasksQuery } from '@/hooks/feature/tasks/useTaskQueries';
+import type { ITask } from '@/types/taskType';
 
 const DashboardPerformance = () => {
   const [isEnrollmentModalOpen, setIsEnrollmentModalOpen] = useState(false);
@@ -34,43 +35,29 @@ const DashboardPerformance = () => {
     return `${currentYear.start_date.split('-')[0]} - ${currentYear.end_date.split('-')[0]}`;
   }, [selectedAcademicYear, academicYears]);
 
-  const { tasks: rawTasks, isLoading: isTasksLoading } = useTaskListQuery({ page_size: '5' });
-  console.log('-->rawTasks', rawTasks);
-  const welcomeTasks = useMemo(
-    () =>
-      rawTasks.map((task) => ({
-        id: task.task_code,
-        label: task.subject,
-        done: task.status === 'COMPLETED' || task.status === 'CANCELLED',
-        priority: (task.priority_code === 'URGENT' || task.priority_code === 'HIGH'
-          ? 'urgent'
-          : 'normal') as 'urgent' | 'normal',
-      })),
-    [rawTasks]
-  );
+  const { tasks: toDoTasks, isLoading: isToDoLoading } = useMyToDoTasksQuery({ page_size: '1' });
+  const { tasks: ongoingTasks, isLoading: isOngoingLoading } = useMyOngoingTasksQuery({ page_size: '1' });
+  const { tasks: completedTasks, isLoading: isCompletedLoading } = useMyCompletedTasksQuery({ page_size: '1' });
 
-  const welcomeNotifications = useMemo(
+  const taskColumns = useMemo<TableColumn<ITask>[]>(
     () => [
       {
-        id: 'n1',
-        title: 'Nouvelle requete etudiante',
-        body: "Attestation de scolarite — dossier prioritaire.",
-        time: 'Il y a 12 min',
-        unread: true,
+        key: 'subject',
+        label: 'Tâche',
+        priority: 'high',
+        render: (value) => (
+          <span className="text-sm font-medium text-slate-900 dark:text-slate-100">{String(value ?? '')}</span>
+        ),
       },
       {
-        id: 'n2',
-        title: 'Rappel calendrier',
-        body: 'Conseil pedagogique prevu demain a 09h00.',
-        time: 'Il y a 1 h',
-        unread: true,
-      },
-      {
-        id: 'n3',
-        title: 'Synchronisation terminee',
-        body: "Les donnees d'inscription ont ete rafraichies.",
-        time: 'Il y a 3 h',
-        unread: false,
+        key: 'due_date',
+        label: 'Échéance',
+        priority: 'high',
+        render: (value) => {
+          const raw = typeof value === 'string' ? value : '';
+          const dateOnly = raw ? raw.split('T')[0] : '';
+          return <span className="text-sm text-slate-700 dark:text-slate-300">{dateOnly || '—'}</span>;
+        },
       },
     ],
     []
@@ -118,12 +105,10 @@ const DashboardPerformance = () => {
 
           <div className="grid gap-4 lg:grid-cols-2">
             <CompactContentLayout
-              title="Taches du moment"
+              title="À faire"
               description={
                 <span className="text-xs md:text-sm">
-                  {isTasksLoading
-                    ? 'Chargement...'
-                    : `${welcomeTasks.length} tache${welcomeTasks.length !== 1 ? 's' : ''} recente${welcomeTasks.length !== 1 ? 's' : ''}`}
+                  {isToDoLoading ? 'Chargement...' : `${toDoTasks.length} tâche${toDoTasks.length !== 1 ? 's' : ''}`}
                 </span>
               }
               icon={
@@ -134,83 +119,68 @@ const DashboardPerformance = () => {
               cardClassName="border-slate-200/80 shadow-sm dark:border-slate-800"
               contentClassName="space-y-2"
             >
-              {isTasksLoading ? (
-                Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="h-14 animate-pulse rounded-xl border border-slate-200/80 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40" />
-                ))
-              ) : welcomeTasks.length === 0 ? (
-                <p className="py-4 text-center text-sm text-muted-foreground">Aucune tache a afficher</p>
-              ) : (
-                welcomeTasks.map((task) => (
-                  <div
-                    key={task.id}
-                    className={`flex gap-3 rounded-xl border px-3 py-3 transition-colors ${
-                      task.done
-                        ? 'border-slate-200/80 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/30'
-                        : task.priority === 'urgent'
-                          ? 'border-amber-200/90 bg-amber-50/40 dark:border-amber-900/40 dark:bg-amber-950/20'
-                          : 'border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950/20'
-                    }`}
-                  >
-                    {task.done ? (
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
-                    ) : (
-                      <Circle className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className={`text-sm font-medium leading-snug ${
-                          task.done
-                            ? 'text-slate-500 line-through dark:text-slate-500'
-                            : 'text-slate-900 dark:text-slate-100'
-                        }`}
-                      >
-                        {task.label}
-                      </p>
-                      {task.priority === 'urgent' && !task.done ? (
-                        <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
-                          Prioritaire
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-                ))
-              )}
+              <ResponsiveTable<ITask>
+                columns={taskColumns}
+                data={toDoTasks}
+                paginate={1}
+                isLoading={isToDoLoading}
+                locale="fr"
+                keyField="task_code"
+              />
             </CompactContentLayout>
 
             <CompactContentLayout
-              title="Notifications"
+              title="En cours"
               description={
-                <span className="text-xs md:text-sm">Exemple de fil d&apos;activite institutionnel</span>
+                <span className="text-xs md:text-sm">
+                  {isOngoingLoading
+                    ? 'Chargement...'
+                    : `${ongoingTasks.length} tâche${ongoingTasks.length !== 1 ? 's' : ''}`}
+                </span>
               }
               icon={
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-200">
-                  <Bell className="h-4 w-4" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-200">
+                  <Circle className="h-4 w-4" />
                 </div>
               }
-              actions={<Badge variant="info" label="Mock" icon={Bell} size="sm" />}
               cardClassName="border-slate-200/80 shadow-sm dark:border-slate-800"
-              contentClassName="space-y-3"
+              contentClassName="space-y-2"
             >
-              {welcomeNotifications.map((n) => (
-                <div
-                  key={n.id}
-                  className={`rounded-xl border px-3 py-3 transition-colors ${
-                    n.unread
-                      ? 'border-blue-200/80 bg-blue-50/40 dark:border-blue-900/50 dark:bg-blue-950/25'
-                      : 'border-slate-200/70 bg-white dark:border-slate-800 dark:bg-slate-950/15'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{n.title}</p>
-                    {n.unread ? (
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400" aria-label="Non lu" />
-                    ) : null}
-                  </div>
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{n.body}</p>
-                  <p className="mt-2 text-[10px] font-medium text-slate-400 dark:text-slate-500">{n.time}</p>
+              <ResponsiveTable<ITask>
+                columns={taskColumns}
+                data={ongoingTasks}
+                paginate={1}
+                isLoading={isOngoingLoading}
+                locale="fr"
+                keyField="task_code"
+              />
+            </CompactContentLayout>
+
+            <CompactContentLayout
+              title="Terminées"
+              description={
+                <span className="text-xs md:text-sm">
+                  {isCompletedLoading
+                    ? 'Chargement...'
+                    : `${completedTasks.length} tâche${completedTasks.length !== 1 ? 's' : ''}`}
+                </span>
+              }
+              icon={
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200">
+                  <CheckCircle2 className="h-4 w-4" />
                 </div>
-              ))}
+              }
+              cardClassName="border-slate-200/80 shadow-sm dark:border-slate-800"
+              contentClassName="space-y-2"
+            >
+              <ResponsiveTable<ITask>
+                columns={taskColumns}
+                data={completedTasks}
+                paginate={1}
+                isLoading={isCompletedLoading}
+                locale="fr"
+                keyField="task_code"
+              />
             </CompactContentLayout>
           </div>
         </section>
