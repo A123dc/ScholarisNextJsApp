@@ -337,6 +337,7 @@ export interface InternshipDetails {
   title: string;
   objectives: string;
   skills_to_acquire: string;
+  status_code: InternshipStatusCodeType;
   is_mandatory: number;
   notes: string;
   evaluator_code: string | null;
@@ -348,7 +349,6 @@ export interface InternshipDetails {
   max_grade: number;
   created_at: string;
   updated_at: string;
-  status_code: InternshipStatusCodeType;
 
 
   status?: string;
@@ -415,7 +415,7 @@ export interface ITeacherInternship {
   objectives: string;
   skills_to_acquire: string;
   is_mandatory?: number;
-  // status_code: InternshipStatusCodeType;
+  status_code: InternshipStatusCodeType;
   notes?: string;
   evaluator_code?: string;
   course_unit_code: string;

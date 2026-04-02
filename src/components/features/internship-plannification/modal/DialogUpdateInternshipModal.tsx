@@ -452,10 +452,9 @@ export function DialogUpdateInternshipPlanningModal({
                 <>
                   <section className="space-y-4">
                     <h3 className="text-sm font-semibold tracking-widest uppercase flex items-center gap-2">
-                      Détails & Statut
-                    </h3>
+                      Détails de la Planification </h3>
                     <div className="grid grid-cols-1 md:grid-cols-1 gap-4 bg-slate-50 p-4 rounded-lg border">
-                      <Controller
+                      {/* <Controller
                         name="is_mandatory"
                         control={control}
                         render={({ field }) => (
@@ -468,7 +467,7 @@ export function DialogUpdateInternshipPlanningModal({
                             onChange={(val) => field.onChange(Number(val))}
                           />
                         )}
-                      />
+                      /> */}
 
                       <div className="space-y-1.5">
                         <Label className="flex items-center gap-2">

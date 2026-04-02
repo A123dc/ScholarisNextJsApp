@@ -35,9 +35,10 @@ export default function StudentInternshipListSection({
   const [selectedStudent, setSelectedStudent] = useState<IGetStudentDetail | null>(null);
   const [isOpenModal, setIsOpenModal] = useState(false);
 
-  const statusVariants: Partial<Record<InternshipStatusCodeType, BadgeVariant>> = {
-    [InternshipStatusCode.DONE]: "warning",
-    [InternshipStatusCode.PLANNED]: "success",
+  const statusVariants: Record<string, "success" | "warning" | "info" | "neutral"> = {
+    [InternshipStatusCode.PLANNED]: "warning",           // Blue
+    [InternshipStatusCode.FEBACK_GENERATED]: "neutral", // Orange/Yellow
+    [InternshipStatusCode.DONE]: "success",            // Green
   };
 
   const columns: TableColumn<StudentInternshipItem>[] = [
@@ -93,19 +94,36 @@ export default function StudentInternshipListSection({
         </div>
       ),
     },
+    // {
+    //   key: "internship.is_mandatory",
+    //   label: "Statut",
+    //   priority: "low",
+    //   render: (_, row) => (
+    //     row ?
+    //       <Badge
+    //         size="xs"
+    //         label={translateInternshipStatus(row.internship.status_code)}
+    //         value={row.internship.status_code}
+    //         variant={statusVariants[row.internship.status_code]}
+    //       /> :
+    //       <div>NA</div>
+    //   )
+    // },
     {
-      key: "internship.is_mandatory",
+      key: "internship.status_code",
       label: "Statut",
       priority: "low",
       render: (_, row) => (
-        row ?
+        row?.internship ? (
           <Badge
             size="xs"
             label={translateInternshipStatus(row.internship.status_code)}
             value={row.internship.status_code}
-            variant={statusVariants[row.internship.status_code]}
-          /> :
-          <div>NA</div>
+            variant={statusVariants[row.internship.status_code] || "neutral"}
+          />
+        ) : (
+          <div className="text-slate-400 italic text-xs">N/A</div>
+        )
       )
     },
     {

@@ -206,10 +206,17 @@ export default function InternshipConfigurationTab({
     return false;
   };
 
-  const mandatoryStatusVariants: Record<number, BadgeVariant> = {
-    1: "success", // Maps to 'Planifié'
-    0: "warning", // Maps to 'Terminé'
-  };
+  // const mandatoryStatusVariants: Record<number, BadgeVariant> = {
+  //   1: "success", // Maps to 'Planifié'
+  //   0: "warning", // Maps to 'Terminé'
+  // };
+
+  
+    const statusVariants: Record<string, "success" | "warning" | "info" | "neutral"> = {
+      [InternshipStatusCode.PLANNED]: "warning",           // Blue
+      [InternshipStatusCode.FEBACK_GENERATED]: "neutral", // Orange/Yellow
+      [InternshipStatusCode.DONE]: "success",            // Green
+    };
 
   const columns: TableColumn<PlannificationItem>[] = [
     {
@@ -257,23 +264,40 @@ export default function InternshipConfigurationTab({
         </div>
       )
     },
-    {
-      key: "internship.is_mandatory",
-      label: "Statut",
-      priority: 'low',
-      render: (_, row) => {
-        const isMandatory = row.internship.is_mandatory;
+    // {
+    //   key: "internship.is_mandatory",
+    //   label: "Statut",
+    //   priority: 'low',
+    //   render: (_, row) => {
+    //     const isMandatory = row.internship.is_mandatory;
 
-        return (
+    //     return (
+    //       <Badge
+    //         size="xs"
+    //         // If 1 -> Planifié, If 0 -> Terminé
+    //         label={isMandatory === 1 ? "Planifié" : "Terminé"}
+    //         value={isMandatory.toString()}
+    //         variant={mandatoryStatusVariants[isMandatory] || "neutral"}
+    //       />
+    //     );
+    //   }
+    // },
+    {
+      key: "internship.status_code",
+      label: "Statut",
+      priority: "low",
+      render: (_, row) => (
+        row?.internship ? (
           <Badge
             size="xs"
-            // If 1 -> Planifié, If 0 -> Terminé
-            label={isMandatory === 1 ? "Planifié" : "Terminé"}
-            value={isMandatory.toString()}
-            variant={mandatoryStatusVariants[isMandatory] || "neutral"}
+            label={translateInternshipStatus(row.internship.status_code)}
+            value={row.internship.status_code}
+            variant={statusVariants[row.internship.status_code] || "neutral"}
           />
-        );
-      }
+        ) : (
+          <div className="text-slate-400 italic text-xs">N/A</div>
+        )
+      )
     },
     {
       key: "actions",

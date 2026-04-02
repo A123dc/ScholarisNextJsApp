@@ -240,15 +240,27 @@ const InternshipPlanningDetailPage = () => {
                 }
                 backLabel='Retour'
                 backUrl='/dashboard/admin/internship-planification'
+                // status={
+                //     <Badge
+                //         size='sm'
+                //         label={internship.is_mandatory === 1 ? "Planifié" : "Terminé"}
+                //         variant={
+                //             internship.is_mandatory === 1
+                //                 ? "success"  // Green for Planifié
+                //                 : "warning"  // Orange/Yellow for Terminé
+                //         }
+                //     />
+                // }
                 status={
                     <Badge
                         size='sm'
-                        label={internship.is_mandatory === 1 ? "Planifié" : "Terminé"}
-                        variant={
-                            internship.is_mandatory === 1
-                                ? "success"  // Green for Planifié
-                                : "warning"  // Orange/Yellow for Terminé
-                        }
+                        label={translateInternshipStatus(internship.status_code)}
+                        value={internship.status_code}
+                        // variant={
+                        //     internship.status_code === InternshipStatusCode.COMPLETED
+                        //         ? "warning"
+                        //         : "success"
+                        // }
                     />
                 }
                 description={getInternshipTypeLabel(internship.internship_type_code)}

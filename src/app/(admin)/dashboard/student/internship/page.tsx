@@ -1,10 +1,12 @@
 'use client';
 
-import React from "react";
+import React, { useMemo } from "react";
 import {
   GraduationCap,
   Users,
-  Briefcase, // Added for the new stat card
+  Briefcase,
+  FileText,
+  Sparkles, // Added for the new stat card
 } from "lucide-react";
 import PageHeader from "@/layout/PageHeader";
 import {
@@ -14,6 +16,7 @@ import StudentInternshipListSection from "@/components/features/student-my-inter
 import StatCard from "@/components/cards/StatCard";
 import { IGetStudentDetail } from "@/types/userType";
 import { useUserStore } from "@/store/useAuthStore";
+import { InternshipStatusCode } from "@/constant";
 
 export default function StudentInternshipPage() {
   const { internships, isLoading } = useStudentInternships();
@@ -32,11 +35,31 @@ export default function StudentInternshipPage() {
   } as unknown as IGetStudentDetail;
 
 
-  const stats = {
-    mandatory_count: internships?.filter(i => i.internship.is_mandatory === 1).length || 0,
-    optional_count: internships?.filter(i => i.internship.is_mandatory !== 1).length || 0,
-    placements_count: internships?.length || 0,
-  };
+  // const stats = {
+  //   mandatory_count: internships?.filter(i => i.internship.is_mandatory === 1).length || 0,
+  //   optional_count: internships?.filter(i => i.internship.is_mandatory !== 1).length || 0,
+  //   placements_count: internships?.length || 0,
+  // };
+
+
+   const stats = useMemo(() => {
+      if (!internships) return { placements_count: 0, planned: 0, done: 0 };
+  
+      return {
+        placements_count: internships?.length || 0,
+        planned: internships.filter(
+          (item) => item.internship.status_code === InternshipStatusCode.PLANNED
+        ).length,
+        done: internships.filter(
+          (item) => item.internship.status_code === InternshipStatusCode.DONE
+        ).length,
+        // If you need "En cours d'évaluation" specifically:
+        evaluating: internships.filter(
+          (item) => item.internship.status_code === InternshipStatusCode.FEBACK_GENERATED
+        ).length,
+      };
+    }, [internships]);
+  
 
   return (
     <>
@@ -49,17 +72,17 @@ export default function StudentInternshipPage() {
       <div className="space-y-4 p-4 md:p-6">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard
-            title="Stages planifiés"
-            value={stats.mandatory_count}
-            icon={GraduationCap}
-            variant="warning" 
+            title="Stages Planifiés"
+            value={stats.planned}
+            icon={FileText}
+            variant="warning"
             compact
           />
           <StatCard
-            title="Stages terminés"
-            value={stats.optional_count}
-            icon={Briefcase}
-            variant="neutral"
+            title="Stages Terminés"
+            value={stats.done}
+            icon={Sparkles}
+            variant="success"
             compact
           />
           <StatCard
