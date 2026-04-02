@@ -176,15 +176,9 @@ const navItems: NavItem[] = [
   },
   {
     icon: <BarChart3 className="w-5 h-5" />,
-    name: "Dashboard RH",
-    path: "/dashboard/admin/teacher-hours",
-    authorizedRoles: ["ADMIN_HR"],
-  },
-  {
-    icon: <BarChart3 className="w-5 h-5" />,
     name: "Timesheet",
     path: "/dashboard/admin/teacher-hours",
-    authorizedRoles: ["ADMIN_SUPER", "TIMESHEET_ADMIN"],
+    authorizedRoles: ["ADMIN_SUPER", "TIMESHEET_ADMIN", "ADMIN_HR"],
   },
   {
     icon: <Users className="w-5 h-5" />,
