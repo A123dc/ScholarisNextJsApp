@@ -11,6 +11,7 @@ interface UserState {
   isChangingProfile: boolean;
   newProfileLabel: string;
   setUser: (user: SessionPayload) => void;
+  updateUser: (updatedUser: Partial<SessionPayload>) => void;
   clearUser: () => void;
   setHydrated: (hydrated: boolean) => void;
   setIsChangingProfile: (isChanging: boolean, profileLabel?: string) => void;
@@ -25,6 +26,12 @@ export const useUserStore = create<UserState>()(
       isChangingProfile: false,
       newProfileLabel: "",
       setUser: (user) => set({ user }),
+
+      updateUser: (updatedUser) => 
+        set((state) => ({
+          user: state.user ? { ...state.user, ...updatedUser } : null 
+        })),
+
       clearUser: () => set({ user: null }),
       setHydrated: (hydrated: boolean) => set({ isHydrated: hydrated }),
       setIsChangingProfile: (isChanging, profileLabel = "") =>

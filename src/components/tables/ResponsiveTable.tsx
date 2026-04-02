@@ -164,8 +164,8 @@ export const ResponsiveTable = <T extends Record<string, any>>({
   const localFilteredData = selfPaginate ? data.filter((row) => {
     let matchesSearch = true;
     if (searchTerm) {
-      const keys = searchKey 
-        ? (Array.isArray(searchKey) ? searchKey : [searchKey]) 
+      const keys = searchKey
+        ? (Array.isArray(searchKey) ? searchKey : [searchKey])
         : columns.map((c) => c.key);
       const term = searchTerm.toString().toLowerCase();
       matchesSearch = keys.some((k) => {
@@ -204,8 +204,8 @@ export const ResponsiveTable = <T extends Record<string, any>>({
   const resolvedTotal = selfPaginate
     ? localFilteredData.length
     : ((externalPagination?.totalItems != null && externalPagination.totalItems > 0)
-        ? externalPagination.totalItems
-        : data.length);
+      ? externalPagination.totalItems
+      : data.length);
   const resolvedPaginatedData = selfPaginate
     ? localFilteredData.slice((resolvedPage - 1) * resolvedPageSize, resolvedPage * resolvedPageSize)
     : data;
@@ -497,7 +497,12 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                           </Label>
                           <Combobox
                             value={resolvedSelectedFilters[filter.key] || ""}
-                            className="h-9 text-sm font-normal w-48 min-w-[140px]"
+                            className={cn(
+                              "h-9 text-sm font-normal",
+                              filter.key === "cirriculum.curriculum_code" || filter.key === "curriculum.curriculum_code"
+                                ? "w-[450px] min-w-[400px]"
+                                : "w-48 min-w-[140px]"
+                            )}
                             onChange={(value) => handleFilterChange(filter.key, value)}
                             options={[
                               { value: "", label: locale === "fr" ? "Tous" : "All" },
@@ -623,7 +628,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
 
         {/* Pagination - Intégrée au tableau */}
         <div className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 border-t border-gray-200 dark:border-gray-700">
-            <div className="flex flex-row items-center gap-4 px-6 py-3">
+          <div className="flex flex-row items-center gap-4 px-6 py-3">
             {/* Sélecteur de taille de page - À gauche */}
             <div className="flex items-center gap-2 flex-shrink-0">
               <span className="text-xs text-gray-600 dark:text-gray-400 font-medium">
@@ -645,7 +650,7 @@ export const ResponsiveTable = <T extends Record<string, any>>({
             {/* Informations sur les résultats - Au centre */}
             <div className="flex items-center justify-center flex-1 text-xs text-gray-600 dark:text-gray-400">
               <span className="font-medium text-gray-700 dark:text-gray-300">
-                {locale === "fr" 
+                {locale === "fr"
                   ? `Affichage de ${resolvedStartIndex + 1} à ${Math.min(resolvedEndIndex, resolvedTotal)} sur ${resolvedTotal}`
                   : `Showing ${resolvedStartIndex + 1} to ${Math.min(resolvedEndIndex, resolvedTotal)} of ${resolvedTotal}`
                 }
@@ -695,84 +700,84 @@ export const ResponsiveTable = <T extends Record<string, any>>({
                 {locale === "fr" ? "Suivant" : "Next"}
               </Button>
             </div>
-            </div>
           </div>
+        </div>
       </div>
 
       {/* Pagination Mobile */}
       <div className="md:hidden bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-3">
-          {/* Ligne principale : Précédent | Page X/Y | Suivant */}
-          <div className="flex items-center justify-between gap-2 min-h-11">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => handlePageChange(Math.max(resolvedPage - 1, 1))}
-              disabled={resolvedPage === 1 || isTransitioning}
-              className="min-w-11 h-11 shrink-0 rounded-lg border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 disabled:opacity-40"
-            >
-              {locale === "fr" ? "Préc." : "Prev"}
-            </Button>
+        {/* Ligne principale : Précédent | Page X/Y | Suivant */}
+        <div className="flex items-center justify-between gap-2 min-h-11">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => handlePageChange(Math.max(resolvedPage - 1, 1))}
+            disabled={resolvedPage === 1 || isTransitioning}
+            className="min-w-11 h-11 shrink-0 rounded-lg border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 disabled:opacity-40"
+          >
+            {locale === "fr" ? "Préc." : "Prev"}
+          </Button>
 
-            <div className="flex flex-col items-center justify-center min-w-0 flex-1 px-2">
-              <span className="text-xs text-gray-500 dark:text-gray-400">
-                {locale === "fr" ? "Page" : "Page"}
-              </span>
-              <span className="text-sm font-medium text-gray-900 dark:text-gray-100 tabular-nums">
-                {resolvedPage} / {resolvedTotalPages}
-              </span>
-              <span className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-full text-center">
-                {resolvedStartIndex + 1}-{Math.min(resolvedEndIndex, resolvedTotal)} {locale === "fr" ? "sur" : "of"} {resolvedTotal}
-              </span>
-            </div>
-
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => handlePageChange(Math.min(resolvedPage + 1, resolvedTotalPages))}
-              disabled={resolvedPage === resolvedTotalPages || isTransitioning}
-              className="min-w-11 h-11 shrink-0 rounded-lg border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 disabled:opacity-40"
-            >
-              {locale === "fr" ? "Suiv." : "Next"}
-            </Button>
+          <div className="flex flex-col items-center justify-center min-w-0 flex-1 px-2">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              {locale === "fr" ? "Page" : "Page"}
+            </span>
+            <span className="text-sm font-medium text-gray-900 dark:text-gray-100 tabular-nums">
+              {resolvedPage} / {resolvedTotalPages}
+            </span>
+            <span className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-full text-center">
+              {resolvedStartIndex + 1}-{Math.min(resolvedEndIndex, resolvedTotal)} {locale === "fr" ? "sur" : "of"} {resolvedTotal}
+            </span>
           </div>
 
-          {/* Ligne secondaire : sélecteur de page + par page */}
-          <div className="flex items-center justify-between gap-2 pt-2 mt-2 border-t border-gray-100 dark:border-gray-700">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <label htmlFor="mobile-page-select" className="text-xs text-gray-500 dark:text-gray-400 shrink-0">
-                {locale === "fr" ? "Aller à" : "Go to"}
-              </label>
-              <select
-                id="mobile-page-select"
-                value={resolvedPage}
-                onChange={(e) => handlePageChange(Number(e.target.value))}
-                className="h-8 min-w-14 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-sm font-normal text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                {Array.from({ length: resolvedTotalPages }, (_, i) => i + 1).map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-xs text-gray-500 dark:text-gray-400">
-                {locale === "fr" ? "Par page" : "Per page"}
-              </span>
-              <select
-                value={resolvedPageSize}
-                onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                className="h-8 w-14 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-sm font-normal text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                {[10, 20, 50, 100].map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => handlePageChange(Math.min(resolvedPage + 1, resolvedTotalPages))}
+            disabled={resolvedPage === resolvedTotalPages || isTransitioning}
+            className="min-w-11 h-11 shrink-0 rounded-lg border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 disabled:opacity-40"
+          >
+            {locale === "fr" ? "Suiv." : "Next"}
+          </Button>
+        </div>
+
+        {/* Ligne secondaire : sélecteur de page + par page */}
+        <div className="flex items-center justify-between gap-2 pt-2 mt-2 border-t border-gray-100 dark:border-gray-700">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <label htmlFor="mobile-page-select" className="text-xs text-gray-500 dark:text-gray-400 shrink-0">
+              {locale === "fr" ? "Aller à" : "Go to"}
+            </label>
+            <select
+              id="mobile-page-select"
+              value={resolvedPage}
+              onChange={(e) => handlePageChange(Number(e.target.value))}
+              className="h-8 min-w-14 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-sm font-normal text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              {Array.from({ length: resolvedTotalPages }, (_, i) => i + 1).map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              {locale === "fr" ? "Par page" : "Per page"}
+            </span>
+            <select
+              value={resolvedPageSize}
+              onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+              className="h-8 w-14 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-sm font-normal text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              {[10, 20, 50, 100].map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
+      </div>
 
       {/* ShowMore link - Affiche seulement si showMore est défini et qu'on n'utilise pas la pagination */}
       {!isLoading && showMore && (

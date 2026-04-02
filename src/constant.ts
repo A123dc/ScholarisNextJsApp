@@ -570,9 +570,12 @@ export const RelationshipLabels: Record<RelationshipType, string> = {
 
 export enum InternshipType {
   ACADEMIC = "ACADEMIQUE",
+  PROFESSIONAL = "PERFECTIONEMENT"
 }
 export const InternshipTypeOptions = [
   { label: "Stage Académique", value: InternshipType.ACADEMIC },
+  { label: "Stage de Perfectionement", value: InternshipType.PROFESSIONAL },
+  { label: "Stage de Passage", value: "PASSAGE" },
 ];
 
 
@@ -792,13 +795,16 @@ export function getSessionCancellationBlockedToast(
 }
 
 
-
+// @/constants/paymentConstants.ts
 export const PAYMENT_METHODS = [
-  { value: "BANK_DEPOSIT", label: "Dépôt bancaire" },
-  { value: "CASH", label: "Espèces"},
-  { value: "MOBILE_MONEY", label: "Mobile Money"},
-  { value: "CHECK", label: "Chèque"},
-]
+  // { value: "CASH", label: "Espèces" },
+  { value: "OM", label: "Orange Money (OM)" },
+  { value: "MOMO", label: "MTN Mobile Money (MoMo)" },
+  // { value: "BANK_TRANSFER", label: "Virement Bancaire" },
+  // { value: "CHECK", label: "Chèque" },
+] as const;
+
+export type PaymentMethodValue = typeof PAYMENT_METHODS[number]["value"];
 
 export enum UserRole {
   ADMIN_SUPER = 'ADMIN_SUPER',

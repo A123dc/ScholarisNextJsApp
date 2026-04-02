@@ -235,6 +235,7 @@ export default function StudentFeedback() {
                       filters={[
                         {
                           key: 'hasResponded',
+                          label: 'Statut de réponse',
                           values: [
                             { value: 'false', label: 'En attente' },
                             { value: 'true', label: 'Complété' }

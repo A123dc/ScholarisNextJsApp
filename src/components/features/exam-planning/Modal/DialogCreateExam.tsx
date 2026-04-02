@@ -30,6 +30,7 @@ import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 import { IGetAcademicYearsSchedulesForCurriculum } from "@/types/planificationType";
+import { DatePicker } from "@/components/DatePicker";
 
 interface DialogCreateEvaluationProps {
   open: boolean;
@@ -150,81 +151,81 @@ export default function DialogCreateExam({
           <div className="p-6 space-y-6 max-h-[calc(95vh-180px)] overflow-y-auto">
             <div className="grid grid-cols-2 gap-4">
 
-            {/* Curriculum */}
-            <div className="space-y-1">
-              <Label>Curriculum</Label>
-              <Controller
-                name="curriculum_code"
-                control={control}
-                rules={{ required: "Curriculum requis" }}
-                render={({ field, fieldState }) => (
-                  <>
+              {/* Curriculum */}
+              <div className="space-y-1">
+                <Label>Curriculum</Label>
+                <Controller
+                  name="curriculum_code"
+                  control={control}
+                  rules={{ required: "Curriculum requis" }}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Sélectionner un curriculum" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {curriculumList.map((c) => (
+                            <SelectItem key={c.curriculum_code} value={c.curriculum_code}>
+                              {c.curriculum_name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {fieldState.error && <p className="text-red-600 text-sm">{fieldState.error.message}</p>}
+                    </>
+                  )}
+                />
+              </div>
+
+              {/* Schedule */}
+              <div className="space-y-1">
+                <Label>Semestre / Séquence</Label>
+                <Controller
+                  name="schedule_code"
+                  control={control}
+                  rules={{ required: "Séquence requise" }}
+                  render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Sélectionner un curriculum" />
+                        <SelectValue placeholder="Sélectionner une séquence" />
                       </SelectTrigger>
                       <SelectContent>
-                        {curriculumList.map((c) => (
-                          <SelectItem key={c.curriculum_code} value={c.curriculum_code}>
-                            {c.curriculum_name}
+                        {scheduleList.map((s) => (
+                          <SelectItem key={s.schedule_code} value={s.schedule_code}>
+                            {s.sequence_name}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                    {fieldState.error && <p className="text-red-600 text-sm">{fieldState.error.message}</p>}
-                  </>
-                )}
-              />
-            </div>
+                  )}
+                />
+              </div>
 
-            {/* Schedule */}
-            <div className="space-y-1">
-              <Label>Semestre / Séquence</Label>
-              <Controller
-                name="schedule_code"
-                control={control}
-                rules={{ required: "Séquence requise" }}
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Sélectionner une séquence" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {scheduleList.map((s) => (
-                        <SelectItem key={s.schedule_code} value={s.schedule_code}>
-                          {s.sequence_name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
-
-            {/* Type d’évaluation */}
-            <div className="space-y-1">
-              <Label>Type d’évaluation</Label>
-              <Controller
-                name="evaluation_type_code"
-                control={control}
-                rules={{ required: "Type requis" }}
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Sélectionner un type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="CC">Contrôle Continu</SelectItem>
-                      <SelectItem value="EXAM_SEQ">Examen de Séquence</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
+              {/* Type d’évaluation */}
+              <div className="space-y-1">
+                <Label>Type d’évaluation</Label>
+                <Controller
+                  name="evaluation_type_code"
+                  control={control}
+                  rules={{ required: "Type requis" }}
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Sélectionner un type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="CC">Contrôle Continu</SelectItem>
+                        <SelectItem value="EXAM_SEQ">Examen de Séquence</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
 
 
-            {/* Deadline */}
-            <div className="space-y-1">
+              {/* Deadline */}
+              {/* <div className="space-y-1">
               <Label>Date limite de depot des notes</Label>
               <Controller
                 name="deadline"
@@ -251,7 +252,33 @@ export default function DialogCreateExam({
                   </Popover>
                 )}
               />
-            </div>
+            </div> */}
+
+              {/* Deadline */}
+              <div className="space-y-1">
+                <Controller
+                  name="deadline"
+                  control={control}
+                  rules={{ required: "Date limite requise" }}
+                  render={({ field }) => (
+                    <DatePicker
+                      label="Date limite de depot des notes"
+                      // Convert the string value from the form to a Date object for the component
+                      selected={field.value ? new Date(field.value) : undefined}
+                      // Convert the Date object back to a string for the form state
+                      onChange={(date) => {
+                        field.onChange(date ? date.toISOString().split("T")[0] : "");
+                      }}
+                      // Optional: set a minDate to today to prevent past deadlines
+                      minDate={new Date()}
+                    />
+                  )}
+                />
+                {/* Display error message if validation fails */}
+                {errors.deadline && (
+                  <p className="text-sm text-red-500 mt-1">{errors.deadline.message as string}</p>
+                )}
+              </div>
 
             </div>
           </div>

@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from "react";
 import { format, parseISO } from "date-fns";
-import { Loader2, Save } from "lucide-react";
+import { AlertCircle, Loader2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/DatePicker";
 import { useInternshipLocations } from "@/hooks/feature/plannification-area/useplanningInternshipArea";
 import { ICreateMultipleAffectation, IAssignedLocation } from "@/types/plannificationInternshipAreasTypes";
+import Badge from "@/components/custom-ui/Badge";
 
 interface MultipleAssignmentModalProps {
     isOpen: boolean;
@@ -101,29 +102,51 @@ export function DialogCreateMultipleAffectationModal({
                                 onValueChange={setSelectedLocation}
                                 disabled={loadingLocations || isSubmitting}
                             >
-                                <SelectTrigger className="h-12 border-slate-200 focus:ring-blue-500">
+                                <SelectTrigger className="h-14 border-slate-200 focus:ring-blue-500">
                                     <SelectValue placeholder={loadingLocations ? "Chargement..." : "Choisir un terrain"} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {locations?.map((loc: IAssignedLocation) => {
+                                        // On utilise placements_count pour la cohérence avec la carte
                                         const capacity = loc.default_capacity ?? 0;
-                                        const occupancy = loc.current_occupancy ?? loc.occupancy ?? 0;
+                                        const occupancy = loc.placements_count ?? 0;
                                         const available = capacity - occupancy;
-                                        const canAccommodate = available >= selectedEnrollmentCodes.length;
+                                        
+                                        // Un terrain est désactivé s'il n'y a plus de place du tout 
+                                        // OU s'il n'y a pas assez de place pour TOUS les étudiants sélectionnés
+                                        const isFullyOccupied = occupancy >= capacity;
+                                        const hasEnoughSpace = available >= selectedEnrollmentCodes.length;
 
                                         return (
                                             <SelectItem
                                                 key={loc.internship_location_code}
                                                 value={loc.internship_location_code}
-                                                disabled={!canAccommodate}
+                                                disabled={isFullyOccupied || !hasEnoughSpace}
+                                                className="py-3"
                                             >
-                                                <div className="flex flex-col text-left py-1">
-                                                    <span>
-                                                        {loc.location?.hospital_name || "Hôpital"} - {loc.location?.name || "Service"}
-                                                    </span>
-                                                    {/* <span className="text-xs text-slate-400">
-                                                        Libre: {available} place(s)
-                                                    </span> */}
+                                                <div className="flex items-center justify-between w-full gap-8">
+                                                    <div className="flex flex-col text-left">
+                                                        <span className="text-sm font-medium">
+                                                            {loc.location?.hospital_name}
+                                                        </span>
+                                                        <span className="text-sm">
+                                                            {loc.location?.name}
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-2">
+                                                        <span className={`text-xs ${!hasEnoughSpace ? 'text-red-500' : ''}`}>
+                                                            {occupancy}/{capacity} places
+                                                        </span>
+                                                        {isFullyOccupied && (
+                                                            <Badge
+                                                                value="CANCEL" 
+                                                                label="Complet" 
+                                                                size="xs" 
+                                                                icon={AlertCircle} 
+                                                            />
+                                                        )}
+                                                    </div>
                                                 </div>
                                             </SelectItem>
                                         );

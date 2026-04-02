@@ -32,7 +32,7 @@ import { DatePicker } from '@/components/DatePicker';
 import { ISelfUpdate } from '@/types/userType';
 
 const TeacherProfilePage: React.FC = () => {
-  const { user } = useUserStore();
+  const { user, updateUser } = useUserStore();
   const [activeTab, setActiveTab] = useState('personal');
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -111,7 +111,25 @@ const TeacherProfilePage: React.FC = () => {
 
       const result = await selfUpdate(payload);
 
-      if (result.code === 'success') {
+      if (result.code === 'success' && user) {
+        updateUser({
+          user: {
+            ...user.user,
+            first_name: personalInfo.firstName,
+            last_name: personalInfo.lastName,
+            email: personalInfo.email,
+          },
+          userDetailled: user.userDetailled ? {
+            ...user.userDetailled,
+            phone_number: personalInfo.phone,
+            country: personalInfo.country,
+            city: personalInfo.city,
+            address_details: personalInfo.addressDetails,
+            place_of_birth: personalInfo.placeOfBirth,
+            date_of_birth: personalInfo.dateOfBirth,
+          } : undefined // Change 'null' to 'undefined' here
+        });
+
         showToast({
           variant: 'success-solid',
           message: 'Profil mis à jour',
@@ -316,22 +334,39 @@ const TeacherProfilePage: React.FC = () => {
         date_of_birth: personalInfo.dateOfBirth,
         avatar_url: newAvatarUrl, // L'URL récupérée après l'upload sur R2
       };
-      await selfUpdate(payload);
+       const updateResult = await selfUpdate(payload);
       
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
-      showToast({
-        variant: 'error-solid',
-        message: 'Erreur',
-        description: error.message || "Une erreur est survenue lors de l'importation",
-        position: 'top-center',
-      });
-      setPhotoPreview(null);
-    } finally {
-      setIsSaving(false);
-    }
-  };
+            if (updateResult.code === 'success') {
+            // CRITICAL: Update the Zustand store so persist() saves the new URL
+            updateUser({
+              userDetailled: user.userDetailled ? {
+                ...user.userDetailled,
+                avatar_url: newAvatarUrl
+              } : undefined
+            });
+      
+            setPhotoPreview(newAvatarUrl);
+            
+            // showToast({
+            //   variant: 'success-solid',
+            //   message: 'Succès',
+            //   description: 'Photo de profil mise à jour',
+            //   position: 'top-center',
+            // });
+          }
+        } catch (error: any) {
+          showToast({
+            variant: 'error-solid',
+            message: 'Erreur',
+            description: error.message || "Une erreur est survenue",
+            position: 'top-center',
+          });
+          setPhotoPreview(null);
+        } finally {
+          setIsSaving(false);
+        }
+      };
+      
 
   // Composant de skeleton loader
   const SkeletonLoader = () => (

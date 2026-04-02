@@ -4,7 +4,7 @@ import React from "react";
 import { Eye, MoreHorizontal } from "lucide-react";
 import { useRouter } from "@bprogress/next/app";
 import { Button } from "@/components/ui/button";
-import Badge from "@/components/custom-ui/Badge";
+import Badge, { BadgeVariant } from "@/components/custom-ui/Badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,7 +15,8 @@ import {
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
 import { ITeacherInternshipItem } from "@/types/plannificationInternshipAreasTypes";
-import { InternshipTypeOptions } from "@/constant";
+import { InternshipStatusCode, InternshipStatusCodeType, InternshipTypeOptions } from "@/constant";
+import { translateInternshipStatus } from "@/lib/utils";
 
 interface TeacherInternshipListSectionProps {
   items: ITeacherInternshipItem[];
@@ -27,6 +28,12 @@ export default function TeacherInternshipListSection({
   isLoading,
 }: TeacherInternshipListSectionProps) {
   const router = useRouter();
+
+  const statusVariants: Record<string, "success" | "warning" | "info" | "neutral"> = {
+    [InternshipStatusCode.PLANNED]: "warning",           // Blue
+    [InternshipStatusCode.FEBACK_GENERATED]: "neutral", // Orange/Yellow
+    [InternshipStatusCode.DONE]: "success",            // Green
+  };
 
   const columns: TableColumn<ITeacherInternshipItem>[] = [
     {
@@ -81,16 +88,21 @@ export default function TeacherInternshipListSection({
       ),
     },
     {
-      key: "internship.is_mandatory",
+      key: "internship.status_code",
       label: "Statut",
       priority: "low",
       render: (_, row) => (
-        <Badge
-          size="sm"
-          variant={row.internship.is_mandatory === 1 ? "warning" : "neutral"}
-          label={row.internship.is_mandatory === 1 ? "En cours" : "passé"}
-        />
-      ),
+        row?.internship ? (
+          <Badge
+            size="xs"
+            label={translateInternshipStatus(row.internship.status_code)}
+            value={row.internship.status_code}
+            variant={statusVariants[row.internship.status_code] || "neutral"}
+          />
+        ) : (
+          <div className="text-slate-400 italic text-xs">N/A</div>
+        )
+      )
     },
     {
       key: "actions",
@@ -137,7 +149,7 @@ export default function TeacherInternshipListSection({
           locale="fr"
           filters={[
             {
-              key: "internship.is_mandatory", 
+              key: "internship.is_mandatory",
               label: "Statut",
               values: [
                 { label: "En cours", value: "1" },

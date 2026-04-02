@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import Badge from '@/components/custom-ui/Badge';
+import Badge, { BadgeVariant } from '@/components/custom-ui/Badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +16,7 @@ import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTabl
 import ContentLayout from "@/layout/ContentLayout";
 import { IAssociateLocationToInternship, IUpdateInternshipPlanning, PlannificationItem } from "@/types/plannificationInternshipAreasTypes";
 import { Separator } from "@/components/ui/separator";
-import { InternshipTypeOptions } from "@/constant";
+import { InternshipStatusCode, InternshipStatusCodeType, InternshipTypeOptions } from "@/constant";
 import { DialogAssociateLocationModal } from "./modal/DialogAssociateLocationModal";
 import { associateLocationToInternship, updateInternshipPlanning, deleteInternshipPlanning, generateInternshipFeedback } from "@/actions/plannificationInternshipAreaAction";
 import { showToast } from "@/components/ui/showToast";
@@ -206,6 +206,18 @@ export default function InternshipConfigurationTab({
     return false;
   };
 
+  // const mandatoryStatusVariants: Record<number, BadgeVariant> = {
+  //   1: "success", // Maps to 'Planifié'
+  //   0: "warning", // Maps to 'Terminé'
+  // };
+
+  
+    const statusVariants: Record<string, "success" | "warning" | "info" | "neutral"> = {
+      [InternshipStatusCode.PLANNED]: "warning",           // Blue
+      [InternshipStatusCode.FEBACK_GENERATED]: "neutral", // Orange/Yellow
+      [InternshipStatusCode.DONE]: "success",            // Green
+    };
+
   const columns: TableColumn<PlannificationItem>[] = [
     {
       key: "internship.title",
@@ -252,18 +264,39 @@ export default function InternshipConfigurationTab({
         </div>
       )
     },
+    // {
+    //   key: "internship.is_mandatory",
+    //   label: "Statut",
+    //   priority: 'low',
+    //   render: (_, row) => {
+    //     const isMandatory = row.internship.is_mandatory;
+
+    //     return (
+    //       <Badge
+    //         size="xs"
+    //         // If 1 -> Planifié, If 0 -> Terminé
+    //         label={isMandatory === 1 ? "Planifié" : "Terminé"}
+    //         value={isMandatory.toString()}
+    //         variant={mandatoryStatusVariants[isMandatory] || "neutral"}
+    //       />
+    //     );
+    //   }
+    // },
     {
-      key: "row.internship.status_code",
+      key: "internship.status_code",
       label: "Statut",
-      priority: 'low',
+      priority: "low",
       render: (_, row) => (
-        row ?
+        row?.internship ? (
           <Badge
-              size="xs"
-              label={translateInternshipStatus(row.internship.status_code)}
-              value={row.internship.status_code}
-          /> :
-          <div>NA</div>
+            size="xs"
+            label={translateInternshipStatus(row.internship.status_code)}
+            value={row.internship.status_code}
+            variant={statusVariants[row.internship.status_code] || "neutral"}
+          />
+        ) : (
+          <div className="text-slate-400 italic text-xs">N/A</div>
+        )
       )
     },
     {
@@ -349,7 +382,7 @@ export default function InternshipConfigurationTab({
               values: studyLevelFilters,
             },
             {
-              key: "internship.is_mandatory", 
+              key: "internship.is_mandatory",
               label: "Statut",
               values: [
                 { label: "En cours", value: "1" },

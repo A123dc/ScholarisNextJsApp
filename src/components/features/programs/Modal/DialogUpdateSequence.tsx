@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ICreateSemester } from "@/types/programTypes";
 import { Textarea } from "@/components/ui/textarea";
+import { Save } from "lucide-react";
 
 interface DialogUpdateSequenceProps {
   open: boolean;
@@ -87,15 +88,15 @@ export function DialogUpdateSequence({
 
   return (
     <Dialog open={open} onOpenChange={handleCancel}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Mise à jour de la séquence</DialogTitle>
-          <DialogDescription>
+      <DialogContent className="md:min-w-2xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+          <DialogTitle className="text-left text-2xl font-bold text-slate-900">Mise à jour de la séquence</DialogTitle>
+          <DialogDescription className="text-left text-sm text-slate-500 mt-1">
             Modifiez les informations de la séquence
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto space-y-5">
           {/* Code curriculum */}
           <div className="space-y-1">
             <Label htmlFor="curriculum_code">Code curriculum <span className="text-red-600">*</span></Label>
@@ -157,11 +158,15 @@ export function DialogUpdateSequence({
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="border-t bg-slate-50 px-6 py-4 shrink-0 flex gap-3">
           <Button variant="outline" onClick={handleCancel} disabled={loading}>
             Annuler
           </Button>
-          <Button onClick={handleUpdate} disabled={loading}>
+          <Button 
+            onClick={handleUpdate} 
+            variant={"info"}
+            disabled={loading}>
+              <Save className="w-4 h-4 mr-2"/>
             {loading ? "Mise à jour..." : "Mettre à jour la séquence"}
           </Button>
         </DialogFooter>

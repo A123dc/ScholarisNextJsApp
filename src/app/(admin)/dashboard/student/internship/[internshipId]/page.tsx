@@ -16,8 +16,9 @@ import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
 import Badge from "@/components/custom-ui/Badge";
 import CompactContentLayout from '@/layout/CompactContentLayout';
 import InfoCard from '@/layout/InfoCard';
-import { InternshipTypeOptions } from '@/constant';
+import { InternshipStatusCode, InternshipTypeOptions } from '@/constant';
 import DialogStudentInternshipModalViewer from '@/components/features/student-my-internship/modal/DialogStudentInternshipModalViewer';
+import { translateInternshipStatus } from '@/lib/utils';
 
 const InternshipStudentDetailPage = () => {
     const params = useParams();
@@ -54,11 +55,16 @@ const InternshipStudentDetailPage = () => {
                 backLabel='Retour'
                 backUrl='/dashboard/student/internship/'
                 status={
-                    <Badge
+                     <Badge
                         size='sm'
-                        // value={internship.is_mandatory === 1 ? 'OBLIGATOIRE' : 'OPTIONNEL'}
-                        label={internship.is_mandatory === 1 ? 'En cours' : 'Passé'}
-                        variant={internship.is_mandatory === 1 ? "warning" : "neutral"}
+                        label={translateInternshipStatus(internship.status_code)}
+                        variant={
+                            internship.status_code === InternshipStatusCode.PLANNED
+                                ? "success"
+                                : internship.status_code === InternshipStatusCode.DONE
+                                    ? "warning"
+                                    : "neutral"
+                        }
                     />
                 }
                 description={getInternshipTypeLabel(internship.internship_type_code)}
