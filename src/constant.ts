@@ -570,9 +570,12 @@ export const RelationshipLabels: Record<RelationshipType, string> = {
 
 export enum InternshipType {
   ACADEMIC = "ACADEMIQUE",
+  PROFESSIONAL = "PERFECTIONEMENT"
 }
 export const InternshipTypeOptions = [
   { label: "Stage Académique", value: InternshipType.ACADEMIC },
+  { label: "Stage de Perfectionement", value: InternshipType.PROFESSIONAL },
+  { label: "Stage de Passage", value: "PASSAGE" },
 ];
 
 

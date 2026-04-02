@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Download, Eye, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Badge from "@/components/custom-ui/Badge";
+import Badge, { BadgeVariant } from "@/components/custom-ui/Badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,10 +14,11 @@ import {
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
 import { useRouter } from "next/navigation";
-import { InternshipTypeOptions } from "@/constant";
+import { InternshipStatusCode, InternshipStatusCodeType, InternshipTypeOptions } from "@/constant";
 import { StudentInternshipItem } from "@/types/plannificationInternshipAreasTypes";
 import DialogAllStudentInternshipModalViewer from "./modal/DialogAllStudentInternshipModalViewer";
 import { IGetStudentDetail } from "@/types/userType";
+import { translateInternshipStatus } from "@/lib/utils";
 
 interface StudentInternshipListSectionProps {
   internships: StudentInternshipItem[];
@@ -33,6 +34,11 @@ export default function StudentInternshipListSection({
   const router = useRouter();
   const [selectedStudent, setSelectedStudent] = useState<IGetStudentDetail | null>(null);
   const [isOpenModal, setIsOpenModal] = useState(false);
+
+  const statusVariants: Partial<Record<InternshipStatusCodeType, BadgeVariant>> = {
+    [InternshipStatusCode.DONE]: "warning",
+    [InternshipStatusCode.PLANNED]: "success",
+  };
 
   const columns: TableColumn<StudentInternshipItem>[] = [
     {
@@ -92,12 +98,15 @@ export default function StudentInternshipListSection({
       label: "Statut",
       priority: "low",
       render: (_, row) => (
-        <Badge
-          size="sm"
-          variant={row.internship.is_mandatory === 1 ? "warning" : "neutral"}
-          label={row.internship.is_mandatory === 1 ? "En cour" : "passés"}
-        />
-      ),
+        row ?
+          <Badge
+            size="xs"
+            label={translateInternshipStatus(row.internship.status_code)}
+            value={row.internship.status_code}
+            variant={statusVariants[row.internship.status_code]}
+          /> :
+          <div>NA</div>
+      )
     },
     {
       key: "actions",
@@ -154,7 +163,7 @@ export default function StudentInternshipListSection({
           locale="fr"
           filters={[
             {
-              key: "internship.is_mandatory", 
+              key: "internship.is_mandatory",
               label: "Statut",
               values: [
                 { label: "En cours", value: "1" },
@@ -169,7 +178,7 @@ export default function StudentInternshipListSection({
           isOpen={isOpenModal}
           onClose={() => {
             setIsOpenModal(false);
-            setSelectedStudent(null); 
+            setSelectedStudent(null);
           }}
           data={selectedStudent}
         />

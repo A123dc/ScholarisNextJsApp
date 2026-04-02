@@ -64,13 +64,18 @@ export function InternshipTypeTab({
       key: "is_active",
       label: "Statut",
       priority: "medium",
-      render: (value) => (
-        <Badge
-          variant={value === 1 ? "success" : "warning"}
-          label={value === 1 ? "Actif" : "Inactif"}
-          size="sm"
-        />
-      ),
+      render: (value) => {
+        // This check handles 1 (number), "1" (string), and true (boolean)
+        const isActive = value === 1 || value === "1" || value === true;
+
+        return (
+          <Badge
+            variant={isActive ? "success" : "warning"}
+            label={isActive ? "Actif" : "Inactif"}
+            size="sm"
+          />
+        );
+      },
     },
     {
       key: "actions",

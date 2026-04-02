@@ -26,6 +26,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { showToast } from "@/components/ui/showToast";
 import { getInternshipTypeList } from "@/actions/internshipAction";
 import type { IGetInternshipType } from "@/types/internshipAreaType";
+import { translateInternshipStatus } from "@/lib/utils";
+import { InternshipStatusCode } from "@/constant";
 
 interface DialogCreateInternshipModalProps {
   isOpen: boolean;
@@ -201,7 +203,7 @@ export function DialogCreateInternshipModal({
 
   const onSubmit = async (data: ICreateInternship) => {
     console.log("Submitting data:", data);
-    const isSuccess = await onSave({...data, max_grade: Number(data.max_grade)});
+    const isSuccess = await onSave({ ...data, max_grade: Number(data.max_grade) });
     if (isSuccess) onClose();
   };
 
@@ -298,14 +300,14 @@ export function DialogCreateInternshipModal({
                         control={control}
                         rules={{ required: "Le titre est requis" }}
                         render={({ field }) => (
-                            <Input
-                              id="title"
-                              value={field.value}
-                              onChange={(e) => field.onChange(e.target.value)}
-                              placeholder="Renseignez le titre du stage..."
-                              disabled={isSubmitting}
-                              className={errors.title ? 'border-red-500' : ''}
-                            />
+                          <Input
+                            id="title"
+                            value={field.value}
+                            onChange={(e) => field.onChange(e.target.value)}
+                            placeholder="Renseignez le titre du stage..."
+                            disabled={isSubmitting}
+                            className={errors.title ? 'border-red-500' : ''}
+                          />
                         )}
                       />
                       {errors.title && shouldShowError("title") && (
@@ -313,7 +315,7 @@ export function DialogCreateInternshipModal({
                       )}
                     </div>
 
-                    
+
                     <div className="space-y-1.5">
                       <Label className="flex items-center gap-2">
                         Note maximale <span className="text-red-500">*</span>
@@ -323,14 +325,14 @@ export function DialogCreateInternshipModal({
                         control={control}
                         rules={{ required: "La note maximale est requise" }}
                         render={({ field }) => (
-                            <Input
-                              id="max_grade"
-                              value={field.value}
-                              onChange={(e) => field.onChange(e.target.value)}
-                              placeholder="Renseignez la note maximale..."
-                              disabled={isSubmitting}
-                              className={errors.title ? 'border-red-500' : ''}
-                            />
+                          <Input
+                            id="max_grade"
+                            value={field.value}
+                            onChange={(e) => field.onChange(e.target.value)}
+                            placeholder="Renseignez la note maximale..."
+                            disabled={isSubmitting}
+                            className={errors.title ? 'border-red-500' : ''}
+                          />
                         )}
                       />
                       {errors.max_grade && shouldShowError("max_grade") && (
@@ -413,10 +415,10 @@ export function DialogCreateInternshipModal({
                 <>
                   <section className="space-y-4">
                     <h3 className="text-sm font-semibold tracking-widest uppercase flex items-center gap-2">
-                      Détails & Statut
+                     Détails de planification
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-1 gap-4 bg-slate-50 p-4 rounded-lg border">
-                      <div className="space-y-1.5">
+                      {/* <div className="space-y-1.5">
                         <Label>Statut du Stage</Label>
                         <Controller
                           name="is_mandatory"
@@ -424,15 +426,15 @@ export function DialogCreateInternshipModal({
                           render={({ field }) => (
                             <Combobox
                               options={[
-                                { label: "En cours", value: "1" },
-                                { label: "Passés ", value: "0" }
+                                { label: "Planifié", value: "1" },
+                                { label: "Terminé ", value: "0" }
                               ]}
                               value={field.value?.toString()}
                               onChange={(val) => field.onChange(Number(val))}
                             />
                           )}
                         />
-                      </div>
+                      </div> */}
 
                       <div className="space-y-1.5">
                         <Label className="flex items-center gap-2">

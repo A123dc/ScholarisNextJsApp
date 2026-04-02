@@ -37,8 +37,9 @@ import { DialogCreateAffectationModal } from '@/components/features/internship-p
 import { DialogInitializeEvaluationModal } from '@/components/features/internship-plannification/modal/DialogInitializeEvaluationModal';
 import DialogUpdateStudentPlacementModal from '@/components/features/internship-plannification/modal/DialogUpdateStudentPlacementModal';
 import { IUpdateInternshipPlanning, IAssociateLocationToInternship, ICreateAffectation, IUpdateAffectation, InternshipCandidate, ICreateMultipleAffectation } from '@/types/plannificationInternshipAreasTypes';
-import { InternshipTypeOptions } from '@/constant';
+import { InternshipStatusCode, InternshipTypeOptions } from '@/constant';
 import { DialogCreateMultipleAffectationModal } from '@/components/features/internship-plannification/modal/DialogCreateMultipleAffectationModal';
+import { translateInternshipStatus } from '@/lib/utils';
 
 const InternshipPlanningDetailPage = () => {
     const params = useParams();
@@ -242,9 +243,12 @@ const InternshipPlanningDetailPage = () => {
                 status={
                     <Badge
                         size='sm'
-                        // value={internship.is_mandatory === 1 ? 'OBLIGATOIRE' : 'OPTIONNEL'}
-                        label={internship.is_mandatory === 1 ? 'En cours' : 'Passé'}
-                        variant={internship.is_mandatory === 1 ? "warning" : "neutral"}
+                        label={internship.is_mandatory === 1 ? "Planifié" : "Terminé"}
+                        variant={
+                            internship.is_mandatory === 1
+                                ? "success"  // Green for Planifié
+                                : "warning"  // Orange/Yellow for Terminé
+                        }
                     />
                 }
                 description={getInternshipTypeLabel(internship.internship_type_code)}
@@ -538,6 +542,7 @@ const InternshipPlanningDetailPage = () => {
                 onClose={() => setAssociateDialog(false)}
                 onSave={handleAssociateLocation}
                 internshipCode={internshipCode}
+                defaultEvaluatorCode={evaluator.user_code}
             />
 
             <DialogInitializeEvaluationModal

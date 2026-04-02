@@ -24,6 +24,8 @@ import { useTeacherStore } from "@/store/useTeacherStore";
 import { showToast } from "@/components/ui/showToast";
 import { getInternshipTypeList } from "@/actions/internshipAction";
 import type { IGetInternshipType } from "@/types/internshipAreaType";
+import { INTERNSHIP_STATUS_LABELS } from "@/lib/utils";
+import { InternshipStatusCode } from "@/constant";
 
 interface DialogUpdateInternshipPlanningModalProps {
   isOpen: boolean;
@@ -144,20 +146,24 @@ export function DialogUpdateInternshipPlanningModal({
     return active.length > 0 ? active : internshipTypes;
   }, [internshipTypes]);
 
-  /** Inclut le type actuel du stage s'il n'est pas dans la liste sélectionnable (inactif ou retiré du catalogue). */
   const internshipTypeOptions = useMemo<Option[]>(() => {
     const base = selectableInternshipTypes.map((t) => ({
       label: t.title,
       value: t.internship_type_code,
     }));
-    const code = typeof selectedInternshipTypeCode === "string" ? selectedInternshipTypeCode.trim() : "";
+
+    // Use the value directly from the data if the form hasn't been touched yet
+    const code = selectedInternshipTypeCode || internshipData?.internship.internship_type_code || "";
+
     if (!code || base.some((o) => o.value === code)) return base;
+
     const meta = internshipTypes.find((t) => t.internship_type_code === code);
     const label = meta
       ? `${meta.title}${meta.is_active !== 1 ? " (inactif)" : ""}`
-      : `${code} (référence conservée)`;
+      : `${code}`; // This prevents the field from looking empty while loading
+
     return [{ label, value: code }, ...base];
-  }, [selectableInternshipTypes, internshipTypes, selectedInternshipTypeCode]);
+  }, [selectableInternshipTypes, internshipTypes, selectedInternshipTypeCode, internshipData]);
 
   // --- Effects ---
 
@@ -185,6 +191,7 @@ export function DialogUpdateInternshipPlanningModal({
         is_mandatory: internship?.is_mandatory ?? 1,
         notes: internship?.notes || "",
         max_grade: internship?.max_grade ?? 20,
+
       });
     }
   }, [
@@ -206,18 +213,18 @@ export function DialogUpdateInternshipPlanningModal({
     }
   }, [selectedCurriculum, fetchUEsForCurriculum]);
 
-  useEffect(() => {
-    if (!isOpen || loadingInternshipTypes || !internshipData) return;
-    const codes = internshipTypeOptions.map((t) => t.value);
-    if (codes.length === 0) {
-      setValue("internship_type_code", "");
-      return;
-    }
-    const current = getValues("internship_type_code");
-    if (!current || !codes.includes(current)) {
-      setValue("internship_type_code", codes[0], { shouldValidate: false });
-    }
-  }, [isOpen, loadingInternshipTypes, internshipTypeOptions, setValue, getValues, internshipData]);
+  // useEffect(() => {
+  //   if (!isOpen || loadingInternshipTypes || !internshipData) return;
+  //   const codes = internshipTypeOptions.map((t) => t.value);
+  //   if (codes.length === 0) {
+  //     setValue("internship_type_code", "");
+  //     return;
+  //   }
+  //   const current = getValues("internship_type_code");
+  //   if (!current || !codes.includes(current)) {
+  //     setValue("internship_type_code", codes[0], { shouldValidate: false });
+  //   }
+  // }, [isOpen, loadingInternshipTypes, internshipTypeOptions, setValue, getValues, internshipData]);
 
   const onSubmit = async (data: IUpdateInternshipPlanning) => {
     if (!internshipData) return;
@@ -228,7 +235,7 @@ export function DialogUpdateInternshipPlanningModal({
       is_mandatory: Number(data.is_mandatory),
       course_unit_code: data.course_unit_code === "" ? null : data.course_unit_code,
     };
-
+    console.log("Payload de mise à jour:", sanitizedData)
     await onUpdate(sanitizedData, internshipData.internship.internship_code);
   };
 
@@ -448,23 +455,20 @@ export function DialogUpdateInternshipPlanningModal({
                       Détails & Statut
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-1 gap-4 bg-slate-50 p-4 rounded-lg border">
-                      <div className="space-y-1.5">
-                        <Label>Statut du Stage</Label>
-                        <Controller
-                          name="is_mandatory"
-                          control={control}
-                          render={({ field }) => (
-                            <Combobox
-                              options={[
-                                { label: "En cours", value: "1" },
-                                { label: "Passés ", value: "0" }
-                              ]}
-                              value={field.value?.toString()}
-                              onChange={(val) => field.onChange(Number(val))}
-                            />
-                          )}
-                        />
-                      </div>
+                      <Controller
+                        name="is_mandatory"
+                        control={control}
+                        render={({ field }) => (
+                          <Combobox
+                            options={[
+                              { label: "Planifié", value: "1" }, 
+                              { label: "Terminé", value: "0" }   
+                            ]}
+                            value={field.value?.toString()}
+                            onChange={(val) => field.onChange(Number(val))}
+                          />
+                        )}
+                      />
 
                       <div className="space-y-1.5">
                         <Label className="flex items-center gap-2">

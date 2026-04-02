@@ -215,33 +215,6 @@ const CurrentStudents = ({
               <Download className="h-4 w-4 mr-2" />
               Exporter
             </Button>
-{/*             
-            <Button
-              variant="outline"
-              className="w-full md:w-auto"
-              onClick={() => setIsExportModalOpen(true)}
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Exporter
-            </Button>
-
-             <Button
-              variant="outline"
-              className="w-full md:w-auto"
-              onClick={() => setIsDemoModalpen(true)}
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Exporter
-            </Button>
-
-            <Button
-              variant="outline"
-              className="w-full md:w-auto"
-              onClick={() => setIsDemoByCurrModalpen(true)}
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Exporter
-            </Button> */}
             <Button variant="outline" className="w-full md:w-auto" onClick={() => setDialogOpen(true)}>
               <Upload className="h-4 w-4 mr-2" />
               Importer

@@ -264,13 +264,13 @@ export default function ApplicationImportWizard({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+       <DialogContent className="md:min-w-2xl max-h-[95vh] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+          <DialogTitle className="text-left text-2xl font-bold text-slate-900">{title}</DialogTitle>
+           <DialogDescription className="text-left text-sm text-slate-500 mt-1">{description}</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
+        <div className="p-6 max-h-[calc(95vh-180px)] overflow-y-auto space-y-5">
           {!file && (
             <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-gray-400 transition-colors">
               <input
@@ -364,7 +364,7 @@ export default function ApplicationImportWizard({
           )}
         </div>
 
-        <DialogFooter>
+         <DialogFooter className="border-t bg-slate-50 px-6 py-4 shrink-0 flex gap-3">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isProcessing}>
             Annuler
           </Button>

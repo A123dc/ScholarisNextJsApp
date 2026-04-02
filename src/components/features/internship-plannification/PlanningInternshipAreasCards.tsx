@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Building2, MapPin } from "lucide-react";
+import { AlertCircle, Building2, MapPin } from "lucide-react";
 import { IAssignedLocation } from "@/types/plannificationInternshipAreasTypes";
 import { useTeacherStore } from "@/store/useTeacherStore";
 import Badge from "@/components/custom-ui/Badge";
@@ -18,7 +18,7 @@ export function PlanningInternshipAreasCard({
   data,
 }: PlanningInternshipAreasCardProps) {
   const { location, evaluator_code, default_capacity, placements_count } = data;
-
+  const isFull = placements_count >= default_capacity;
   const { teacherList } = useTeacherStore();
 
   const displayEvaluatorName = useMemo(() => {
@@ -62,8 +62,20 @@ export function PlanningInternshipAreasCard({
           <div className="flex flex-col items-end text-right space-y-1 shrink-0">
 
             {/* OCCUPANCY */}
-            <div className="font-medium text-slate-600 whitespace-nowrap">
-              {placements_count} / {default_capacity} places occupée(s)
+            <div className="flex flex-col items-end gap-1">
+              <div className={`font-bold text-sm whitespace-nowrap ${isFull ? "text-red-600" : "text-slate-600"}`}>
+                {placements_count} / {default_capacity} places occupée(s)
+              </div>
+              
+              {isFull && (
+                <Badge 
+                  value="CANCEL" // Déclenche automatiquement le variant 'danger' (rouge)
+                  label="Complet"
+                  size="xs"
+                  icon={AlertCircle}
+                  className="animate-pulse-subtle" // Optionnel: pour attirer l'attention
+                />
+              )}
             </div>
 
             {/* ADDRESS */}
@@ -96,95 +108,3 @@ export function PlanningInternshipAreasCard({
 
 
 
-
-
-// "use client";
-
-// import React from "react";
-// import { cn } from "@/lib/utils";
-// import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-// import { Badge } from "@/components/ui/badge";
-// import { Progress } from "@/components/ui/progress";
-// import { Building2, Mail, MapPin, Users } from "lucide-react";
-// import { IGetInternshipAreas } from "@/types/internshipAreaType";
-
-// interface PlanningInternshipAreasCardProps {
-//   site: IGetInternshipAreas;
-//   isSelected: boolean;
-//   onSelect: (id: string) => void;
-// }
-
-
-// export function PlanningInternshipAreasCard({
-//   site,
-//   isSelected,
-//   onSelect,
-// }: PlanningInternshipAreasCardProps) {
-//   const occupancyPercent = Math.round(
-//     (site.currentOccupancy / site.capacity) * 100
-//   );
-
-//   const isFull = site.currentOccupancy >= site.capacity;
-
-//   return (
-//     <Card
-//       onClick={() => onSelect(site.location_id)}
-//       className={cn(
-//         "shadow-lg border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all cursor-pointer group flex flex-col justify-between",
-//         isSelected && "ring-2 ring-indigo-500 border-transparent"
-//       )}
-//     >
-//       <CardHeader className="pb-3 space-y-3">
-//         {/* Header */}
-//         <div className="flex items-start justify-between">
-//             <div className="flex-1">
-//                 <CardTitle className="text-lg font-bold text-blue-700 flex items-center gap-2 group-hover:text-blue-600 transition-colors">
-//                     <Building2 className="w-5 h-5" />
-//                     {site.displayTerrain || site.name}
-//                 </CardTitle>
-//                 <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-//                     <Mail className="w-3 h-3" />
-//                     {site.contact || "Non renseigné"}
-//                 </div>
-//             </div>
-
-//           <Badge
-//             variant={isFull ? "destructive" : "secondary"}
-//             className={cn(
-//               "text-xs font-bold",
-//               !isFull && "bg-indigo-50 text-indigo-700 border border-indigo-100"
-//             )}
-//           >
-//             {site.currentOccupancy}/{site.capacity}
-//           </Badge>
-//         </div>
-
-//         {/* 1. Availability & Capacity (Now at the top) */}
-//         <div className="flex flex-wrap gap-2">
-//             <span className="text-sm text-slate-600"> Disponibilité : {site.availability}</span>
-//             <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
-//                 <Users className="w-3 h-3 mr-1" />
-//                 {site.capacity} Étudiant{site.capacity > 1 ? 's' : ''}
-//             </div>
-//         </div>
-
-//         {/* 2. Service Field (Now at the bottom with Truncate) */}
-//         <div className="flex items-center gap-2 text-sm text-muted-foreground min-w-0">
-//             <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0" />
-//             <span className=" font-medium" title={site.service || "Général"}>
-//                 {site.service || "Général"}
-//             </span>
-//         </div>
-
-//         {/* Occupancy Progress */}
-//         <div className="space-y-1.5">
-//           <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
-//             <span>Occupation</span>
-//             <span>{occupancyPercent}%</span>
-//           </div>
-//           <Progress value={occupancyPercent} className="h-2 bg-gray-100" />
-//         </div>
-//       </CardHeader>
-//     </Card>
-//   );
-// }
