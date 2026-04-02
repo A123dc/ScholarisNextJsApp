@@ -610,7 +610,7 @@ export default function Page() {
             <PageHeader
                 title="Gestion des Evaluations"
                 Icon={ClipboardList}
-                description="Programmer la date buttoir de depot des notes de Controle continu et de Session normale"
+                description="Programmer la date butoir de dépôt des notes de contrôle continu et de session normale"
             />
             <div className="container mx-auto xl:p-6 space-y-6">
                 {/* Sélecteur de Curriculum */}

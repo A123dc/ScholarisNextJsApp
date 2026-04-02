@@ -24,6 +24,7 @@ export default function ExpenseManagementPage() {
         pending: expenses.filter(e => e.status_code === "PENDING").length,
         approved: expenses.filter(e => e.status_code === "COMPLETED" || e.status_code === "APPROVED").length,
         rejected: expenses.filter(e => e.status_code === "REJECTED").length,
+        paid: expenses.filter(e => e.status_code === "PAID").length,
     }), [expenses]);
 
     const handleSaveExpenses = async (expensesData: IExpenseTransaction): Promise<boolean> => {
@@ -64,7 +65,8 @@ export default function ExpenseManagementPage() {
 
             <div className="space-y-4 p-4 md:p-6">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <StatCard title="Total dépenses" value={stats.total} variant="info" compact />
+                    {/* <StatCard title="Total dépenses" value={stats.total} variant="info" compact /> */}
+                    <StatCard title="Payé" value={stats.paid} variant="info" compact />
                     <StatCard title="En attente" value={stats.pending} variant="neutral" compact />
                     <StatCard title="Approuvées" value={stats.approved} variant="success" compact />
                     <StatCard title="Rejetées" value={stats.rejected} variant="danger" compact />

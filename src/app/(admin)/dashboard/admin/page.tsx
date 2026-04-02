@@ -81,6 +81,7 @@ const DashboardPerformance = () => {
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div className="space-y-2 max-w-2xl">
                 <Badge variant="info" label="Scholaris — plateforme de pilotage EPFPS" icon={Sparkles} size="sm" />
+
                 <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
                   Bienvenue
                   {sessionUser?.user?.first_name ? (
@@ -90,12 +91,15 @@ const DashboardPerformance = () => {
                     </span>
                   ) : null}
                 </h2>
+
                 <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
-                  Vous etes sur <strong className="font-semibold text-foreground">Scholaris</strong>
-                  , l&apos;espace staff de la plateforme institutionnelle. Centralisez vos taches, restez informe des
-                  sollicitations et accedez aux indicateurs cles depuis un seul tableau de bord.
+                  Vous êtes sur <strong className="font-semibold text-foreground">Scholaris</strong>,
+                  l’espace staff de la plateforme institutionnelle.
+                  Centralisez vos tâches, restez informé des sollicitations
+                  et accédez aux indicateurs clés depuis un seul tableau de bord.
                 </p>
               </div>
+
               <div className="flex flex-wrap gap-2 md:justify-end">
                 <Badge variant="info" label="Staff administratif" icon={Users} size="sm" />
                 <Badge variant="info" label={selectedYearLabel} icon={Calendar} size="sm" />

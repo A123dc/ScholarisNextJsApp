@@ -230,7 +230,7 @@ const navItems: NavItem[] = [
   },
   {
     icon: <Calendar className="w-5 h-5" />,
-    name: "Planing & Ressources",
+    name: "Planning & Ressources",
     authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ACADEMIC_AGENT"],
     subItems: [
       {
@@ -247,7 +247,7 @@ const navItems: NavItem[] = [
   },
   {
     icon: <Calendar className="w-5 h-5" />,
-    name: "Planing des evaluations",
+    name: "Planning des évaluation",
     authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "GRADES_MANAGER", "GRADES_AGENT"],
     subItems: [
       {
@@ -470,7 +470,8 @@ const AppSidebar: React.FC = () => {
   const renderMenuItems = (items: NavItem[]) => (
     <ul className="flex flex-col gap-4">
       {items.map((nav, index) => (
-        <li key={uuidv4()}>
+        // key={uuidv4()}
+        <li key={nav.path || nav.name}>
           {nav.subItems ? (
             <button
               onClick={() => handleSubmenuToggle(index)}
