@@ -15,6 +15,7 @@ import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTabl
 import { Absence } from "@/types/studentmyabsencesTypes";
 import ContentLayout from '@/layout/ContentLayout';
 import Badge from '@/components/custom-ui/Badge';
+import { ABSENCE_STATUS_LIST } from '@/constant';
 
 interface MyAbsencesListSectionProps {
   filteredAbsences: Absence[];
@@ -74,14 +75,24 @@ export default function MyAbsencesListSection({
  `${formatTimeWithoutTimezoneShift(row.start_time)} - ${formatTimeWithoutTimezoneShift(row.end_time)}`,
  priority: "medium"
  },
-    {
-      key: "status_code",
-      label: "Statut",
-      render: (_, row) => (
-        <Badge value={row.status_code} label={row.status_code} size="sm"/>
-      ),
-      priority: "low"
-    },
+   {
+  key: "status_code",
+  label: "Statut",
+  render: (_, row) => {
+    const status = ABSENCE_STATUS_LIST.find(
+      (item) => item.status_code === row.status_code
+    );
+
+    return (
+      <Badge
+        value={row.status_code}
+        label={status?.label}
+        size="sm"
+      />
+    );
+  },
+  priority: "low",
+},
     {
       key: "actions",
       label: "Actions",
