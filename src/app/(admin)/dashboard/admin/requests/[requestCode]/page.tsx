@@ -3,7 +3,6 @@
 import React, { useCallback, useState } from "react";
 import { useParams } from "next/navigation";
 import PageHeader from "@/layout/PageHeader";
-import ContentLayout from "@/layout/ContentLayout";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   MessageSquare,
@@ -34,6 +33,7 @@ import { ConfirmActionDialog } from "@/components/ConfirmActionDialog";
 import { manageRequest, takeInChargeOfRequest } from "@/actions/requestSubmissionActions";
 import { showToast } from "@/components/ui/showToast";
 import { formatDateToText } from "@/lib/utils";
+import CompactContentLayout from "@/layout/CompactContentLayout";
 
 const STATUS_LABELS: Record<string, string> = {
   SUBMITTED: "Soumis",
@@ -296,7 +296,7 @@ export default function RequestDetailPage() {
         <div className="space-y-6">
           {/* Informations de la requête */}
           <div className="grid grid-cols-2 gap-4">
-            <ContentLayout
+            <CompactContentLayout
               title="Informations"
               description="Informations sur la requête"
             >
@@ -344,8 +344,8 @@ export default function RequestDetailPage() {
                   </p>
                 </div>
               )}
-            </ContentLayout>
-            <ContentLayout
+            </CompactContentLayout>
+            <CompactContentLayout
               title="Informations"
               description="Informations sur l'étudiant"
             >
@@ -399,9 +399,9 @@ export default function RequestDetailPage() {
                   </p>
                 </div>
               </div>
-            </ContentLayout>
+            </CompactContentLayout>
           </div>
-          <ContentLayout
+          <CompactContentLayout
             title="Conversation"
             description="Messages et échanges concernant cette requête"
             actions={
@@ -425,7 +425,7 @@ export default function RequestDetailPage() {
               messagesLoading={messagesLoading}
               onMessageSent={() => fetchMessages(false)}
             />
-          </ContentLayout>
+          </CompactContentLayout>
         </div>
       </div>
 

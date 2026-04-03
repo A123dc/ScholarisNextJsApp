@@ -78,7 +78,7 @@ const DashboardPerformance = () => {
       <div className="p-4 md:p-6 xl:p-6 mx-auto space-y-6">
         <section className="space-y-4" aria-label="Accueil">
           <div className="rounded-xl border bg-card p-6 md:p-8 text-card-foreground flex flex-col py-4 w-full pb-1 pt-0 overflow-hidden gap-3 border-slate-200/80 shadow-sm dark:border-slate-800">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between py-4 md:py-0">
               <div className="space-y-2 max-w-2xl">
                 <Badge variant="info" label="Scholaris — plateforme de pilotage EPFPS" icon={Sparkles} size="sm" />
 

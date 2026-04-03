@@ -30,17 +30,21 @@ interface DialogUpdateSessionProps {
   eventData: IFullCalendarEvent | null;
 }
 
-// Helper: Parse ISO datetime to time string (HH:mm:ss)
+// Helper: Parse ISO datetime to local time string (HH:mm:ss)
 const parseTime = (isoString: string | undefined, defaultTime: string): string => {
   if (!isoString) return defaultTime;
-  const timePart = isoString.split("T")[1];
-  return timePart ? timePart.replace(/\..*$/, '') : defaultTime;
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return defaultTime;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 };
 
-// Helper: Create datetime string from date and time
+// Helper: Create datetime string from local date and time
 const createDateTime = (date: Date | undefined, time: string): string => {
   if (!date) return "";
-  return `${date.toISOString().split("T")[0]}T${time || "00:00:00"}`;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const dateStr = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return `${dateStr}T${time || "00:00:00"}`;
 };
 
 export function DialogUpdateSession({

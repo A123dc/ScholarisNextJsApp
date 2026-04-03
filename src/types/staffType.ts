@@ -130,7 +130,8 @@ export interface ICreateStudent {
   "phone_number": string,
   "curriculum_code": string,
   "student_number": string,
-  "education_level_code": string
+  "education_level_code": string,
+  "user_code"?: string
 }
 
 export interface IInitiateStudentApplication {
@@ -223,7 +224,46 @@ export interface IGetStudentListItem extends IListStudent {
   cni_number: string | null;
   cni_issue_date: string | null;
   cni_issue_location: string | null;
+  user_code: string;
 }
+
+/*
+
+{
+    "user_code": "usr_42290409-7685-4c9e-ae8f-6fb3f662cedb",
+    "first_name": "",
+    "last_name": "",
+    "email": "lea@yopmail.com",
+    "created_at": 1759241322,
+    "updated_at": 1775125781,
+    "last_login_at": 1775134373,
+    "status_code": "ENROLLED",
+    "phone_number": "677998845",
+    "other_email": "lea@yopmail.com",
+    "other_phone": null,
+    "country": "Cameroun",
+    "city": "Yaounde",
+    "address_details": "Streat123\nMaison Damas",
+    "avatar_url": "https://pub-4500e27e0e6f4abc88f2d3ba69afcc06.r2.dev/Avatars/usr_42290409-7685-4c9e-ae8f-6fb3f662cedb/1775125775217-image.jpg",
+    "place_of_birth": "",
+    "date_of_birth": "",
+    "ethnicity_code": null,
+    "marital_status_code": null,
+    "cni_number": null,
+    "cni_issue_date": null,
+    "cni_issue_location": null,
+    "student_number": "23IDE-0143",
+    "curriculum_code": "CURR_IDE_Y3",
+    "academic_year_code": "ay-2025-2026",
+    "cirriculum": {
+        "curriculum_code": "CURR_IDE_Y3",
+        "curriculum_name": "Programme de Troisième Année - IDE",
+        "study_level": "Année 3",
+        "program_code": "IDE",
+        "program_name": "Infirmiers Principaux"
+    }
+}
+*/
 
 export interface IGetStudentList {
   search: {

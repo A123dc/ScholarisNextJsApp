@@ -3,7 +3,7 @@ import { terminateSession } from '@/actions/attendeesAction';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/showToast';
-import { formatDateToText, getStatusColor } from '@/lib/utils';
+import { formatDateToText, formatTimeToText, getStatusColor } from '@/lib/utils';
 import { useFactorizedProgramStore } from '@/store/programStore';
 import { IGetSchedule } from '@/types/planificationType'
 import { Calendar, Clock, Edit, Play, Users } from 'lucide-react';
@@ -19,11 +19,6 @@ const TeacherSessionCard = ({ session, refresh }: Myprops) => {
     const [isTerminatingSession, setIsTerminatingSession] = useState(false);
     const { UEPerCurriculumList } = useFactorizedProgramStore();
 
-    const durationInHours = useMemo(() => {
-        const hours = session.session_duration_minutes / 60;
-        // On arrondit à 1 décimale, ex: 120min -> 2h, 90min -> 1.5h
-        return parseFloat(hours.toFixed(1));
-    }, [session.session_duration_minutes]);
 
     const courseUnitName = useMemo(() => {
         const allUEs = Object.values(UEPerCurriculumList).flat();
@@ -99,7 +94,9 @@ const TeacherSessionCard = ({ session, refresh }: Myprops) => {
                     </div>
                     <div className="flex items-center space-x-1">
                         <Clock className="h-4 w-4" />
-                        <span>Durée : {durationInHours}h</span>
+                        <span>
+                            Heure : {formatTimeToText(session.start_time)} – {formatTimeToText(session.end_time)}
+                        </span>
                     </div>
                     <div className="flex items-center space-x-1">
                         <Users className="h-4 w-4" />

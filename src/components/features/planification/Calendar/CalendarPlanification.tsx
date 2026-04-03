@@ -86,8 +86,8 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
     const result = await createSession(
       {
         ...session,
-        end_time: session.end_time + 'Z',
-        start_time: session.start_time + 'Z',
+        end_time: new Date(session.end_time).toISOString(),
+        start_time: new Date(session.start_time).toISOString(),
       }
     );
     console.log("Create Session result:", result);
@@ -172,15 +172,15 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
   const handleSaveEvent = async (session: IUpdateSessionForm) => {
     console.log('handleSaveEvent.session', session)
 
-    const addZ = (value: string) => {
+    const toUTC = (value: string) => {
       if (!value) return value;
-      return value.endsWith("Z") ? value : `${value}Z`;
+      return new Date(value).toISOString();
     };
 
     const payload: IUpdateSessionForm = {
       ...session,
-      start_time: addZ(session.start_time),
-      end_time: addZ(session.end_time),
+      start_time: toUTC(session.start_time),
+      end_time: toUTC(session.end_time),
     };
 
     if (selectedEvent) {
@@ -220,7 +220,7 @@ const CalendarPlanification: React.FC<CalendarPlanificationProps> = ({ events: p
 
           // Configuration pour le format 24h et français
           locale={frLocale}
-          timeZone="UTC"
+          timeZone="local"
           slotMinTime="06:00:00"
           slotMaxTime="18:30:00"
           slotLabelFormat={{

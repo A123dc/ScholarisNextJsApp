@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
-  Calendar, CheckCircle2, XCircle, Clock, Zap, Loader2
+  Calendar, CheckCircle2, XCircle, Clock, Zap, Loader2, RefreshCw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -73,8 +73,24 @@ function LeaveManagementPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { selectedAcademicYear } = useAcademicYearStore()
-  const { data, isLoading, error } = useAdminPendingLeaveRequestsQuery();
-  const { data: leaveDashboard } = useStaffLeaveDashboardQuery(selectedAcademicYear);
+  const {
+    data,
+    isLoading,
+    error,
+    refetch: refetchLeaveList,
+    isFetching: isRefetchingLeaves,
+  } = useAdminPendingLeaveRequestsQuery();
+  const {
+    data: leaveDashboard,
+    refetch: refetchLeaveDashboard,
+    isFetching: isRefetchingDashboard,
+  } = useStaffLeaveDashboardQuery(selectedAcademicYear);
+
+  const isRefreshingCalendar = isRefetchingLeaves || isRefetchingDashboard;
+
+  const handleRefreshCalendar = () => {
+    void Promise.all([refetchLeaveList(), refetchLeaveDashboard()]);
+  };
   const approveMutation = useHRApproveLeaveRequestMutation();
   const rejectMutation = useRejectLeaveRequestMutation();
 
@@ -347,19 +363,33 @@ function LeaveManagementPage() {
                       </Select>
                     </div>
                   </div>
-                  {(selectedTeacher !== 'all' || selectedType !== 'all') && (
+                  <div className="flex flex-wrap items-center gap-2 self-start">
                     <Button
-                      variant="info"
+                      type="button"
+                      variant="outline"
                       size="sm"
-                      onClick={() => {
-                        setSelectedTeacher('all');
-                        setSelectedType('all');
-                      }}
-                      className="self-start"
+                      onClick={handleRefreshCalendar}
+                      disabled={isRefreshingCalendar}
+                      aria-label="Actualiser le calendrier et les statistiques"
                     >
-                      Réinitialiser les filtres
+                      <RefreshCw
+                        className={`h-4 w-4 mr-2 ${isRefreshingCalendar ? 'animate-spin' : ''}`}
+                      />
+                      Actualiser
                     </Button>
-                  )}
+                    {(selectedTeacher !== 'all' || selectedType !== 'all') && (
+                      <Button
+                        variant="info"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedTeacher('all');
+                          setSelectedType('all');
+                        }}
+                      >
+                        Réinitialiser les filtres
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 <div className="relative min-h-[500px]">
                   {isLoading && (

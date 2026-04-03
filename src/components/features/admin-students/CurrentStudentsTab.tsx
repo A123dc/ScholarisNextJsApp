@@ -153,11 +153,13 @@ const CurrentStudents = ({
             <DropdownMenuItem onClick={
               () => {
                 setAction("UPDATE");
+                console.log('@@@handleUpdateStudent.row', row)
                 setFormData({
                   password_plaintext: "", email: row.email, first_name: row.first_name,
                   last_name: row.last_name, gender: "MALE", phone_number: row.phone_number,
                   curriculum_code: row.cirriculum.curriculum_code,
-                  student_number: row.student_number, education_level_code: "LICENCE"
+                  student_number: row.student_number, education_level_code: "LICENCE",
+                  user_code: row.user_code
                 });
                 setIsStudentDialogOpen(true);
               }}><Edit className="mr-2 h-4 w-4" /> Modifier

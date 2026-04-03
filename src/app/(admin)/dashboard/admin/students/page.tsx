@@ -75,6 +75,7 @@ export default function StudentsPage() {
     console.log('-->loadStudents.result', result)
     if (result.code =='success') {
       const body: IGetStudentList = result.data.body;
+      console.log('@@@loadStudents.body', body)
       setStudentList(body);
       if (offset ==0) {
         const total = body?.search?.total ?? 0;
@@ -146,8 +147,11 @@ export default function StudentsPage() {
     const payload: ICreateStudent = {
       ...sturentFormData,
       ...data,
+      user_code: sturentFormData?.user_code || "",
       password_plaintext: data.password_plaintext || (sturentFormData?.password_plaintext ?? ""),
     } as ICreateStudent;
+
+    console.log('@@@handleUpdateStudent.payload', payload)
 
     const result = await updateUser(payload);
     console.log('result-->', result);
