@@ -11,10 +11,19 @@ export function useStudentAbsenceData() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // FIX: Select ONLY the needed piece of state (not an object)
- const studentNumber = useUserStore(
-    (state) => state.user?.user.student_number
-  );
+  
+  const studentNumber = useUserStore((state) => {
+      const detailedNumber = state.user?.userDetailled?.data?.student?.student_number;
+    return detailedNumber;
+  });
+
+  useEffect(() => {
+    if (studentNumber) {
+      console.log(" Student number found:", studentNumber);
+    } else {
+      console.warn(" Student number is still undefined in Store");
+    }
+  }, [studentNumber]);
 
   useEffect(() => {
     console.log("Student number:", studentNumber);

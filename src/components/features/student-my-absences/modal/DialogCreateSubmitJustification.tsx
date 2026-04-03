@@ -57,9 +57,15 @@ export default function DialogCreateSubmitJustification({
   const [loading, setLoading] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   
- const studentNumber = useUserStore(
-  (state) => state.user?.user.student_number // <-- CHANGED HERE
-);
+//  const studentNumber = useUserStore(
+//   (state) => state.user?.user.student_number // <-- CHANGED HERE
+// );
+const studentNumber = useUserStore((state) => {
+  const detailedNumber = state.user?.userDetailled?.data?.student?.student_number;
+  
+  return detailedNumber;
+});
+//  const user = useUserStore((state) => state.user);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 

@@ -462,8 +462,23 @@ export const RESSOURCE_TYPES_LIST = [
   },
 ];
 
-
-export const SESSION_STATUS_TERMINATED = "TERMINATED"
+export const ABSENCE_STATUS_LIST = [
+  {
+    status_code: "UNJUSTIFIED",
+    label: "Non justifiée",
+    variant: "danger",
+  },
+  {
+    status_code: "JUSTIFIED",
+    label: "Justifiée",
+    variant: "success",
+  },
+  {
+    status_code: "PENDING_REVIEW",
+    label: "En attente",
+    variant: "pending",
+  },
+] as const;
 
 
 

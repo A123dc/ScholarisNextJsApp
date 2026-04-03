@@ -15,6 +15,7 @@ import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTabl
 import { Absence } from "@/types/studentmyabsencesTypes";
 import ContentLayout from '@/layout/ContentLayout';
 import Badge from '@/components/custom-ui/Badge';
+import { ABSENCE_STATUS_LIST } from '@/constant';
 import DialogFilterReportAbsenceModal from './modal/DialogFilterReportAbsenceModal';
 import DialogAbsenceViewerModal from './modal/DialogAbsenceViewerModal';
 
@@ -64,21 +65,39 @@ export default function MyAbsencesListSection({
       ),
       priority: "medium"
     },
-    {
-      key: "horaire",
-      label: "Horaires",
-      render: (_, row) =>
-        `${formatTimeWithoutTimezoneShift(row.start_time)} - ${formatTimeWithoutTimezoneShift(row.end_time)}`,
-      priority: "medium"
-    },
-    {
-      key: "status_code",
-      label: "Statut",
-      render: (_, row) => (
-        <Badge value={row.status_code} label={row.status_code} size="sm" />
-      ),
-      priority: "low"
-    },
+    // {
+    //   key: "horaire",
+    //   label: "Horaires",
+    //   render: (_, row) =>
+    //     `${row.start_time ? new Date(row.start_time).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "—"} - ${row.end_time ? new Date(row.end_time).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "—"
+    //     }`,
+    //   priority: "medium"
+    // },
+ {
+ key: "horaire",
+ label: "Horaires",
+ render: (_, row) =>
+ `${formatTimeWithoutTimezoneShift(row.start_time)} - ${formatTimeWithoutTimezoneShift(row.end_time)}`,
+ priority: "medium"
+ },
+   {
+  key: "status_code",
+  label: "Statut",
+  render: (_, row) => {
+    const status = ABSENCE_STATUS_LIST.find(
+      (item) => item.status_code === row.status_code
+    );
+
+    return (
+      <Badge
+        value={row.status_code}
+        label={status?.label}
+        size="sm"
+      />
+    );
+  },
+  priority: "low",
+},
     {
       key: "actions",
       label: "Actions",
