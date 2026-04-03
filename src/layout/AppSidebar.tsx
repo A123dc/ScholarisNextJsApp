@@ -470,8 +470,8 @@ const AppSidebar: React.FC = () => {
   const renderMenuItems = (items: NavItem[]) => (
     <ul className="flex flex-col gap-4">
       {items.map((nav, index) => (
-        // key={uuidv4()}
-        <li key={nav.path || nav.name}>
+        // key={nav.path || nav.name}
+        <li key={uuidv4()}>
           {nav.subItems ? (
             <button
               onClick={() => handleSubmenuToggle(index)}
