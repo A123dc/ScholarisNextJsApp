@@ -25,7 +25,6 @@ export interface JustificationFile {
     content_url?: string; // optionnel
     title?: string;       // optionnel
     type_code?: string;   // optionnel
-    [property: string]: any;
 }
 
 export interface SubmitJustificationPayload {

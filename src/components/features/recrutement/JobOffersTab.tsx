@@ -1,0 +1,502 @@
+"use client";
+
+import React, { useState, useMemo, useCallback } from 'react';
+import { Button } from '@/components/ui/button';
+import Badge from '@/components/custom-ui/Badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Plus, MoreHorizontal, Edit, Trash2, Archive, Users, Briefcase, RefreshCw } from 'lucide-react';
+import { ResponsiveTable, TableColumn } from '@/components/tables/ResponsiveTable';
+import { ConfirmActionDialog } from '@/components/ConfirmActionDialog';
+import DialogCreateJob from './modal/DialogCreateJob';
+import ContentLayout from '@/layout/ContentLayout';
+import { showToast } from '@/components/ui/showToast';
+import { createJobOffer, deleteJobOffers, updateJobOffer, CloseJobOffer } from '@/actions/recruitmentAction'; 
+import { IJobOfferCreate, IGetJobOffer, IUpdateJobOfferBody, ICloseOfferConfirmation } from '@/types/recrutementTypes'; 
+import DialogUpdateJob from './modal/DialogUpdateJob';
+
+export type JobStatus = 'draft' | 'published' | 'expired' | string;
+
+interface JobOffersTabProps {
+    jobs: IGetJobOffer[];
+    loading: boolean;
+    error: string | null;
+    refresh: () => void;
+    /** Rafraîchit la liste en arrière-plan sans afficher le loading (après création/MAJ) */
+    refreshSilent?: () => void | Promise<void>;
+}
+
+const OffersJobTab: React.FC<JobOffersTabProps> = ({
+    jobs,
+    loading,
+    error,
+    refresh,
+    refreshSilent,
+}) => {
+
+    // Les données de la table viennent maintenant des props
+    const jobData: IGetJobOffer[] = jobs;
+
+    // NOUVEL ÉTAT pour la modale de mise à jour
+    const [isUpdateFormOpen, setIsUpdateFormOpen] = useState(false);
+    // Ancien état pour la modale de création
+    const [isFormOpen, setIsFormOpen] = useState(false); 
+    
+    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+    const [processingAction, setProcessingAction] = useState(false);
+    
+    // Le type peut être IJobOfferCreate ou IUpdateJobOfferBody (qui est un sous-ensemble)
+    const [selectedJob, setSelectedJob] = useState<IJobOfferCreate | IUpdateJobOfferBody | null>(null);
+    const [actionType, setActionType] = useState<'publish' | 'archive' | 'delete' | null>(null);
+
+
+    const handleCreateNewJob = () => {
+        setSelectedJob(null);
+        // Utilise l'état de la modale de CRÉATION
+        setIsFormOpen(true); 
+    };
+
+    // CORRECTION MAJEURE: Mise à jour pour utiliser isUpdateFormOpen
+    const handleEditJob = useCallback((job: IGetJobOffer) => { 
+        // Assurez-vous que job.offer_code existe avant de continuer
+        if (!job.offer_code) {
+            showToast({ variant: "error-solid", message: "Impossible d'éditer: Code d'offre manquant.", position: 'top-center' });
+            return;
+        }
+
+        // const requiredDocsArray = job.required_document_codes
+        //     ? job.required_document_codes.split(',').map(s => s.trim()).filter(s => s.length > 0)
+        //     : [];
+            
+        let requiredDocsArray: string[] = [];
+
+    if (Array.isArray(job.required_document_codes)) {
+        requiredDocsArray = job.required_document_codes;
+    } else if (typeof job.required_document_codes === 'string') {
+        try {
+            const parsed = JSON.parse(job.required_document_codes);
+            requiredDocsArray = Array.isArray(parsed)
+                ? parsed
+                : job.required_document_codes.split(',').map(s => s.trim());
+        } catch {
+            requiredDocsArray = job.required_document_codes
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+        }
+    }
+
+        //  CORRECTION: Créer explicitement l'objet avec le type IUpdateJobOfferBody
+        // et s'assurer que offer_code est inclus.
+        // On prend les propriétés dont on est sûr qu'elles sont nécessaires pour la mise à jour.
+        const jobForEdit: IUpdateJobOfferBody = {
+            offer_code: job.offer_code, // <-- C'EST LA PROPRIÉTÉ MANQUANTE QUI CAUSAIT L'ERREUR
+            contract_type_code: job.contract_type_code,
+            deadline: job.deadline,
+            job_description: job.job_description,
+            job_title: job.job_title,
+            offer_status: job.offer_status,
+            remuneration: job.remuneration,
+            requirements: job.requirements,
+            required_document_codes: requiredDocsArray,
+            // Ajoutez d'autres champs de IUpdateJobOfferBody si Item les contient et qu'ils sont nécessaires
+        };
+        setSelectedJob(jobForEdit); 
+        setIsUpdateFormOpen(true); 
+    }, []);
+
+    // LOGIQUE DE SAUVEGARDE DE CRÉATION
+    const handleSaveJob = async (data: IJobOfferCreate) => {
+        const payload: IJobOfferCreate = {
+            ...data,
+            offer_code: data.offer_code || '',
+            offer_status: data.offer_status || 'INACTIVE',
+        };
+
+        const finalPayloadToSend = (Object.keys(payload).reduce((acc, key) => {
+            if (key === 'offer_code' && payload[key as keyof IJobOfferCreate] === '') {
+                return acc;
+            }
+            acc[key as keyof IJobOfferCreate] = payload[key as keyof IJobOfferCreate];
+            return acc;
+        }, {} as Partial<IJobOfferCreate>) as IJobOfferCreate);
+
+        try {
+            const result = await createJobOffer(finalPayloadToSend);
+
+            if (result.code === 'success' && result.data) {
+                setIsFormOpen(false);
+                showToast({
+                    variant: "success-solid",
+                    message: `Création de l'offre réussie`,
+                    description: `L'offre pour "${data.job_title}" a été créée avec succès.`,
+                    position: 'top-center',
+                });
+                if (refreshSilent) {
+                    await refreshSilent();
+                } else {
+                    refresh();
+                }
+                return true;
+            }
+
+            showToast({
+                variant: "error-solid",
+                message: `Impossible de réaliser la création`,
+                description: typeof result.error === 'string' ? result.error : result.code,
+                position: 'top-center',
+            });
+            return false;
+        } catch (err) {
+            showToast({
+                variant: 'error-solid',
+                message: 'Erreur',
+                description: "Une erreur inattendue s'est produite",
+                position: 'top-center',
+            });
+            console.error(err);
+            return false;
+        }
+    };
+
+    // LOGIQUE DE SAUVEGARDE DE MISE À JOUR
+    const handleUpdateJob = async (data: IUpdateJobOfferBody) => {
+        try {
+            const result = await updateJobOffer(data);
+
+            if (result.code === 'success') {
+                setIsUpdateFormOpen(false);
+                showToast({
+                    variant: "success-solid",
+                    message: `Modification de l'offre réussie`,
+                    description: `L'offre pour "${data.job_title}" a été modifiée avec succès.`,
+                    position: 'top-center',
+                });
+                if (refreshSilent) {
+                    await refreshSilent();
+                } else {
+                    refresh();
+                }
+                return true;
+            }
+
+            const rawError = result.error;
+            const errorMsg = typeof rawError === 'string'
+                ? rawError
+                : rawError && typeof rawError === 'object' && 'message' in rawError
+                    ? (rawError as { message: string }).message
+                    : "Une erreur est survenue lors de la modification de l'offre.";
+
+            showToast({
+                variant: "error-solid",
+                message: `Impossible de réaliser la modification`,
+                description: errorMsg,
+                position: 'top-center',
+            });
+            return false;
+        } catch (err) {
+            console.error(err);
+            showToast({
+                variant: "error-solid",
+                message: "Erreur",
+                description: "Une erreur inattendue s'est produite",
+                position: 'top-center',
+            });
+            return false;
+        }
+    };
+
+
+    // La fonction confirmAction (publish/archive/delete) reste inchangée...
+    const handleAction = useCallback((job: IGetJobOffer, action: 'publish' | 'archive' | 'delete') => {
+        setSelectedJob(job as unknown as IJobOfferCreate); 
+        setActionType(action);
+        setIsConfirmOpen(true);
+    }, []);
+
+    const confirmAction = async () => {
+        if (!selectedJob || !actionType) return;
+        let actionSuccessful = false; 
+        
+        setProcessingAction(true);
+        
+        try {
+            switch (actionType) {
+                case 'publish':
+                    // LOGIQUE DE PUBLICATION
+                    await new Promise(resolve => setTimeout(resolve, 500)); 
+                    actionSuccessful = true;
+                    showToast({
+                        variant: "success-solid",
+                        message: `Offre publiée`,
+                        description: `L'offre "${(selectedJob as IJobOfferCreate).job_title}" a été publiée avec succès.`,
+                        position: 'top-center',
+                    });
+                    break;
+
+              case 'archive':
+                //  Cast the selected job to access its properties
+                const jobToArchive = selectedJob as unknown as IGetJobOffer;
+                if (!jobToArchive.offer_code) {
+                    showToast({
+                        variant: "error-solid",
+                        message: "Erreur",
+                        description: "Code d'offre manquant pour l'archivage.",
+                        position: 'top-center',
+                    });
+                    break;
+                }
+                //  Prepare the payload based on your ICloseOfferConfirmation interface
+                // Note: We include 'offer_code' so the action can use it for the URL
+                const archivePayload: ICloseOfferConfirmation = {
+                    offer_code: jobToArchive.offer_code, 
+                    job_title: jobToArchive.job_title,
+                    deadline: jobToArchive.deadline,
+                    offer_status: 'CLOSED', // Sending the new status
+                    requirements: jobToArchive.requirements || '',
+                };
+
+                // Call the API action
+                const archiveResult = await CloseJobOffer(archivePayload);
+
+                if (archiveResult.code === 'success') {
+                    actionSuccessful = true;
+                    showToast({
+                        variant: "warning-solid",
+                        message: `Offre archivée`,
+                        description: `L'offre "${jobToArchive.job_title}" a été archivée avec succès.`,
+                        position: 'top-center',
+                    });
+                } else {
+                    actionSuccessful = false;
+                    showToast({
+                        variant: "error-solid",
+                        message: `Échec de l'archivage`,
+                        description: archiveResult.error || "Une erreur est survenue.",
+                        position: 'top-center',
+                    });
+                }
+                
+                break;
+
+                case 'delete':
+                    if (!(selectedJob as IJobOfferCreate).offer_code) {
+                        throw new Error("Code d'offre manquant pour la suppression.");
+                    }
+                    
+                    const result = await deleteJobOffers((selectedJob as IJobOfferCreate).offer_code);
+                    
+                    if (result.code === 'success') {
+                        actionSuccessful = true;
+                        showToast({
+                            variant: "success-solid",
+                            message: `Suppression réussie`,
+                            description: `L'offre "${(selectedJob as IJobOfferCreate).job_title}" a été supprimée définitivement.`,
+                            position: 'top-center',
+                        });
+                    } else {
+                        actionSuccessful = false;
+                        const errorMsg = typeof result.error === 'string' 
+                            ? result.error 
+                            : 'Erreur inconnue lors de la suppression.';
+                        
+                        showToast({
+                            message: `Échec de la suppression`,
+                            description: errorMsg,
+                            variant: 'error-solid',
+                            position: 'top-center',
+                        });
+                    }
+                    break;
+            }
+        } catch (e) {
+            console.error("Erreur critique lors de l'action confirmée:", e);
+            actionSuccessful = false;
+            showToast({
+                message: `Erreur critique lors de l'opération`,
+                description: "Impossible de contacter le serveur. Veuillez vérifier votre connexion.",
+                variant: 'error-solid',
+                position: 'top-center',
+            });
+        } finally {
+            setProcessingAction(false);
+        }
+        if (actionSuccessful) {
+            setIsConfirmOpen(false);
+            if (refreshSilent) {
+                await refreshSilent();
+            } else {
+                refresh();
+            }
+        } else {
+            setIsConfirmOpen(false);
+        }
+        setSelectedJob(null);
+        setActionType(null);
+    };
+
+    const columns: TableColumn<IGetJobOffer>[] = useMemo(() => [
+        {
+            key: 'job_title', 
+            label: 'Titre de l\'offre',
+            render: (_, job) => (
+                <div className="font-semibold text-slate-800 flex items-center gap-2">
+                    <Briefcase className="w-5 h-5 text-blue-500" />
+                    <span className="text-sm cursor-pointer hover:text-blue-600 transition-colors">{job.job_title}</span>
+                </div>
+            ),
+            priority: "medium"
+        },
+        {
+            key: 'contract_type_code', 
+            label: 'Type de Contrat',
+            render: (_, job) => <span className="text-sm text-muted-foreground">{job.contract_type_code}</span>,
+            priority:"medium"
+        },
+        {
+            key: 'offer_status',
+            label: 'Statut',
+            priority:"low",
+            render: (_, job) => (
+                 <Badge size="xs" value={job.offer_status} label={job.offer_status} />
+                )  
+        },
+        {
+            key: 'applications_total', 
+            label: 'Candidats',
+            render: (_, job) => (
+                <div className="text-sm flex items-center gap-1.5 text-blue-600 font-medium">
+                    <Users className="w-4 h-4" />
+                    {job.applications_total || 0} 
+                </div>
+            ),
+            priority:"medium"
+        },
+        {
+            key: 'deadline',
+            label: 'Date limite',
+            render: (_, job) => {
+                const deadlineDate = new Date(job.deadline);
+                const isValidDate = !isNaN(deadlineDate.getTime());
+                return (
+                     <div className='text-sm'>
+                        {isValidDate ? deadlineDate.toLocaleDateString('fr-FR') : 'N/A'}
+                    </div>
+                );
+            },
+            priority:"medium"
+        },
+        {
+            key: 'actions',
+            label: 'Actions',
+            render: (_, job) => (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                            <span className="sr-only">Ouvrir le menu</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleEditJob(job)} className="flex items-center gap-2">
+                            <Edit className="w-4 h-4" /> Modifier
+                        </DropdownMenuItem>
+                       {(job.offer_status?.toLowerCase() === 'published' || job.offer_status?.toLowerCase() === 'active') && (
+                            <DropdownMenuItem 
+                                onClick={() => handleAction(job, 'archive')} 
+                                className="flex items-center gap-2"
+                            >
+                                <Archive className="w-4 h-4" /> Fermer(Expirer)
+                            </DropdownMenuItem>
+                        )}
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem 
+                            onClick={() => handleAction(job, 'delete')} 
+                            className="flex items-center gap-2 text-red-600">
+                            <Trash2 className="w-4 h-4" /> Supprimer
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            ),
+            priority:"high"
+        },
+    ], [handleEditJob, handleAction]);
+    
+    if (error) return <div className="p-12 text-center text-red-500">{error}</div>;
+
+    return (
+        <>
+            <ContentLayout 
+                title="Offres d'emploi"
+                description='Gérez vos postes ouverts et suivez leur performance'
+                actions={
+                    <div className="flex justify-end mb-4 gap-2">
+                        <Button onClick={refresh} variant="outline" className="gap-2">
+                            <RefreshCw className="w-4 h-4" />
+                            Actualiser
+                        </Button>
+                        <Button onClick={handleCreateNewJob} className="bg-blue-600 hover:bg-blue-700 gap-2">
+                            <Plus className="w-4 h-4" />
+                            Créer une offre d&apos;emploi
+                        </Button>
+                    </div>
+                }
+            >
+                {jobData.length === 0 && !loading ? (
+                    <div className="p-8 text-center border-2 border-dashed border-gray-300 rounded-lg">
+                        <p className="text-gray-500">Aucune offre d&apos;emploi trouvée. Créez votre première offre !</p>
+                    </div>
+                ) : (
+                    <ResponsiveTable
+                        data={jobData}
+                        columns={columns}
+                        searchKey={["job_title", "contract_type_code"]}
+                        isLoading={loading}
+                    />
+                )}
+            </ContentLayout>
+            
+            <DialogCreateJob
+                open={isFormOpen}
+                onOpenChange={setIsFormOpen}
+                job={selectedJob as IJobOfferCreate | null} 
+                onSave={handleSaveJob}
+            />
+            
+            {selectedJob && isUpdateFormOpen && 'offer_code' in selectedJob && (
+                <DialogUpdateJob
+                    open={isUpdateFormOpen}
+                    onOpenChange={setIsUpdateFormOpen}
+                    jobToUpdate={selectedJob as IUpdateJobOfferBody} 
+                    onSave={handleUpdateJob}   
+                />
+            )}
+            
+            <ConfirmActionDialog
+                open={isConfirmOpen}
+                onOpenChange={setIsConfirmOpen}
+                onConfirm={confirmAction}
+                title="Confirmer l'action"
+                description={`Êtes-vous sûr de vouloir ${actionType === 'delete' ? 'supprimer' : actionType === 'publish' ? 'publier' : 'fermer'} l'offre "${(selectedJob as IJobOfferCreate)?.job_title}" ? Cette opération est irréversible.`}
+                confirmLabel={actionType === 'delete' ? "Supprimer définitivement" : actionType === 'publish' ? "Publier l'offre" : "Fermer l'offre"}
+                cancelLabel="Annuler"
+                variant={actionType === 'delete' ? "danger" : actionType === 'publish' ? "success" : "warning"}
+                loading={processingAction}
+                loadingText={actionType === 'delete' ? "Suppression..." : actionType === 'publish' ? "Publication..." : "Archivage..."}
+            />
+
+        </>
+    );
+};
+
+export default OffersJobTab;
+
+
+
+
+
+
+
+
+
+
+

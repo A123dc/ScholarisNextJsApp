@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm, Controller } from "react-hook-form";
+import { useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +12,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input as SInput } from "@/components/ui/input";
-import Input from "@/components/form/input/InputField";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -23,19 +23,35 @@ import {
 import { ICreateStudent } from "@/types/staffType";
 import { useFactorizedProgramStore } from "@/store/programStore";
 import { Combobox } from "@/components/ui/Combobox";
-import { useState } from "react";
-import { EyeClosedIcon, EyeIcon, Save } from "lucide-react";
+import { Save } from "lucide-react";
+
+const emptyDefaults: ICreateStudent = {
+  first_name: "",
+  last_name: "",
+  email: "",
+  phone_number: "",
+  password_plaintext: "",
+  student_number: "",
+  gender: "FEMALE",
+  curriculum_code: "",
+  education_level_code: "",
+  user_code: "",
+};
 
 interface DialogCreateStudentProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (data: ICreateStudent) => Promise<boolean>;
+  defaultValues?: Partial<ICreateStudent>;
+  mode?: "CREATE" | "UPDATE";
 }
 
 export function DialogCreateStudent({
   open,
   onOpenChange,
   onSave,
+  defaultValues,
+  mode = "CREATE",
 }: DialogCreateStudentProps) {
   const {
     register,
@@ -44,20 +60,17 @@ export function DialogCreateStudent({
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ICreateStudent>({
-    // --- Valeurs par défaut pour un formulaire de création vierge ---
-    defaultValues: {
-      first_name: "",
-      last_name: "",
-      email: "",
-      phone_number: "",
-      password_plaintext: "",
-      student_number: "",
-      gender: "FEMALE",
-      curriculum_code: "",
-      education_level_code: "",
-    },
+    defaultValues: emptyDefaults,
   });
-  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      const values = defaultValues && Object.keys(defaultValues).length > 0
+        ? { ...emptyDefaults, ...defaultValues }
+        : emptyDefaults;
+      reset(values);
+    }
+  }, [open, defaultValues, reset]);
 
   const { factorizedPrograms } = useFactorizedProgramStore();
   const curriculumList = factorizedPrograms.flatMap((fp) => fp.curriculums);
@@ -81,10 +94,13 @@ export function DialogCreateStudent({
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
         <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
-          {/* --- Titre fixe pour la création --- */}
-          <DialogTitle className="text-left text-2xl font-bold text-slate-900 text-left">Créer un nouvel étudiant</DialogTitle>
-          <DialogDescription className="text-left text-sm text-slate-500 mt-1 text-left">
-            Remplissez les informations ci-dessous pour créer un nouveau profil étudiant.
+          <DialogTitle className="text-left text-2xl font-bold text-slate-900">
+            {mode === "UPDATE" ? "Modifier l'étudiant" : "Créer un nouvel étudiant"}
+          </DialogTitle>
+          <DialogDescription className="text-left text-sm text-slate-500 mt-1">
+            {mode === "UPDATE"
+              ? "Modifiez les informations ci-dessous."
+              : "Remplissez les informations ci-dessous pour créer un nouveau profil étudiant."}
           </DialogDescription>
         </DialogHeader>
 
@@ -191,24 +207,28 @@ export function DialogCreateStudent({
             {/* SECTION: Informations académiques */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* SECTION: Sécurité */}
-              <div className="space-y-1">
+              {/* <div className="space-y-1">
                 <Label htmlFor="password_plaintext" className="font-medium text-gray-700">
-                  Mot de passe <span className="text-red-500">*</span>
+                  Mot de passe {mode === "CREATE" ? <span className="text-red-500">*</span> : null}
                 </Label>
 
                 <div className="relative">
                   <Controller
                     name="password_plaintext"
                     control={control}
-                    rules={{
-                      required: "Le mot de passe est requis",
-                      minLength: { value: 8, message: "Le mot de passe doit contenir au moins 8 caractères" }
-                    }}
+                    rules={
+                      mode === "UPDATE"
+                        ? { minLength: { value: 8, message: "Le mot de passe doit contenir au moins 8 caractères" } }
+                        : {
+                            required: "Le mot de passe est requis",
+                            minLength: { value: 8, message: "Le mot de passe doit contenir au moins 8 caractères" }
+                          }
+                    }
                     render={({ field }) => (
                       <Input
                         {...field}
                         type={showPassword ? "text" : "password"}
-                        placeholder="Enter your password"
+                        placeholder={mode === "UPDATE" ? "Laisser vide pour conserver" : "Entrez le mot de passe"}
                         error={!!errors.password_plaintext}
                         className="h-10"
                       />
@@ -229,7 +249,7 @@ export function DialogCreateStudent({
                 {errors.password_plaintext && (
                   <p className="text-red-500 text-sm">{errors.password_plaintext.message}</p>
                 )}
-              </div>
+              </div> */}
 
               {/* Diplôme d'entrée */}
               <div className="space-y-1">
@@ -297,7 +317,9 @@ export function DialogCreateStudent({
               className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/30"
             >
               <Save className="w-4 h-4 mr-2" />
-              {isSubmitting ? "Création en cours..." : "Créer l'étudiant"}
+              {isSubmitting
+                ? (mode === "UPDATE" ? "Mise à jour..." : "Création en cours...")
+                : (mode === "UPDATE" ? "Enregistrer" : "Créer l'étudiant")}
             </Button>
           </div>
         </DialogFooter>

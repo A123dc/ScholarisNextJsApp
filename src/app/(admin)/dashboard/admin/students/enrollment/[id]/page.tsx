@@ -18,6 +18,8 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import { IGetApplicationDetail } from '@/types/userType';
 import PageHeader from '@/layout/PageHeader';
 import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
+import CompactContentLayout from '@/layout/CompactContentLayout';
+import { APPLICATION_STATUS } from '@/constant';
 
 const ApplicationDetailPage: React.FC = () => {
   const params = useParams();
@@ -69,7 +71,7 @@ const ApplicationDetailPage: React.FC = () => {
     setProcessing(true);
     try {
       const result = await reviewStudentApplication(applicationCode, 'APPROVED');
-      console.log('-->result', result)
+      console.log('-->handleApprove.result', result)
       if(result.code === 'success') {
         showToast({
           variant: "success-solid",
@@ -120,14 +122,31 @@ const ApplicationDetailPage: React.FC = () => {
     try {
       const result = await convertStudentApplication(applicationCode);
       console.log('-->handleConverted.result', result);
-      if(result.code === 'success') {
+
+      if (result.code === 'success') {
+        const convertedBody = result.data?.body as {
+          user_code: string;
+        };
+
         showToast({
-          variant: "success-solid", // ← change from "default" to "success"
+          variant: "success-solid",
           message: 'Succès',
           description: 'Candidature convertie en étudiant avec succès',
         });
+
+        if (convertedBody?.user_code) {
+          router.push(`/dashboard/admin/students/annual-enrollment/${convertedBody.user_code}`);
+          return;
+        }
+
+        await loadApplicationDetails();
+      } else {
+        showToast({
+          variant: "error-solid",
+          message: 'Erreur',
+          description: 'Erreur lors de la conversion',
+        });
       }
-      await loadApplicationDetails();
     } catch (error) {
       showToast({
         variant: "error-solid",
@@ -137,7 +156,7 @@ const ApplicationDetailPage: React.FC = () => {
     } finally {
       setConverting(false);
     }
-};
+  };
 
 
 
@@ -261,7 +280,7 @@ const ApplicationDetailPage: React.FC = () => {
         backUrl='/dashboard/admin/students'
         status={
           <Badge className={getStatusColor(applicationData.application_status_code)}>
-            {applicationData.application_status_code}
+            {APPLICATION_STATUS.find((s) => s.value === applicationData.application_status_code)?.label ?? applicationData.application_status_code}
           </Badge>
         }
       >
@@ -334,245 +353,209 @@ const ApplicationDetailPage: React.FC = () => {
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           {/* Informations personnelles */}
-          <Card className="border-0 shadow-sm overflow-hidden">
-            <div className="h-1.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                <User className="h-5 w-5 mr-2 text-blue-600" />
-                Informations personnelles
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Prénom</dt>
-                  <dd className="mt-1 text-sm text-gray-900 font-medium">{applicationData.first_name}</dd>
-                </div>
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Nom de famille</dt>
-                  <dd className="mt-1 text-sm text-gray-900 font-medium">{applicationData.last_name}</dd>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Date de naissance</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{formatDateToText(applicationData.date_of_birth)}</dd>
-                </div>
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Lieu de naissance</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{applicationData.place_of_birth}</dd>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Genre</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{applicationData.gender === 'MALE' ? 'Masculin' : 'Féminin'}</dd>
-                </div>
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Village/Localité</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{applicationData.village || 'Non renseigné'}</dd>
-                </div>
+          <CompactContentLayout
+            title="Informations personnelles"
+            icon={<User className="h-5 w-5 text-blue-600" />}
+            cardClassName="border-0 shadow-sm overflow-hidden"
+            contentClassName="space-y-4"
+          >
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Prénom</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-medium">{applicationData.first_name}</dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">Niveau d&apos;éducation</dt>
-                <dd className="mt-1 text-sm text-gray-900">{applicationData.education_level_code}</dd>
+                <dt className="text-sm font-medium text-gray-500">Nom de famille</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-medium">{applicationData.last_name}</dd>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Date de naissance</dt>
+                <dd className="mt-1 text-sm text-gray-900">{formatDateToText(applicationData.date_of_birth)}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Lieu de naissance</dt>
+                <dd className="mt-1 text-sm text-gray-900">{applicationData.place_of_birth}</dd>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Genre</dt>
+                <dd className="mt1 text-sm text-gray-900">{applicationData.gender === 'MALE' ? 'Masculin' : 'Féminin'}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Village/Localité</dt>
+                <dd className="mt-1 text-sm text-gray-900">{applicationData.village || 'Non renseigné'}</dd>
+              </div>
+            </div>
+            <div>
+              <dt className="text-sm font-medium text-gray-500">Niveau d&apos;éducation</dt>
+              <dd className="mt-1 text-sm text-gray-900">{applicationData.education_level_code}</dd>
+            </div>
+          </CompactContentLayout>
 
           {/* Informations de contact */}
-          <Card className="border-0 shadow-sm overflow-hidden">
-            <div className="h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                <Phone className="h-5 w-5 mr-2 text-emerald-600" />
-                Coordonnées
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <dt className="text-sm font-medium text-gray-500">Adresse e-mail</dt>
-                <dd className="mt-1 text-sm text-gray-900 font-medium">{applicationData.email}</dd>
-              </div>
-              <div>
-                <dt className="text-sm font-medium text-gray-500">Numéro de téléphone</dt>
-                <dd className="mt-1 text-sm text-gray-900">{applicationData.phone_number || 'Non renseigné'}</dd>
-              </div>
-              <Separator />
-              <div className="space-y-3">
-                <h4 className="font-medium text-gray-900">Pièce d&apos;identité</h4>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">N° CNI</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{applicationData.cni_number || 'Non renseigné'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Date d&apos;émission</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{formatDateToText(applicationData.cni_issue_date)}</dd>
-                  </div>
+          <CompactContentLayout
+            title="Coordonnées"
+            icon={<Phone className="h-5 w-5 text-emerald-600" />}
+            cardClassName="border-0 shadow-sm overflow-hidden"
+            contentClassName="space-y-4"
+          >
+            <div>
+              <dt className="text-sm font-medium text-gray-500">Adresse e-mail</dt>
+              <dd className="mt-1 text-sm text-gray-900 font-medium">{applicationData.email}</dd>
+            </div>
+            <div>
+              <dt className="text-sm font-medium text-gray-500">Numéro de téléphone</dt>
+              <dd className="mt-1 text-sm text-gray-900">{applicationData.phone_number || 'Non renseigné'}</dd>
+            </div>
+            <Separator />
+            <div className="space-y-3">
+              <h4 className="font-medium text-gray-900">Pièce d&apos;identité</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">N° CNI</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{applicationData.cni_number || 'Non renseigné'}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">Lieu d&apos;émission</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{applicationData.cni_issue_location || 'Non renseigné'}</dd>
+                  <dt className="text-sm font-medium text-gray-500">Date d&apos;émission</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{formatDateToText(applicationData.cni_issue_date)}</dd>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Lieu d&apos;émission</dt>
+                <dd className="mt-1 text-sm text-gray-900">{applicationData.cni_issue_location || 'Non renseigné'}</dd>
+              </div>
+            </div>
+          </CompactContentLayout>
 
           {/* Programme d'études */}
-          <Card className="border-0 shadow-sm overflow-hidden">
-            <div className="h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500"></div>
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                <FileText className="h-5 w-5 mr-2 text-orange-600" />
-                Programme d&apos;études
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <CompactContentLayout
+            title="Programme d'études"
+            icon={<FileText className="h-5 w-5 text-orange-600" />}
+            cardClassName="border-0 shadow-sm overflow-hidden"
+            contentClassName="space-y-4"
+          >
+            <div>
+              <dt className="text-sm font-medium text-gray-500">Programme</dt>
+              <dd className="mt-1 text-sm text-gray-900 font-medium">{applicationData.cirriculum.program_name}</dd>
+            </div>
+            <div>
+              <dt className="text-sm font-medium text-gray-500">Curriculum</dt>
+              <dd className="mt-1 text-sm text-gray-900">{applicationData.cirriculum.curriculum_name}</dd>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <dt className="text-sm font-medium text-gray-500">Programme</dt>
-                <dd className="mt-1 text-sm text-gray-900 font-medium">{applicationData.cirriculum.program_name}</dd>
+                <dt className="text-sm font-medium text-gray-500">Code programme</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-mono">{applicationData.cirriculum.program_code}</dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">Curriculum</dt>
-                <dd className="mt-1 text-sm text-gray-900">{applicationData.cirriculum.curriculum_name}</dd>
+                <dt className="text-sm font-medium text-gray-500">Niveau d&apos;études</dt>
+                <dd className="mt-1 text-sm text-gray-900">{applicationData.cirriculum.study_level}</dd>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Code programme</dt>
-                  <dd className="mt-1 text-sm text-gray-900 font-mono">{applicationData.cirriculum.program_code}</dd>
-                </div>
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Niveau d&apos;études</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{applicationData.cirriculum.study_level}</dd>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+            </div>
+          </CompactContentLayout>
 
           {/* Traitement */}
-          <Card className="border-0 shadow-sm overflow-hidden">
-            <div className="h-1.5 bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500"></div>
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                <Calendar className="h-5 w-5 mr-2 text-rose-600" />
-                Informations de traitement
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Date de soumission</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{formatDateToText(applicationData.submitted_at)}</dd>
-                </div>
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Date de traitement</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{formatDateToText(applicationData.processed_at)}</dd>
-                </div>
+          <CompactContentLayout
+            title="Informations de traitement"
+            icon={<Calendar className="h-5 w-5 text-rose-600" />}
+            cardClassName="border-0 shadow-sm overflow-hidden"
+            contentClassName="space-y-4"
+          >
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Date de soumission</dt>
+                <dd className="mt-1 text-sm text-gray-900">{formatDateToText(applicationData.submitted_at)}</dd>
               </div>
-              {/* <div>
-                <dt className="text-sm font-medium text-gray-500">Traitée par</dt>
-                <dd className="mt-1 text-sm text-gray-900 font-mono">{applicationData.processed_user_code}</dd>
-              </div> */}
-              {applicationData.converted_to_user_code && (
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Convertie vers utilisateur</dt>
-                  <dd className="mt-1 text-sm text-gray-900 font-mono">{applicationData.converted_to_user_code}</dd>
-                </div>
-              )}
-              {applicationData.rejection_reason && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
-                  <dt className="text-sm font-medium text-red-800">Raison du rejet</dt>
-                  <dd className="mt-1 text-sm text-red-700">{applicationData.rejection_reason}</dd>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Date de traitement</dt>
+                <dd className="mt-1 text-sm text-gray-900">{formatDateToText(applicationData.processed_at)}</dd>
+              </div>
+            </div>
+            {applicationData.rejection_reason && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+                <dt className="text-sm font-medium text-red-800">Raison du rejet</dt>
+                <dd className="mt-1 text-sm text-red-700">{applicationData.rejection_reason}</dd>
+              </div>
+            )}
+          </CompactContentLayout>
         </div>
 
         {/* Proches */}
         {applicationData.relatives && applicationData.relatives.length > 0 && (
-          <Card className="border-0 shadow-sm overflow-hidden">
-            <div className="h-1.5 bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-500"></div>
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                <Users className="h-5 w-5 mr-2 text-violet-600" />
-                Personnes de référence
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {applicationData.relatives.map((relative, index) => (
-                  <div key={index} className="bg-gradient-to-br from-violet-50 to-purple-50 border border-violet-200 rounded-lg p-4 space-y-3 hover:shadow-md transition-shadow">
-                    <div className="flex items-center justify-between">
-                      <Badge variant="secondary" className="text-xs bg-violet-100 text-violet-700">
-                        {getRelationshipLabel(relative.relationship_type_code)}
-                      </Badge>
-                    </div>
-                    <div className="space-y-2">
-                      <p className="font-medium text-gray-900">
-                        {relative.last_name} {relative.first_name}
-                      </p>
-                      {relative.phone_number && (
-                        <p className="text-sm text-gray-600 flex items-center">
-                          <Phone className="h-3 w-3 mr-1" />
-                          {relative.phone_number}
-                        </p>
-                      )}
-                      {relative.occupation && (
-                        <p className="text-sm text-gray-600">{relative.occupation}</p>
-                      )}
-                      {relative.address && (
-                        <p className="text-sm text-gray-600">{relative.address}</p>
-                      )}
-                    </div>
+          <CompactContentLayout
+            title="Personnes de référence"
+            icon={<Users className="h-5 w-5 text-violet-600" />}
+            cardClassName="border-0 shadow-sm overflow-hidden"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {applicationData.relatives.map((relative, index) => (
+                <div key={index} className="bg-gradient-to-br from-violet-50 to-purple-50 border border-violet-200 rounded-lg p-4 space-y-3 hover:shadow-md transition-shadow">
+                  <div className="flex items-center justify-between">
+                    <Badge variant="secondary" className="text-xs bg-violet-100 text-violet-700">
+                      {getRelationshipLabel(relative.relationship_type_code)}
+                    </Badge>
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                  <div className="space-y-2">
+                    <p className="font-medium text-gray-900">
+                      {relative.last_name} {relative.first_name}
+                    </p>
+                    {relative.phone_number && (
+                      <p className="text-sm text-gray-600 flex items-center">
+                        <Phone className="h-3 w-3 mr-1" />
+                        {relative.phone_number}
+                      </p>
+                    )}
+                    {relative.occupation && (
+                      <p className="text-sm text-gray-600">{relative.occupation}</p>
+                    )}
+                    {relative.address && (
+                      <p className="text-sm text-gray-600">{relative.address}</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CompactContentLayout>
         )}
 
         {/* Documents */}
-        <Card className="border-0 shadow-sm overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500"></div>
-          <CardHeader className="pb-4">
-            <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-              <FileText className="h-5 w-5 mr-2 text-sky-600" />
-              Documents joints
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {applicationData.documents.length === 0 ? (
-              <div className="text-center py-6">
-                <FileText className="h-8 w-8 text-gray-400 mx-auto mb-3" />
-                <p className="text-gray-500">Aucun document attaché</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {applicationData.documents.map((doc, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-lg hover:shadow-md transition-all hover:border-sky-300">
-                    <div className="flex items-center">
-                      <FileText className="h-4 w-4 text-sky-600 mr-3" />
-                      <span className="text-sm font-medium text-gray-900">
-                        {doc.title || `Document ${index + 1}`}
-                      </span>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDownloadDocument(doc.content_url, doc.title || `document-${index + 1}`)}
-                      className="hover:bg-sky-100 hover:text-sky-700 hover:border-sky-400"
-                    >
-                      <Download className="h-4 w-4 mr-1" />
-                      Télécharger
-                    </Button>
+        <CompactContentLayout
+          title="Documents joints"
+          icon={<FileText className="h-5 w-5 text-sky-600" />}
+          cardClassName="border-0 shadow-sm overflow-hidden"
+        >
+          {applicationData.documents.length === 0 ? (
+            <div className="text-center py-6">
+              <FileText className="h-8 w-8 text-gray-400 mx-auto mb-3" />
+              <p className="text-gray-500">Aucun document attaché</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {applicationData.documents.map((doc, index) => (
+                <div key={index} className="flex items-center justify-between p-3 bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-lg hover:shadow-md transition-all hover:border-sky-300">
+                  <div className="flex items-center">
+                    <FileText className="h-4 w-4 text-sky-600 mr-3" />
+                    <span className="text-sm font-medium text-gray-900">
+                      {doc.title || `Document ${index + 1}`}
+                    </span>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleDownloadDocument(doc.content_url, doc.title || `document-${index + 1}`)}
+                    className="hover:bg-sky-100 hover:text-sky-700 hover:border-sky-400"
+                  >
+                    <Download className="h-4 w-4 mr-1" />
+                    Télécharger
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CompactContentLayout>
       </div>
     </div>
   );

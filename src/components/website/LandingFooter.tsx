@@ -178,7 +178,7 @@ const LandingFooter = () => {
                     d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
                   />
                 </svg>
-                <span>+237 6XX XXX XXX</span>
+                <span>{process.env.NEXT_PUBLIC_SCHOOL_PHONE1 || "+237 655 232 204"}</span>
               </div>
               <div className="flex items-center">
                 <svg
@@ -194,7 +194,7 @@ const LandingFooter = () => {
                     d="M3 8l7.89 7.89a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
                   />
                 </svg>
-                <span>contact@epfps-meiganga.cm</span>
+                <span>{process.env.NEXT_PUBLIC_SCHOOL_EMAIL || "contact@epfps-meiganga.cm"}</span>
               </div>
             </div>
           </div>
@@ -260,7 +260,7 @@ const LandingFooter = () => {
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-sm text-gray-300">
               <p>
-                © 2025 École Privée de Formation des Professionnels de Santé de Meiganga (EPFPS). Tous droits réservés.
+                © {new Date().getFullYear()} École Privée de Formation des Professionnels de Santé de Meiganga (EPFPS). Tous droits réservés.
               </p>
             </div>
             <div className="flex space-x-4 text-sm">

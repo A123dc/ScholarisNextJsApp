@@ -53,9 +53,13 @@ export const useAcademicYearStore = create<AcademicYearStoreState>()(
         try {
           const result = await getAcademicYear();
           if (result.code === "success") {
+            const years = result.data.body as IGetAcademicYears[];
+            const { selectedAcademicYear } = get();
+            const currentYear = years.find((ay) => ay.status_code === "IN_PROGRESS");
             set({
-              academicYears: result.data.body as IGetAcademicYears[],
+              academicYears: years,
               loading: false,
+              ...(!selectedAcademicYear && currentYear ? { selectedAcademicYear: currentYear.academic_year_code } : {}),
             });
           } else {
             showToast({
@@ -64,9 +68,14 @@ export const useAcademicYearStore = create<AcademicYearStoreState>()(
               description: result.code,
               position: "top-center",
             });
+            //  LOGGING: Log the error result structure
+            console.error('[AcademicYearStore] API returned non-success code. Result:', result);
             set({ error: result.code, loading: false });
           }
         } catch (err: any) {
+
+          //  LOGGING: Log the exception/network error
+          console.error('[AcademicYearStore] Network/Unknown Error:', err);
           set({ error: err.message || "Erreur inconnue", loading: false });
         }
       },

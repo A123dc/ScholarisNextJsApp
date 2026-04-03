@@ -1,3 +1,48 @@
+export interface PrepareSequentialExamReportParams {
+  academic_year_code: string;
+  curriculum_code: string;
+  schedule_code: string;
+  type: "SEQUENTIAL_MODULE" | "DOMAIN" | "PREPARE_SEQUENTIAL_MODULE";
+}
+
+export interface PrepareFinalExamReportParams{
+  curriculum_code: string;
+  academic_year_code: string;
+  type: "DOMAIN";
+
+}
+
+export type VerdictCode ='ADMITTED_NOT_ENROLLED' | 'ENROLLED' | 'PROMOTED' | 'REPEATING' | 'DEFERRED' | 'GRADUATED' | 'EXPELLED' | 'WITHDRAWN' | 'REPORTED';
+export interface Verdict {
+    enrollment_code: string;
+    verdict_code: VerdictCode;
+    mention?: string;
+    jury_notes?: string;
+}
+export interface PublishFinalResultsPayload {
+    academic_year_code: string;
+    curriculum_code: string;
+    verdicts: Verdict[];
+    // [property: string]: any; 
+    [property: string]: unknown;
+}
+
+export interface StudentFinancialReportParams {
+  curriculumCode: string;
+  academicYear: string;
+  lang: string;
+}
+
+export interface IListAcademicYearsSchedulesForCurriculumnParams {
+  curriculum_code: string;
+  academic_year_code: string;
+}
+
+
+
+
+
+
 export interface ICreateProgram {
   program_code: string;
   program_name: string;
@@ -5,6 +50,7 @@ export interface ICreateProgram {
   degree_name: string;
   degree_code: string;
   description: string;
+  duration_in_months: number;
 }
 
 export interface ICurriculum {
@@ -71,8 +117,21 @@ export interface ICreateModule {
   internal_code: string;
   coefficient: number;
   description: string | null;
+  max_score: number;
 }
 
+/*
+{
+    "module_code": "MOD_ATMS_PHARMA",
+    "domain_code": "DOM_ATMS_BASE_SCI",
+    "sequence_code": "SEQ_ATMS_S1",
+    "module_name": "Pharmacologie générale",
+    "internal_code": "ATMS_AM_S2_D1_M1",
+    "description": "",
+    "coefficient": 1,
+    "max_score": 77
+}
+*/
 export interface IModulePerDomain {
   module_code: string;
   domain_code: string;
@@ -81,6 +140,19 @@ export interface IModulePerDomain {
   internal_code: string;
   description: string | null;
   coefficient: number;
+  max_score?: number;
+  status_code?: string;
+  is_active?: number;
+  training_sequence : {
+    curriculum_code: string;
+    sequence_code: string;
+    sequence_name: string;
+    sequence_number: string;
+    description: string | null;
+    created_at: string;
+    updated_at: string | null;
+    is_active: number;
+  } | null;
 }
 export interface IGetModulePerCurriculum {
   module_code: string;
@@ -108,6 +180,8 @@ export interface ICreateUE {
   internal_code: string;
   lecture_hours: number;
   lab_tutorial_hours: number;
+  coefficient: number;
+  max_score: number;
 }
 
 export interface IGetUEForTeacher {
@@ -146,6 +220,7 @@ export interface IGetUEPerModule {
   is_mandatory: number; // 1 = oui, 0 = non
   is_module_coordinator: number; // 1 = oui, 0 = non
   status_code: 'ACTIVE' | 'INACTIVE' | string; // peut être élargi selon les valeurs possibles
+  is_active?: number;
   max_score: number;
   teacher: ITeacher | null;
 }
@@ -181,6 +256,7 @@ export interface ICreateProgram {
   degree_name: string;
   degree_code: string;
   description: string;
+  duration_in_months: number;
 }
 export interface IGetCurriculumDetail {
   curriculum_code: string;
@@ -198,6 +274,7 @@ export interface ICreateSemester {
   sequence_number: string;
   description: string | null;
   "status_code": string;
+  is_active?: number;
 }
 
 
@@ -225,6 +302,9 @@ export interface IDomainPerCurriculum {
   domain_name: string;
   description: string | null;
   internal_code: string;
+  updated_at: string | null;
+  is_active: number;
+  training_sequence: string | IGetTrainingSequenceForCurriculum | null;
 }
 
 
@@ -305,12 +385,69 @@ export interface IGetEnrollmentHistory {
   };
 }
 
-// export interface IGetEnrollmentHistoryResponse {
-//   code: string;
-//   message: string;
-//   exit: string;
-//   body: IGetEnrollmentHistory[];
-// }
+// Student Internship Detail
+export interface IProgramInternshipItem {
+  internship: IInternshipDetail;
+  curriculum: ICurriculumInfo;
+  academic_year: IAcademicYearInfo;
+  ue: ICourseUnitInfo | null;
+  evaluator: IEvaluatorInfo | null;
+  stats: IInternshipStats;
+  assignment: IInternshipAssignment | null;
+}
+export interface IInternshipDetail {
+  internship_code: string;
+  internship_type_code: string;
+  title: string;
+  objectives: string;
+  skills_to_acquire: string;
+  is_mandatory: number; // 1 for Yes, 0 for No
+  notes: string;
+  evaluator_code: string;
+  course_unit_code: string | null;
+  curriculum_code: string;
+  academic_year_code: string;
+  start_date: string;
+  end_date: string;
+  created_at: string;
+  updated_at: string;
+}
+export interface ICurriculumInfo {
+  curriculum_code: string;
+  curriculum_name: string | null;
+  study_level: string | null;
+  program_code: string | null;
+}
+export interface IAcademicYearInfo {
+  academic_year_code: string;
+  label: string | null;
+  start_date: string | null;
+  end_date: string | null;
+}
+export interface ICourseUnitInfo {
+  course_unit_code: string;
+  course_unit_name: string | null;
+}
+export interface IEvaluatorInfo {
+  user_code: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+}
+export interface IInternshipStats {
+  locations_count: number;
+  placements_count: number;
+}
+export interface IInternshipAssignment {
+  internship_placement_code: string;
+  partner_location_code: string;
+  location_name: string;
+  address: string;
+  emails: string;
+  availability: string;
+}
+
+
 export interface IEnrollmentResponse {
   code: string;
   message: string;
@@ -431,4 +568,33 @@ export interface IUpdateSessionForm {
   start_time: string;
   end_time: string;
   academic_year_code: string;
+}
+
+
+export type AcademicStatus = 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
+export type YearStatus = 'CLOSED' | 'IN_PROGRESS' | 'UPCOMING';
+
+export interface IAcademicSchedule {
+  schedule_code: string;
+  start_date: string; // Format YYYY-MM-DD
+  end_date: string;
+  status_code: AcademicStatus;
+  
+  // Informations sur la séquence (Semestre)
+  sequence_code: string;
+  sequence_name: string;
+  sequence_number: string | number;
+  
+  // Informations sur le curriculum et le programme
+  curriculum_code: string;
+  curriculum_name: string;
+  program_code: string;
+  program_name: string;
+  
+  // Informations sur l'année académique
+  academic_year_code: string;
+  academic_year_name: string;
+  academic_year_start: string;
+  academic_year_end: string;
+  academic_year_status: YearStatus;
 }

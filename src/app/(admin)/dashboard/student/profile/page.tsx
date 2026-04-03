@@ -1,5 +1,6 @@
 'use client'
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,18 +26,20 @@ import { useUserStore } from '@/store/useAuthStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import ContentLayout from '@/layout/ContentLayout';
-import { forgotPassword, resetPassword, selfUpdate } from '@/actions/userAction';
+import { forgotPassword, resetPassword, selfUpdate, uploadUserAvatar } from '@/actions/userAction';
 import { showToast } from '@/components/ui/showToast';
 import { DatePicker } from '@/components/DatePicker';
+import { ISelfUpdate } from '@/types/userType';
 
 const StudentProfilePage: React.FC = () => {
-  const { user } = useUserStore();
+  const { user, updateUser } = useUserStore();
   const [activeTab, setActiveTab] = useState('personal');
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
   // États pour les informations personnelles
   const [personalInfo, setPersonalInfo] = useState({
@@ -64,7 +67,7 @@ const StudentProfilePage: React.FC = () => {
       setIsLoading(true);
       // Simuler un petit délai pour montrer le loader (tu peux l'enlever si tu fetch depuis l'API)
       await new Promise(resolve => setTimeout(resolve, 500));
-      
+
       setPersonalInfo({
         firstName: user?.user.first_name || '',
         lastName: user?.user.last_name || '',
@@ -76,7 +79,7 @@ const StudentProfilePage: React.FC = () => {
         city: user?.userDetailled?.city || '',
         addressDetails: user?.userDetailled?.address_details || '',
       });
-      
+
       setIsLoading(false);
     };
 
@@ -111,7 +114,25 @@ const StudentProfilePage: React.FC = () => {
 
       const result = await selfUpdate(payload);
 
-      if (result.code === 'success') {
+      if (result.code === 'success' && user) {
+        updateUser({
+          user: {
+            ...user.user,
+            first_name: personalInfo.firstName,
+            last_name: personalInfo.lastName,
+            email: personalInfo.email,
+          },
+          userDetailled: user.userDetailled ? {
+            ...user.userDetailled,
+            phone_number: personalInfo.phone,
+            country: personalInfo.country,
+            city: personalInfo.city,
+            address_details: personalInfo.addressDetails,
+            place_of_birth: personalInfo.placeOfBirth,
+            date_of_birth: personalInfo.dateOfBirth,
+          } : undefined // Change 'null' to 'undefined' here
+        });
+
         showToast({
           variant: 'success-solid',
           message: 'Profil mis à jour',
@@ -278,13 +299,69 @@ const StudentProfilePage: React.FC = () => {
     });
   };
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      console.log('Uploading photo:', file);
-      // Logique d'upload de photo
+    const userCode = user?.user?.user_code;
+
+    if (!file || !userCode) return;
+    const reader = new FileReader();
+    reader.onloadend = () => setPhotoPreview(reader.result as string);
+    reader.readAsDataURL(file);
+
+    setIsSaving(true);
+
+    try {
+      const uploadResult = await uploadUserAvatar(file, userCode);
+
+      if (uploadResult.code !== 'success' || !uploadResult.data?.url) {
+        throw new Error(uploadResult.error || "Échec de l'upload");
+      }
+
+      const newAvatarUrl = uploadResult.data.url;
+
+      const payload: ISelfUpdate = {
+        last_name: personalInfo.lastName,
+        phone_number: personalInfo.phone,
+        country: personalInfo.country,
+        city: personalInfo.city,
+        other_email: personalInfo.email,
+        address_details: personalInfo.addressDetails,
+        place_of_birth: personalInfo.placeOfBirth,
+        date_of_birth: personalInfo.dateOfBirth,
+        avatar_url: newAvatarUrl,
+      };
+     const updateResult = await selfUpdate(payload);
+
+      if (updateResult.code === 'success') {
+      // CRITICAL: Update the Zustand store so persist() saves the new URL
+      updateUser({
+        userDetailled: user.userDetailled ? {
+          ...user.userDetailled,
+          avatar_url: newAvatarUrl
+        } : undefined
+      });
+
+      setPhotoPreview(newAvatarUrl);
+      
+      // showToast({
+      //   variant: 'success-solid',
+      //   message: 'Succès',
+      //   description: 'Photo de profil mise à jour',
+      //   position: 'top-center',
+      // });
     }
-  };
+  } catch (error: any) {
+    showToast({
+      variant: 'error-solid',
+      message: 'Erreur',
+      description: error.message || "Une erreur est survenue",
+      position: 'top-center',
+    });
+    setPhotoPreview(null);
+  } finally {
+    setIsSaving(false);
+  }
+};
 
   // Composant de skeleton loader
   const SkeletonLoader = () => (
@@ -340,8 +417,8 @@ const StudentProfilePage: React.FC = () => {
 
           {/* Onglet Informations Personnelles */}
           <TabsContent value="personal">
-            <ContentLayout 
-              title='Informations Personnelles' 
+            <ContentLayout
+              title='Informations Personnelles'
               description='Gérez vos informations personnelles et vos préférences'
               actions={
                 !isLoading && !isEditing ? (
@@ -359,11 +436,33 @@ const StudentProfilePage: React.FC = () => {
                   {/* Photo de profil */}
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 pb-6 border-b border-gray-200">
                     <div className="relative">
-                      <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-3xl font-bold">
-                        {personalInfo.firstName.charAt(0)}{personalInfo.lastName.charAt(0)}
+                      <div className="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-3xl font-bold border-2 border-white shadow-md">
+                        {photoPreview ? (
+                          <Image
+                            src={photoPreview}
+                            alt="Aperçu de la photo de profil"
+                            width={96}
+                            height={96}
+                            className="h-full w-full object-cover"
+                            unoptimized
+                          />
+                        ) :
+                          user?.userDetailled?.avatar_url ? (
+                            <Image
+                              src={user.userDetailled.avatar_url}
+                              alt="Photo de profil"
+                              width={96}
+                              height={96}
+                              className="h-full w-full object-cover"
+                              unoptimized
+                            />
+                          ) : (
+                            <span>{personalInfo.firstName.charAt(0)}{personalInfo.lastName.charAt(0)}</span>
+                          )}
                       </div>
+
                       {isEditing && (
-                        <label htmlFor="photo-upload" className="absolute bottom-0 right-0 bg-white rounded-full p-2 shadow-lg cursor-pointer hover:bg-gray-50 border border-gray-200">
+                        <label htmlFor="photo-upload" className="absolute bottom-0 right-0 bg-white rounded-full p-2 shadow-lg cursor-pointer hover:bg-gray-50 border border-gray-200 transition-transform hover:scale-110">
                           <Camera className="w-4 h-4 text-gray-600" />
                           <input
                             id="photo-upload"
@@ -388,7 +487,7 @@ const StudentProfilePage: React.FC = () => {
 
                   {/* Informations de base */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
+                    {/* <div className="space-y-2">
                       <Label htmlFor="firstName">Prénom *</Label>
                       <Input
                         id="firstName"
@@ -397,6 +496,16 @@ const StudentProfilePage: React.FC = () => {
                         disabled={!isEditing}
                         className={!isEditing ? 'bg-gray-50' : ''}
                       />
+                    </div> */}
+                    <div className="space-y-2">
+                      <Label htmlFor="firstName">Prénom *</Label>
+                      <Input
+                        id="firstName"
+                        value={personalInfo.firstName}
+                        onChange={() => { }}
+                        readOnly
+                        className="bg-slate-100 cursor-not-allowed border-slate-200"
+                      />
                     </div>
 
                     <div className="space-y-2">
@@ -404,9 +513,9 @@ const StudentProfilePage: React.FC = () => {
                       <Input
                         id="lastName"
                         value={personalInfo.lastName}
-                        onChange={(e) => handlePersonalInfoChange('lastName', e.target.value)}
-                        disabled={!isEditing}
-                        className={!isEditing ? 'bg-gray-50' : ''}
+                        onChange={() => { }}
+                        readOnly
+                        className="bg-slate-100 cursor-not-allowed border-slate-200"
                       />
                     </div>
 
@@ -446,12 +555,14 @@ const StudentProfilePage: React.FC = () => {
                         <DatePicker
                           label=""
                           minDate={new Date(1900, 0, 1)}
-                          onChange={(e) => {
-                            if(e){
-                              handlePersonalInfoChange("dateOfBirth", e?.toJSON().split('T')[0])
-                              }
-                          }}
-                          selected={personalInfo.dateOfBirth ? new Date(personalInfo.dateOfBirth) : undefined}
+                          // onChange={(e) => {
+                          //   if (e) {
+                          //     handlePersonalInfoChange("dateOfBirth", e?.toJSON().split('T')[0])
+                          //   }
+                          // }}
+                          onChange={() => { }}
+                          disabled
+                        // selected={personalInfo.dateOfBirth ? new Date(personalInfo.dateOfBirth) : undefined}
                         />
                       </div>
                     </div>
@@ -461,9 +572,10 @@ const StudentProfilePage: React.FC = () => {
                       <Input
                         id="placeOfBirth"
                         value={personalInfo.placeOfBirth}
-                        onChange={(e) => handlePersonalInfoChange('placeOfBirth', e.target.value)}
-                        disabled={!isEditing}
-                        className={!isEditing ? 'bg-gray-50' : ''}
+                        // onChange={(e) => handlePersonalInfoChange('placeOfBirth', e.target.value)}
+                        onChange={() => { }}
+                        readOnly
+                        className="bg-slate-100 cursor-not-allowed border-slate-200"
                       />
                     </div>
 
@@ -631,13 +743,13 @@ const StudentProfilePage: React.FC = () => {
 
                     {passwordData.newPassword && passwordData.confirmPassword &&
                       passwordData.newPassword !== passwordData.confirmPassword && (
-                      <Alert className="bg-red-50 border-red-200">
-                        <AlertCircle className="h-4 w-4 text-red-600" />
-                        <AlertDescription className="text-red-800">
-                          Les mots de passe ne correspondent pas
-                        </AlertDescription>
-                      </Alert>
-                    )}
+                        <Alert className="bg-red-50 border-red-200">
+                          <AlertCircle className="h-4 w-4 text-red-600" />
+                          <AlertDescription className="text-red-800">
+                            Les mots de passe ne correspondent pas
+                          </AlertDescription>
+                        </Alert>
+                      )}
 
                     <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
                       <Button

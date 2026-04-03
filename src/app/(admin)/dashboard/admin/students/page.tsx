@@ -13,92 +13,124 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ICreateStudent, IListStudent, IGetEnrollmentRequest, IUpdateStudentApplication } from "@/types/staffType";
+import { ICreateStudent, IGetEnrollmentRequest, IUpdateStudentApplication, IGetStudentList } from "@/types/staffType";
 import { createUser, getUserList, updateUser } from "@/actions/programsAction";
 import { getStudentApplicationList, updateStudentApplication } from "@/actions/studentAction";
-import { student_statuses } from "@/constant";
 import { showToast } from "@/components/ui/showToast";
-import ModalStudent from "@/components/modal/ModalStudent";
 import CreateEnrollmentDialog from "@/components/features/admin-students/modals/DialogCreateEnrollmentRequest";
 import { DialogCreateStudent } from "@/components/features/students/modal/DialogCreateStudent";
 import { DialogUpdateEnrollment } from "@/components/features/students/modal/DialogUpdateEnrollment";
 import CurrentStudents from "@/components/features/admin-students/CurrentStudentsTab";
-import Header from "@/components/features/admin-students/HeaderSection";
 import EnrollmentRequests from "@/components/features/admin-students/EnrollmentRequestsTab";
-import ApplicationImportWizard from "@/components/features/students/ApplicationImportWizard";
 import PageHeader from "@/layout/PageHeader";
 import { GraduationCap } from "lucide-react";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
 
 
 export default function StudentsPage() {
   const [enrollmentRequests, setEnrollmentRequests] = useState<IGetEnrollmentRequest[]>([]);
-  const [studentList, setStudentList] = useState<IListStudent[]>([])
-  const [loadingStudentList, setLoadingStudentList] = useState(false);
+  const [studentList, setStudentList] = useState<IGetStudentList | undefined>(undefined)
+  const [loadingStudentList, setLoadingStudentList] = useState(true);
   const [loadingApplicationList, setLoadingApplicationList] = useState(false);
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
   const [sturentFormData, setStudentFormData] = useState<Partial<ICreateStudent>>({});
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [studentToDelete, setStudentToDelete] = useState<string | null>(null);
   const [action, setAction] = useState<'CREATE' | 'UPDATE'>('CREATE')
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatut, setFilterStatut] = useState("all");
   const [isCreateEnrollmentOpen, setIsCreateEnrollmentOpen] = useState(false);
   const [isUpdateEnrollmentOpen, setIsUpdateEnrollmentOpen] = useState(false);
   const [selectedApplication, setSelectedApplication] = useState<IGetEnrollmentRequest | null>(null);
 
+  const [studentPage, setStudentPage] = useState(1);
+  const [studentPageSize, setStudentPageSize] = useState(20);
+  const [studentKeyword, setStudentKeyword] = useState("");
+  const [studentCurriculumCode, setStudentCurriculumCode] = useState<string | undefined>(undefined);
+  const [studentTotal, setStudentTotal] = useState(0);
 
-  
+  const [enrollmentPage, setEnrollmentPage] = useState(1);
+  const [enrollmentPageSize, setEnrollmentPageSize] = useState(20);
+  const [enrollmentKeyword, setEnrollmentKeyword] = useState("");
+  const [enrollmentStatusCode, setEnrollmentStatusCode] = useState<string | undefined>(undefined);
+  const [enrollmentTotal, setEnrollmentTotal] = useState(0);
+
+  const { selectedAcademicYear, getCurrentAcademicYear } = useAcademicYearStore();
+
+  const loadStudents = useCallback(async () => {
+    const offset = (studentPage - 1) * studentPageSize;
+    setLoadingStudentList(true);
+    const result = await getUserList({
+      limit: studentPageSize,
+      offset,
+      keyword: studentKeyword || undefined,
+      academic_year_code: selectedAcademicYear ?? getCurrentAcademicYear()?.academic_year_code ?? undefined,
+      curriculum_code: studentCurriculumCode || undefined,
+    });
+    console.log('Params', {
+      limit: studentPageSize,
+      offset,
+      keyword: studentKeyword || undefined,
+      academic_year_code: selectedAcademicYear ?? getCurrentAcademicYear()?.academic_year_code ?? undefined,
+      curriculum_code: studentCurriculumCode || undefined,
+    })
+    console.log('-->loadStudents.result', result)
+    if (result.code =='success') {
+      const body: IGetStudentList = result.data.body;
+      console.log('@@@loadStudents.body', body)
+      setStudentList(body);
+      if (offset ==0) {
+        const total = body?.search?.total ?? 0;
+        setStudentTotal(total);
+      }
+    }
+    setLoadingStudentList(false);
+  }, [studentPage, studentPageSize, studentKeyword, studentCurriculumCode, selectedAcademicYear, getCurrentAcademicYear]);
 
   const loadEnrollmentRequests = useCallback(async () => {
-    try {
-      setLoadingApplicationList(true);
-      const result = await getStudentApplicationList();
-      console.log('-->loadEnrollmentRequests.result', result)
-      if(result.code === 'success') {
-        setEnrollmentRequests(result.data.body);
-      } else {
-        console.error('Error loading enrollment requests:', result.error);
-        showToast({
-          variant: 'error-solid',
-          message: 'Erreur',
-          description: "Impossible de charger les demandes d'inscription.",
-        });
+    const offset = (enrollmentPage - 1) * enrollmentPageSize;
+    setLoadingApplicationList(true);
+    const result = await getStudentApplicationList({
+      limit: enrollmentPageSize,
+      offset,
+      keyword: enrollmentKeyword || undefined,
+      status_code: enrollmentStatusCode || undefined,
+    });
+    if (result.code == 'success') {
+      const body = result.data.body;
+      console.log('-->loadEnrollmentRequests.body', body.items)
+      setEnrollmentRequests(body.items);
+      if (offset == 0) {
+        setEnrollmentTotal(body?.pagination?.total ?? 0);
       }
-    } catch (error) {
-      console.error('Error loading enrollment requests:', error);
+    } else {
+      console.error('Error loading enrollment requests:', result.error);
       showToast({
         variant: 'error-solid',
         message: 'Erreur',
-        description: "Une erreur s'est produite lors du chargement des demandes.",
+        description: "Impossible de charger les demandes d'inscription.",
       });
-    } finally {
-      setLoadingApplicationList(false)
     }
-  }, []);
-  
+    setLoadingApplicationList(false);
+  }, [enrollmentPage, enrollmentPageSize, enrollmentKeyword, enrollmentStatusCode]);
+
   useEffect(() => {
-    init();
+    loadStudents();
+  }, [loadStudents]);
+
+  useEffect(() => {
     loadEnrollmentRequests();
-  }, [loadEnrollmentRequests])
+  }, [loadEnrollmentRequests]);
 
-
-
-
-  const currentStudents = studentList.filter((student) => {
-    return student_statuses[student.status_code as keyof typeof student_statuses] != student_statuses.GRADUATED;
-  });
-  
 
   const handleCreateStudent = async (data: ICreateStudent) => {
     const result = await createUser(data);
-    
-    if (result.code === 'success') {
+
+    if (result.code =='success') {
       showToast({
         variant: 'success-solid',
         message: 'Succès',
         description: 'Étudiant créé avec succès',
       });
-      await init();
+      await loadStudents();
       setIsStudentModalOpen(false);
     } else {
       showToast({
@@ -112,20 +144,25 @@ export default function StudentsPage() {
   };
 
   const handleUpdateStudent = async (data: ICreateStudent) => {
-    const payload = {
+    const payload: ICreateStudent = {
       ...sturentFormData,
+      ...data,
+      user_code: sturentFormData?.user_code || "",
+      password_plaintext: data.password_plaintext || (sturentFormData?.password_plaintext ?? ""),
     } as ICreateStudent;
+
+    console.log('@@@handleUpdateStudent.payload', payload)
 
     const result = await updateUser(payload);
     console.log('result-->', result);
-    
-    if (result.code === 'success') {
+
+    if (result.code =='success') {
       showToast({
         variant: 'success-solid',
         message: 'Succès',
         description: 'Étudiant mis à jour avec succès',
       });
-      await init();
+      await loadStudents();
       setIsStudentModalOpen(false);
       setAction('CREATE');
       setStudentFormData({});
@@ -136,29 +173,14 @@ export default function StudentsPage() {
         description: result.error || "Erreur lors de la mise à jour de l'étudiant",
       });
     }
-    
+
 
     return false
   };
 
-  const init = async () => {
-    setLoadingStudentList(true)
-    const result = await getUserList();
-    if(result.code == 'success') {
-        setStudentList(result.data.body);
-    } 
-    console.log('getUserList.result', result)
-    setLoadingStudentList(false)
-  }
-
 
 
   const handleApproveRequest = (requestId: string) => {
-    // setEnrollmentRequests((requests) =>
-    //   requests.map((req) =>
-    //     req.id === requestId ? { ...req, statut: "approuve" as const } : req,
-    //   ),
-    // );
     showToast({
       variant: 'success-solid',
       message: 'Demande approuvée',
@@ -166,13 +188,23 @@ export default function StudentsPage() {
     });
   };
 
+  const handleStudentFilterChange = (filters: Record<string, string>) => {
+    const curriculumCode = filters["cirriculum.curriculum_code"] || undefined;
+    setStudentCurriculumCode(curriculumCode);
+    setStudentPage(1);
+  };
+
+  const handleEnrollmentFilterChange = (filters: Record<string, string>) => {
+    setEnrollmentStatusCode(filters["application_status_code"] || undefined);
+    setEnrollmentPage(1);
+  };
+
   const handleCreateEnrollment = () => {
     setIsCreateEnrollmentOpen(true);
   };
 
   const handleEnrollmentSuccess = () => {
-    // Refresh enrollment requests or student list if needed
-    init();
+    loadStudents();
     loadEnrollmentRequests();
   };
 
@@ -185,7 +217,7 @@ export default function StudentsPage() {
   const handleUpdateApplication = async (data: IUpdateStudentApplication, application_code: string) => {
     const result = await updateStudentApplication(data, application_code);
 
-    if (result.code === 'success') {
+    if (result.code =='success') {
       showToast({
         variant: 'success-solid',
         message: 'Succès',
@@ -206,7 +238,7 @@ export default function StudentsPage() {
 
   return (
     <>
-      
+
       {/* Header */}
       <PageHeader
         title='Gestion des Étudiants'
@@ -215,56 +247,70 @@ export default function StudentsPage() {
       >
       </PageHeader>
 
-      <div className="space-y-6 p-2 md:px-4">
-        <Tabs defaultValue="etudiants" className="space-y-4">
-          <TabsList className="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-nowrap space-x-1 shadow-sm h-auto w-full mt-2 mb-2 overflow-x-auto">
+      <div className="space-y-6 p-4 md:p-6 mx-auto">
+        <Tabs defaultValue="etudiants" className="space-y-4" >
+          <TabsList
+            className="bg-white rounded-xl border border-slate-200 p-1 flex flex-nowrap space-x-1 w-full overflow-x-auto scroll-smooth shadow-sm h-auto mb-2">
             <TabsTrigger value="etudiants"
-              className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              className="inline-block text-center px-3 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
             >
-              Étudiants actuels ({studentList.length})
+              Étudiants actuels ({studentList?.search.total ?? 0})
             </TabsTrigger>
             <TabsTrigger value="inscriptions"
-              className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+              className="inline-block text-center px-3 py-1.5 rounded-lg font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
             >
-              Demandes d'inscription ({enrollmentRequests.length})
+              Demandes d'inscription ({enrollmentTotal})
             </TabsTrigger>
           </TabsList>
-            {/* Current Students Tab */}
-            <TabsContent value="etudiants" className="space-y-4">
-              <CurrentStudents
-                setAction={setAction}
-                setDeleteDialogOpen={setDeleteDialogOpen}
-                setIsStudentDialogOpen={setIsStudentModalOpen}
-                setFormData={setStudentFormData}
-                setStudentToDelete={setStudentToDelete}
-                studentList={currentStudents}
-                loading={loadingStudentList}
-              />
-            </TabsContent>
+          {/* Current Students Tab */}
+          <TabsContent value="etudiants" className="space-y-4">
+            <CurrentStudents
+              setAction={setAction}
+              setDeleteDialogOpen={setDeleteDialogOpen}
+              setIsStudentDialogOpen={setIsStudentModalOpen}
+              setFormData={setStudentFormData}
+              setStudentToDelete={setStudentToDelete}
+              studentList={studentList?.results ?? []}
+              loading={loadingStudentList}
+              refresh={loadStudents}
+              totalItems={studentTotal}
+              currentPage={studentPage}
+              pageSize={studentPageSize}
+              onPageChange={(p) => setStudentPage(p)}
+              onPageSizeChange={(s) => { setStudentPageSize(s); setStudentPage(1); }}
+              onSearchChange={(kw) => { setStudentKeyword(kw); setStudentPage(1); }}
+              onFilterChange={handleStudentFilterChange}
+            />
+          </TabsContent>
 
-            {/* Enrollment Requests Tab */}
-            <TabsContent value="inscriptions" className="space-y-4">
-              <EnrollmentRequests
-                enrollmentRequests={enrollmentRequests}
-                filterStatut={filterStatut}
-                handleApproveRequest={handleApproveRequest}
-                searchTerm={searchTerm}
-                setFilterStatut={setFilterStatut}
-                setSearchTerm={setSearchTerm}
-                onCreateEnrollment={handleCreateEnrollment}
-                onUpdateEnrollment={handleUpdateEnrollment}
-                loading={loadingApplicationList}
-              />
-            </TabsContent>
+          {/* Enrollment Requests Tab */}
+          <TabsContent value="inscriptions" className="space-y-4">
+            <EnrollmentRequests
+              enrollmentRequests={enrollmentRequests}
+              handleApproveRequest={handleApproveRequest}
+              onCreateEnrollment={handleCreateEnrollment}
+              onUpdateEnrollment={handleUpdateEnrollment}
+              loading={loadingApplicationList}
+              totalItems={enrollmentTotal}
+              currentPage={enrollmentPage}
+              pageSize={enrollmentPageSize}
+              onPageChange={(p) => setEnrollmentPage(p)}
+              onPageSizeChange={(s) => { setEnrollmentPageSize(s); setEnrollmentPage(1); }}
+              onSearchChange={(kw) => { setEnrollmentKeyword(kw); setEnrollmentPage(1); }}
+              onFilterChange={handleEnrollmentFilterChange}
+            />
+          </TabsContent>
         </Tabs>
 
-        
 
-        {/* Create IStudent Dialog */}
+
+        {/* Create / Update Student Dialog */}
         <DialogCreateStudent
-          onSave={handleCreateStudent}
           open={isStudentModalOpen}
           onOpenChange={setIsStudentModalOpen}
+          defaultValues={sturentFormData}
+          mode={action}
+          onSave={action =="UPDATE" ? handleUpdateStudent : handleCreateStudent}
         />
 
 

@@ -139,7 +139,24 @@ export default function DialogCreateAcademicYear({
 
               <div className="space-y-1">
                 <Label>Code Année</Label>
-                <Input {...register("year_code")} />
+                <div className="space-y-1">
+                  <Input
+                    {...register("year_code", {
+                      required: "Ce champ est obligatoire",
+                      minLength: {
+                        value: 4,
+                        message: "Le code doit contenir au minimum 4 caractères",
+                      },
+                    })}
+                    placeholder="Ex: 2024"
+                    className={errors.year_code ? "border-red-500" : ""}
+                  />
+
+                  {errors.year_code && (
+                    <p className="text-red-500 text-xs">{errors.year_code.message}</p>
+                  )}
+                </div>
+
               </div>
             </div>
           </div>

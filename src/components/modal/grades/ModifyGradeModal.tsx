@@ -81,8 +81,7 @@ const ModifyGradeModal: React.FC<ModifyGradeModalProps> = ({
     }
   }, [grade, student]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = () => {
     const updatedGrade: GradeEntry = {
       id: grade.id,
       studentId: grade.studentId,

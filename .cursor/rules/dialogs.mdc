@@ -1,0 +1,287 @@
+---
+description: "Règles pour les modals et dialogs - création, mise à jour et détails"
+globs: ["src/components/**/Dialog*.tsx", "src/components/**/modal/**/*.tsx"]
+alwaysApply: false
+---
+
+# Modals et Dialogs - Règles et Patterns
+
+## Convention de Nommage
+
+- `DialogCreate[Entity]` - Pour créer de nouveaux enregistrements
+- `DialogUpdate[Entity]` - Pour modifier des enregistrements existants
+- `Dialog[Entity]Details` - Pour afficher les détails
+
+Exemples: `DialogCreateSession`, `DialogUpdateTeacher`, `DialogCampaignDetails`
+
+## Pattern Standard de Dialog
+
+```typescript
+"use client";
+
+import { useEffect } from "react";
+import { useForm, Controller } from "react-hook-form";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { showToast } from "@/components/ui/showToast";
+
+interface DialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSave?: () => void;
+  eventData?: any; // Pour les dialogs de mise à jour
+}
+
+export function DialogCreateEntity({ open, onOpenChange, onSave }: DialogProps) {
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    formState: { errors, isSubmitting }
+  } = useForm<IFormType>({
+    defaultValues: {
+      field1: "",
+      field2: "",
+    }
+  });
+
+  // Reset du formulaire quand le dialog se ferme
+  useEffect(() => {
+    if (!open) {
+      reset();
+    }
+  }, [open, reset]);
+
+  const onSubmit = async (data: IFormType) => {
+    const result = await createEntity(data);
+
+    if (result.code === "success") {
+      showToast({ variant: "success-solid", message: "Créé avec succès!" });
+      onOpenChange(false);
+      onSave?.();
+    } else {
+      showToast({ variant: "error-solid", message: result.error });
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>Créer un nouvel élément</DialogTitle>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Controller
+            name="field1"
+            control={control}
+            rules={{ required: "Ce champ est requis" }}
+            render={({ field }) => (
+              <div>
+                <label className="text-sm font-medium">Champ 1</label>
+                <Input {...field} placeholder="Entrer une valeur" />
+                {errors.field1 && (
+                  <p className="text-sm text-red-500">{errors.field1.message}</p>
+                )}
+              </div>
+            )}
+          />
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              Annuler
+            </Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Création..." : "Créer"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+## Pattern Dialog de Mise à Jour
+
+```typescript
+interface DialogUpdateProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSave?: () => void;
+  eventData: IEventData | null; // Données existantes
+}
+
+export function DialogUpdateEntity({
+  open,
+  onOpenChange,
+  onSave,
+  eventData
+}: DialogUpdateProps) {
+  const { control, handleSubmit, reset, setValue } = useForm<IFormType>();
+  const [ueList, setUeList] = useState<IUE[]>([]);
+
+  // Pré-remplissage quand le dialog s'ouvre
+  useEffect(() => {
+    if (open && eventData) {
+      // Extraire les codes depuis extendedProps, pas les noms affichés
+      setValue('field1', eventData.extendedProps.field1);
+      setValue('field2', eventData.extendedProps.field2);
+      setValue('curriculum_code', eventData.extendedProps.curriculum_code);
+
+      // Charger les données dépendantes basées sur les sélections
+      if (eventData.extendedProps.curriculum_code) {
+        loadUEsForCurriculum(eventData.extendedProps.curriculum_code);
+      }
+    }
+  }, [open, eventData, setValue]);
+
+  // Reset quand le dialog se ferme
+  useEffect(() => {
+    if (!open) {
+      reset();
+      setUeList([]);
+    }
+  }, [open, reset]);
+
+  const loadUEsForCurriculum = async (curriculumCode: string) => {
+    const result = await getUEListPerCurriculum(curriculumCode);
+    if (result.code === "success") {
+      setUeList(result.data);
+    }
+  };
+
+  const onSubmit = async (data: IFormType) => {
+    // Inclure le code pour identifier l'entité à modifier
+    const updateData = {
+      ...data,
+      entity_code: eventData?.extendedProps.entity_code
+    };
+
+    const result = await updateEntity(updateData);
+
+    if (result.code === "success") {
+      showToast({ variant: "success-solid", message: "Mis à jour!" });
+      onOpenChange(false);
+      onSave?.();
+    } else {
+      showToast({ variant: "error-solid", message: result.error });
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Modifier l'élément</DialogTitle>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)}>
+          {/* Champs de formulaire */}
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+## Patterns Clés
+
+### Pré-remplissage depuis FullCalendar Events
+
+```typescript
+// CORRECT - Utiliser extendedProps pour les codes
+setValue('curriculum_code', eventData.extendedProps.curriculum_code);
+setValue('teacher_code', eventData.extendedProps.teacher_code);
+
+// INCORRECT - Ne pas utiliser les valeurs d'affichage
+// setValue('curriculum_code', eventData.title); // Non!
+```
+
+### Chargement de Données Dépendantes
+
+```typescript
+// Quand le curriculum change, charger les UEs correspondantes
+const watchedCurriculum = watch('curriculum_code');
+
+useEffect(() => {
+  if (watchedCurriculum) {
+    loadUEsForCurriculum(watchedCurriculum);
+  }
+}, [watchedCurriculum]);
+```
+
+### Champs Read-Only
+
+```typescript
+// Champ désactivé avec style muted
+<Input
+  {...field}
+  disabled
+  className="bg-muted"
+/>
+```
+
+### Synchronisation de Dates
+
+```typescript
+// Quand start_time change, mettre à jour end_time sur la même date
+const startTime = useWatch({ control, name: 'start_time' });
+const endTime = useWatch({ control, name: 'end_time' });
+
+useEffect(() => {
+  if (startTime) {
+    const [startDate] = startTime.split('T');
+    if (endTime) {
+      const [, endTimeOnly] = endTime.split('T');
+      setValue('end_time', `${startDate}T${endTimeOnly}`, { shouldValidate: false });
+    }
+  }
+}, [startTime, setValue]);
+```
+
+## Règles Obligatoires
+
+1. **Toujours** reset le formulaire quand le dialog se ferme
+2. **Toujours** extraire les codes depuis `extendedProps`, pas les noms affichés
+3. **Toujours** charger les données dépendantes basées sur les sélections
+4. **Toujours** gérer les états de chargement pendant la soumission
+5. **Toujours** afficher les toasts de succès/erreur
+6. **Toujours** appeler `onSave()` et fermer le dialog en cas de succès
+7. **Toujours** valider que end date/time >= start date/time avant soumission
+8. **Jamais** utiliser les valeurs d'affichage pour les mises à jour
+
+## Gestion des États de Formulaire
+
+```typescript
+const { formState: { errors, isSubmitting, isDirty } } = useForm();
+
+// Bouton désactivé pendant la soumission
+<Button type="submit" disabled={isSubmitting}>
+  {isSubmitting ? "Enregistrement..." : "Enregistrer"}
+</Button>
+
+// Afficher les erreurs de validation
+{errors.fieldName && (
+  <p className="text-sm text-red-500">{errors.fieldName.message}</p>
+)}
+```
+
+## Tailles de Dialog Recommandées
+
+- `sm:max-w-[425px]` - Petit (formulaire simple)
+- `sm:max-w-[500px]` - Moyen (formulaire standard)
+- `sm:max-w-[600px]` - Grand (formulaire complexe)
+- `sm:max-w-[800px]` - Très grand (avec tableau)

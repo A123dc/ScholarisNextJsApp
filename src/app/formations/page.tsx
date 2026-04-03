@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from 'next/link';
+import Image from 'next/image';
 import LandingHeader from '@/components/website/LandingHeader';
 import LandingFooter from '@/components/website/LandingFooter';
 
@@ -351,9 +352,11 @@ const Formations: React.FC = () => {
                   {/* Image */}
                   <div className="lg:w-1/2">
                     <div className="relative">
-                      <img
+                      <Image
                         src={formation.image}
                         alt={formation.title}
+                        width={600}
+                        height={384}
                         className="w-full h-96 object-cover rounded-3xl shadow-xl"
                       />
                       <div className="absolute top-6 left-6 bg-[#ff9900] text-white px-4 py-2 rounded-full">

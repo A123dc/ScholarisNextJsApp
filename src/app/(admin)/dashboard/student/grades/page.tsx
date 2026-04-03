@@ -1,9 +1,8 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Download, FileText } from "lucide-react"
+import { FileText } from "lucide-react"
 import PageHeader from "@/layout/PageHeader"
 import { IGetStudentReport } from "@/types/userType"
 import { showToast } from "@/components/ui/showToast"
@@ -14,6 +13,10 @@ import { PageLoadingSkeleton } from "@/components/features/grades/skeleton/Grade
 import { EmptyState } from "@/components/common/EmptyState"
 import { SidebarInfo } from "@/components/features/grades/SidebarInfo"
 import { ModuleCard } from "@/components/features/grades/ModuleCard"
+import { useFactorizedProgramStore } from "@/store/programStore"
+import { ICurriculumDetail } from "@/types/programTypes"
+import { IGetAcademicYearsSchedulesForCurriculum } from "@/types/planificationType"
+import ResultsExportFlowModal from "@/components/features/grade-management/modal/ResultsExportFlowModal"
 
 const getDecisionStyle = (decision: string) => {
   switch (decision?.toUpperCase()) {
@@ -38,15 +41,36 @@ export default function ReleveNotesPage() {
   const [reportData, setReportData] = useState<IGetStudentReport | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<string>("")
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const { user } = useUserStore()
   const { selectedAcademicYear } = useAcademicYearStore()
+  const { factorizedPrograms } = useFactorizedProgramStore();
+
+  // 1. Find the curriculum object that matches the student's enrollment code
+  const studentCurriculumCode = reportData?.enrollment_details.curriculum_code;
+
+  const matchedCurriculum = factorizedPrograms
+    .flatMap(p => p.curriculums)
+    .find(c => c.curriculum_code === studentCurriculumCode);
+
+  // 2. Map the Curriculum using the found name (fallback to code if not found)
+  const modalCurriculumList = reportData ? [{
+    curriculum_code: studentCurriculumCode,
+    curriculum_name: matchedCurriculum?.curriculum_name || studentCurriculumCode
+  }] : [];
+
+  // 3. Map the Schedules
+  const modalScheduleList = reportData?.grades_by_schedule.map(s => ({
+    schedule_code: s.schedule_code,
+    sequence_name: s.sequence_name
+  })) || [];
 
   const fetchReport = useCallback(async () => {
     setIsLoading(true)
     try {
       if (selectedAcademicYear) {
         const result = await getStudentReport(selectedAcademicYear)
-        
+
         if (result.code === "success" && result.data) {
           setReportData(result.data.body)
           if (result.data.body.grades_by_schedule.length > 0) {
@@ -119,16 +143,20 @@ export default function ReleveNotesPage() {
         description="Consultez vos notes officielles"
         Icon={FileText}
       >
-        <Button size="lg" className="gap-2" variant="info">
-          <Download className="h-4 w-4" />
-          <span className="hidden sm:inline">Télécharger</span>
-        </Button>
+        {/* <Button
+          variant="outline"
+          className="flex-1"
+          onClick={() => setIsExportModalOpen(true)}
+        >
+          <Download className="w-4 h-4 mr-2" />
+          Exporter
+        </Button> */}
       </PageHeader>
 
-      <div className="p-4 md:p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="p-2">
+        <div className="p-4 md:p-6 space-y-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList
                 className="bg-white w-full grid h-auto p-1 rounded-xl border border-slate-200 gap-1 shadow-sm mb-2 overflow-x-auto"
@@ -198,7 +226,7 @@ export default function ReleveNotesPage() {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
+          <div>
             <SidebarInfo
               reportData={reportData}
               user={user}
@@ -206,6 +234,21 @@ export default function ReleveNotesPage() {
               setActiveTab={setActiveTab}
               getDecisionStyle={getDecisionStyle}
             />
+
+            {reportData && (
+              <ResultsExportFlowModal
+                isOpen={isExportModalOpen}
+                onClose={() => setIsExportModalOpen(false)}
+                // We cast to any because the interfaces are slightly different but compatible for the logic
+                // curriculumList={modalCurriculumList as any}
+                // scheduleList={modalScheduleList as any}
+                // onCurriculumChange={(code) => console.log("Curriculum selected:", code)}
+                curriculumList={modalCurriculumList as ICurriculumDetail[]}
+                scheduleList={modalScheduleList as IGetAcademicYearsSchedulesForCurriculum[]}
+                onCurriculumChange={(code) => console.log("Curriculum selected:", code)}
+                isLoadingSchedules={false}
+              />
+            )}
           </div>
         </div>
       </div>

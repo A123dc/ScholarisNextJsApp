@@ -1,0 +1,150 @@
+---
+description: "Règles pour les Server Actions - communication avec le backend microservices"
+globs: ["src/actions/**/*.ts"]
+alwaysApply: false
+---
+
+# Server Actions - Règles et Patterns
+
+## Convention Principale
+
+Toutes les interactions API utilisent les Next.js Server Actions (PAS de routes REST endpoints).
+
+## Pattern Standard
+
+```typescript
+'use server'
+import { verifySession } from "@/lib/session";
+import { actionErrorHandler } from "./errorManagement";
+import axios from "axios";
+
+export async function someAction(params: IParamType) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.post(
+      `${process.env.SERVICE_ENDPOINT}/api/endpoint`,
+      params,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data
+    };
+  } catch (error: unknown) {
+    return actionErrorHandler(error);
+  }
+}
+```
+
+## Format de Réponse Standard
+
+```typescript
+{
+  code: string;              // "success" ou code d'erreur
+  error: string | null;      // Message d'erreur ou null
+  data: any;                 // Données de réponse ou null
+}
+```
+
+## Règles Obligatoires
+
+1. **Toujours** ajouter `'use server'` en haut du fichier
+2. **Toujours** appeler `verifySession()` pour obtenir le token
+3. **Toujours** utiliser `actionErrorHandler()` dans le catch
+4. **Toujours** retourner le format `{ code, error, data }`
+5. **Toujours** ajouter le header `Authorization: Bearer ${token}`
+
+## Gestion des Erreurs
+
+Le fichier `src/actions/errorManagement.ts` fournit:
+- `actionErrorHandler()` - Formatteur d'erreurs centralisé
+- Extraction du code et message d'erreur des réponses API
+- Gestion des erreurs de redirection (expiration de session)
+- Format de réponse d'erreur standardisé
+
+## Endpoints Microservices
+
+Variables d'environnement pour chaque domaine:
+- `AIM_WORKER_ENDPOINT` - Authentification/Identité
+- `APPLICATION_WORKER_ENDPOINT` - Applications
+- `CURRICULUM_WORKER_ENDPOINT` - Programmes, curriculums, UEs
+- `ATTENDACE_WORKER_ENDPOINT` - Présences (note: faute de frappe intentionnelle)
+- `TIMETABLE_WORKER_ENDPOINT` - Planification des cours
+- `FINANCIAL_WORKER_ENDPOINT` - Opérations financières
+- `GRADE_WORKER_ENDPOINT` - Notes/évaluations
+- `STUDENT_WORKER_ENDPOINT` - Gestion des étudiants
+- `COMMUNICATION_WORKER_ENDPOINT` - Messagerie
+- `ADMINISTRATIVE_WORKER_ENDPOINT` - Opérations administratives
+- `DASHBOARD_WORKER_ENDPOINT` - Données du tableau de bord
+
+## Nommage des Actions
+
+- **GET**: `get[Entity]`, `get[Entity]List`, `fetch[Entity]`
+- **CREATE**: `create[Entity]`, `add[Entity]`
+- **UPDATE**: `update[Entity]`, `modify[Entity]`
+- **DELETE**: `delete[Entity]`, `remove[Entity]`
+- **SPECIFIC**: `record[Action]`, `submit[Action]`, `review[Action]`
+
+## Exemple Complet
+
+```typescript
+'use server'
+import { verifySession } from "@/lib/session";
+import { actionErrorHandler } from "./errorManagement";
+import axios from "axios";
+import { ICreateStudent, IStudent } from "@/types/studentTypes";
+
+export async function createStudent(data: ICreateStudent) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.post<{ body: IStudent }>(
+      `${process.env.STUDENT_WORKER_ENDPOINT}/api/students`,
+      data,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data.body
+    };
+  } catch (error: unknown) {
+    return actionErrorHandler(error);
+  }
+}
+
+export async function getStudentList(curriculumCode: string) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+
+    const response = await axios.get<{ body: IStudent[] }>(
+      `${process.env.STUDENT_WORKER_ENDPOINT}/api/students`,
+      {
+        params: { curriculum_code: curriculumCode },
+        headers: { Authorization: `Bearer ${token}` }
+      }
+    );
+
+    return {
+      code: "success",
+      error: null,
+      data: response.data.body
+    };
+  } catch (error: unknown) {
+    return actionErrorHandler(error);
+  }
+}
+```
+
+## Points d'Attention
+
+- Certaines interfaces backend ont des fautes de frappe (ex: `curriculumn_code` au lieu de `curriculum_code`). **Matcher exactement** l'interface backend même avec les erreurs.
+- Utiliser `console.log` pour déboguer les réponses des server actions pendant le développement
+- Vérifier l'onglet Network du navigateur pour les appels axios

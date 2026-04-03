@@ -1,40 +1,35 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import {
-    Calendar,
     Edit,
     Eye,
-    FileText,
     Lock,
-    Mail,
-    MessageSquare,
     MoreHorizontal,
-    Search,
     Trash2,
     Unlock,
 } from "lucide-react";
-import { CreateTeacherRequest, Teacher } from "../../../types/teacherTypes";
+import { CreateTeacherRequest, IUpdateTeacherPayload, Teacher } from "../../../types/teacherTypes";
 import Badge from '@/components/custom-ui/Badge';
-import { TabsContent } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { formatDateToText, getStatusColor } from "@/lib/utils";
+import { formatDateToText } from "@/lib/utils";
 import { DialogCreateTeacher } from "./modal/DialogCreateTeacher";
 import { DialogUpdateTeacher } from "./modal/DialogUpdateTeacher";
-import { createTeacher } from "@/actions/teacherActions";
+import { createTeacher, updateTeacher } from "@/actions/teacherActions";
 import { toast } from "sonner";
-import { TeacherTabSkeleton } from "./skeleton/TeacherTabSkeleton";
 import { showToast } from "@/components/ui/showToast";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
-import ContentLayout from "@/layout/ContentLayout";
+import { useUserData } from "@/hooks/feature/users/useUserData";
+
 
 interface ComponentProps {
     teachers: Teacher[];
+    totalItems: number;
+    currentPage: number;
+    pageSize: number;
+    onPageChange: (page: number) => void;
+    onPageSizeChange: (size: number) => void;
+    onSearchChange: (keyword: string) => void;
     setIExportModalOpen: (open: boolean) => void;
     setIsImportModalOpen: (open: boolean) => void;
     setIsCreateTeacherOpen: (open: boolean) => void;
@@ -48,32 +43,25 @@ interface ComponentProps {
 
 const TeacherTab = ({
     teachers,
+    totalItems,
+    currentPage,
+    pageSize,
+    onPageChange,
+    onPageSizeChange,
+    onSearchChange,
     isCreateTeacherOpen,
     setIsCreateTeacherOpen,
-    isExportModalOpen,
-    setIExportModalOpen,
-    isImportModalOpen,
-    setIsImportModalOpen,
     isDataLoading,
     refresh
 }: ComponentProps) => {
-    const [searchTerm, setSearchTerm] = useState("");
-    const [filterStatut, setFilterStatut] = useState("all");
-    
-    const [isUpdateTeacherOpen, setIsUpdateTeacherOpen] = useState(false);
-    const [selectedTeacher, setSelectedTeacher] = useState<CreateTeacherRequest | null>(null);
-    
-    const filteredTeachers = useMemo(() => {
-        return teachers.filter((t) => {
-            const matchesSearch =
-            `${t.last_name} ${t.first_name}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            t.email.toLowerCase().includes(searchTerm.toLowerCase());
-            const matchesStatut =
-            filterStatut === "all" || t.status_code === filterStatut;
-            return matchesSearch  && matchesStatut;
-        });
-    }, [teachers, searchTerm, filterStatut]);
-    
+    const {
+        processing,
+    } = useUserData();
+
+
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
+
     const handleCreateTeacher = async (teacher: CreateTeacherRequest) => {
         console.log('-->teacher', teacher)
         const response = await createTeacher(teacher);
@@ -87,6 +75,7 @@ const TeacherTab = ({
                 position: 'top-center',
             })
             refresh()
+            return true;
         } else {
             toast("Impossible de créer l'enseignant")
             showToast({
@@ -95,129 +84,188 @@ const TeacherTab = ({
                 description: response.code,
                 position: 'top-center',
             })
+            return false;
         }
     }
 
-    const handleUpdateTeacher = async (teacher: CreateTeacherRequest) => {
-        console.log("Creating teacher:", teacher);
-    }
+    const handleUpdateTeacherSubmit = async (data: IUpdateTeacherPayload): Promise<boolean> => {
+        if (!selectedTeacher?.user_code) {
+            showToast({
+                variant: "error-solid",
+                message: "Erreur d'identification",
+                description: "Impossible de mettre à jour : Code utilisateur manquant.",
+                position: 'top-center'
+            });
+            return false;
+        }
+
+        try {
+
+            const cleanedData = Object.fromEntries(
+                Object.entries(data).filter(([value]) => {
+                    // Only keep values that are NOT empty strings, NOT null, and NOT undefined
+                    return value !== "" && value !== null && value !== undefined;
+                })
+            ) as IUpdateTeacherPayload;
+
+            // 2. Ensure gender is preserved
+            if (!cleanedData.gender && selectedTeacher.gender) {
+                cleanedData.gender = selectedTeacher.gender;
+            }
+
+            const result = await updateTeacher(cleanedData, selectedTeacher.user_code);
+
+            // const result = await updateTeacher(data, selectedTeacher.user_code);
+
+            if (result.code === "success") {
+                showToast({
+                    variant: "success-solid",
+                    message: 'Mise à jour réussie',
+                    description: `Le profil de ${data.first_name || 'l\'enseignant'} a été mis à jour avec succès.`,
+                    position: 'top-center',
+                });
+                refresh();
+                return true;
+            }
+            showToast({
+                variant: "error-solid",
+                message: 'Échec de la mise à jour',
+                description: "Échec de la mise à jour.",
+                position: 'top-center'
+            });
+            return false;
+
+        } catch (error) {
+            console.error("Critical Error in handleUpdateTeacherSubmit:", error);
+            showToast({
+                variant: "error-solid",
+                message: 'Erreur technique',
+                description: "Une erreur inattendue est survenue lors de la communication avec le serveur.",
+                position: 'top-center'
+            });
+            return false;
+        }
+    };
 
     const teacherColumns: TableColumn<Teacher>[] = [
-            {
-                key: "teacher",
-                label: "Enseignant",
-                render: (_, t) => (
+        {
+            key: "teacher",
+            label: "Enseignant",
+            render: (_, t) => (
                 <div>
-                    <div className="font-medium">{t.first_name} {t.last_name}</div>
-                    <div className="text-sm text-muted-foreground">{t.teacher_number}</div>
-                    <div className="text-sm text-muted-foreground">{t.email}</div>
+                    <div className="font-medium text-sm">{t.first_name} {t.last_name}</div>
+                    <div className="text-xs text-muted-foreground">{t.teacher_number}</div>
+                    <div className="text-xs text-muted-foreground">{t.email}</div>
                 </div>
-                ),
-                priority: "medium"
-            },
-            {
-                key: "specialty",
-                label: "Spécialité",
-                render: (_, t) => (
+            ),
+            priority: "medium"
+        },
+        {
+            key: "specialty",
+            label: "Spécialité",
+            render: (_, t) => (
                 <div>
-                    <div className="font-medium">{t.specialty}</div>
-                    <div className="text-sm text-muted-foreground">{t.qualifications}</div>
+                    <div className="font-medium text-sm">{t.specialty}</div>
+                    <div className="text-xs text-muted-foreground">{t.qualifications}</div>
                 </div>
-                ),
-                priority: "medium"
-            },
-            {
-                key: "type_code",
-                label: "Contrat",
-                render: (_, t) => t.type_code ? <Badge size="sm" value={t.type_code} label={t.type_code} /> : "-",
-                priority: "medium"
-            },
-            {
-                key: "hiring_date",
-                label: "Date d'embauche",
-                render: (_, t) => formatDateToText(t.hiring_date),
-                priority: "medium"
-            },
-            {
-                key: "status_code",
-                label: "Statut",
-                render: (_, t) => <Badge size="sm" value={t.status_code} label={t.status_code} />,
-                priority: "low"
-            },
-            {
-                key: "actions",
-                label: "Actions",
-                render: (_, t) => (
+            ),
+            priority: "medium"
+        },
+        {
+            key: "type_code",
+            label: "Contrat",
+            render: (_, t) => t.type_code ? <Badge size="xs" value={t.type_code} label={t.type_code} /> : "-",
+            priority: "medium"
+        },
+        {
+            key: "hiring_date",
+            label: "Date d'embauche",
+            render: (_, t) => <div className="text-sm">{formatDateToText(t.hiring_date)}</div>,
+            priority: "medium"
+        },
+        {
+            key: "status_code",
+            label: "Statut",
+            render: (_, t) => <Badge size="xs" value={t.status_code} label={t.status_code} />,
+            priority: "low"
+        },
+        {
+            key: "actions",
+            label: "Actions",
+            render: (_, t) => (
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="h-8 w-8 p-0">
-                        <MoreHorizontal className="h-4 w-4" />
-                    </Button>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                            <MoreHorizontal className="h-4 w-4" />
+                        </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuItem onClick={() => {/* Voir dossier */}}>
-                        <Eye className="mr-2 h-4 w-4" /> Voir dossier
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => {/* Modifier */}}>
-                        <Edit className="mr-2 h-4 w-4" /> Modifier
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => {/* Contrat */}}>
-                        <FileText className="mr-2 h-4 w-4" /> Contrat
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => {/* Planning */}}>
-                        <Calendar className="mr-2 h-4 w-4" /> Planning
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    {t.status_code === "ACTIVE" ? (
-                        <DropdownMenuItem className="text-red-600" onClick={() => {/* Suspendre */}}>
-                        <Lock className="mr-2 h-4 w-4" /> Suspendre
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem onClick={() => {/* Voir dossier */ }}>
+                            <Eye className="mr-2 h-4 w-4" /> Voir dossier
                         </DropdownMenuItem>
-                    ) : (
-                        <DropdownMenuItem className="text-green-600" onClick={() => {/* Réactiver */}}>
-                        <Unlock className="mr-2 h-4 w-4" /> Réactiver
+                        <DropdownMenuItem onClick={() => {
+                            // FIXED: No more "as unknown as"
+                            setSelectedTeacher(t);
+                            setIsUpdateModalOpen(true);
+                        }}>
+                            <Edit className="mr-2 h-4 w-4" /> Modifier
                         </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem onClick={() => {/* Supprimer */}}>
-                        <Trash2 className="mr-2 h-4 w-4" /> Supprimer
-                    </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        {t.status_code === "ACTIVE" ? (
+                            <DropdownMenuItem className="text-red-600" onClick={() => {/* Suspendre */ }}>
+                                <Lock className="mr-2 h-4 w-4" /> Suspendre
+                            </DropdownMenuItem>
+                        ) : (
+                            <DropdownMenuItem className="text-green-600" onClick={() => {/* Réactiver */ }}>
+                                <Unlock className="mr-2 h-4 w-4" /> Réactiver
+                            </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem onClick={() => {/* Supprimer */ }}>
+                            <Trash2 className="mr-2 h-4 w-4" /> Supprimer
+                        </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
-                ),
-                priority: "high"
-            },
-        ];
-
+            ),
+            priority: "high"
+        },
+    ];
 
     return (
-        <>
-            <ContentLayout
-                title={`Personnel enseignant`}
-                description="Gestion du corps professoral"
-            >
+     <>
+
                 <ResponsiveTable
-                    data={filteredTeachers}
+                    data={teachers}
                     columns={teacherColumns}
-                    paginate={20}
                     searchKey={["first_name", "last_name", "email"]}
                     isLoading={isDataLoading}
+                    selfPaginate={false}
+                    externalPagination={{
+                        totalItems,
+                        currentPage,
+                        pageSize,
+                        onPageChange,
+                        onPageSizeChange,
+                        onSearchChange,
+                    }}
                 />
-            </ContentLayout>
             {/* Create Teacher Dialog */}
             <DialogCreateTeacher
                 open={isCreateTeacherOpen}
                 onOpenChange={setIsCreateTeacherOpen}
                 onSave={handleCreateTeacher}
             />
-
-            {/* Update Teacher Dialog */}
-            {(selectedTeacher && isUpdateTeacherOpen) && <DialogUpdateTeacher
-                open={isUpdateTeacherOpen}
-                onOpenChange={setIsUpdateTeacherOpen}
-                teacher={selectedTeacher}
-                onSave={handleUpdateTeacher}
-            />}
-        </>    
+            {/* Fixed Update Teacher Dialog */}
+            {selectedTeacher && (
+                <DialogUpdateTeacher
+                    open={isUpdateModalOpen}
+                    onOpenChange={setIsUpdateModalOpen}
+                    teacher={selectedTeacher}
+                    onSave={handleUpdateTeacherSubmit}
+                    loading={processing}
+                />
+            )}
+        </>
     );
 };
 

@@ -1,187 +1,299 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+"use client";
+
 import {
+  addInstallmentToExistingPlan as addInstallmentToExistingPlanAction,
+  createPlanWithInstallments as createPlanWithInstallmentsAction,
+  deleteInstallment as deleteInstallmentAction,
+  deletePlan as deletePlanAction,
   getCurriculumFinancialSummary,
   getFeesTypes,
   getPlanList,
   recordDeposite as recordDepositeAction,
-  createPlanWithInstallments as createPlanWithInstallmentsAction,
-  updatePlan as updatePlanAction,
-  deletePlan as deletePlanAction,
-  addInstallmentToExistingPlan as addInstallmentToExistingPlanAction,
   updateInstallment as updateInstallmentAction,
-  deleteInstallment as deleteInstallmentAction
+  updatePlan as updatePlanAction,
 } from "@/actions/financialAction";
-import { showToast } from "@/components/ui/showToast";
+import { financialKeys } from "@/hooks/feature/financial/financialQueryKeys";
 import { useAcademicYearStore } from "@/store/useAcademicYearStore";
-import { ICreateFeeTypes, IGetFeeType, IGetPlan, IRecordDeposit, IStudentGetFinancialInfo, IUpdatePlan, IAddInstallmentToExistingPlan, IUpdateInstallment } from "@/types/financialTypes";
-import { useCallback, useEffect, useState } from "react";
+import {
+  IAddInstallmentToExistingPlan,
+  ICreateFeeTypes,
+  IGetFeeType,
+  IGetPlan,
+  IRecordDeposit,
+  IStudentGetFinancialInfo,
+  IUpdateInstallment,
+  IUpdatePlan,
+} from "@/types/financialTypes";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
 
+export interface UseFinancialDataOptions {
+  /** Filière sélectionnée : active le chargement du récap financier par curriculum */
+  curriculumCode?: string | null;
+  /** Page grille tarifaire : charge les plans */
+  fetchPlans?: boolean;
+  /** Page grille tarifaire : charge les types de frais */
+  fetchFees?: boolean;
+}
 
-export function useFinancialData() {
-  const [finData, setFinData] = useState<IStudentGetFinancialInfo[]>([]);
-  const [planData, setPlanData] = useState<IGetPlan[]>([]);
-  const [feeList, setFeeList] = useState<IGetFeeType[]>([]);
-  const [loadingFinData, setFinloadingFinData] = useState<boolean>(false);
-  const [processingFinData, setProcessingFinData] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const { selectedAcademicYear } = useAcademicYearStore();
+function invalidateCurriculumSummaries(queryClient: ReturnType<typeof useQueryClient>) {
+  void queryClient.invalidateQueries({
+    queryKey: [...financialKeys.all, "curriculum-summary"],
+  });
+}
 
-  const fetchData = useCallback(async (curriculum_code: string) => {
-    setFinloadingFinData(true);
-    setError(null);
-    try {
-      if(selectedAcademicYear) {
-        const result = await getCurriculumFinancialSummary(curriculum_code, selectedAcademicYear);
-        console.log('-->useFinancialData.result', result)
-        if (result.code === "success") {
-          setFinData(result.data.body as IStudentGetFinancialInfo[]);
-        } else {
-          setError(result.error || "Erreur lors de la récupération des infos financières");
-        }
+function invalidatePlans(queryClient: ReturnType<typeof useQueryClient>) {
+  void queryClient.invalidateQueries({ queryKey: financialKeys.plans() });
+}
+
+export function useFinancialData(options: UseFinancialDataOptions = {}) {
+  const {
+    curriculumCode: curriculumCodeOpt,
+    fetchPlans = false,
+    fetchFees = false,
+  } = options;
+  const curriculumCode = curriculumCodeOpt?.trim() || undefined;
+
+  const { selectedAcademicYear, getCurrentAcademicYear } = useAcademicYearStore();
+  const academicYearCode =
+    selectedAcademicYear ?? getCurrentAcademicYear()?.academic_year_code ?? null;
+
+  const queryClient = useQueryClient();
+
+  const curriculumSummaryQuery = useQuery({
+    queryKey: financialKeys.curriculumSummary(
+      curriculumCode ?? "__idle__",
+      academicYearCode ?? "__idle__"
+    ),
+    queryFn: async () => {
+      const result = await getCurriculumFinancialSummary(curriculumCode!, academicYearCode!);
+      if (result.code !== "success") {
+        throw new Error(result.error || "Erreur lors de la récupération des infos financières");
       }
-    } catch (err) {
-      console.error("-->useClassrooms.error", err);
-      setError("Erreur inattendue");
-    } finally {
-      setFinloadingFinData(false);
-    }
-  }, [selectedAcademicYear]);
+      return (result.data.body as IStudentGetFinancialInfo[]) ?? [];
+    },
+    enabled: Boolean(curriculumCode && academicYearCode),
+    staleTime: 30_000,
+  });
 
-  const listAllPlan = async () => {
-    setFinloadingFinData(true);
-    setError(null);
-    const result = await getPlanList();
-    console.log('-->listAllPlan.result', result);
-    if (result.code === "success") {
-      setPlanData(result.data.body as IGetPlan[]);
-    } else {
-      setError(result.error || "Erreur lors de la récupération de la grille tarrifaire");
-    }
-    setFinloadingFinData(false);
-  }
+  const plansQuery = useQuery({
+    queryKey: financialKeys.plans(),
+    queryFn: async () => {
+      const result = await getPlanList();
+      if (result.code !== "success") {
+        throw new Error(result.error || "Erreur lors de la récupération de la grille tarifaire");
+      }
+      return (result.data.body as IGetPlan[]) ?? [];
+    },
+    enabled: fetchPlans,
+    staleTime: 60_000,
+  });
 
-  const recordDeposite = async (payload: IRecordDeposit) => {
-    setProcessingFinData(true);
-    const result = await recordDepositeAction(payload);
+  const feeTypesQuery = useQuery({
+    queryKey: financialKeys.feeTypes(),
+    queryFn: async () => {
+      const result = await getFeesTypes();
+      if (result.code !== "success") {
+        throw new Error(result.error || "Erreur lors de la récupération des types de frais");
+      }
+      return (result.data.body as IGetFeeType[]) ?? [];
+    },
+    enabled: fetchFees,
+    staleTime: 300_000,
+  });
 
-    if(result.code != "success") {
-      setError(result.error || "Erreur lors l'enregistrement de la transaction");
-    }
-    setProcessingFinData(false);
-    return result
-  }
+  const recordDepositMutation = useMutation({
+    mutationFn: async (vars: { payload: IRecordDeposit; academicYearCode: string }) =>
+      recordDepositeAction(vars.payload, vars.academicYearCode),
+    onSuccess: (data) => {
+      if (data.code === "success") {
+        invalidateCurriculumSummaries(queryClient);
+      }
+    },
+  });
 
-  const listAllFeeTypes = async () => {
-    const result = await getFeesTypes();
+  const createPlanMutation = useMutation({
+    mutationFn: (payload: ICreateFeeTypes) => createPlanWithInstallmentsAction(payload),
+    onSuccess: (data) => {
+      if (data.code === "success") {
+        invalidatePlans(queryClient);
+      }
+    },
+  });
 
-    if(result.code != "success") {
-      setError(result.error || "Erreur lors la récupération des types de frais universitaires");
-    } else {
-      setFeeList(result.data.body)
-    }
+  const updatePlanMutation = useMutation({
+    mutationFn: (vars: { fee_code: string; payload: IUpdatePlan }) =>
+      updatePlanAction(vars.fee_code, vars.payload),
+    onSuccess: (data) => {
+      if (data.code === "success") {
+        invalidatePlans(queryClient);
+      }
+    },
+  });
 
-    return result
-  }
+  const deletePlanMutation = useMutation({
+    mutationFn: (fee_code: string) => deletePlanAction(fee_code),
+    onSuccess: (data) => {
+      if (data.code === "success") {
+        invalidatePlans(queryClient);
+      }
+    },
+  });
 
-  const createPlanWithInstallments = async (payload: ICreateFeeTypes) => {
-    setProcessingFinData(true);
-    const result = await createPlanWithInstallmentsAction(payload);
+  const addInstallmentMutation = useMutation({
+    mutationFn: (payload: IAddInstallmentToExistingPlan) =>
+      addInstallmentToExistingPlanAction(payload),
+    onSuccess: (data) => {
+      if (data.code === "success") {
+        invalidatePlans(queryClient);
+      }
+    },
+  });
 
-    if(result.code != "success") {
-      setError(result.error || "Erreur lors de la création du plan de paiement");
-    }
-    setProcessingFinData(false);
-    return result;
-  }
+  const updateInstallmentMutation = useMutation({
+    mutationFn: (vars: { installment_code: string; payload: IUpdateInstallment }) =>
+      updateInstallmentAction(vars.installment_code, vars.payload),
+    onSuccess: (data) => {
+      if (data.code === "success") {
+        invalidatePlans(queryClient);
+      }
+    },
+  });
 
-  const updatePlan = async (fee_code: string, payload: IUpdatePlan) => {
-    setProcessingFinData(true);
-    const result = await updatePlanAction(fee_code, payload);
+  const deleteInstallmentMutation = useMutation({
+    mutationFn: (installment_code: string) => deleteInstallmentAction(installment_code),
+    onSuccess: (data) => {
+      if (data.code === "success") {
+        invalidatePlans(queryClient);
+      }
+    },
+  });
 
-    if(result.code != "success") {
-      setError(result.error || "Erreur lors de la mise à jour du plan");
-    } else {
-      // Rafraîchir la liste des plans après la mise à jour
-      await listAllPlan();
-    }
-    setProcessingFinData(false);
-    return result;
-  }
+  const finData = curriculumSummaryQuery.data ?? [];
+  const planData = plansQuery.data ?? [];
+  const feeList = feeTypesQuery.data ?? [];
 
-  const deletePlan = async (fee_code: string) => {
-    setProcessingFinData(true);
-    const result = await deletePlanAction(fee_code);
+  const loadingFinData = useMemo(() => {
+    const curriculumLoading =
+      Boolean(curriculumCode && academicYearCode) &&
+      (curriculumSummaryQuery.isFetching || curriculumSummaryQuery.isPending);
+    const plansLoading = fetchPlans && (plansQuery.isFetching || plansQuery.isPending);
+    const feesLoading = fetchFees && (feeTypesQuery.isFetching || feeTypesQuery.isPending);
+    return curriculumLoading || plansLoading || feesLoading;
+  }, [
+    curriculumCode,
+    academicYearCode,
+    curriculumSummaryQuery.isFetching,
+    curriculumSummaryQuery.isPending,
+    fetchPlans,
+    plansQuery.isFetching,
+    plansQuery.isPending,
+    fetchFees,
+    feeTypesQuery.isFetching,
+    feeTypesQuery.isPending,
+  ]);
 
-    if(result.code != "success") {
-      setError(result.error || "Erreur lors de la suppression du plan");
-    } else {
-      // Rafraîchir la liste des plans après la suppression
-      await listAllPlan();
-    }
-    setProcessingFinData(false);
-    return result;
-  }
+  const error = useMemo(() => {
+    const msg =
+      curriculumSummaryQuery.error?.message ??
+      plansQuery.error?.message ??
+      feeTypesQuery.error?.message;
+    return msg ?? null;
+  }, [
+    curriculumSummaryQuery.error,
+    plansQuery.error,
+    feeTypesQuery.error,
+  ]);
 
-  const addInstallmentToExistingPlan = async (payload: IAddInstallmentToExistingPlan) => {
-    setProcessingFinData(true);
-    const result = await addInstallmentToExistingPlanAction(payload);
+  const processingFinData = useMemo(
+    () =>
+      recordDepositMutation.isPending ||
+      createPlanMutation.isPending ||
+      updatePlanMutation.isPending ||
+      deletePlanMutation.isPending ||
+      addInstallmentMutation.isPending ||
+      updateInstallmentMutation.isPending ||
+      deleteInstallmentMutation.isPending,
+    [
+      recordDepositMutation.isPending,
+      createPlanMutation.isPending,
+      updatePlanMutation.isPending,
+      deletePlanMutation.isPending,
+      addInstallmentMutation.isPending,
+      updateInstallmentMutation.isPending,
+      deleteInstallmentMutation.isPending,
+    ]
+  );
 
-    if(result.code != "success") {
-      setError(result.error || "Erreur lors de l'ajout de l'échéance");
-    } else {
-      // Rafraîchir la liste des plans après l'ajout
-      await listAllPlan();
-    }
-    setProcessingFinData(false);
-    return result;
-  }
+  const getCurriculumFinancialsInfo = useCallback(async () => {
+    await curriculumSummaryQuery.refetch();
+  }, [curriculumSummaryQuery]);
 
-  const updateInstallment = async (installment_code: string, payload: IUpdateInstallment) => {
-    setProcessingFinData(true);
-    const result = await updateInstallmentAction(installment_code, payload);
+  const listAllPlan = useCallback(async () => {
+    await plansQuery.refetch();
+  }, [plansQuery]);
 
-    if(result.code != "success") {
-      setError(result.error || "Erreur lors de la mise à jour de l'échéance");
-    } else {
-      // Rafraîchir la liste des plans après la mise à jour
-      await listAllPlan();
-    }
-    setProcessingFinData(false);
-    return result;
-  }
+  const listAllFeeTypes = useCallback(async () => {
+    await feeTypesQuery.refetch();
+  }, [feeTypesQuery]);
 
-  const deleteInstallment = async (installment_code: string) => {
-    setProcessingFinData(true);
-    const result = await deleteInstallmentAction(installment_code);
+  const recordDeposite = useCallback(
+    async (payload: IRecordDeposit, academicYearCodeArg: string) =>
+      recordDepositMutation.mutateAsync({ payload, academicYearCode: academicYearCodeArg }),
+    [recordDepositMutation]
+  );
 
-    if(result.code != "success") {
-      setError(result.error || "Erreur lors de la suppression de l'échéance");
-    } else {
-      // Rafraîchir la liste des plans après la suppression
-      await listAllPlan();
-    }
-    setProcessingFinData(false);
-    return result;
-  }
+  const createPlanWithInstallments = useCallback(
+    async (payload: ICreateFeeTypes) => createPlanMutation.mutateAsync(payload),
+    [createPlanMutation]
+  );
+
+  const updatePlan = useCallback(
+    async (fee_code: string, payload: IUpdatePlan) =>
+      updatePlanMutation.mutateAsync({ fee_code, payload }),
+    [updatePlanMutation]
+  );
+
+  const deletePlan = useCallback(
+    async (fee_code: string) => deletePlanMutation.mutateAsync(fee_code),
+    [deletePlanMutation]
+  );
+
+  const addInstallmentToExistingPlan = useCallback(
+    async (payload: IAddInstallmentToExistingPlan) =>
+      addInstallmentMutation.mutateAsync(payload),
+    [addInstallmentMutation]
+  );
+
+  const updateInstallment = useCallback(
+    async (installment_code: string, payload: IUpdateInstallment) =>
+      updateInstallmentMutation.mutateAsync({ installment_code, payload }),
+    [updateInstallmentMutation]
+  );
+
+  const deleteInstallment = useCallback(
+    async (installment_code: string) =>
+      deleteInstallmentMutation.mutateAsync(installment_code),
+    [deleteInstallmentMutation]
+  );
 
   return {
     finData,
+    planData,
+    feeList,
     loadingFinData,
     processingFinData,
     error,
-    refresh: fetchData,
-    getCurriculumFinancialsInfo: fetchData,
-    setFinData,
-    recordDeposite,
+    refresh: getCurriculumFinancialsInfo,
+    getCurriculumFinancialsInfo,
     listAllPlan,
-    planData,
     listAllFeeTypes,
-    feeList,
+    recordDeposite,
     createPlanWithInstallments,
     updatePlan,
     deletePlan,
     addInstallmentToExistingPlan,
     updateInstallment,
-    deleteInstallment
+    deleteInstallment,
   };
 }

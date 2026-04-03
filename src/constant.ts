@@ -1,7 +1,17 @@
+import type { ComponentType } from "react";
+import {
+  Archive,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  UserPlus,
+  XCircle,
+} from "lucide-react";
 import { ApplicationStatus, PlanificationStatus } from "./types/teacherTypes";
 
 export type gender = 'FEMALE' | 'MALE';
 export type ACTION = 'CREATE' | 'UPDATE' | 'DELETE' | 'DESACTIVATE' | 'ACTIVATE';
+
 export const MARITAl_STATUS = [
   { label: "Célibataire", value: "SINGLE" },
   { label: "Marié(e)", value: "MARRIED" },
@@ -15,6 +25,7 @@ export const APPLICATION_STATUS = [
   { value: ApplicationStatus.INTERVIEW, label: "Entretien" },
   { value: ApplicationStatus.ACCEPTED, label: "Accepté" },
   { value: ApplicationStatus.REJECTED, label: "Refusé" },
+  { value: ApplicationStatus.DRAFT, label: "Brouillon" },
   { value: ApplicationStatus.ALL, label: "Tout" }
 ];
 
@@ -120,7 +131,9 @@ export enum student_statuses {
     SUSPENDED,
     GRADUATED,
     DROPPED_OUT,
-    TRANSFERRED
+    TRANSFERRED,
+    PROMOTED,
+    REPEATING
 }
 
 
@@ -270,8 +283,6 @@ export const GRADES_ENTRY_CONSTANTS = {
   },
   COURSE_LIST_TITLE: "Liste des matières enseignées"
 } as const;
-
-
 
 
 export const UESELECTION_CONSTANTS = {
@@ -468,3 +479,437 @@ export const ABSENCE_STATUS_LIST = [
     variant: "pending",
   },
 ] as const;
+
+
+
+
+
+export const CONTRACT_OPTIONS = [
+    { code: "PERMANENT", label: "CDI (Permanent)" },
+    { code: "FIXED_TERM", label: "CDD (Fixed Term)" },
+    { code: "PART_TIME", label: "Temps Partiel" },
+    { code: "INTERNSHIP", label: "Stage (Internship)" },
+];
+
+export const STATUS_OPTIONS = [
+    { code: "ACTIVE", label: "Active" },
+    { code: "INACTIVE", label: "Inactive" },
+    {  code: "CLOSED", label: "Closed" },
+];
+
+export enum RequiredDocumentCode {
+    PASSPORT = 'PASSPORT',
+    BIRTH_CERTIFICATE = 'BIRTH_CERTIFICATE',
+    HIGHEST_DEGREE_DIPLOMA = 'HIGHEST_DEGREE_DIPLOMA',
+    TRANSCRIPTS = 'TRANSCRIPTS',
+    TEACHING_CERTIFICATE = 'TEACHING_CERTIFICATE',
+    CV_RESUME = 'CV_RESUME',
+    REFERENCE_LETTER = 'REFERENCE_LETTER',
+    EMPLOYMENT_CERTIFICATE = 'EMPLOYMENT_CERTIFICATE',
+    CRIMINAL_RECORD = 'CRIMINAL_RECORD',
+    MEDICAL_CLEARANCE = 'MEDICAL_CLEARANCE',
+    COVER_LETTER = 'COVER_LETTER',
+    PHOTO_PASSPORT = 'PHOTO_PASSPORT',
+    CNI_RECTO = 'CNI_RECTO',
+    CNI_VERSO = 'CNI_VERSO',
+}
+
+export enum Specialty {
+  CARDIOLOGY = "Cardiologie",
+  PEDIATRICS = "Pédiatrie",
+  GENERAL_SURGERY = "Chirurgie Générale",
+  MEDICAL_IMAGING = "Imagerie Médicale",
+  HOSPITAL_PHARMACY = "Pharmacie Hospitalière",
+  NURSING_CARE = "Soins Infirmiers",
+  INTERNAL_MEDICINE = "Médecine Interne",
+  OBSTETRICS_GYNECOLOGY = "Gynécologie-Obstétrique",
+  ANESTHESIA_REANIMATION = "Anesthésie-Réanimation",
+  EMERGENCY = "Urgences",
+}
+
+export enum Level{
+  LEVEL_1 = "Niveau 1",
+  LEVEL_2= "Niveau 2",
+  LEVEL_3= "Niveau 3",
+  LEVEL_4= "Niveau 4",
+  LEVEL_5= "Niveau 5",
+
+}
+export enum Month{
+  JANUARY = "January",
+  FEBRUARY = "February",
+  MARCH = "March",
+  APRIL = "April",
+  MAY = "May",
+  JUNE = "June",
+  JULY = "July",
+  AUGUST = "August",
+  SEPTEMBER = "September",
+  OCTOBER = "October",
+  NOVEMBER = "November",
+  DECEMBER = "December",
+
+}
+
+export enum REQUEST_TYPES {
+  TRANSCRIPT = "Transcript Request",
+  ENROLLMENT_CERT = "Enrollment Certificate",
+  ID_UPDATE = "ID / Profile Update",
+  ADMIN_DOC = "Administrative Document",
+  SCHOLARSHIP_ATTESTATION = "Scholarship Attestation",
+  FINANCE_PAYMENT_ISSUE = "Finance Payment Issue",
+  TECH_ACCESS_ISSUE = "Technical Access Issue",
+}
+
+export type request_status = "IN_PROGRESS" | "ARCHIVED" | "AWAITING_STUDENT" | "RESOLVED" | "REJECTED";
+export enum RelationshipType {
+  EMERGENCY_CONTACT = "EMERGENCY_CONTACT",
+  GUARDIAN = "GUARDIAN",
+  FATHER = "FATHER",
+  MOTHER = "MOTHER",
+  SPOUSE = "SPOUSE",
+  CONTACT_POINT = "CONTACT_POINT",
+  CONTACT = "CONTACT",
+}
+
+
+export const RelationshipLabels: Record<RelationshipType, string> = {
+  [RelationshipType.EMERGENCY_CONTACT]: "Contact d'urgence",
+  [RelationshipType.GUARDIAN]: "Gardien",
+  [RelationshipType.FATHER]: "Père",
+  [RelationshipType.MOTHER]: "Mère",
+  [RelationshipType.SPOUSE]: "Conjoint(e)",
+  [RelationshipType.CONTACT_POINT]: "Point de contact",
+  [RelationshipType.CONTACT]: "Contact",
+};
+
+export enum InternshipType {
+  ACADEMIC = "ACADEMIQUE",
+  PROFESSIONAL = "PERFECTIONEMENT"
+}
+export const InternshipTypeOptions = [
+  { label: "Stage Académique", value: InternshipType.ACADEMIC },
+  { label: "Stage de Perfectionement", value: InternshipType.PROFESSIONAL },
+  { label: "Stage de Passage", value: "PASSAGE" },
+];
+
+
+export enum timesheet_statuses {
+    DRAFT = "DRAFT",
+    SUBMITTED = "SUBMITTED",
+    APPROVED = "APPROVED",
+    REJECTED = "REJECTED"
+}
+
+
+
+export const ACADEMIC_RESULTS_STATUS = [
+  { value: "ENROLLED", label: "ENROLLED" },
+    { value: "PROMOTED", label: "PROMOTED" },
+    { value: "REPEATING", label: "REPEATING" },
+];
+
+export const CASE_STATUS_LIST = [
+  { value: "ACTIVE", label: "Actif", color: "success" },
+  { value: "CLOSED", label: "Clôturé", color: "neutral" },
+];
+
+export const APPLICATION_STUDEENT_STATUS = [
+  { code: "DRAFT", label: "Brouillon" },
+  { code: "SUBMITTED", label: "Soumis" },
+  { code: "IN_PROGRESS", label: "En cours" }, 
+  { code: "APPROVED", label: "Approuvé" },
+  { code: "REJECTED", label: "Rejeté" },
+  { code: "PRESELECTED", label: "Présélectionné" },
+  { code: "CONVERTED", label: "Converti" },
+  { code: "CANCELED", label: "Annulé" },
+];
+
+export const ACTUAL_STUDENT_STATUS = [
+  { code: "ENROLLED", label: "Inscrit" },
+  { code: "SUSPENDED", label: "Suspendu" },
+  { code: "DROPPED_OUT", label: "Abandon" },
+  { code: "TRANSFERRED", label: "Transféré" },
+  { code: "ADMITTED_NOT_ENROLLED", label: "Admis non inscrit" },
+  { code: "PROMOTED", label: "Promu" },
+  { code: "REPEATED", label: "Redoublant" },
+  { code: "DEFERRED", label: "Reporté" },
+  { code: "REPORTED", label: "Signalé" },
+  { code: "GRADUATED", label: "Diplômé" },
+  { code: "EXPELLED", label: "Expulsé" },
+  { code: "WITHDRAWN", label: "Retiré" },
+];
+
+export const EXPENSES_STATUS = [
+  {code: "APPROVED", label: "Approuvé"},
+  {code: "REJECTED", label: "Rejeté"},
+  {code: "PAID", label: "Payé"},
+]
+
+export type VERDICT_CODE = 
+  | 'PROMOTED' 
+  | 'REPEATING' 
+  | 'GRADUATED' 
+  | 'EXPELLED' 
+  | 'WITHDRAWN'
+
+export type PUBLISH_STATUS = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+export type GENDER = 'MALE' | 'FEMALE' | 'OTHER';
+export type ENROLLMENT_STATUS = 'ENROLLED' | 'WITHDRAWN' | 'SUSPENDED';
+
+
+export type PV_STATUS = 'DRAFT' | 'SUBMITTED' | 'ENTRY_COMPLETE';
+
+export type STUDENT_ANNUAL_RESULT_STATUS = 'CALCULATED' | 'JURY_VERIFIED' | 'PUBLISHED' | 'VALIDATED' | 'RETAKE' | 'FAILED';
+
+/** Libellés des codes de type de requête (admin — liste des demandes) */
+export const requestTypeLabels: Record<string, string> = {
+  ADMIN_DOC: "Document administratif",
+  TRANSCRIPT: "Relevé de notes",
+  ENROLLMENT_CERT: "Certificat d'inscription",
+  DOCUMENT_REQUEST: "Demande de document",
+  TECHNICAL_SUPPORT: "Support technique",
+  SCHEDULING: "Planification",
+  ABSENCE: "Absence",
+  EXAM: "Examen",
+  INTERNSHIP: "Stage",
+  ENROLLMENT: "Inscription",
+  SCHOLARSHIP: "Bourse",
+  OTHER: "Autre",
+};
+
+export type AdminRequestStatusUiConfig = Record<
+  string,
+  { label: string; color: string; icon: ComponentType<{ className?: string }> }
+>;
+
+/** Affichage des statuts de requête (badges, confirmations) */
+export const REQUEST_STATUS_CONFIG: AdminRequestStatusUiConfig = {
+  SUBMITTED: {
+    label: "En attente",
+    color:
+      "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700",
+    icon: Clock,
+  },
+  IN_PROGRESS: {
+    label: "En cours",
+    color:
+      "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700",
+    icon: AlertCircle,
+  },
+  AWAITING_STUDENT: {
+    label: "En attente de l'étudiant",
+    color:
+      "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700",
+    icon: UserPlus,
+  },
+  RESOLVED: {
+    label: "Résolue",
+    color:
+      "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700",
+    icon: CheckCircle2,
+  },
+  REJECTED: {
+    label: "Refusée",
+    color:
+      "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700",
+    icon: XCircle,
+  },
+  ARCHIVED: {
+    label: "Archivée",
+    color:
+      "bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600",
+    icon: Archive,
+  },
+  CLOSED: {
+    label: "Fermée",
+    color:
+      "bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600",
+    icon: Archive,
+  },
+};
+
+
+export const SESSION_STATUS_LIST = [
+  { value: "PLANNED", label: "Planifié" },
+  { value: "CONFIRMED", label: "Confirmé" },
+  { value: "IN_PROGRESS", label: "En cours" },
+  { value: "COMPLETED", label: "Terminé" },
+  { value: "CANCELLED", label: "Annulé" },
+  { value: "TERMINATED", label: "Terminé" },
+];
+
+/** Statuts de session pour lesquels l'annulation depuis la planification n'est pas permise */
+export const SESSION_STATUSES_NON_ANNULABLES = [
+  "CONFIRMED",
+  "IN_PROGRESS",
+  "COMPLETED",
+  "CANCELLED",
+  "TERMINATED",
+] as const;
+
+
+export enum InternshipStatusCode {
+  FEBACK_GENERATED = "FEBACK_GENERATED",
+  DONE = "DONE",
+  PLANNED = "PLANNED",
+}
+
+export type InternshipStatusCodeType =  'FEBACK_GENERATED' | 'DONE' | 'PLANNED'
+
+export function isSessionCancellationBlocked(
+  statusCode: string | null | undefined,
+): boolean {
+  if (!statusCode) return false;
+  return (SESSION_STATUSES_NON_ANNULABLES as readonly string[]).includes(statusCode);
+}
+
+const SESSION_CANCELLATION_BLOCKED_TOAST: Record<
+  (typeof SESSION_STATUSES_NON_ANNULABLES)[number],
+  { message: string; description: string }
+> = {
+  CONFIRMED: {
+    message: "Annulation refusée",
+    description:
+      "Cette session est confirmée : elle ne peut plus être annulée depuis la planification.",
+  },
+  IN_PROGRESS: {
+    message: "Annulation refusée",
+    description:
+      "La session a déjà commencé : l'annulation n'est plus possible depuis le calendrier.",
+  },
+  COMPLETED: {
+    message: "Annulation refusée",
+    description:
+      "Cette session est terminée : elle ne peut plus être annulée.",
+  },
+  CANCELLED: {
+    message: "Action inutile",
+    description: "Cette session est déjà annulée.",
+  },
+  TERMINATED: {
+    message: "Annulation refusée",
+    description:
+      "Cette session est clôturée (statut terminé côté système) et ne peut plus être annulée.",
+  },
+};
+
+/** Texte de toast d'erreur lorsque l'annulation est interdite pour ce statut ; null si l'annulation est autorisée. */
+export function getSessionCancellationBlockedToast(
+  statusCode: string | null | undefined,
+): { message: string; description: string } | null {
+  if (!statusCode || !isSessionCancellationBlocked(statusCode)) {
+    return null;
+  }
+  const known = SESSION_CANCELLATION_BLOCKED_TOAST[statusCode as (typeof SESSION_STATUSES_NON_ANNULABLES)[number]];
+  if (known) return known;
+  return {
+    message: "Annulation refusée",
+    description: `Le statut « ${statusCode} » ne permet pas d'annuler cette session.`,
+  };
+}
+
+
+// @/constants/paymentConstants.ts
+export const PAYMENT_METHODS = [
+  // { value: "CASH", label: "Espèces" },
+  { value: "OM", label: "Orange Money (OM)" },
+  { value: "MOMO", label: "MTN Mobile Money (MoMo)" },
+  // { value: "BANK_TRANSFER", label: "Virement Bancaire" },
+  // { value: "CHECK", label: "Chèque" },
+] as const;
+
+export type PaymentMethodValue = typeof PAYMENT_METHODS[number]["value"];
+
+export enum UserRole {
+  ADMIN_SUPER = 'ADMIN_SUPER',
+  ADMIN_HR = 'ADMIN_HR',
+  ADMIN_ACADEMIC = 'ADMIN_ACADEMIC',
+  FINANCE = 'FINANCE',
+  DEPT_HEAD = 'DEPT_HEAD',
+  TEACHER = 'TEACHER',
+  STUDENT = 'STUDENT',
+  STAFF = 'STAFF',
+  FINANCIAL_AGENT = 'FINANCIAL_AGENT',
+  FINANCIAL_MANAGER = 'FINANCIAL_MANAGER',
+  ATTENDANCE_ADMIN = 'ATTENDANCE_ADMIN',
+  TIMESHEET_ADMIN = 'TIMESHEET_ADMIN',
+  GRADES_MANAGER = 'GRADES_MANAGER',
+  GRADES_AGENT = 'GRADES_AGENT',
+  ACADEMIC_AGENT = 'ACADEMIC_AGENT',
+  STUDENT_APPLICATION_MANAGER = 'STUDENT_APPLICATION_MANAGER'
+}
+
+export type UserRoleCode = keyof typeof UserRole;
+
+export interface IRoleDefinition {
+  title: string;
+  description: string;
+}
+
+export const ROLE_DETAILS: Record<UserRole, IRoleDefinition> = {
+  [UserRole.ADMIN_SUPER]: {
+    title: "Super Administrateur",
+    description: "Full system access, including ownership/promoter level decisions."
+  },
+  [UserRole.ADMIN_HR]: {
+    title: "Administrateur RH",
+    description: "Manages employee lifecycle (hiring, contracts, leave)."
+  },
+  [UserRole.ADMIN_ACADEMIC]: {
+    title: "Administrateur Académique",
+    description: "Manages student lifecycle and all curriculum data."
+  },
+  [UserRole.FINANCE]: {
+    title: "Comptable / Service Financier",
+    description: "Manages payroll, fees, and financial records."
+  },
+  [UserRole.DEPT_HEAD]: {
+    title: "Chef de Département",
+    description: "Managerial role for initiating recruitment and evaluating staff."
+  },
+  [UserRole.TEACHER]: {
+    title: "Enseignant",
+    description: "Manages courses, students, and grades."
+  },
+  [UserRole.STUDENT]: {
+    title: "Étudiant",
+    description: "Access to personal academic dossier and portal."
+  },
+  [UserRole.STAFF]: {
+    title: "Personnel / Collaborateur",
+    description: "General non-teaching, non-admin employee role."
+  },
+  [UserRole.FINANCIAL_AGENT]: {
+    title: "Agent Financier",
+    description: "Handles daily financial transactions and fee collection."
+  },
+  [UserRole.FINANCIAL_MANAGER]: {
+    title: "Responsable Financier",
+    description: "Oversees financial operations, budgeting, and reporting."
+  },
+  [UserRole.ATTENDANCE_ADMIN]: {
+    title: "Administrateur des Présences",
+    description: "Manages and audits student and staff attendance records."
+  },
+  [UserRole.TIMESHEET_ADMIN]: {
+    title: "Gestionnaire des Feuilles de Temps",
+    description: "Manages staff working hours and timesheet validations."
+  },
+  [UserRole.GRADES_MANAGER]: {
+    title: "Responsable des Notes",
+    description: "High-level oversight of academic results and grade validation."
+  },
+  [UserRole.GRADES_AGENT]: {
+    title: "Agent de Saisie des Notes",
+    description: "Data entry and processing of student marks and transcripts."
+  },
+  [UserRole.ACADEMIC_AGENT]: {
+    title: "Agent Académique",
+    description: "Assists in academic administration and curriculum support."
+  },
+  [UserRole.STUDENT_APPLICATION_MANAGER]: {
+    title: "Responsable des Admissions",
+    description: "Oversees the admissions pipeline and enrollment decisions."
+  }
+};

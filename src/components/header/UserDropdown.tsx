@@ -7,9 +7,12 @@ import { useRouter } from "@bprogress/next/app";
 import { useUserStore } from "@/store/useAuthStore";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
+import { DialogSelectRole } from "../auth/modal/DialogSelectRole";
+import { useRoleSwitch, type ProfileDialogValue, canOpenProfileSwitcher } from "@/hooks/useRoleSwitch";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
+  const roleSwitch = useRoleSwitch();
   const router = useRouter();
 
   const user = useUserStore((state) => state.user);
@@ -29,12 +32,25 @@ export default function UserDropdown() {
     router.push("/signin"); // adjust to your SignIn page route
   };
 
+  const handleOpenRoleDialog = () => {
+    if (!user) return;
+    roleSwitch.openFromExistingUser(user);
+    closeDropdown();
+  };
+
   if (!isHydrated || !user) return null; // hide dropdown until hydrated
 
   // ✅ Build fullname safely
   const firstName = (user as any)?.firstname || "";
   const lastName = (user as any)?.lastname || "";
   const fullName = firstName && lastName ? `${firstName} ${lastName}` : user.roles[0] || "Utilisateur";
+  const activeRole = user.selectedRole ?? user.roles[0];
+  const profilePath =
+    activeRole === "STUDENT"
+      ? "/dashboard/student/profile"
+      : activeRole === "TEACHER"
+        ? "/dashboard/teacher/profile"
+        : "/dashboard/admin";
 
   return (
     <div className="relative">
@@ -64,26 +80,26 @@ export default function UserDropdown() {
 
           <ul className="flex flex-col gap-1">
             <li>
-              <Link href="/edit-profile">
+              <Link href={profilePath}>
                 <DropdownItem onItemClick={closeDropdown}>
-                  Edit Profile
+                  Profile
                 </DropdownItem>
               </Link>
             </li>
-            <li>
-              <Link href="/profile">
-                <DropdownItem onItemClick={closeDropdown}>
-                  Account Profile
-                </DropdownItem>
-              </Link>
-            </li>
-            <li>
+            {/* <li>
               <Link href="/support">
                 <DropdownItem onItemClick={closeDropdown}>
                   Support
                 </DropdownItem>
               </Link>
-            </li>
+            </li> */}
+            {canOpenProfileSwitcher(user.roles) && (
+              <li>
+                <DropdownItem onItemClick={handleOpenRoleDialog}>
+                  Changer de profil
+                </DropdownItem>
+              </li>
+            )}
             <li>
               <DropdownItem
                 onItemClick={handleLogout}
@@ -95,6 +111,15 @@ export default function UserDropdown() {
           </ul>
         </Dropdown>
       )}
+
+      <DialogSelectRole
+        open={roleSwitch.open}
+        onOpenChange={roleSwitch.setOpen}
+        options={roleSwitch.dialogOptions}
+        selectedValue={roleSwitch.selectedProfile}
+        onSelectValue={(v) => roleSwitch.setSelectedProfile(v as ProfileDialogValue)}
+        onConfirm={roleSwitch.confirm}
+      />
     </div>
   );
 }

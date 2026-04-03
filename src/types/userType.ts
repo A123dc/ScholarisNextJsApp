@@ -286,6 +286,21 @@ export interface IHireExistingStaff {
   cni_issue_location?: string | null;
 }
 
+export interface ICreatedStaffUser {
+  email: string;
+  first_name: string;
+  last_name: string;
+  gender: gender | string;
+  phone_number: string;
+  job_title: string;
+  hiring_date: string;
+  salary: number;
+  password_plaintext: string;
+  user_name: string;
+  user_code: string;
+  secret: string;
+}
+
 export interface IUserDetailedInfo {
   user_code: string;
   roles: string[];

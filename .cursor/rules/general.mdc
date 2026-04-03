@@ -1,0 +1,102 @@
+---
+description: "Règles générales du projet Scholaris - conventions de base et architecture"
+alwaysApply: true
+---
+
+# Scholaris - Règles Générales
+
+## Présentation du Projet
+
+Scholaris est un système de gestion universitaire complet construit avec Next.js 15.5.3, React 19 et TypeScript. Il gère les étudiants, enseignants, cours, présences, notes, planification, recrutement et opérations financières.
+
+**Échelle**: 430+ fichiers TypeScript/TSX, 82+ routes de pages, 17+ modules d'actions serveur, 24+ fichiers de définition de types.
+
+## Stack Technique
+
+- **Framework**: Next.js 15.5.3 avec App Router
+- **Frontend**: React 19, Radix UI (shadcn/ui), Tailwind CSS 4, Lucide React icons
+- **State Management**: Zustand 5.0.8 avec persistance localStorage
+- **Formulaires**: react-hook-form 7.62.0, validation Zod
+- **Authentification**: jose 6.0.13 (sessions JWT avec cookies HTTP-only)
+- **Client HTTP**: axios 1.11.0
+- **Calendrier**: FullCalendar 6.1.15
+- **Graphiques**: ApexCharts, Recharts
+- **Dates**: date-fns 4.1.0 (locale française)
+
+## Architecture des Dossiers
+
+```
+src/
+├── actions/         # Server actions (communication backend)
+├── app/             # Routes Next.js App Router
+│   ├── (auth)/      # Pages d'authentification
+│   ├── (admin)/     # Dashboards protégés
+│   └── (website)/   # Pages publiques
+├── components/      # Composants React
+│   ├── ui/          # Primitives shadcn/ui
+│   ├── features/    # Composants par fonctionnalité
+│   ├── layout/      # Composants de mise en page
+│   ├── tables/      # Composants de tableau
+│   ├── cards/       # Composants de cartes
+│   └── form/        # Composants de formulaire
+├── context/         # Providers React Context
+├── hooks/           # Hooks React personnalisés
+│   └── feature/     # Hooks par fonctionnalité
+├── store/           # Stores Zustand globaux
+├── types/           # Définitions de types TypeScript
+├── lib/             # Utilitaires et gestion de session
+└── layout/          # Utilitaires de mise en page
+```
+
+## Conventions de Nommage
+
+### Fichiers
+- **Pages**: `page.tsx` (convention Next.js)
+- **Layouts**: `layout.tsx` (convention Next.js)
+- **UI primitives**: lowercase-with-dashes (ex: `dialog.tsx`, `button.tsx`)
+- **Composants feature**: PascalCase (ex: `DialogCreateSession.tsx`)
+- **Dialogs**: `Dialog[Action][Entity].tsx`
+- **Skeletons**: `[Entity]TabSkeleton.tsx` ou `Skeleton[Feature]Section.tsx`
+- **Hooks**: `use[Name].ts` ou `use[Entity]Data.ts`
+- **Actions**: `[entity]Action.ts` ou `[entity]Actions.ts`
+- **Stores**: `use[Entity]Store.ts` ou `[entity]Store.ts`
+- **Types**: `[domain]Types.ts` ou `[domain]Type.ts`
+
+### Composants et Fonctions
+- **Composants React**: PascalCase
+- **Dialog/Modal**: `Dialog[Action][Entity]`
+- **Card components**: `[Entity]Card`
+- **Tab components**: `[Entity]Tab`
+- **Server actions**: camelCase verbes (ex: `getStudents`, `createSession`)
+- **Event handlers**: `handle[Action]` (ex: `handleSubmit`, `handleReviewJustification`)
+- **Fetch functions**: `fetch[Entity]` ou `load[Entity]`
+- **Store actions**: `set[Entity]`, `update[Entity]`, `reset[Entity]`
+
+### Types et Interfaces
+- **Interfaces**: `I[Action][Entity]` (ex: `ICreateSession`, `IGetStudentAbsence`)
+- **Types**: PascalCase (ex: `JustificationStatus`, `ToastVariant`)
+- **Enums**: PascalCase valeurs (ex: `PENDING_REVIEW`, `APPROVED`, `IN_PROGRESS`)
+- **Props**: `[ComponentName]Props`
+
+## Décisions Architecturales Clés
+
+1. **Pas de routes REST API** - Toute communication backend via Server Actions
+2. **Backend microservices** - Endpoints multiples par domaine
+3. **Sessions JWT** - Cookies HTTP-only avec jose
+4. **Zustand plutôt que Context** - État global avec persistance localStorage
+5. **Hooks personnalisés par feature** - Encapsulation de la gestion de données complexe
+6. **FullCalendar** - Planification des cours et examens
+7. **Primitives Radix UI** - Composants accessibles et personnalisables
+8. **Tailwind CSS** - Styling utility-first avec dark mode
+9. **Contexte année académique** - Filtre global pour la plupart des requêtes
+10. **Dashboards par rôle** - UIs séparées pour admin/enseignant/étudiant
+
+## Règles de Code
+
+- Utiliser TypeScript strict mode
+- Préférer les composants fonctionnels avec hooks
+- Utiliser `const` pour les composants et fonctions
+- Préférer les exports nommés aux exports par défaut
+- Langue française pour le texte UI et commentaires
+- Désactiver les règles ESLint avec commentaires si nécessaire
+- Ne jamais utiliser les emojis dans le code sauf si explicitement demandé

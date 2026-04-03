@@ -1,0 +1,169 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import { Calendar, Target, FileText, Sparkles, Plus } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { ICreateInternship } from "@/types/plannificationInternshipAreasTypes";
+// import { Level, Specialty, Month } from "@/constant";
+import { showToast } from "@/components/ui/showToast";
+// import PlannificationInternshipAreasOverviewTab from "@/components/features/internship-plannification/OverviewTab";
+import { ManualAssignmentTab } from "@/components/features/internship-plannification/ManualAssignmentTab";
+import PageHeader from "@/layout/PageHeader";
+import StatCard from "@/components/cards/StatCard";
+import { createInternship } from "@/actions/plannificationInternshipAreaAction";
+import { DialogCreateInternshipModal } from "@/components/features/internship-plannification/modal/DialogCreateInternshipModal";
+import InternshipConfigurationTab from "@/components/features/internship-plannification/InternshipConfigurationTab";
+import { useInternships, useVerifyPartnerLocation } from "@/hooks/feature/plannification-area/useplanningInternshipArea";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
+import { InternshipStatusCode } from "@/constant";
+
+export default function InternshipPlanningManagement() {
+  // NEW CREATE INTERNSHIP STATE
+  const { selectedAcademicYear } = useAcademicYearStore();
+  const { data, loading, refresh, isFetching } = useInternships(selectedAcademicYear);
+  const { verify } = useVerifyPartnerLocation();
+  const [createDialog, setCreateDialog] = useState(false);
+  const [activeInternshipCode, setActiveInternshipCode] = useState<string>("");
+  const [activeCurriculum, setActiveCurriculum] = useState<string>("");
+  const [selectedStudents, setSelectedStudents] = useState<string[]>([]);
+  const [searchStudent, setSearchStudent] = useState("");
+  const [filterSpecialty, setFilterSpecialty] = useState("Tous");
+
+  // 1. Calculate Statistics from the "data" array (PlannificationItem[])
+  // const stats = useMemo(() => {
+  //   if (!data) return { totalStages: 0, totalMandatory: 0, totalOptional: 0 };
+
+  //   return {
+  //     totalStages: data.length,
+  //     totalMandatory: data.filter(item => item.internship.is_mandatory === 1).length,
+  //     totalOptional: data.filter(item => item.internship.is_mandatory === 0).length,
+  //   };
+  // }, [data]);
+
+  const stats = useMemo(() => {
+    if (!data) return { total: 0, planned: 0, done: 0 };
+
+    return {
+      total: data.length,
+      planned: data.filter(
+        (item) => item.internship.status_code === InternshipStatusCode.PLANNED
+      ).length,
+      done: data.filter(
+        (item) => item.internship.status_code === InternshipStatusCode.DONE
+      ).length,
+      // If you need "En cours d'évaluation" specifically:
+      evaluating: data.filter(
+        (item) => item.internship.status_code === InternshipStatusCode.FEBACK_GENERATED
+      ).length,
+    };
+  }, [data]);
+
+  useEffect(() => {
+    verify("LOC_PARTNER_001");
+  }, [verify]);
+
+  const handleSelectStudent = (id: string) => {
+    setSelectedStudents((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleSave = async (data: ICreateInternship) => {
+    const result = await createInternship(data);
+    if (result.code === "success") {
+      showToast({ variant: "success-solid", message: 'Succès', description: 'Stage créé.', position: 'top-center' });
+      refresh();
+
+      return true;
+    }
+    return false;
+  };
+  return (
+    <>
+      <PageHeader
+        title="Planification des Stages"
+        description="Planifiez et gérez efficacement les stages des étudiants."
+        Icon={Calendar}
+      >
+        <Button
+          variant="info"
+          onClick={() => setCreateDialog(true)}
+        >
+          <Plus /> Plannifier un Stage
+        </Button>
+      </PageHeader>
+
+      <div className="space-y-4 p-2 md:px-4">
+        {/* Stats */}
+        {/* Statistics Bar */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <StatCard
+              title="Total Sessions"
+              value={stats.total}
+              icon={Target}
+              variant="info"
+              compact
+            />
+            <StatCard
+              title="Stages Planifiés"
+              value={stats.planned}
+              icon={FileText}
+              variant="warning"
+              compact
+            />
+            <StatCard
+              title="Stages Terminés"
+              value={stats.done}
+              icon={Sparkles}
+              variant="success"
+              compact
+            />
+        </div>
+
+        <Tabs defaultValue="configuration">
+          <TabsList className="bg-white rounded-xl border border-slate-200 inline-flex space-x-1 h-auto w-full mb-2 overflow-x-auto">
+            <TabsTrigger value="configuration" className="px-3 sm:px-6 py-1.5 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base whitespace-nowrap data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+            ><FileText className="w-4 h-4 mr-2" /> Session de stages</TabsTrigger>
+            <TabsTrigger value="manual" className="px-3 sm:px-6 py-1.5 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base whitespace-nowrap data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
+            ><Target className="w-4 h-4 mr-2" /> Affectation</TabsTrigger>
+          </TabsList>
+
+
+          <TabsContent value="configuration">
+            {/* 2. Pass the data and loading state as props */}
+            <InternshipConfigurationTab
+              internships={data}
+              loading={loading}
+              isRefetching={isFetching && !loading}
+              refresh={refresh}
+            />
+          </TabsContent>
+
+          <TabsContent value="manual">
+            <ManualAssignmentTab
+              selectedStudents={selectedStudents}
+              handleSelectStudent={handleSelectStudent}
+              searchStudent={searchStudent}
+              setSearchStudent={setSearchStudent}
+              filterSpecialty={filterSpecialty}
+              setFilterSpecialty={setFilterSpecialty}
+              internship_code={activeInternshipCode}
+              setInternshipCode={setActiveInternshipCode}
+              activeCurriculum={activeCurriculum}
+              setActiveCurriculum={setActiveCurriculum}
+            />
+
+          </TabsContent>
+
+        </Tabs>
+      </div>
+
+      <DialogCreateInternshipModal
+        isOpen={createDialog}
+        onClose={() => setCreateDialog(false)}
+        onSave={handleSave}
+      />
+    </>
+  );
+}

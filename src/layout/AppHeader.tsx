@@ -42,10 +42,10 @@ const AppHeader: React.FC = () => {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full bg-blue-600 border-b border-blue-500 dark:border-blue-700 dark:bg-blue-800">
-      <div className="flex flex-col items-center justify-between grow lg:flex-row lg:px-6">
-        <div className="flex items-center justify-between w-full gap-2 px-3 py-3 border-b border-blue-500 dark:border-blue-700 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4">
+      <div className="flex flex-col items-center justify-between grow lg:flex-row lg:px-5">
+        <div className="flex items-center justify-between w-full gap-2 px-3 py-1.5 border-b border-blue-500 dark:border-blue-700 sm:gap-3 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-3">
           <button
-            className="items-center justify-center w-10 h-10 text-white/80 border-blue-500 rounded-lg hover:bg-blue-700 hover:text-white dark:border-blue-600 lg:flex dark:text-blue-100 dark:hover:bg-blue-700 lg:h-11 lg:w-11 lg:border"
+            className="items-center justify-center w-10 h-10 text-white/80 border-blue-500 rounded-lg hover:bg-blue-700 hover:text-white dark:border-blue-600 lg:flex dark:text-blue-100 dark:hover:bg-blue-700 lg:h-10 lg:w-10 lg:border"
             onClick={handleToggle}
             aria-label="Toggle Sidebar"
           >
@@ -83,20 +83,20 @@ const AppHeader: React.FC = () => {
           </button>
           
           <Link href="/" className="flex items-center">
-            <div className="bg-white rounded-2xl p-1.5">
+            <div className="bg-white rounded-xl p-1.5">
               <Image 
                 src='/images/logo/logoEPFPS.png'
                 alt="Logo EPFPS"
-                className="h-12 w-auto"
+                className="h-10 w-auto"
                 height={200}
                 width={200}
               />
             </div>
-            <div className="ml-3 flex flex-col gap-2 text-white">
-              <h1 className="text-xl md:text-4xl font-bold tracking-tight">
+            <div className="ml-2.5 flex flex-col gap-1 text-white">
+              <h1 className="text-xl md:text-3xl font-bold tracking-tight">
                 EPF<span className="text-amber-300">PS</span>
               </h1>
-              <span className="text-xs -mt-1 tracking-wider uppercase hidden md:inline-block">
+              <span className="text-xs -mt-0.5 tracking-wider uppercase hidden md:inline-block">
                 MEIGANGA • {new Date().getFullYear()}
               </span>
             </div>
@@ -126,9 +126,9 @@ const AppHeader: React.FC = () => {
         <div
           className={`${
             isApplicationMenuOpen ? "flex" : "hidden"
-          } items-center justify-between w-full gap-4 px-5 py-4 lg:flex bg-blue-600/90 backdrop-blur-sm lg:justify-end lg:px-0 lg:bg-transparent dark:bg-blue-800/90`}
+          } items-center justify-between w-full gap-3 px-4 py-3 lg:flex bg-blue-600/90 backdrop-blur-sm lg:justify-end lg:px-0 lg:py-2.5 lg:bg-transparent dark:bg-blue-800/90`}
         >
-          <div className="flex items-center gap-2 2xsm:gap-3">
+          <div className="flex items-center gap-2">
             <AcademicYearSelector />
 
           </div>

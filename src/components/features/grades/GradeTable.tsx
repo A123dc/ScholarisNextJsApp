@@ -52,6 +52,7 @@ export const GradeTable: React.FC<GradeTableProps> = ({
                     return (
                         <Badge
                             size="sm"
+                            variant={student.graded? "success" : "danger"}
                             value={student.graded ? "NOTÉ" : "NON NOTÉ"}
                             label={student.graded ? "NOTÉ" : "NON NOTÉ"}
                         />

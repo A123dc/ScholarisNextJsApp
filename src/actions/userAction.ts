@@ -2,10 +2,18 @@
 'use server'
 
 import { verifySession } from "@/lib/session";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { actionErrorHandler } from "./errorManagement";
-import { ICreateUser, IUpdateUserForm } from "@/types/staffType";
+import { uploadFile } from "@/lib/fileUpload";
+import { ICreateUser, IPaginationParams, IUpdateUserForm } from "@/types/staffType";
 import { IHireExistingStaff, IResetPassword, ISelfUpdate } from "@/types/userType";
+
+function sanitizeFileName(name: string): string {
+  const ext = name.includes(".") ? name.slice(name.lastIndexOf(".")) : "";
+  const base = name.includes(".") ? name.slice(0, name.lastIndexOf(".")) : name;
+  const sanitized = base.replace(/[^a-zA-Z0-9-_]/g, "_").slice(0, 100);
+  return sanitized + ext;
+}
 
 
 
@@ -304,9 +312,8 @@ export async function hireExistingStaff(payload: IHireExistingStaff) {
   }
 }
 
-export async function getUserList(limit = 1000, offset = 0) {
+export async function getUserList(param: IPaginationParams) {
   try {
-    console.log('Fetching user list with limit:', limit, 'offset:', offset);
     const session = await verifySession();
     const token = session.accessToken;
     
@@ -315,32 +322,18 @@ export async function getUserList(limit = 1000, offset = 0) {
       throw new Error('Server configuration error: Missing API endpoint');
     }
 
-    const url = `${process.env.AIM_WORKER_ENDPOINT}/api/users/profiles?limit=${limit}&offset=${offset}`;
-    console.log('API URL:', url);
-
+    const url = `${process.env.AIM_WORKER_ENDPOINT}/api/users/profiles/staff`;
     const response = await axios.get(url, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      validateStatus: (status) => status < 500, // Don't throw for 4xx errors
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      params: param
     });
-
-    console.log('User list API response status:', response.status);
-    
     if (response.status >= 400) {
-      console.error('Error response from API:', {
-        status: response.status,
-        statusText: response.statusText,
-        data: response.data
-      });
       return {
         code: 'error',
-        error: response.data?.message || `Failed to fetch users: ${response.statusText}`,
+        error: response.data?.message || `Failed to fetch users: ${response.status}`,
         data: null
       };
     }
-    console.log('Successfully fetched user list:', response.data.body[0]);
     return {
       code: 'success',
       error: null,
@@ -398,13 +391,13 @@ export async function getUserDetail(user_code: string) {
   }
 }
 
-export async function deactivateUser (userCode: string) {
+export async function deactivateUser (userCode: string, action: "deactivate" | "activate") {
     try {
         const session = await verifySession();
         
         const token = session.accessToken;
         
-        const response = await axios.patch(`${process.env.AIM_WORKER_ENDPOINT}/api/users/${userCode}/deactivate`, {}, {
+        const response = await axios.patch(`${process.env.AIM_WORKER_ENDPOINT}/api/users/${userCode}/${action}`, {}, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -440,14 +433,15 @@ export async function deleteUser (userCode: string) {
             data: response.data
         }
     } catch (error: unknown) {
-        const errResult = actionErrorHandler(error);
-        return errResult;
+      const err = error as AxiosError;
+      console.log("-->deleteUser.error", err.response);
+      const errResult = actionErrorHandler(error);
+      return errResult;
     }
 }
 
-
 export async function updateUser(user: IUpdateUserForm, user_code: string) {
-  
+  console.log('user', user)
   try {
     const session = await verifySession();
     const token = session.accessToken;
@@ -463,7 +457,7 @@ export async function updateUser(user: IUpdateUserForm, user_code: string) {
       }
     );
 
-    console.log("-->updateClassroom.result", response.data);
+    console.log("-->updateUser.result", response.data);
 
     return {
       code: "success",
@@ -471,9 +465,48 @@ export async function updateUser(user: IUpdateUserForm, user_code: string) {
       data: response.data,
     };
   } catch (error: unknown) {
-    console.log("-->updateClassroom.error");
+    const err = error as any;
+    console.log("-->updateUser.error", err.response.data.body);
     const errResult = actionErrorHandler(error);
     return errResult;
+  }
+}
+
+export async function uploadUserAvatar(file: File, user_code: string) {
+  try {
+    const session = await verifySession();
+    if (!session?.user?.user_code) {
+      return {
+        code: "USER_NOT_FOUND",
+        error: "Utilisateur non authentifié",
+        data: null,
+      };
+    }
+    if (!file) {
+      return {
+        code: "NO_FILE",
+        error: "Aucun fichier fourni",
+        data: null,
+      };
+    }
+    const sanitized = sanitizeFileName(file.name);
+    const filePath = `Avatars/${user_code}/${Date.now()}-${sanitized}`;
+    const uploadResult = await uploadFile(file, filePath);
+    if (uploadResult.error) {
+      return {
+        code: uploadResult.code ?? "UPLOAD_ERROR",
+        error: uploadResult.error,
+        data: null,
+      };
+    }
+    const url = process.env.CLOUDFLARE_FILE_BASE_URL + "/" + uploadResult.filePath!;
+    return {
+      code: "success",
+      error: null,
+      data: { url },
+    };
+  } catch (error: unknown) {
+    return actionErrorHandler(error);
   }
 }
 
@@ -536,12 +569,13 @@ export async function removeUserRoles (user_code: string, roleList: string[]) {
   const _payload = roleList.map(role => ({role_code: role}));
   console.log('-->removeUserRoles', user_code, roleList)
   console.log('-->_payload', _payload)
+  console.log('-->_roleList', roleList)
   try {
     const session = await verifySession();
     
     const token = session.accessToken;
     
-    const response = await axios.post(`${process.env.AIM_WORKER_ENDPOINT}/api/users/${user_code}/roles`, _payload, {
+    const response = await axios.put(`${process.env.AIM_WORKER_ENDPOINT}/api/users/${user_code}/roles`, _payload, {
       headers: {
           Authorization: `Bearer ${token}`,
       },
@@ -553,8 +587,9 @@ export async function removeUserRoles (user_code: string, roleList: string[]) {
         data: response.data
     }
   } catch (error: unknown) {
-      const errResult = actionErrorHandler(error);
-      return errResult;
+    console.log('-->removeUserRoles.error', error)
+    const errResult = actionErrorHandler(error);
+    return errResult;
   }
 }
 
@@ -621,7 +656,7 @@ export async function resetPassword (payload: IResetPassword) {
     
     const token = session.accessToken;
     
-    const response = await axios.post(`${process.env.AIM_WORKER_ENDPOINT}/api/auth/forgot-password`, payload, {
+    const response = await axios.post(`${process.env.AIM_WORKER_ENDPOINT}/api/auth/reset-password-otp`, payload, {
       headers: {
           Authorization: `Bearer ${token}`,
       },
@@ -637,4 +672,41 @@ export async function resetPassword (payload: IResetPassword) {
       const errResult = actionErrorHandler(error);
       return errResult;
   }
+}
+
+
+// Get Teacher Internship
+
+export interface QuerTeacheryIntternshipParams {
+    year_code?: string;
+    [property: string]: any;
+}
+
+export async function getTeacherListInternships(params: QuerTeacheryIntternshipParams, evaluator_user_code: string) {
+    console.log('-->getTeacherListInternships')
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(`${process.env.ADMINISTRATIVE_WORKER_ENDPOINT}/api/internships/model/internships/evaluators/${evaluator_user_code}`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+            params: params
+        });
+
+        console.log('-->getTeacherListInternships.result', response.data);
+
+        return {
+            code: 'success',
+            error: null,
+            data: response.data.body
+        }
+    } catch (error: unknown) {
+        const err = error as any
+        console.log("student internship", err.response.data.body)
+        console.log('-->getTeacherListInternships.error')
+        const errResult = actionErrorHandler(error);
+        return errResult;
+    }
 }

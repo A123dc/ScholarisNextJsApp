@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { Dispatch, SetStateAction, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import Badge from '@/components/custom-ui/Badge';
 import {
@@ -30,18 +30,21 @@ import ApplicationImportWizard, { FieldMapping } from "../students/ApplicationIm
 import { importStudentsInBulkJSON } from "@/actions/studentAction";
 import { showToast } from "@/components/ui/showToast";
 import { IImportStudentApplicationInBulkJSON } from "@/types/userType";
-import { useFactorizedProgramStore } from "@/store/programStore";
+import { APPLICATION_STUDEENT_STATUS } from "@/constant";
 
 type MyComponentProps = {
-  setSearchTerm: Dispatch<SetStateAction<string>>;
-  setFilterStatut: Dispatch<SetStateAction<string>>;
-  filterStatut: string;
   handleApproveRequest: (id: string) => void;
-  enrollmentRequests: IGetEnrollmentRequest [];
-  searchTerm: string;
+  enrollmentRequests: IGetEnrollmentRequest[];
   onCreateEnrollment?: () => void;
   onUpdateEnrollment?: (application: IGetEnrollmentRequest) => void;
   loading: boolean;
+  totalItems: number;
+  currentPage: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+  onSearchChange: (keyword: string) => void;
+  onFilterChange?: (filters: Record<string, string>) => void;
 };
 
 const EnrollmentRequests = ({
@@ -49,21 +52,25 @@ const EnrollmentRequests = ({
   handleApproveRequest,
   onCreateEnrollment,
   onUpdateEnrollment,
-  loading
+  loading,
+  totalItems,
+  currentPage,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  onSearchChange,
+  onFilterChange,
 }: MyComponentProps) => {
 
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const { factorizedPrograms } = useFactorizedProgramStore();
-  const curriculumList = factorizedPrograms.flatMap((fp) => fp.curriculums);
 
-  // Créer les options de filtre pour les curriculums
-  const curriculumFilterOptions = useMemo(() =>
-    curriculumList.map(curriculum => ({
-      value: curriculum.curriculum_code,
-      label: curriculum.curriculum_name
+  const statusFilterOptions = useMemo(() =>
+    APPLICATION_STUDEENT_STATUS.map((s) => ({
+      value: s.code,
+      label: s.label,
     }))
-  , [curriculumList]);
+  , []);
 
   const mappingConfig: FieldMapping[] = [
     { key: 'curriculum_code', label: 'Curriculum', type: 'SHEET_NAME' as const, required: true, dataType: "string" },
@@ -77,7 +84,7 @@ const EnrollmentRequests = ({
     { key: 'place_of_birth', label: 'Lieu de naissance', type: 'COLUMN' as const, required: false, dataType: "string" }
   ];
 
-  const columns: TableColumn<IGetEnrollmentRequest >[] = [
+  const columns: TableColumn<IGetEnrollmentRequest>[] = [
     {
       key: "last_name",
       label: "Candidat",
@@ -119,15 +126,21 @@ const EnrollmentRequests = ({
       key: "statut",
       label: "Statut",
       priority: "low",
-      render: (_, row) => (
-        <div>
-          <Badge
-            size="sm"
-            value={row.application_status_code}
-            label={row.application_status_code}
-          />
-        </div>
-      ),
+      render: (_, row) => {
+        const status = APPLICATION_STUDEENT_STATUS.find(
+          (s) => s.code === row.application_status_code
+        );
+
+        return (
+          <div>
+            <Badge
+              size="sm"
+              value={row.application_status_code}
+              label={status?.label || row.application_status_code}
+            />
+          </div>
+        );
+      },
     },
     {
       key: "actions",
@@ -166,29 +179,6 @@ const EnrollmentRequests = ({
             <DropdownMenuItem>
               <FileText className="mr-2 h-4 w-4" /> Documents
             </DropdownMenuItem>
-
-            {/* {row.application_status_code === "en_attente" && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="text-green-600"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleApproveRequest(row.application_code);
-                  }}
-                >
-                  <CheckCircle className="mr-2 h-4 w-4" /> Approuver
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="text-red-600"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                  }}
-                >
-                  <AlertTriangle className="mr-2 h-4 w-4" /> Rejeter
-                </DropdownMenuItem>
-              </>
-            )} */}
           </DropdownMenuContent>
         </DropdownMenu>
       ),
@@ -196,7 +186,7 @@ const EnrollmentRequests = ({
   ];
 
   const handleSave = async (data: any) => {
-    const payload: IImportStudentApplicationInBulkJSON [] = data.map((item: IImportStudentApplicationInBulkJSON) => ({
+    const payload: IImportStudentApplicationInBulkJSON[] = data.map((item: IImportStudentApplicationInBulkJSON) => ({
       curriculum_code: item?.curriculum_code ?? "",
       first_name: item?.first_name ?? "",
       last_name: item?.last_name ?? "",
@@ -209,7 +199,7 @@ const EnrollmentRequests = ({
     }));
     console.log('payload', payload)
     const result = await importStudentsInBulkJSON(payload)
-    if(result.code == 'success') {
+    if (result.code == 'success') {
       showToast({
         variant: "success-solid",
         message: 'Action éffectuée avec succès',
@@ -221,7 +211,7 @@ const EnrollmentRequests = ({
       showToast({
         variant: "error-solid",
         message: "Erreur lors de la sauvegarde",
-        description:result.error ?? "Une erreur est survenue lors de l'import des fiches, essayez encore ou veuillez contacter l'administrateur",
+        description: result.error ?? "Une erreur est survenue lors de l'import des fiches, essayez encore ou veuillez contacter l'administrateur",
         position: 'top-center',
       });
     }
@@ -230,11 +220,12 @@ const EnrollmentRequests = ({
 
   return (
     <>
-     <ContentLayout
+      <ContentLayout
         title={`Demandes d'inscription`}
         description="Traitement des nouvelles demandes d'inscription"
-        actions = {
-          <div className="mt-4 md:mt-0 space-x-3 space-y-2">
+        actions={
+          // <div className="mt-4 md:mt-0 space-x-3 space-y-2">
+          <div className="flex flex-col sm:flex-row gap-2 space-x-2 w-full">
             <Button
               onClick={onCreateEnrollment}
               variant="info"
@@ -242,12 +233,12 @@ const EnrollmentRequests = ({
             >
               <Plus className="h-4 w-4 mr-2" />
               Nouvelle demande
-            </Button>         
-            <Button variant="outline" className="text-sm w-full sm:w-fit flex-1 sm:flex-none">
+            </Button>
+            <Button variant="outline" className="w-full md:w-auto">
               <Download className="h-4 w-4 mr-2" />
               Exporter
             </Button>
-            <Button variant="outline" className="text-sm w-full sm:w-fit flex-1 sm:flex-none" onClick={() => setDialogOpen(true)}>
+            <Button variant="outline" className="w-full md:w-auto" onClick={() => setDialogOpen(true)}>
               <Upload className="h-4 w-4 mr-2" />
               Importer
             </Button>
@@ -258,17 +249,26 @@ const EnrollmentRequests = ({
         <ResponsiveTable
           columns={columns}
           data={enrollmentRequests}
-          searchKey={['first_name', 'last_name', 'email']}
-          onRowClick={(row: IGetEnrollmentRequest ) => {
+          onRowClick={(row: IGetEnrollmentRequest) => {
             router.push(`/dashboard/admin/students/enrollment/${row.application_code}`);
           }}
           isLoading={loading}
-          paginate={15}
+          selfPaginate={false}
+          externalPagination={{
+            totalItems,
+            currentPage,
+            pageSize,
+            onPageChange,
+            onPageSizeChange,
+            onSearchChange,
+            onFilterChange,
+          }}
           filters={[
             {
-              key: 'cirriculum.curriculum_code',
-              values: curriculumFilterOptions
-            }
+              key: "application_status_code",
+              label: "Statut",
+              values: statusFilterOptions,
+            },
           ]}
         />
       </ContentLayout>

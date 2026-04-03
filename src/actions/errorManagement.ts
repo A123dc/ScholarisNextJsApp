@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function actionErrorHandler(error: unknown) {
-  const _error = error as any;
-  console.log("-->actionErrorHandler.error", _error.response?.data?.body?.fieldErrors);
+    const errx:any = error
+    console.log('@@@actionErrorHandler', errx?.response ||  errx)
     let isRedirect = false;
     interface AxiosError {
       code?: string;
@@ -26,7 +26,7 @@ export function actionErrorHandler(error: unknown) {
       };
     }
     const err = error as AxiosError;
-    console.log('-->actionErrorHandler', err.response?.data)
+    // console.log('-->actionErrorHandler', err.response?.data?.body)
     const code = typeof error === 'object' && error !== null && 'response' in error && err.response?.data?.error_code ? err.response!.data!.error_code! : typeof error === 'object' && error !== null && 'response' in error && err.response?.data?.message ? err.response!.data!.message! : "An unexpected error occurred"
     return {
       code: code,

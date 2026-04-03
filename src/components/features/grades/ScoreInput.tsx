@@ -8,6 +8,7 @@ interface ScoreInputProps {
     onScoreChange: (studentCode: string, score: number) => void;
     isModified: boolean;
     locale: "fr" | "en";
+    disabled?: boolean;
 }
 
 export const ScoreInput: React.FC<ScoreInputProps> = ({
@@ -15,12 +16,14 @@ export const ScoreInput: React.FC<ScoreInputProps> = ({
     maxScore,
     onScoreChange,
     isModified,
-    locale
+    locale,
+    disabled = false
 }) => {
     const [localScore, setLocalScore] = useState(student.score?.toString() || '');
     const [isValid, setIsValid] = useState(true);
 
     const handleChange = (value: string) => {
+        if (disabled) return;
         setLocalScore(value);
 
         if (value === '') {
@@ -58,6 +61,7 @@ export const ScoreInput: React.FC<ScoreInputProps> = ({
                 type="number"
                 value={localScore}
                 onChange={(e) => handleChange(e.target.value)}
+                disabled={disabled}
                 min={0}
                 max={maxScore}
                 step={0.5}

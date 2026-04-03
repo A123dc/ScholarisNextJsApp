@@ -1,51 +1,25 @@
 'use client'
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
-// import { v4 as uuiv4 } from "uuid";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAcademicYears } from "@/hooks/feature/planifincation/useAcademicYears"
 import {
   Download,
   Upload,
-  Plus,
   BookOpen,
 } from "lucide-react";
 import { useProgramData } from "@/hooks/feature/programs/useProgramData";
-// import StatCard from "@/components/cards/StatCard";
 import PageHeader from "@/layout/PageHeader";
 import FilieresTab from "@/components/features/programs/FilieresTab";
 import MaquettesTab from "@/components/features/programs/MaquettesTab";
 import CalendrierTab from "@/components/features/programs/CalendrierTab";
 
-// const stats = [
-//   {
-//     title: 'Filières actives',
-//     value: '2',
-//     description: 'Programmes proposés'
-//   },
-//   {
-//     title: 'Maquettes validées',
-//     value: '1',
-//     description: 'Structures pédagogiques'
-//   },
-//   {
-//     title: 'Modules enseignés',
-//     value: '4',
-//     description: "Unités d'enseignement"
-//   },
-//   {
-//     title: "Capacité d'accueil",
-//     value: 200,
-//     description: 'Étudiants maximum'
-//   },
-// ]
 
 
-export default function ProgramsPage() {
+function ProgramsPage() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [isCreateProgramOpen, setIsCreateProgramOpen] = useState(false);
 
   const { curriculumList, programs, loading, refresh, } =  useProgramData();
   const { academicYearList, loadingAccademicyears, fetchAcademicYear } = useAcademicYears();
@@ -60,43 +34,22 @@ export default function ProgramsPage() {
         description="Configuration des filières, maquettes et modules d&apos;enseignement"
         Icon={BookOpen}
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 w-full">
-          <Button variant="outline" className="text-sm w-full">
+        <div className="flex flex-wrap justify-end gap-2 w-full">
+          <Button variant="outline" className="text-sm">
             <Download className="h-4 w-4 mr-2" />
             Exporter structure
           </Button>
-          <Button variant="outline" className="text-sm w-full">
+          <Button variant="outline" className="text-sm">
             <Upload className="h-4 w-4 mr-2" />
             Importer maquette
-          </Button>
-          <Button
-            onClick={() => setIsCreateProgramOpen(true)}
-            className="text-sm w-full"
-            variant="info"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Nouvelle filière
           </Button>
         </div>
 
       </PageHeader>
       
-      <div className="px-2 pb-2 mt-4 md:px-6 md:pb-6 md:pt-0 mx-auto">
+      <div className="p-4 md:p-6 xl:pb-6 mx-auto">
         {/* Header */}
         <div className="flex flex-col gap-4 w-full">
-          {/* Stats Cards en responsive */}
-          {/* <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mt-4 w-full">
-          {
-            stats.map(stat => (
-              <StatCard 
-                description={stat.description}
-                title={stat.title}
-                value={stat.value}
-                key={uuiv4()}
-              />
-            ))
-          }
-          </div> */}
         </div>
 
         {/* Main Content */}
@@ -124,7 +77,7 @@ export default function ProgramsPage() {
             </TabsList>
                 {/* Maquettes Tab */}
                 <TabsContent value="maquettes" className="space-y-4">
-                  <MaquettesTab curriculumList={curriculumList} refresh={refresh} isLoading = {loading} />
+                  <MaquettesTab curriculumList={curriculumList} isLoading={loading} />
                 </TabsContent>
 
 
@@ -132,8 +85,6 @@ export default function ProgramsPage() {
                 <TabsContent value="program" className="space-y-4">
                   <FilieresTab
                     programList={programs}
-                    setIsCreateProgramOpen={setIsCreateProgramOpen}
-                    isCreateProgramOpen={isCreateProgramOpen}
                     isExportModalOpen={isExportModalOpen}
                     setIExportModalOpen={setIsExportModalOpen}
                     isImportModalOpen={isImportModalOpen}
@@ -158,4 +109,12 @@ export default function ProgramsPage() {
   );
 }
 
+
+export default function ProgramsPageWrapper() {
+  return (
+    <Suspense>
+      <ProgramsPage />
+    </Suspense>
+  );
+}
 

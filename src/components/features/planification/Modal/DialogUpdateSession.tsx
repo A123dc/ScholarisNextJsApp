@@ -18,6 +18,8 @@ import { IGetAcademicYearsSchedulesForCurriculum } from "@/types/planificationTy
 import { IGetUECurriculum, IUpdateSessionForm } from "@/types/programTypes";
 import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { Combobox } from "@/components/ui/Combobox";
+import { getSessionCancellationBlockedToast } from "@/constant";
+import { showToast } from "@/components/ui/showToast";
 
 
 interface DialogUpdateSessionProps {
@@ -28,17 +30,21 @@ interface DialogUpdateSessionProps {
   eventData: IFullCalendarEvent | null;
 }
 
-// Helper: Parse ISO datetime to time string (HH:mm:ss)
+// Helper: Parse ISO datetime to local time string (HH:mm:ss)
 const parseTime = (isoString: string | undefined, defaultTime: string): string => {
   if (!isoString) return defaultTime;
-  const timePart = isoString.split("T")[1];
-  return timePart ? timePart.replace(/\..*$/, '') : defaultTime;
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return defaultTime;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 };
 
-// Helper: Create datetime string from date and time
+// Helper: Create datetime string from local date and time
 const createDateTime = (date: Date | undefined, time: string): string => {
   if (!date) return "";
-  return `${date.toISOString().split("T")[0]}T${time || "00:00:00"}`;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const dateStr = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return `${dateStr}T${time || "00:00:00"}`;
 };
 
 export function DialogUpdateSession({
@@ -69,6 +75,7 @@ export function DialogUpdateSession({
   } = useForm<IUpdateSessionForm>();
 
   const [curriculumCode, startTime, endTime] = watch(["curriculum_code", "start_time", "end_time"]);
+  const sessionStatusCode = eventData?.extendedProps?.status_code as string | undefined;
   const isDisabled = isSubmitting || isCanceling;
   const currentAcademicYear = getCurrentAcademicYear();
 
@@ -156,6 +163,15 @@ export function DialogUpdateSession({
   }, [onSave, reset, onOpenChange, setError]);
 
   const handleCancelSessionClick = useCallback(async () => {
+    const blockedToast = getSessionCancellationBlockedToast(sessionStatusCode);
+    if (blockedToast) {
+      showToast({
+        variant: "error-solid",
+        ...blockedToast,
+        position: "top-center",
+      });
+      return;
+    }
     setIsCanceling(true);
     try {
       const success = await onCancelSession();
@@ -166,7 +182,7 @@ export function DialogUpdateSession({
     } finally {
       setIsCanceling(false);
     }
-  }, [onCancelSession, reset, onOpenChange]);
+  }, [sessionStatusCode, onCancelSession, reset, onOpenChange]);
 
   // Reusable field wrapper
   const FieldWrapper = ({ label, required, children, error }: {
@@ -217,7 +233,9 @@ export function DialogUpdateSession({
                       <SelectValue placeholder="Sélectionner un curriculum" />
                     </SelectTrigger>
                     <SelectContent>
-                      {curriculumList.map((c) => (
+                      {curriculumList
+                        .filter((c) => Boolean(c.curriculum_code?.trim()))
+                        .map((c) => (
                         <SelectItem key={c.curriculum_code} value={c.curriculum_code}>
                           {c.curriculum_name}
                         </SelectItem>
@@ -263,7 +281,9 @@ export function DialogUpdateSession({
                     <SelectValue placeholder="Sélectionner une séquence" />
                   </SelectTrigger>
                   <SelectContent className="w-full">
-                    {scheduleList.map((s) => (
+                    {scheduleList
+                      .filter((s) => Boolean(s.schedule_code?.trim()))
+                      .map((s) => (
                       <SelectItem key={s.schedule_code} value={s.schedule_code}>
                         {s.sequence_name}
                       </SelectItem>
@@ -284,7 +304,9 @@ export function DialogUpdateSession({
                     <SelectValue placeholder="Sélectionner un enseignant" />
                   </SelectTrigger>
                   <SelectContent className="w-full">
-                    {teacherList.map((t) => (
+                    {teacherList
+                      .filter((t) => Boolean(t.user_code?.trim()))
+                      .map((t) => (
                       <SelectItem key={t.user_code} value={t.user_code}>
                         {t.first_name} {t.last_name}
                       </SelectItem>
@@ -307,7 +329,9 @@ export function DialogUpdateSession({
                     <SelectValue placeholder="Sélectionner une salle" />
                   </SelectTrigger>
                   <SelectContent className="w-full">
-                    {classrooms.map((c) => (
+                    {classrooms
+                      .filter((c) => Boolean(c.resource_code?.trim()))
+                      .map((c) => (
                       <SelectItem key={c.resource_code} value={c.resource_code}>
                         {c.resource_name}
                       </SelectItem>
@@ -370,7 +394,12 @@ export function DialogUpdateSession({
                 {isSubmitting ? "Mise à jour..." : "Mettre à jour"}
               </Button>
             </div>
-            <Button variant="danger" type="button" onClick={handleCancelSessionClick} disabled={isDisabled}>
+            <Button
+              variant="danger"
+              type="button"
+              onClick={handleCancelSessionClick}
+              disabled={isDisabled}
+            >
                {isCanceling && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {isCanceling ? "Annulation..." : "Annuler la session"}
             </Button>

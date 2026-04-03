@@ -1,14 +1,15 @@
 'use client';
 
 import React from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from "@bprogress/next/app"; 
 import { ArrowLeft, LucideIcon, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface PageHeaderProps {
-    title: string;
+    // title: string;
+    title: React.ReactNode;
     description?: string;
     children?: React.ReactNode;
     backUrl?: string;
@@ -66,7 +67,7 @@ const PageHeader = ({
     return (
         <div className="bg-white border-b border-gray-200">
             <div className="mx-auto px-2 md:px-6 py-3.5">
-                <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                <div className="flex flex-col lg:flex-row xl:items-center justify-between gap-4">
                     {/* Partie gauche avec bouton retour optionnel */}
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                         {backUrl && (
@@ -90,7 +91,7 @@ const PageHeader = ({
                             </div>
                             
                             <div className="flex flex-col min-w-0 flex-1">
-                                <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 tracking-tight break-words">
+                                <h1 className="text-xl lg:text-2xl font-bold text-gray-900 tracking-tight break-words">
                                     {title}
                                 </h1>
                                 {description && (

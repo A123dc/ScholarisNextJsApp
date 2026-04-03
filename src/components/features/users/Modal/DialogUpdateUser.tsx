@@ -21,6 +21,8 @@ import { useConfigStore } from "@/lib/store/configStore";
 import { DatePicker } from "@/components/DatePicker";
 import { MARITAl_STATUS } from "@/constant";
 import { Save } from "lucide-react";
+import { FileUpload } from "@/components/ui/file-upload";
+import { uploadUserAvatar } from "@/actions/userAction";
 
 
 interface DialogUpdateUserProps {
@@ -47,6 +49,7 @@ export function DialogUpdateUser({
         handleSubmit,
         control,
         reset,
+        watch,
         formState: { errors, isSubmitting },
         setValue,
     } = useForm<IUpdateUserForm>({
@@ -140,11 +143,11 @@ export function DialogUpdateUser({
 
                 <div className="p-6 space-y-6 max-h-[calc(95vh-180px)] overflow-y-auto">
 
-                    <form onSubmit={handleSubmit(handleSubmitForm)} className="space-y-6">
+                    <form onSubmit={handleSubmit(handleSubmitForm)} className="space-y-2 xl:space-y-4">
                         {/* Informations personnelles */}
-                        <Card>
-                            <CardHeader className="pb-3">
-                                <CardTitle className="text-base">Informations personnelles</CardTitle>
+                        <Card className="gap-1">
+                            <CardHeader>
+                                <CardTitle className="text-lg">Informations personnelles</CardTitle>
                             </CardHeader>
                             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {/* Email principal */}
@@ -282,7 +285,7 @@ export function DialogUpdateUser({
                         </Card>
 
                         {/* Pièce d'identité (CNI) */}
-                        <Card>
+                        <Card className="gap-1">
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base">Carte Nationale d&apos;Identité</CardTitle>
                             </CardHeader>
@@ -336,7 +339,7 @@ export function DialogUpdateUser({
                         </Card>
 
                         {/* Coordonnées */}
-                        <Card>
+                        <Card className="gap-1">
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base">Coordonnées</CardTitle>
                             </CardHeader>
@@ -405,7 +408,7 @@ export function DialogUpdateUser({
                         </Card>
 
                         {/* Adresse */}
-                        <Card>
+                        <Card className="gap-1">
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base">Adresse</CardTitle>
                             </CardHeader>
@@ -447,31 +450,30 @@ export function DialogUpdateUser({
                         </Card>
 
                         {/* Autres informations */}
-                        <Card>
+                        <Card className="gap-1">
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base">Autres informations</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                {/* URL Avatar */}
-                                <div className="space-y-1">
-                                    <Label htmlFor="avatar_url">URL de l&apos;avatar</Label>
-                                    <Input
-                                        id="avatar_url"
-                                        type="url"
-                                        {...register("avatar_url", {
-                                            pattern: {
-                                                value: /^https?:\/\/.+\..+/,
-                                                message: "URL invalide"
-                                            }
-                                        })}
-                                        disabled={isSubmitting || loading}
-                                        className={errors.avatar_url ? "border-red-500" : ""}
-                                        placeholder="https://exemple.com/chemin/vers/avatar.jpg"
-                                    />
-                                    {errors.avatar_url && (
-                                        <p className="text-red-600 text-sm">{errors.avatar_url.message}</p>
-                                    )}
-                                </div>
+                                <FileUpload
+                                    label="Photo de profil"
+                                    value={watch("avatar_url") ?? ""}
+                                    onChange={(url) => setValue("avatar_url", url, { shouldValidate: true })}
+                                    onUpload={async (file) => {
+                                        if (!userData?.user_code) throw new Error("Utilisateur inconnu");
+                                        const result = await uploadUserAvatar(file, userData.user_code);
+                                        if (result.code !== "success" || !result.data?.url) {
+                                            throw new Error(result.error ?? "Erreur lors du téléversement");
+                                        }
+                                        return result.data.url;
+                                    }}
+                                    accept="image/png,image/jpeg,image/webp"
+                                    maxSize={5 * 1024 * 1024}
+                                    disabled={isSubmitting || loading}
+                                    showPreview
+                                    placeholder="Glissez une image ici ou parcourez"
+                                    id="avatar_url"
+                                />
                             </CardContent>
                         </Card>
                     </form>

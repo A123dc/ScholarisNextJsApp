@@ -4,10 +4,10 @@ import React from "react";
 import LandingHeader from '@/components/website/LandingHeader';
 import LandingFooter from '@/components/website/LandingFooter';
 import french from "@/i18next/french";
-import useContactFormLogic from "@/hooks/feature/websitepage/useContactsForm";
+import ContactFormSection from "@/components/features/cases/modal/ContactFormSection";
 
 const Contacts: React.FC = () => {
-    const { formData, handleChange, handleSubmit } = useContactFormLogic();
+    // const { handleChange, handleSubmit } = useContactFormLogic();
 
     return (
         <div className="landing-page">
@@ -35,146 +35,11 @@ const Contacts: React.FC = () => {
                 </section>
 
                 {/* Section Formulaire et Infos */}
-                <section className="py-20 md:py-32 bg-gray-50">
+                <section className="md:py-15 bg-gray-50">
                     <div className="container mx-auto px-4">
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
                             {/* Formulaire de contact */}
-                            <div>
-                                <div className="bg-white rounded-3xl shadow-xl p-8">
-                                    <h2 className="heading-font text-3xl font-bold text-[#3b2c6a] mb-6">
-                                        {french.contacts_sendMessage}
-                                    </h2>
-
-                                    <form onSubmit={handleSubmit} className="space-y-6">
-                                        <div>
-                                            <label
-                                                htmlFor="nom"
-                                                className="block text-sm font-semibold text-[#3b2c6a] mb-2"
-                                            >
-                                                {french.contacts_fullName} *
-                                            </label>
-                                            <input
-                                                type="text"
-                                                id="nom"
-                                                name="nom"
-                                                value={formData.nom}
-                                                onChange={handleChange}
-                                                required
-                                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#ff9900] focus:border-transparent"
-                                                placeholder={french.contacts_fullNamePlaceholder}
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <label
-                                                htmlFor="email"
-                                                className="block text-sm font-semibold text-[#3b2c6a] mb-2"
-                                            >
-                                                {french.contacts_email} *
-                                            </label>
-                                            <input
-                                                type="email"
-                                                id="email"
-                                                name="email"
-                                                value={formData.email}
-                                                onChange={handleChange}
-                                                required
-                                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#ff9900] focus:border-transparent"
-                                                placeholder={french.contacts_emailPlaceholder}
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <label
-                                                htmlFor="telephone"
-                                                className="block text-sm font-semibold text-[#3b2c6a] mb-2"
-                                            >
-                                                Téléphone
-                                            </label>
-                                            <input
-                                                type="tel"
-                                                id="telephone"
-                                                name="telephone"
-                                                value={formData.telephone}
-                                                onChange={handleChange}
-                                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#ff9900] focus:border-transparent"
-                                                placeholder="+237 6XX XXX XXX"
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <label
-                                                htmlFor="sujet"
-                                                className="block text-sm font-semibold text-[#3b2c6a] mb-2"
-                                            >
-                                                {french.contacts_subject} *
-                                            </label>
-                                            <select
-                                                id="sujet"
-                                                name="sujet"
-                                                value={formData.sujet}
-                                                onChange={handleChange}
-                                                required
-                                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#ff9900] focus:border-transparent"
-                                            >
-                                                <option value="">{french.contacts_subjectPlaceholder}</option>
-                                                <option value="admission">
-                                                    {french.contacts_admissionRequest}
-                                                </option>
-                                                <option value="formations">
-                                                    {french.contacts_trainingInfo}
-                                                </option>
-                                                <option value="frais">
-                                                    {french.contacts_tuitionFees}
-                                                </option>
-                                                <option value="stages">
-                                                    {french.contacts_internshipsJobs}
-                                                </option>
-                                                <option value="autre">{french.contacts_other}</option>
-                                            </select>
-                                        </div>
-
-                                        <div>
-                                            <label
-                                                htmlFor="message"
-                                                className="block text-sm font-semibold text-[#3b2c6a] mb-2"
-                                            >
-                                                {french.contacts_message} *
-                                            </label>
-                                            <textarea
-                                                id="message"
-                                                name="message"
-                                                value={formData.message}
-                                                onChange={handleChange}
-                                                required
-                                                rows={5}
-                                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#ff9900] focus:border-transparent resize-none"
-                                                placeholder={french.contacts_messagePlaceholder}
-                                            />
-                                        </div>
-
-                                        <button
-                                            type="submit"
-                                            className="w-full bg-[#ff9900] hover:bg-[#e68a00] text-white font-bold py-3 px-6 rounded-xl transition-colors flex items-center justify-center"
-                                        >
-                                            <svg
-                                                className="w-5 h-5 mr-2"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                viewBox="0 0 24 24"
-                                            >
-                                                <path
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    strokeWidth={2}
-                                                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-                                                />
-                                            </svg>
-                                            {french.contacts_sendMessageButton}
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
+                            <ContactFormSection />
 
                             {/* Informations de contact */}
                             <div>

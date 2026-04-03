@@ -27,8 +27,10 @@ export interface IGetSchedule {
   start_time: string; 
   end_time: string;
   session_title: string;
+  session_duration_minutes: number;
   recurrence_rule: string | null;
   parent_session_code: string | null;
+  students_count:number;
   "resource_name": string,
   "teacher_first_name": string,
   "teacher_last_name": string

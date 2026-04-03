@@ -9,7 +9,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, CheckCircle, Info, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle, Info, XCircle, Loader2, Save } from "lucide-react";
+import { useState } from "react";
 
 type ActionVariant = "danger" | "warning" | "info" | "success";
 
@@ -68,19 +69,50 @@ export function ConfirmActionDialog({
   const config = variantConfig[variant];
   const Icon = config.icon;
 
+  const [confirming, setConfirming] = useState(false);
+  const isLoading = loading || confirming;
+
   const handleConfirm = async () => {
-    await onConfirm();
+    setConfirming(true);
+    try {
+      await onConfirm();
+    } finally {
+      setConfirming(false);
+    }
+  };
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) {
+      onOpenChange(true);
+      return;
+    }
+    if (!isLoading) {
+      onOpenChange(false);
+    }
   };
 
   const handleCancel = () => {
-    if (!loading) {
+    if (!isLoading) {
       onOpenChange(false);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleCancel}>
-      <DialogContent className="sm:max-w-md">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent
+        className="sm:max-w-md"
+        showCloseButton={!isLoading}
+        onInteractOutside={(event) => {
+          if (isLoading) {
+            event.preventDefault();
+          }
+        }}
+        onEscapeKeyDown={(event) => {
+          if (isLoading) {
+            event.preventDefault();
+          }
+        }}
+      >
         <DialogHeader>
           <div className="flex items-start gap-4">
             <div className={`p-3 rounded-full ${config.bgColor} shrink-0`}>
@@ -100,7 +132,7 @@ export function ConfirmActionDialog({
             type="button"
             variant="outline"
             onClick={handleCancel}
-            disabled={loading}
+            disabled={isLoading}
           >
             {cancelLabel}
           </Button>
@@ -108,10 +140,17 @@ export function ConfirmActionDialog({
             type="button"
             variant={"info"}
             onClick={handleConfirm}
-            disabled={loading}
+            disabled={isLoading}
             className="min-w-[120px]"
           >
-            {loading ? loadingText : confirmLabel}
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                {loadingText}
+              </>
+            ) : (
+              <span className="flex items-center flex-nowrap"><Save className="w-4 h-4 mr-1" /> {confirmLabel}</span>
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

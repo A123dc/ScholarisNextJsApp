@@ -193,6 +193,19 @@ export default function Page() {
         });
     };
 
+   const evaluationTypeOptions = useMemo(() => {
+    // 1. Use 'listEvaluationForCurriculum' instead of 'scheduleEvaluations'
+    // 2. Add the Type 'IGetEvaluationsForCurriculum' to the parameter 'e'
+    const uniqueTypes = Array.from(
+        new Set(listEvaluationForCurriculum.map((e: IGetEvaluationsForCurriculum) => e.evaluation_type_code))
+    );
+    
+    return uniqueTypes.map(code => ({
+        label: getEvaluationTypeLabel(code),
+        value: code
+    }));
+}, [listEvaluationForCurriculum]); // Update dependency to match state
+
     // Définir les colonnes du tableau
     const evaluationColumns: TableColumn<IGetEvaluationsForCurriculum>[] = useMemo(() => [
         {
@@ -428,6 +441,7 @@ export default function Page() {
                             title='Total'
                             value={statistics.total}
                             variant='info'
+                            compact
                             main
                         />
                         <StatCard 
@@ -567,9 +581,14 @@ export default function Page() {
                                                         locale="fr"
                                                         keyField="evaluation_code"
                                                         filters={[
+                                                            // {
+                                                            //     key: 'curriculum_code',
+                                                            //     values: curriculumFilterOptions
+                                                            // },
                                                             {
-                                                                key: 'curriculum_code',
-                                                                values: curriculumFilterOptions
+                                                                key: 'evaluation_type_code',
+                                                                label: "Type d'évaluation",
+                                                                values: evaluationTypeOptions
                                                             }
                                                         ]}
                                                     />
@@ -591,7 +610,7 @@ export default function Page() {
             <PageHeader
                 title="Gestion des Evaluations"
                 Icon={ClipboardList}
-                description="Programmer la date buttoir de depot des notes de Controle continu et de Session normale"
+                description="Programmer la date butoir de dépôt des notes de contrôle continu et de session normale"
             />
             <div className="container mx-auto xl:p-6 space-y-6">
                 {/* Sélecteur de Curriculum */}

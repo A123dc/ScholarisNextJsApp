@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Download, Search, CheckCircle2, Clock, Users, DollarSign, MoreVertical, Edit, DollarSignIcon } from "lucide-react";
+import { Download, Upload, Search, CheckCircle2, Clock, Users, DollarSign, Edit, MoreHorizontal } from "lucide-react";
 import ContentLayout from "@/layout/ContentLayout";
 import StatCard from "@/components/cards/StatCard";
 import { Combobox } from "@/components/ui/Combobox";
@@ -16,9 +17,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import ProgramCard from "./ProgramCard";
+import DialogStudentFinancialViewerModal from "../admin-students/modals/exports/DialogStudentFinancialViewerModal";
+import { IGetStudentDetail } from "@/types/userType";
+import DialogCurriculumFinancialReportViewerModal from "./DialogCurriculumFinancialReportViewerModal";
+import StudentImportWizard from "./StudentImportWizard";
+import StudentPaymentsExpandedContent from "./StudentPaymentsExpandedContent";
 
 export interface FinancialDataWrapper extends IStudentGetFinancialInfo {
   isPaidOff: boolean;
@@ -39,7 +44,10 @@ interface ProgramsTabContentProps {
   loadingFinData: boolean;
   onSelectStudent: (student: FinancialDataWrapper) => void;
   onCurriculumChange?: (curriculumCode: string) => void;
+  academicYearCode: string | undefined;
+  onImportComplete?: () => void | Promise<void>;
 }
+
 
 const formatMontant = (montant: number) => {
   return new Intl.NumberFormat('fr-FR', {
@@ -54,16 +62,49 @@ export default function ProgramsTabContent({
   loadingFinData,
   onSelectStudent,
   onCurriculumChange,
+  academicYearCode,
+  onImportComplete,
 }: ProgramsTabContentProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [selectedProgram, setSelectedProgram] = useState<string>("");
   const [selectedCurriculum, setSelectedCurriculum] = useState<string>("");
   const [searchProgram, setSearchProgram] = useState("");
+  const [isFinanceModalOpen, setIsFinanceModalOpen] = useState(false);
+  const [isFinanceCurriculumOpen, setIsFinanceCurriculumOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [selectedStudentForFinance, setSelectedStudentForFinance] = useState<IGetStudentDetail | null>(null);
+
+  const selectedCurriculumData = useMemo(() => {
+    if (!selectedCurriculum) return null;
+
+    // Look through all programs to find the curriculum object
+    for (const p of factorizedPrograms) {
+      const found = p.curriculums.find(c => c.curriculum_code === selectedCurriculum);
+      if (found) return found;
+    }
+    return null;
+  }, [factorizedPrograms, selectedCurriculum]);
+
+
+  const handleOpenFinanceViewer = (data: FinancialDataWrapper) => {
+    const studentDetail: IGetStudentDetail = {
+      ...data.enrollment,
+      user_code: data.enrollment.user_code,
+    } as unknown as IGetStudentDetail;
+
+    setSelectedStudentForFinance(studentDetail);
+    setIsFinanceModalOpen(true);
+  };
 
   const handleCurriculumChange = (curriculumCode: string) => {
     setSelectedCurriculum(curriculumCode);
-    if (onCurriculumChange) {
-      onCurriculumChange(curriculumCode);
-    }
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", "programs");
+    params.set("program", selectedProgram);
+    params.set("curriculum", curriculumCode);
+    router.push(`?${params.toString()}`, { scroll: false });
   };
 
   const stats = useMemo(() => {
@@ -171,13 +212,8 @@ export default function ProgramsTabContent({
       render: (_, data) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={(e) => e.stopPropagation()}
-              className="h-8 w-8 p-0"
-            >
-              <MoreVertical className="h-4 w-4" />
+            <Button size="sm" variant="ghost" onClick={(e) => e.stopPropagation()} className="h-8 w-8 p-0">
+              <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
@@ -186,23 +222,21 @@ export default function ProgramsTabContent({
                 e.stopPropagation();
                 onSelectStudent(data);
               }}
-              className="flex flex-row flex-nowrap items-center gap-2 cursor-pointer"
+              className="flex items-center gap-2 cursor-pointer"
             >
-              <Edit className="mr-2 h-4 w-4"/>
-              <span className="whitespace-nowrap">Enregistrer un paiement</span>
+              <Edit className="mr-2 h-4 w-4" />
+              <span>Enregistrer un paiement</span>
             </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
 
             <DropdownMenuItem
               onClick={(e) => {
                 e.stopPropagation();
-                console.log("Voir historique:", data);
+                handleOpenFinanceViewer(data); // New Action
               }}
-              className="gap-2 cursor-pointer"
+              className="flex items-center gap-2 cursor-pointer"
             >
-              <DollarSignIcon className="mr-2 h-4 w-4"/>
-              <span>Voir l&apos;historique</span>
+              <Download className="mr-2 h-4 w-4" />
+              <span>Exporter Rapport Financier</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -213,7 +247,50 @@ export default function ProgramsTabContent({
   const handleBack = () => {
     setSelectedProgram("");
     setSelectedCurriculum("");
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", "programs");
+    params.delete("program");
+    params.delete("curriculum");
+    router.push(`?${params.toString()}`, { scroll: false });
   };
+
+  const handleProgramSelect = useCallback((programCode: string) => {
+    setSelectedProgram(programCode);
+    setSelectedCurriculum("");
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", "programs");
+    params.set("program", programCode);
+    params.delete("curriculum");
+    router.push(`?${params.toString()}`, { scroll: false });
+  }, [router, searchParams]);
+
+  useEffect(() => {
+    if (!factorizedPrograms.length) return;
+
+    const programFromUrl = searchParams.get("program") ?? "";
+    const curriculumFromUrl = searchParams.get("curriculum") ?? "";
+
+    const validProgram = factorizedPrograms.find(
+      (p) => p.program.program_code === programFromUrl
+    );
+
+    if (!validProgram) {
+      setSelectedProgram("");
+      setSelectedCurriculum("");
+      return;
+    }
+
+    setSelectedProgram(validProgram.program.program_code);
+
+    const validCurriculum = validProgram.curriculums.find(
+      (c) => c.curriculum_code === curriculumFromUrl
+    );
+    setSelectedCurriculum(validCurriculum?.curriculum_code ?? "");
+  }, [factorizedPrograms, searchParams]);
+
+  useEffect(() => {
+    onCurriculumChange?.(selectedCurriculum);
+  }, [onCurriculumChange, selectedCurriculum]);
 
   return (
     <ContentLayout
@@ -239,7 +316,7 @@ export default function ProgramsTabContent({
                 programCode={item.program.program_code}
                 programName={item.program.program_name}
                 curriculumCount={item.curriculums.length}
-                onSelect={setSelectedProgram}
+                onSelect={handleProgramSelect}
               />
             ))}
           </div>
@@ -257,32 +334,47 @@ export default function ProgramsTabContent({
                 options={currentCurriculums}
               />
             </div>
-            <Button variant="outline" className="gap-2 w-full sm:w-auto">
+            <Button
+              variant="outline"
+              className="gap-2 w-full sm:w-auto"
+              onClick={() => setIsImportOpen(true)}
+            >
+              <Upload className="h-4 w-4" />
+              Importer
+            </Button>
+            <Button
+              variant="outline"
+              className="gap-2 w-full sm:w-auto"
+              onClick={() => setIsFinanceCurriculumOpen(true)}
+            >
               <Download className="h-4 w-4" />
               Exporter
             </Button>
           </div>
 
           <div className="hidden md:grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <StatCard title="Étudiants" value={stats.students} icon={Users} variant="info" />
+            <StatCard title="Étudiants" value={stats.students} icon={Users} variant="info" compact />
             <StatCard
               title="Montant Perçu"
               value={formatMontant(stats.paid)}
               icon={CheckCircle2}
               variant="success"
               main
+              compact
             />
             <StatCard
               title="Reste à Percevoir"
               value={formatMontant(stats.remaining)}
               icon={Clock}
               variant="warning"
+              compact
             />
             <StatCard
               title="Montant Total"
               value={formatMontant(stats.total)}
               icon={DollarSign}
               variant="neutral"
+              compact
             />
           </div>
           <div className="md:hidden grid grid-cols-1 gap-2 mb-3">
@@ -292,7 +384,6 @@ export default function ProgramsTabContent({
               value={formatMontant(stats.paid)}
               icon={CheckCircle2}
               variant="success"
-              main
               compact
             />
             <StatCard
@@ -321,15 +412,45 @@ export default function ProgramsTabContent({
             filters={[
               {
                 key: 'isPaidOff',
+                label: 'Statut',
                 values: [
                   { label: 'Soldé', value: 'true' },
                   { label: 'Non soldé', value: 'false' },
                 ],
               },
             ]}
+            expandedRowRender={(data) => (
+              <StudentPaymentsExpandedContent student_user_code={data.enrollment.user_code} />
+            )}
           />
         </>
       )}
+
+      {selectedStudentForFinance && (
+        <DialogStudentFinancialViewerModal
+          isOpen={isFinanceModalOpen}
+          onClose={() => {
+            setIsFinanceModalOpen(false);
+            setSelectedStudentForFinance(null);
+          }}
+          student={selectedStudentForFinance}
+        />
+      )}
+
+      <DialogCurriculumFinancialReportViewerModal
+        isOpen={isFinanceCurriculumOpen}
+        onClose={() => setIsFinanceCurriculumOpen(false)}
+        curriculumCode={selectedCurriculum}
+        curriculumName={selectedCurriculumData?.curriculum_name}
+      />
+
+      <StudentImportWizard
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        studentList={wrappedData.map(d => d.enrollment)}
+        academicYearCode={academicYearCode}
+        onImportComplete={onImportComplete}
+      />
     </ContentLayout>
   );
 }

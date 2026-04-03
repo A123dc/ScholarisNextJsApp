@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import React, { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -19,29 +19,48 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CreateTeacherRequest } from "@/types/teacherTypes";
-import { Save } from "lucide-react";
+import { Eye, EyeOff, Save } from "lucide-react"
 import { DatePicker } from "@/components/DatePicker";
+
+const MIN_PASSWORD_LENGTH = 8;
 
 interface DialogCreateTeacherProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (teacher: CreateTeacherRequest) => Promise<void>;
+ onSave: (teacher: CreateTeacherRequest) => Promise<boolean>;
+  initialData?: Partial<CreateTeacherRequest>;
 }
 
 export function DialogCreateTeacher({
   open,
   onOpenChange,
   onSave,
+  initialData,
 }: DialogCreateTeacherProps) {
+  // const [formData, setFormData] = useState<Partial<CreateTeacherRequest>>({});
   const [formData, setFormData] = useState<Partial<CreateTeacherRequest>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
+  // Ajoutez ce useEffect pour synchroniser les données quand le modal s'ouvre
+  React.useEffect(() => {
+    if (open && initialData) {
+      setFormData(initialData);
+    } else if (!open) {
+      setFormData({});
+    }
+  }, [open, initialData]);
+  const isConverted = !!formData.user_code;
   // Validation par champ
   const validate = () => {
     const newErrors: Record<string, string> = {};
     if (!formData.user_name) newErrors.user_name = "Nom d'utilisateur requis";
-    if (!formData.password_plaintext) newErrors.password_plaintext = "Mot de passe requis";
+    if (!formData.password_plaintext) {
+      newErrors.password_plaintext = "Mot de passe requis";
+    } else if (formData.password_plaintext.length < MIN_PASSWORD_LENGTH) {
+      newErrors.password_plaintext = `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères`;
+    }
     if (!formData.email) newErrors.email = "Email requis";
     if (!formData.first_name) newErrors.first_name = "Prénom requis";
     if (!formData.last_name) newErrors.last_name = "Nom requis";
@@ -62,9 +81,12 @@ export function DialogCreateTeacher({
 
     setIsSubmitting(true);
     try {
-      await onSave(formData as CreateTeacherRequest);
-      setFormData({});
-      setErrors({});
+      const isSuccess = await onSave(formData as CreateTeacherRequest);
+      if (isSuccess) {
+        setFormData({});
+        setErrors({});
+        setShowPassword(false);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -94,9 +116,9 @@ export function DialogCreateTeacher({
   return (
     <Dialog open={open} onOpenChange={handleCancel}>
       <DialogContent className="md:min-w-3xl max-h-[95vh] p-0 gap-0 overflow-hidden">
-        <DialogHeader className="p-4 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
-          <DialogTitle className="text-left text-2xl font-bold text-slate-900">Créer un nouvel enseignant</DialogTitle>
-          <DialogDescription className="text-left text-sm text-slate-500 mt-1">Remplissez les informations de l&apos;enseignant</DialogDescription>
+        <DialogHeader className="p-4 pr-12 border-b border-slate-200 sticky top-0 bg-slate-50 z-10">
+          <DialogTitle className="text-left text-xl md:text-2xl leading-tight font-bold text-slate-900">Créer un nouvel enseignant</DialogTitle>
+          <DialogDescription className="text-left text-sm text-slate-500">Remplissez les informations de l&apos;enseignant</DialogDescription>
         </DialogHeader>
 
         <div className="p-6 space-y-6 max-h-[calc(95vh-180px)] overflow-y-auto">
@@ -164,7 +186,7 @@ export function DialogCreateTeacher({
                 value={formData.email || ""}
                 onChange={(e) => handleFieldChange("email", e.target.value)}
                 placeholder="teacher@efspa.edu"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isConverted}
                 className={errors.email ? "border-red-500" : ""}
               />
               {errors.email && <p className="text-red-600 text-sm">{errors.email}</p>}
@@ -268,22 +290,41 @@ export function DialogCreateTeacher({
             </div>
 
             {/* Mot de passe */}
+            {/* Mot de passe */}
             <div className="space-y-1">
-              <Label htmlFor="password_plaintext">Mot de passe<span className="text-red-600">*</span></Label>
-              <Input
-                id="password_plaintext"
-                type="password"
-                value={formData.password_plaintext || ""}
-                onChange={(e) => handleFieldChange("password_plaintext", e.target.value)}
-                disabled={isSubmitting}
-                className={errors.password_plaintext ? "border-red-500" : ""}
-              />
-              {errors.password_plaintext && <p className="text-red-600 text-sm">{errors.password_plaintext}</p>}
+              <Label htmlFor="password_plaintext">
+                Mot de passe<span className="text-red-600">*</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="password_plaintext"
+                  type={showPassword ? "text" : "password"} // Type dynamique
+                  value={formData.password_plaintext || ""}
+                  onChange={(e) => handleFieldChange("password_plaintext", e.target.value)}
+                  disabled={isSubmitting}
+                  className={`pr-10 ${errors.password_plaintext ? "border-red-500" : ""}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 focus:outline-none"
+                  disabled={isSubmitting}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+              {errors.password_plaintext && (
+                <p className="text-red-600 text-sm">{errors.password_plaintext}</p>
+              )}
             </div>
           </div>
         </div>
 
-        <DialogFooter className="p-6 border-t border-slate-200 bg-slate-50">
+        <DialogFooter className="p-4 border-t border-slate-200 bg-slate-50">
           <div className="flex items-center space-x-3">
             <Button
               type="button"

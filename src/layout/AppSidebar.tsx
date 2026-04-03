@@ -4,22 +4,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
 import { ChevronDownIcon, HorizontaLDots } from "../icons/index";
+import { v4 as uuidv4 } from 'uuid';
 import {
   LayoutDashboard,
   Users,
   BookOpen,
   GraduationCap,
   Calendar,
-  Award,
   DollarSign,
   MessageSquare,
   CalendarCheck,
   ClipboardCheck,
-  FileText,
   UserCircle,
   ClipboardX,
   UserCheck,
   FileSpreadsheet,
+  Inbox,
+  UserPlus,
+  Clock,
+  Briefcase,
+  Mail,
+  BarChart3,
 } from 'lucide-react';
 import { useMemo } from "react";
 import { useUserStore } from "@/store/useAuthStore";
@@ -36,17 +41,115 @@ type NavItem = {
 const navItems: NavItem[] = [
   {
     icon: <LayoutDashboard className="w-5 h-5" />,
-    name: "Dashboard",
-    path: "/dashboard//admin",
+    name: "Dashboard Taches",
+    path: "/dashboard/admin",
     authorizedRoles: [
       "ADMIN_SUPER",
       "ADMIN_ACADEMIC",
     ],
   },
   {
+    icon: <Briefcase className="w-5 h-5" />,
+    name: "Vacances",
+    path: "/dashboard/admin/vacancy",
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "STAFF"],
+    subItems: [
+      {
+        name: "Traitement",
+        path: "/dashboard/admin/vacancy",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "STAFF"],
+      },
+      {
+        name: "Configuration",
+        path: "/dashboard/admin/vacancy/configuration",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR"],
+      },
+    ],
+  },
+  {
+    icon: <Inbox className="w-5 h-5" />,
+    name: "Requêtes",
+    path: "/dashboard/admin/requests",
+    authorizedRoles: [
+      "ADMIN_SUPER",
+      "ADMIN_ACADEMIC",
+      "ADMIN_HR",
+    ],
+    subItems: [
+      {
+        name: "Traitement",
+        path: "/dashboard/admin/requests",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ADMIN_HR"],
+      },
+      {
+        name: "Configuration",
+        path: "/dashboard/admin/requests/configuration",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ADMIN_HR"],
+      },
+    ],
+  },
+  {
+    icon: <GraduationCap className="w-5 h-5" />,
+    name: "Stage",
+    authorizedRoles: [
+      "ADMIN_SUPER",
+      "ADMIN_ACADEMIC",
+    ],
+    subItems: [
+      {
+        name: "Terrains",
+        path: "/dashboard/admin/areas",
+        authorizedRoles: [
+          "ADMIN_SUPER",
+          "ADMIN_ACADEMIC",
+        ],
+      },
+      {
+        name: "Planification",
+        path: "/dashboard/admin/internship-planification",
+        authorizedRoles: [
+          "ADMIN_SUPER",
+          "ADMIN_ACADEMIC",
+        ],
+      },
+      // {
+      //   name: "Evaluation de stage",
+      //   path: "/dashboard/admin/internship-evaluation",
+      //   authorizedRoles: [
+      //     "ADMIN_SUPER",
+      //     "ADMIN_ACADEMIC",
+      //   ],
+      // },
+      {
+        name: "Configuration de stage",
+        path: "/dashboard/admin/internship-configuration",
+        authorizedRoles: [
+          "ADMIN_SUPER",
+          "ADMIN_ACADEMIC",
+        ],
+      },
+    ],
+  },
+  {
     icon: <LayoutDashboard className="w-5 h-5" />,
     name: "Dashboard",
     path: "/dashboard/student",
+    authorizedRoles: [
+      "STUDENT",
+    ],
+  },
+  {
+    icon: <Briefcase className="w-5 h-5" />,
+    name: "Stages",
+    path: "/dashboard/student/internship",
+    authorizedRoles: [
+      "STUDENT",
+    ],
+  },
+  {
+    icon: <Inbox className="w-5 h-5" />,
+    name: "Requêtes",
+    path: "/dashboard/student/requests",
     authorizedRoles: [
       "STUDENT",
     ],
@@ -60,6 +163,24 @@ const navItems: NavItem[] = [
     ],
   },
   {
+    icon: <UserPlus className="w-5 h-5" />,
+    name: "Recrutement",
+    path: "/dashboard/admin/recrutement",
+    authorizedRoles: ["ADMIN_HR"],
+  },
+  {
+    icon: <Mail className="w-5 h-5" />,
+    name: "Messages",
+    path: "/dashboard/admin/cases",
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "ADMIN_ACADEMIC"],
+  },
+  {
+    icon: <BarChart3 className="w-5 h-5" />,
+    name: "Timesheet",
+    path: "/dashboard/admin/teacher-hours",
+    authorizedRoles: ["ADMIN_SUPER", "TIMESHEET_ADMIN", "ADMIN_HR"],
+  },
+  {
     icon: <Users className="w-5 h-5" />,
     name: "Utilisateurs",
     path: "/dashboard/admin/users",
@@ -69,13 +190,13 @@ const navItems: NavItem[] = [
     icon: <BookOpen className="w-5 h-5" />,
     name: "Programmes",
     path: "/dashboard/admin/programs",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ACADEMIC_AGENT"],
   },
   {
     icon: <GraduationCap className="w-5 h-5" />,
     name: "Etudiants",
     path: "/dashboard/admin/students",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ACADEMIC_AGENT", "STUDENT_APPLICATION_MANAGER"],
   },
   {
     icon: <UserCheck className="w-5 h-5" />,
@@ -90,7 +211,7 @@ const navItems: NavItem[] = [
     authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "DEPT_HEAD"],
   },
   {
-    icon: <FileText className="w-5 h-5" />,
+    icon: <MessageSquare className="w-5 h-5" />,
     name: "Feedback",
     path: "/dashboard/student/feedback",
     authorizedRoles: ["STUDENT"],
@@ -99,27 +220,44 @@ const navItems: NavItem[] = [
     icon: <ClipboardX className="w-5 h-5" />,
     name: "Absences",
     path: "/dashboard/admin/absences",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ATTENDANCE_ADMIN", "ACADEMIC_AGENT"],
   },
   {
     icon: <Calendar className="w-5 h-5" />,
-    name: "Planing & Ressources",
-    authorizedRoles: ["ADMIN_SUPER", "FINANCE"],
+    name: "Planning & Ressources",
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ACADEMIC_AGENT"],
     subItems: [
       {
         name: "Planification des Cours",
         path: "/dashboard/admin/planification",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
-      },
-      {
-        name: "Planification des Évaluations",
-        path: "/dashboard/admin/exam-planning",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ACADEMIC_AGENT"],
       },
       {
         name: "Ressources matérielles",
         path: "/dashboard/admin/classroom",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "ACADEMIC_AGENT"],
+      },
+    ],
+  },
+  {
+    icon: <Calendar className="w-5 h-5" />,
+    name: "Planning des évaluation",
+    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "GRADES_MANAGER", "GRADES_AGENT"],
+    subItems: [
+      {
+        name: "Planification des Évaluations",
+        path: "/dashboard/admin/exam-planning",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "GRADES_MANAGER"],
+      },
+      {
+        name: "Gestion des notes",
+        path: "/dashboard/admin/grade-management",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "GRADES_MANAGER", "GRADES_AGENT"],
+      },
+      {
+        name: "Procès-verbaux",
+        path: "/dashboard/admin/grade-publishment",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "GRADES_MANAGER"],
       },
     ],
   },
@@ -130,26 +268,44 @@ const navItems: NavItem[] = [
     authorizedRoles: ["TEACHER"],
   },
   {
-    icon: <Award className="w-5 h-5" />,
-    name: "Gestion des notes",
-    path: "/dashboard/admin/grade-management",
-    authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC"],
+    icon: <Briefcase className="w-5 h-5" />,
+    name: "Mes Encadrements", // Or "Gestion des stages" 
+    path: "/dashboard/teacher/internship",
+    authorizedRoles: ["TEACHER"],
+  },
+  {
+    icon: <Briefcase className="w-5 h-5" />,
+    name: "Mes congés", // Or "Gestion des stages" 
+    path: "/dashboard/teacher/vacancy",
+    authorizedRoles: ["TEACHER"],
+  },
+  {
+    icon: <Clock className="w-5 h-5" />,
+    name: "Mes heures",
+    path: "/dashboard/teacher/hours",
+    authorizedRoles: ["TEACHER"],
   },
   {
     icon: <DollarSign className="w-5 h-5" />,
     name: "Gestion Financière",
-    authorizedRoles: ["ADMIN_SUPER", "FINANCE"],
+    authorizedRoles: ["ADMIN_SUPER", "FINANCE", "FINANCIAL_AGENT", "FINANCIAL_MANAGER"],
     subItems: [
       {
         name: "Gestion des Paiements",
         path: "/dashboard/admin/payment-management",
-        authorizedRoles: ["ADMIN_SUPER", "FINANCE"],
+        authorizedRoles: ["ADMIN_SUPER", "FINANCE", "FINANCIAL_AGENT", "FINANCIAL_MANAGER"],
       },
       {
         name: "Frais universitaires",
         path: "/dashboard/admin/payment-setup",
-        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "ADMIN_ACADEMIC", "TEACHER", "FINANCE"],
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "ADMIN_ACADEMIC", "TEACHER", "FINANCE", "FINANCIAL_MANAGER"],
       },
+      {
+        name: "Gestion des dépenses",
+        path: "/dashboard/admin/expenses-tracking",
+        authorizedRoles: ["ADMIN_SUPER", "ADMIN_HR", "ADMIN_ACADEMIC", "TEACHER", "FINANCE", "FINANCIAL_MANAGER"],
+      },
+
     ],
   },
   {
@@ -169,6 +325,12 @@ const navItems: NavItem[] = [
     name: "Profile",
     path: "/dashboard/student/profile",
     authorizedRoles: ["STUDENT"],
+  },
+  {
+    icon: <UserCircle className="w-5 h-5" />,
+    name: "Profile",
+    path: "/dashboard/teacher/profile",
+    authorizedRoles: ["TEACHER"],
   }
 ];
 
@@ -196,7 +358,10 @@ const AppSidebar: React.FC = () => {
     return Array.from(new Set(paths)); // garantir unicité
   }, []);
 
-  const normalizePath = (p: string) => (p === "/" ? "/" : p.replace(/\/+$/, ""));
+  const normalizePath = (p: string) => {
+    const base = p.split("?")[0].split("#")[0];
+    return base === "/" ? "/" : base.replace(/\/+$/, "");
+  };
   const currentPath = normalizePath(pathname ?? "/");
 
   const matchLength = useCallback(
@@ -261,12 +426,20 @@ const AppSidebar: React.FC = () => {
 
    
 
+  const effectiveRoles = useMemo(() => {
+    const selectedRole = user?.selectedRole;
+    if (selectedRole === "TEACHER") return ["TEACHER"];
+    if (selectedRole === "STUDENT") return ["STUDENT"];
+    // Mode staff : on exclut TEACHER et STUDENT pour éviter le mélange
+    return userRoles.filter((r) => r !== "TEACHER" && r !== "STUDENT");
+  }, [user?.selectedRole, userRoles]);
+
   const filteredNavItems = useMemo(() => {
     return navItems
       .map((nav) => {
         // Vérifie si l'utilisateur peut voir le nav principal
         const canSeeNav = nav.authorizedRoles.some((r) =>
-          userRoles.includes(r)
+          effectiveRoles.includes(r)
         );
 
         if (!canSeeNav) return null;
@@ -275,7 +448,7 @@ const AppSidebar: React.FC = () => {
         let subItems = nav.subItems;
         if (subItems) {
           subItems = subItems.filter((sub) =>
-            sub.authorizedRoles.some((r) => userRoles.includes(r))
+            sub.authorizedRoles.some((r) => effectiveRoles.includes(r))
           );
           if (subItems.length === 0) {
             // si plus aucun subItem autorisé → pas d'affichage du parent
@@ -286,12 +459,13 @@ const AppSidebar: React.FC = () => {
         return { ...nav, subItems };
       })
       .filter(Boolean) as NavItem[];
-  }, [userRoles]);
+  }, [effectiveRoles]);
 
   const renderMenuItems = (items: NavItem[]) => (
     <ul className="flex flex-col gap-4">
       {items.map((nav, index) => (
-        <li key={nav.name}>
+        // key={uuidv4()}
+        <li key={nav.path || nav.name}>
           {nav.subItems ? (
             <button
               onClick={() => handleSubmenuToggle(index)}
@@ -389,7 +563,9 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed pt-28 top-0 left-0 flex flex-col px-5 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-40 border-r border-gray-200 
+      className={`fixed pt-[100px] top-0 left-0 flex flex-col px-5 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out border-r border-gray-200 ${
+        isMobileOpen ? "z-[55]" : "z-50"
+      }
         ${
           isExpanded || isMobileOpen
             ? "w-[290px]"

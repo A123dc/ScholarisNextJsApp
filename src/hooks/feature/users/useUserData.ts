@@ -1,17 +1,21 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   deactivateUser,
   deleteUser,
+  getTeacherListInternships,
   getUserDetail,
   getUserList,
   hireExistingStaff,
+  QuerTeacheryIntternshipParams,
   updateUser,
 } from "@/actions/userAction";
-import { IGetUserDetail, IUpdateUserForm, IGetUser } from "@/types/staffType";
-import { IHireExistingStaff } from "@/types/userType";
+import { IGetUserDetail, IUpdateUserForm, IGetUser, IPaginationParams } from "@/types/staffType";
+import { IHireExistingStaff, ICreatedStaffUser } from "@/types/userType";
+import { useAcademicYearStore } from "@/store/useAcademicYearStore";
+import { ITeacherInternshipItem } from "@/types/plannificationInternshipAreasTypes";
 
 export type OperationResult<T = void> = {
   success: boolean;
@@ -23,21 +27,39 @@ export function useUserData() {
   const [userList, setUserList] = useState<IGetUser[]>([]);
   const [userDetail, setUserDetail] = useState<IGetUserDetail | null>(null);
   const [loadingUserData, setLoadingUserData] = useState(true);
+  const [totalItems, setTotalItems] = useState(0);
   const [processing, setIsProcessing] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
   
-  const fetchUserList = useCallback(async (): Promise<OperationResult<IGetUser[]>> => {
+  // API: result.data.body.search.total et result.data.body.results
+  const extractUsersTotal = (payload: unknown): number => {
+    const p = payload as Partial<{
+      body?: { search?: { total?: number }; results?: unknown[] };
+    }>;
+
+    const total = p?.body?.search?.total;
+    if (typeof total === "number") return total;
+    return Array.isArray(p?.body?.results) ? p.body!.results!.length : 0;
+  };
+
+  const fetchUserList = useCallback(
+    async (
+      params: IPaginationParams = {
+        limit: 1000,
+        offset: 0,
+      }
+    ): Promise<OperationResult<IGetUser[]>> => {
     setLoadingUserData(true);
     setFetchError(null);
     
-    const result = await getUserList();
-    
+    const result = await getUserList(params);
     if (result.code === "success") {
-      const data = result.data.body ?? [];
-      console.log('-->Before.userList', userList)
-      console.log('-->Before.userList', data)
+      const apiBody = (result.data as Partial<{ body?: { results?: unknown; search?: { total?: number } } }> | undefined)?.body;
+      const results = apiBody?.results;
+      const data = Array.isArray(results) ? (results as IGetUser[]) : [];
       setUserList(data);
       setLoadingUserData(false);
+      setTotalItems(extractUsersTotal(result.data));
       return { success: true, data };
     } else {
       const errorMsg = result.error ?? "Erreur lors du chargement de la liste des utilisateurs";
@@ -45,7 +67,9 @@ export function useUserData() {
       setLoadingUserData(false);
       return { success: false, error: errorMsg };
     }
-  }, []);
+  },
+    []
+  );
   
   const fetchUserDetail = useCallback(
     async (user_code: string): Promise<OperationResult<IGetUserDetail | null>> => {
@@ -71,17 +95,32 @@ export function useUserData() {
   );
   
   const handleCreateUser = useCallback(
-    async (payload: IHireExistingStaff): Promise<OperationResult> => {
+    async (payload: IHireExistingStaff): Promise<OperationResult<ICreatedStaffUser>> => {
       setIsProcessing(true);
       const result = await hireExistingStaff(payload);
       setIsProcessing(false);
     
       
       if (result.code === "success") {
-        setLoadingUserData(true);
-        await fetchUserList();
-        setLoadingUserData(false);
-        return { success: true, data: result.data.body };
+        const createdUser = result.data?.body as ICreatedStaffUser;
+
+        // Mise à jour locale de la liste sans rechargement ni skeleton visible
+        setUserList(prev => [
+          {
+            user_code: createdUser.user_code,
+            first_name: createdUser.first_name,
+            last_name: createdUser.last_name,
+            email: createdUser.email,
+            created_at: Date.now(),
+            updated_at: Date.now(),
+            last_login_at: null,
+            status_code: "ACTIVE",
+            profiles: [],
+          },
+          ...prev,
+        ]);
+
+        return { success: true, data: createdUser };
       } else {
         return { 
           success: false, 
@@ -154,10 +193,10 @@ export function useUserData() {
   );
   
   const handleDeactivateUser = useCallback(
-    async (user_code: string): Promise<OperationResult> => {
+    async (user_code: string, action: "deactivate" | "activate"): Promise<OperationResult> => {
       setIsProcessing(true);
       
-      const result = await deactivateUser(user_code);
+      const result = await deactivateUser(user_code, action);
       
       setIsProcessing(false);
       
@@ -191,6 +230,7 @@ export function useUserData() {
   
   return {
     userList,
+    totalItems,
     userDetail,
     loadingUserData,
     fetchError,
@@ -204,3 +244,64 @@ export function useUserData() {
     processing,
   };
 }
+
+
+//  get teacher internship details
+export const useTeacherListInternships = (evaluatorUserCode: string | undefined) => {
+  const [data, setData] = useState<ITeacherInternshipItem[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const { selectedAcademicYear } = useAcademicYearStore();
+
+  const fetchInternships = useCallback(async () => {
+    // We need both the year and the evaluator code to proceed
+    if (!selectedAcademicYear || !evaluatorUserCode) {
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const queryParams: QuerTeacheryIntternshipParams = {
+        year_code: selectedAcademicYear,
+      };
+
+      const result = await getTeacherListInternships(queryParams, evaluatorUserCode);
+
+      if (result.code === "success") {
+        const rawData = result.data;
+
+        // Ensure we are handling the paginated or single item response correctly
+        if (rawData && Array.isArray(rawData.items)) {
+          setData(rawData.items);
+        } else if (rawData && rawData.internship) {
+          // If the API returns a single object instead of an array
+          setData([rawData]);
+        } else {
+          setData([]);
+        }
+      } else {
+        setError(result.error || "Erreur de récupération des stages.");
+      }
+    } catch (err) {
+      console.error("Hook Error:", err);
+      setError("Erreur technique lors de la récupération des données.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [selectedAcademicYear, evaluatorUserCode]);
+
+  useEffect(() => {
+    fetchInternships();
+  }, [fetchInternships]);
+
+  return { 
+    internships: data, 
+    isLoading, 
+    error, 
+    refresh: fetchInternships 
+  };
+};

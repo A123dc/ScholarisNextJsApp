@@ -194,6 +194,7 @@ export function DialogCreateSession({
 
     const fetchListAcademicYearsSchedulesForCurriculum = async (curriculum_code: string, academic_year_code: string) => {
         const result = await getListAcademicYearsSchedulesForCurriculum(curriculum_code, academic_year_code);
+        console.log('@@@@-->result', result);
         setScheduleList(result.data.body)
     }
 
@@ -238,7 +239,9 @@ const formatLocalDate = (date: Date): string => {
                                             <SelectValue placeholder="Sélectionner un curriculum" />
                                         </SelectTrigger>
                                         <SelectContent className="w-full">
-                                            {curriculumList.map((c) => (
+                                            {curriculumList
+                                                .filter((c) => Boolean(c.curriculum_code?.trim()))
+                                                .map((c) => (
                                                 <SelectItem key={c.curriculum_code} value={c.curriculum_code}>
                                                     {c.curriculum_name}
                                                 </SelectItem>
@@ -271,7 +274,9 @@ const formatLocalDate = (date: Date): string => {
                                             <SelectValue placeholder="Sélectionner une UE" />
                                         </SelectTrigger>
                                         <SelectContent className="w-full">
-                                            {UEList.map((ue) => (
+                                            {UEList
+                                                .filter((ue) => Boolean(ue.course_unit_code?.trim()))
+                                                .map((ue) => (
                                                 <SelectItem key={ue.course_unit_code} value={ue.course_unit_code}>
                                                     {ue.course_unit_name}
                                                 </SelectItem>
@@ -297,7 +302,9 @@ const formatLocalDate = (date: Date): string => {
                                             <SelectValue placeholder="Sélectionner une séquence" />
                                         </SelectTrigger>
                                         <SelectContent className="w-full">
-                                            {scheduleList.map((ays) => (
+                                            {scheduleList
+                                                .filter((ays) => Boolean(ays.schedule_code?.trim()))
+                                                .map((ays) => (
                                                 <SelectItem key={ays.schedule_code} value={ays.schedule_code}>
                                                     {ays.sequence_name}
                                                 </SelectItem>
@@ -320,7 +327,9 @@ const formatLocalDate = (date: Date): string => {
                                             <SelectValue placeholder="Sélectionner un enseignant" />
                                         </SelectTrigger>
                                         <SelectContent className="w-full">
-                                            {teacherList.map((t) => (
+                                            {teacherList
+                                                .filter((t) => Boolean(t.user_code?.trim()))
+                                                .map((t) => (
                                                 <SelectItem key={t.user_code} value={t.user_code}>
                                                     {t.first_name} {t.last_name}
                                                 </SelectItem>
@@ -344,7 +353,9 @@ const formatLocalDate = (date: Date): string => {
                                             <SelectValue placeholder="Sélectionner une salle" />
                                         </SelectTrigger>
                                         <SelectContent className="w-full">
-                                            {classrooms.map((c) => (
+                                            {classrooms
+                                                .filter((c) => Boolean(c.resource_code?.trim()))
+                                                .map((c) => (
                                                 <SelectItem key={c.resource_code} value={c.resource_code}>
                                                     {c.resource_name}
                                                 </SelectItem>

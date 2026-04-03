@@ -60,12 +60,13 @@ export async function getSessionList() {
 }
 
 export async function cancelSession(session_code: string) {
+  console.log('-->cancelSession', session_code)
   try {
     const session = await verifySession();
     const token = session.accessToken;
 
-    const response = await axios.patch(
-      `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/sessions/${session_code}/status`,
+    const response = await axios.put(
+      `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/sessions/${session_code}/cancel`,
       {"status_code": "TERMINATED"},
       { headers: { Authorization: `Bearer ${token}` } }
     );
@@ -216,6 +217,23 @@ export async function getCurriculumSchedule(curriculum_code: string, start_date:
   }
 }
 
+// Student
+
+export async function getStudentCurriculumSchedule(student_user_code: string, start_date: string, end_date: string) {
+  try {
+    const session = await verifySession();
+    const token = session.accessToken;
+    console.log('-->url', `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/schedule?student_user_code=${student_user_code}&start_date=${start_date}&end_date=${end_date}`)
+    const response = await axios.get(
+      `${process.env.TIMETABLE_WORKER_ENDPOINT}/api/schedule?student_user_code=${student_user_code}&start_date=${start_date}&end_date=${end_date}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    return { code: "success", error: null, data: response.data };
+  } catch (error: unknown) {
+    return actionErrorHandler(error);
+  }
+}
 
 // Teacher
 export async function getTeacherSchedule(teacher_user_code: string, start_date: string, end_date: string) {
@@ -272,4 +290,58 @@ export async function createValidationRule(payload: ICreateValidationRule) {
   } catch (error: unknown) {
     return actionErrorHandler(error);
   }
+}
+
+
+// TIMESHEET REPORT.
+
+export interface WeeklyTimetableQueryParam {
+    academic_year_code: string;
+    curriculum_code: string;
+    end_date: string;
+    lang: string;
+    start_date: string;
+}
+
+export async function getWeeklyTimetable(params: WeeklyTimetableQueryParam) {
+    const { curriculum_code, academic_year_code, end_date, start_date, lang } = params;
+
+    console.log('--> Fetching PDF for:', curriculum_code, academic_year_code, start_date, end_date, lang);
+
+    try {
+        const session = await verifySession();
+        const token = session.accessToken;
+
+        const response = await axios.get(
+            `${process.env.REPORT_WORKER_ENDPONT}/pdf/timetable/weekly`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                params: {
+                  curriculum_code: curriculum_code,
+                    lang: lang,
+                    academic_year_code: academic_year_code,
+                    start_date: start_date,
+                    end_date: end_date,
+                },
+                responseType: 'arraybuffer',
+
+            }
+        );
+
+        const base64 = Buffer.from(response.data).toString('base64');
+
+        return {
+            code: 'success',
+            error: null,
+            data: base64,
+
+        };
+
+    } catch (error: unknown) {
+        console.error('--> getWeeklyTimetable.error');
+        const errResult = actionErrorHandler(error);
+        return errResult
+    }
 }

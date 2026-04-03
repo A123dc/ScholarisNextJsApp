@@ -1,0 +1,336 @@
+---
+description: "Règles pour les types TypeScript - organisation, nommage et patterns"
+globs: ["src/types/**/*.ts"]
+alwaysApply: false
+---
+
+# Types TypeScript - Règles et Patterns
+
+## Organisation
+
+Types organisés par domaine dans `src/types/` (24+ fichiers):
+
+- `authTypes.ts` - Session, authentification, payload utilisateur
+- `planificationType.ts` - Sessions, plannings, années académiques
+- `programTypes.ts` - Programmes, curriculums, semestres, UEs
+- `absenceTypes.ts` - Absences, justifications, statuts
+- `gradeTypes.ts` - Notes, évaluations, verdicts
+- `courseType.ts` - Définitions de cours
+- `teacherTypes.ts` - Structures données enseignants
+- `userType.ts` - Types gestion utilisateurs
+- `classroomType.ts` - Types salles/ressources
+- `examTypes.ts` - Configuration et planification examens
+- `feedbackTypes.ts` - Système de feedback
+- `financialTypes.ts` - Types paiements et finances
+- `requestSubmissionTypes.ts` - Types soumission requêtes
+- `utilitiesTypes.ts` - Types utilitaires (lieux, configs)
+- `dashboardType.ts` - Types données tableau de bord
+- `uiTypes.ts` - Types composants UI
+
+## Conventions de Nommage
+
+### Interfaces
+Préfixe `I` + `[Action]` + `[Entity]`
+
+```typescript
+// Pour les requêtes CREATE
+interface ICreateStudent {
+  first_name: string;
+  last_name: string;
+  email: string;
+}
+
+// Pour les requêtes GET
+interface IGetStudentAbsence {
+  student_code: string;
+  curriculum_code: string;
+  academic_year_code: string;
+}
+
+// Pour les requêtes UPDATE
+interface IUpdateEnrollment {
+  enrollment_code: string;
+  status: string;
+}
+
+// Pour les réponses
+interface IStudent {
+  student_code: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  created_at: string;
+}
+```
+
+### Types et Enums
+PascalCase sans préfixe
+
+```typescript
+// Types littéraux
+type JustificationStatus = 'NOT_SUBMITTED' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
+type AcademicYearStatus = 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED';
+type VerdictCode = 'PASS' | 'FAIL' | 'DEFERRED';
+
+// Enums
+enum UserRole {
+  ADMIN_SUPER = 'ADMIN_SUPER',
+  ADMIN_ACADEMIC = 'ADMIN_ACADEMIC',
+  FINANCE = 'FINANCE',
+  TEACHER = 'TEACHER',
+  STUDENT = 'STUDENT'
+}
+```
+
+### Props de Composants
+`[ComponentName]Props`
+
+```typescript
+interface DialogCreateStudentProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSave?: () => void;
+}
+
+interface StatCardProps {
+  title: string;
+  value: string | number;
+  icon?: React.ReactNode;
+  trend?: string;
+  trendDirection?: 'up' | 'down';
+}
+```
+
+## Structures Types Communes
+
+### Session Utilisateur
+```typescript
+interface IUserSession {
+  user_code: string;
+  user_name: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  gender: 'MALE' | 'FEMALE';
+  phone_number: string;
+  student_number?: string | null;
+}
+
+interface SessionPayload {
+  accessToken: string;
+  refreshToken: string;
+  roles: string[];
+  email: string;
+  expiresAt: Date;
+  user: IUserSession;
+}
+```
+
+### Année Académique
+```typescript
+interface IGetAcademicYears {
+  academic_year_code: string;
+  start_date: string;
+  end_date: string;
+  status_code: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED';
+  label: string;
+}
+```
+
+### Programme et Curriculum
+```typescript
+interface IProgram {
+  program_code: string;
+  program_name: string;
+  description: string;
+}
+
+interface ICurriculum {
+  curriculum_code: string;
+  curriculum_name: string;
+  program_code: string;
+}
+
+interface IFactorizedProgram {
+  program_code: string;
+  program_name: string;
+  curriculums: ICurriculum[];
+}
+```
+
+### Schedule/Session
+```typescript
+interface IGetSchedule {
+  schedule_code: string;
+  session_code: string;
+  start_time: string;
+  end_time: string;
+  curriculum_code: string;
+  course_unit_code: string;
+  teacher_code: string;
+  classroom_code: string;
+  academic_year_code: string;
+  // Relations
+  teacher?: ITeacher;
+  classroom?: IClassroom;
+  course_unit?: IUE;
+}
+
+interface ICreateSession {
+  start_time: string;       // ISO format avec Z
+  end_time: string;
+  curriculum_code: string;
+  course_unit_code: string;
+  teacher_code: string;
+  classroom_code: string;
+  academic_year_code: string;
+  recurrence?: {
+    type: 'daily' | 'weekly';
+    count: number;
+  };
+}
+```
+
+### Absence et Justification
+```typescript
+interface IAbsence {
+  absence_code: string;
+  student_code: string;
+  session_code: string;
+  absence_date: string;
+  justification_status: JustificationStatus;
+}
+
+interface ISubmitJustification {
+  absence_code: string;
+  reason: string;
+  documents: string[]; // URLs fichiers uploadés
+}
+```
+
+### Réponse API Standard
+```typescript
+interface IActionResponse<T = any> {
+  code: 'success' | string; // 'success' ou code d'erreur
+  error: string | null;
+  data: T | null;
+}
+
+// Utilisation
+const result: IActionResponse<IStudent[]> = await getStudents();
+if (result.code === 'success') {
+  const students = result.data;
+}
+```
+
+## Points d'Attention Importants
+
+### Fautes de Frappe Backend
+Certaines interfaces backend ont des erreurs de frappe. **Reproduire exactement** l'interface backend:
+
+```typescript
+// CORRECT - même si c'est une faute de frappe
+interface IGetAbsencesListRequest {
+  curriculumn_code: string;  // Note: 'curriculumn' avec 'n' supplémentaire
+  academic_year_code: string;
+}
+
+// INCORRECT - ne pas corriger
+interface IGetAbsencesListRequest {
+  curriculum_code: string;  // Ne pas utiliser la version correcte!
+}
+```
+
+### Dates
+Toujours utiliser string ISO pour les dates:
+
+```typescript
+interface IDateFields {
+  start_time: string;  // "2024-03-15T14:30:00"
+  end_time: string;
+  created_at: string;
+  updated_at: string;
+}
+```
+
+### Optionnel vs Required
+```typescript
+interface IEntity {
+  required_field: string;           // Toujours présent
+  optional_field?: string;          // Peut être absent
+  nullable_field: string | null;    // Présent mais peut être null
+}
+```
+
+## Règles Obligatoires
+
+1. **Toujours** créer les types dans `src/types/`
+2. **Toujours** utiliser le préfixe `I` pour les interfaces d'action
+3. **Toujours** documenter les champs non évidents avec commentaires
+4. **Toujours** reproduire exactement les interfaces backend (même avec erreurs)
+5. **Toujours** utiliser des types littéraux pour les statuts/enums
+6. **Jamais** utiliser `any` sauf si absolument nécessaire
+7. **Jamais** créer de nouveaux fichiers types quand un existe déjà pour le domaine
+
+## Exemple Complet
+
+```typescript
+// src/types/studentTypes.ts
+
+// Types de statut
+export type EnrollmentStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'COMPLETED';
+
+// Interface pour création
+export interface ICreateStudent {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  gender: 'MALE' | 'FEMALE';
+  birth_date: string;
+  curriculum_code: string;
+}
+
+// Interface pour mise à jour
+export interface IUpdateStudent {
+  student_code: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  phone_number?: string;
+}
+
+// Interface de réponse
+export interface IStudent {
+  student_code: string;
+  student_number: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  gender: 'MALE' | 'FEMALE';
+  birth_date: string;
+  enrollment_status: EnrollmentStatus;
+  curriculum_code: string;
+  curriculum_name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+// Interface pour requête de liste
+export interface IGetStudentListRequest {
+  curriculum_code: string;
+  academic_year_code: string;
+  status?: EnrollmentStatus;
+  page?: number;
+  limit?: number;
+}
+
+// Interface pour réponse paginée
+export interface IStudentListResponse {
+  students: IStudent[];
+  total: number;
+  page: number;
+  limit: number;
+}
+```

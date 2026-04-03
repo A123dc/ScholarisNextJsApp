@@ -90,6 +90,7 @@ export const PDFReportHeader: React.FC<PDFReportHeaderProps> = ({
         <View style={styles.leftSection}>
           <View style={styles.contentWrapper}>
             {logoUrl && (
+              // eslint-disable-next-line jsx-a11y/alt-text
               <Image src={logoUrl} style={styles.logo} />
             )}
             <Text style={styles.institutionName}>{institutionName}</Text>
@@ -101,6 +102,7 @@ export const PDFReportHeader: React.FC<PDFReportHeaderProps> = ({
         <View style={styles.rightSection}>
           <View style={styles.contentWrapper}>
             {ministryLogoUrl && (
+              // eslint-disable-next-line jsx-a11y/alt-text
               <Image src={ministryLogoUrl} style={styles.logo} />
             )}
             <Text style={styles.ministryName}>{ministryName}</Text>

@@ -2,7 +2,7 @@ import React from 'react';
 import { LucideIcon } from 'lucide-react';
 
 export type BadgeVariant = 'success' | 'danger' | 'warning' | 'info' | 'neutral' | 'purple' | 'yellow';
-type BadgeSize = 'sm' | 'md' | 'lg';
+type BadgeSize = 'xs' |'sm' | 'md' | 'lg';
 
 interface BadgeProps {
   variant?: BadgeVariant;
@@ -36,15 +36,15 @@ const getVariantFromValue = (value: string): BadgeVariant => {
   
   // Statuts de succès/actifs (vert)
   if ([
-    'APPROVED', 'ACTIVE', 'ENROLLED', 'TERMINATED', 'PAID', 
-    'ACTIF', 'IN_PROGRESS', 'JUSTIFIED',
+    'APPROVED', 'ACTIVE', 'ENROLLED', 'TERMINATED', 'PAID', 'SUBMITTED',
+    'ACTIF', 'JUSTIFIED',
   ].includes(upperValue)) {
     return 'success';
   }
   
   // Statuts en attente (jaune)
   if ([
-    'PENDING', 'PENDING_APPROVAL', 'EN_ATTENTE', 'PENDING_REVIEW', 'READY_FOR_GRADING'
+    'PENDING', 'PENDING_APPROVAL', 'EN_ATTENTE', 'PENDING_REVIEW', 'READY_FOR_GRADING', 'IN_PROGRESS'
   ].includes(upperValue)) {
     return 'yellow';
   }
@@ -52,7 +52,7 @@ const getVariantFromValue = (value: string): BadgeVariant => {
   // Statuts de progression/complétés (bleu)
   if ([
     'CONVERTED', 'COMPLETED', 'GRADUATED', 'AVAILABLE', 
-    'PROMOTED', 'TRANSFERRED', 'PARTIALLY_PAID', 'CLOSED'
+    'PROMOTED', 'TRANSFERRED', 'PARTIALLY_PAID', 'CLOSED', 'FEBACK_GENERATED'
   ].includes(upperValue)) {
     return 'info';
   }
@@ -66,7 +66,7 @@ const getVariantFromValue = (value: string): BadgeVariant => {
   
   // Statuts d'erreur/rejet (rouge)
   if ([
-    'CANCELED', 'CANCEL', 'REJECTED', 'REJETE', 'UNPAID', 
+    'CANCELED', 'CANCEL', 'REJECTED', 'REJETE', 'UNPAID',
     'INACTIVE', 'INACTIF', 'WITHDRAWN', 'SUSPENDED', 
     'REPEATER', 'DROPPED_OUT', 'OVERDUE'
   ].includes(upperValue)) {
@@ -149,25 +149,32 @@ const Badge: React.FC<BadgeProps> = ({
     };
 
     const sizeStyles: Record<BadgeSize, SizeStyle> = {
+        xs: {
+            padding: 'px-2 py-1',
+            valueSize: 'text-xs',
+            labelSize: 'text-xs',
+            iconSize: 12,
+            gap: 'gap-1',
+        },
         sm: {
             padding: 'px-2 py-1',
             valueSize: 'text-sm',
             labelSize: 'text-xs',
-            iconSize: 14,
+            iconSize: 13,
             gap: 'gap-1',
         },
         md: {
             padding: 'px-3 py-1.5',
             valueSize: 'text-lg',
             labelSize: 'text-xs',
-            iconSize: 16,
+            iconSize: 15,
             gap: 'gap-2',
         },
         lg: {
             padding: 'px-4 py-2',
             valueSize: 'text-xl',
             labelSize: 'text-sm',
-            iconSize: 18,
+            iconSize: 17,
             gap: 'gap-2',
         },
     };
@@ -178,10 +185,10 @@ const Badge: React.FC<BadgeProps> = ({
     return (
         <div className={`inline-flex items-center flex-nowrap ${sizing.gap} ${sizing.padding} rounded-lg ${style.bg} border ${style.border} ${className}`}>
             {Icon && (
-                <Icon className={style.iconColor} size={sizing.iconSize} />
+                <span className='mb-0.5'><Icon className={style.iconColor} size={sizing.iconSize}/></span>
             )}
             {label !== null && (
-                <span className={`${style.valueColor} font-semibold ${sizing.valueSize}`}>
+                <span className={`${style.valueColor} font-semibold ${sizing.valueSize} whitespace-nowrap`}>
                     {label}
                 </span>
             )}

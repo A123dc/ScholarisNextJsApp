@@ -25,14 +25,14 @@ const FormCard = ({ form, onEdit, onDuplicate, onDelete }: {
   onDelete: (formCode: string) => void;
 }) => {
   return (
-    <Card className="group bg-white rounded-xl border border-slate-200 hover:border-blue-400 transition-all duration-300 hover:shadow-lg overflow-hidden relative">
+    <Card className="group bg-white rounded-xl border border-slate-200 transition-all duration-300 hover:shadow-lg overflow-hidden relative">
       <CardContent className="px-4">
         {/* Header Section */}
         <div className="flex items-start justify-between mb-4 gap-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center space-x-3 mb-3">
               {/* Icon */}
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:scale-110 transition-transform duration-300 shrink-0">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform duration-300 shrink-0">
                 <FileText className="w-6 h-6 text-white" />
               </div>
 
@@ -135,21 +135,6 @@ const FormCard = ({ form, onEdit, onDuplicate, onDelete }: {
           </Button>
         </div>
 
-        {/* Footer metadata */}
-        {/* <div className="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-          <p className="text-xs text-slate-400">
-            Code:{' '}
-            <span className="font-mono font-semibold text-slate-600">
-              {form.form_code}
-            </span>
-          </p>
-          <p className="text-xs text-slate-400">
-            Par:{' '}
-            <span className="font-semibold text-slate-600">
-              {form.created_by_user_code}
-            </span>
-          </p>
-        </div> */}
       </CardContent>
     </Card>
   );

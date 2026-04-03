@@ -18,11 +18,25 @@ export interface IStudentGetFinancialInfo {
 }
 
 export interface IGetStudentSummary {
+  academicYearCode: string;
   total_due: number;
   total_paid: number;
   remaining_balance: number;
   available_credit: number;
   debts: IDebt[];
+  paiements: IPayment[];
+}
+
+export interface IPayment {
+  payment_code: string;
+  student_user_code: string;
+  amount: number;
+  payment_date: string;
+  reference: string;
+  payment_method: string;
+  recorded_by_user_code: string;
+  created_at: string;
+  available_credit: number;
 }
 
 export interface IDebt {
@@ -61,6 +75,23 @@ export interface IRecordDeposit {
     "payment_date": string,
     "reference": string,
     "payment_method": string
+}
+
+/** Une ligne du tableau `body` renvoyé par POST record-and-allocate/bulk (versement enregistré / crédit vs montant alloué). */
+export interface IBulkPaymentRecordedItem {
+  key: string;
+  paymentCode: string;
+  creditToAllocate: number;
+  allocated_amount: number;
+}
+
+/** Enveloppe JSON brute du worker financier pour l’import bulk (on consomme surtout `body`). */
+export interface IRecordAndAllocateBulkResponse {
+  code: string;
+  error_code: string;
+  message: string;
+  exit: string;
+  body: IBulkPaymentRecordedItem[];
 }
 
 
@@ -141,4 +172,31 @@ export interface IUpdateInstallment {
   "title"?: string,
   "amount"?: number,
   "due_date"?: string
+}
+
+export interface IUpdatePayment {
+  amount?: number;
+  payment_date?: string;
+  reference?: string;
+  payment_method?: string;
+}
+
+export interface IUpdatePaymentAndReAllocate {
+  "amount": number,
+  "payment_date": string,
+  "reference": string,
+  "payment_method": string
+}
+
+export interface IUpdatePaymentAndReAllocateResponse {
+  payment_code: string;
+  student_user_code: string;
+  amount: number;
+  payment_date: string;
+  reference: string;
+  payment_method: string;
+  recorded_by_user_code: string;
+  created_at: string;
+  available_credit: number;
+  allocated_amount: number;
 }

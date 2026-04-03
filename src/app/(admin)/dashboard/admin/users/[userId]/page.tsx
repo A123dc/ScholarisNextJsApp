@@ -3,21 +3,24 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-  ArrowLeft, User, Mail, MapPin, Shield, XCircle, Edit, Trash2
+  ArrowLeft, User, Mail, MapPin, Shield, Edit, Trash2, Plus,
+  BookOpen,
+  Calendar,
+  Award
 } from 'lucide-react';
-import {
-  Card, CardContent, CardHeader, CardTitle,
-} from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useUserData } from '@/hooks/feature/users/useUserData';
-import { formatTimestamp, getStatusColor } from '@/lib/utils';
+import { useTeacherListInternships, useUserData } from '@/hooks/feature/users/useUserData';
+import { formatTimestamp } from '@/lib/utils';
 import { DialogUpdateUser } from '@/components/features/users/Modal/DialogUpdateUser';
 import { IUpdateUserForm } from '@/types/staffType';
 import { showToast } from '@/components/ui/showToast';
 import { ConfirmActionDialog } from '@/components/ConfirmActionDialog';
 import PageHeader from '@/layout/PageHeader';
 import BoxedSkeleton from '@/components/Skeletons/BoxedSkeleton';
+import CompactContentLayout from '@/layout/CompactContentLayout';
+import Badge from '@/components/custom-ui/Badge';
+import InfoCard from '@/layout/InfoCard';
+import { ITeacherInternshipItem } from '@/types/plannificationInternshipAreasTypes';
 
 const UserDetailPage = () => {
   const params = useParams();
@@ -38,6 +41,20 @@ const UserDetailPage = () => {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
 
+  // 1. We use the user_code from userDetail once it's available
+  // This will trigger the hook to fetch internships for this specific evaluator
+  const { 
+    internships, 
+    isLoading: isInternshipLoading, 
+  } = useTeacherListInternships(userDetail?.user_code);
+
+  // 2. Optional: Log to track data retrieval
+  useEffect(() => {
+    if (internships.length > 0) {
+      console.log("Teacher Internships Loaded:", internships);
+    }
+  }, [internships]);
+
   useEffect(() => {
     if (userId) {
       fetchUserDetail(userId);
@@ -53,7 +70,7 @@ const UserDetailPage = () => {
   };
 
   const handleDeactivate = async (user_code: string) => {
-    const result = await handleDeactivateUser(user_code);
+    const result = await handleDeactivateUser(user_code, "deactivate");
     if (result.success) {
       setDeactivateDialogOpen(false);
       await fetchUserDetail(userId);
@@ -147,13 +164,13 @@ const UserDetailPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50/50">
-      <div className="mx-auto space-y-6">
+      <div className="mx-auto space-y-4">
         {/* Header section */}
         <PageHeader
           title={`${userDetail.first_name} ${userDetail.last_name}`}
           backLabel='Utilisateurs'
           backUrl='/dashboard/admin/users'
-          status={<Badge className={getStatusColor(userDetail.status_code)}>{userDetail.status_code}</Badge>}
+          status={<Badge label={userDetail.status_code} value={userDetail.status_code} size="sm"/>}
           description="Detail de l'utilisateur"
         >
 
@@ -169,7 +186,7 @@ const UserDetailPage = () => {
               disabled={processing}
               className=' flex-1 w-full'
             >
-              <XCircle className="h-4 w-4 mr-2" />
+              <Plus className="h-4 w-4 mr-2" />
               {userDetail.status_code === 'ACTIVE' ? 'Désactiver' : 'Activer'}
             </Button>
             
@@ -184,152 +201,282 @@ const UserDetailPage = () => {
             </Button>
           </div>
         </PageHeader>
-        <div className='p-6'>
+        <div className='p-2 pt-0 xl:p-6 xl:pt-2'>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
             {/* Informations personnelles */}
-            <Card className="border-0 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                  <User className="h-5 w-5 mr-2 text-gray-600" />
-                  Informations personnelles
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Prénom</dt>
-                    <dd className="mt-1 text-sm text-gray-900 font-medium">{userDetail.first_name}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Nom de famille</dt>
-                    <dd className="mt-1 text-sm text-gray-900 font-medium">{userDetail.last_name}</dd>
-                  </div>
+            <CompactContentLayout
+              title="Informations personnelles"
+              icon={<User className="h-5 w-5 mr-2 text-gray-600" />}
+            >
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Prénom</dt>
+                  <dd className="mt-1 text-sm text-gray-900 font-medium">{userDetail.first_name}</dd>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Genre</dt>
-                    <dd className="mt-1 text-sm text-gray-900">
-                      {userDetail.gender === 'MALE' ? 'Masculin' : userDetail.gender === 'FEMALE' ? 'Féminin' : userDetail.gender || 'Non renseigné'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Date de naissance</dt>
-                    <dd className="mt-1 text-sm text-gray-900">
-                      {userDetail.date_of_birth ? formatTimestamp(userDetail.date_of_birth) : 'Non renseigné'}
-                    </dd>
-                  </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Nom de famille</dt>
+                  <dd className="mt-1 text-sm text-gray-900 font-medium">{userDetail.last_name}</dd>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Lieu de naissance</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.place_of_birth || 'Non renseigné'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">État civil</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.marital_status_code || 'Non renseigné'}</dd>
-                  </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Genre</dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {userDetail.gender === 'MALE' ? 'Masculin' : userDetail.gender === 'FEMALE' ? 'Féminin' : userDetail.gender || 'Non renseigné'}
+                  </dd>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Ethnie</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.ethnicity_code || 'Non renseigné'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Statut</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.status_code || 'Non renseigné'}</dd>
-                  </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Date de naissance</dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {userDetail.date_of_birth ? formatTimestamp(userDetail.date_of_birth) : 'Non renseigné'}
+                  </dd>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Lieu de naissance</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.place_of_birth || 'Non renseigné'}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">État civil</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.marital_status_code || 'Non renseigné'}</dd>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Ethnie</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.ethnicity_code || 'Non renseigné'}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Statut</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.status_code || 'Non renseigné'}</dd>
+                </div>
+              </div>
+            </CompactContentLayout>
 
             {/* Informations de contact */}
-            <Card className="border-0 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                  <Mail className="h-5 w-5 mr-2 text-gray-600" />
-                  Coordonnées
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <CompactContentLayout
+              title="Coordonnées"
+              icon={<Mail className="h-5 w-5 text-gray-600" />}
+              contentClassName="space-y-4"
+            >
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Email principal</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-medium">{userDetail.email}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Email secondaire</dt>
+                <dd className="mt-1 text-sm text-gray-900">{userDetail.other_email || 'Non renseigné'}</dd>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">Email principal</dt>
-                  <dd className="mt-1 text-sm text-gray-900 font-medium">{userDetail.email}</dd>
+                  <dt className="text-sm font-medium text-gray-500">Téléphone principal</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.phone_number || 'Non renseigné'}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">Email secondaire</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{userDetail.other_email || 'Non renseigné'}</dd>
+                  <dt className="text-sm font-medium text-gray-500">Téléphone secondaire</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.other_phone || 'Non renseigné'}</dd>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Téléphone principal</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.phone_number || 'Non renseigné'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Téléphone secondaire</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.other_phone || 'Non renseigné'}</dd>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+            </CompactContentLayout>
 
             {/* Adresse */}
-            <Card className="border-0 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                  <MapPin className="h-5 w-5 mr-2 text-gray-600" />
-                  Adresse
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Pays</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.country || 'Non renseigné'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Ville</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.city || 'Non renseigné'}</dd>
-                  </div>
+            <CompactContentLayout
+              title="Adresse"
+              icon={<MapPin className="h-5 w-5 text-gray-600" />}
+              contentClassName="space-y-4"
+            >
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Pays</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.country || 'Non renseigné'}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">Rue</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{userDetail.street || 'Non renseigné'}</dd>
+                  <dt className="text-sm font-medium text-gray-500">Ville</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.city || 'Non renseigné'}</dd>
                 </div>
-                <div>
-                  <dt className="text-sm font-medium text-gray-500">Détails de l&apos;adresse</dt>
-                  <dd className="mt-1 text-sm text-gray-900">{userDetail.address_details || 'Non renseigné'}</dd>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Rue</dt>
+                <dd className="mt-1 text-sm text-gray-900">{userDetail.street || 'Non renseigné'}</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Détails de l&apos;adresse</dt>
+                <dd className="mt-1 text-sm text-gray-900">{userDetail.address_details || 'Non renseigné'}</dd>
+              </div>
+            </CompactContentLayout>
 
             {/* Pièce d'identité */}
-            <Card className="border-0 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-medium text-gray-900 flex items-center">
-                  <Shield className="h-5 w-5 mr-2 text-gray-600" />
-                  Pièce d&apos;identité
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <CompactContentLayout
+              title="Pièce d'identité"
+              icon={<Shield className="h-5 w-5 text-gray-600" />}
+              contentClassName="space-y-4"
+            >
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Numéro CNI</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-mono">{userDetail.cni_number || 'Non renseigné'}</dd>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">Numéro CNI</dt>
-                  <dd className="mt-1 text-sm text-gray-900 font-mono">{userDetail.cni_number || 'Non renseigné'}</dd>
+                  <dt className="text-sm font-medium text-gray-500">Date d&apos;émission</dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {userDetail.cni_issue_date ? formatTimestamp(userDetail.cni_issue_date) : 'Non renseigné'}
+                  </dd>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Date d&apos;émission</dt>
-                    <dd className="mt-1 text-sm text-gray-900">
-                      {userDetail.cni_issue_date ? formatTimestamp(userDetail.cni_issue_date) : 'Non renseigné'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-medium text-gray-500">Lieu d&apos;émission</dt>
-                    <dd className="mt-1 text-sm text-gray-900">{userDetail.cni_issue_location || 'Non renseigné'}</dd>
-                  </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Lieu d&apos;émission</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{userDetail.cni_issue_location || 'Non renseigné'}</dd>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </CompactContentLayout>
           </div>
+
+          {/* Section: Stages assignés à l'évaluateur */}
+          {/* Section: Stages assignés à l'évaluateur (Timeline Style) */}
+<div className="xl:col-span-2 mt-6">
+  <CompactContentLayout
+    title="Stages à évaluer"
+    icon={<Award className="h-5 w-5 text-blue-600" />}
+    actions={
+      <div className="flex items-center gap-2">
+        {!isInternshipLoading && (
+          <Badge
+            size="xs"
+            variant="neutral"
+            label={`${internships?.length || 0} stage(s)`}
+          />
+        )}
+      </div>
+    }
+    contentClassName="px-3 py-2"
+  >
+    {isInternshipLoading ? (
+      <div className="flex items-center justify-center py-12">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    ) : internships.length === 0 ? (
+      <div className="text-center py-12">
+        <BookOpen className="h-10 w-10 text-gray-300 mx-auto mb-2" />
+        <p className="text-sm text-gray-500">Aucun stage assigné à cet évaluateur</p>
+      </div>
+    ) : (
+      <div className="relative">
+        {/* Timeline vertical line */}
+        <div className="absolute left-4 top-3 bottom-3 w-0.5 bg-blue-500"></div>
+
+        <div className="space-y-6">
+          {internships.map((item: ITeacherInternshipItem, idx: number) => (
+            <div key={item.internship.internship_code} className="relative pl-12 pr-2">
+              
+              {/* Timeline dot with index */}
+              <div className="absolute left-1.5 top-2.5 h-5 w-5 rounded-full border-2 border-white bg-blue-500 shadow flex items-center justify-center z-10">
+                <span className="text-[9px] font-bold text-white">{idx + 1}</span>
+              </div>
+
+              <div className="bg-muted/30 border border-border rounded-lg p-5 shadow-sm hover:shadow-md transition-shadow">
+                
+                {/* Header Title & Dates */}
+                <div className="mb-4 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold text-foreground text-base">
+                      {item.internship.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1">
+                      <Calendar className="h-3 w-3" />
+                      Du {item.internship.start_date} au {item.internship.end_date}
+                    </p>
+                  </div>
+                  <Badge 
+                    size="xs" 
+                    variant={item.internship.is_mandatory === 1 ? "warning" : "neutral"} 
+                    label={item.internship.is_mandatory === 1 ? "En cours" : "Passé"} 
+                  />
+                </div>
+
+                {/* Content grid in Element: Value format */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                  {/* Left Column */}
+                  <div className="space-y-3">
+                    <div className="bg-background rounded-md p-3 border border-border">
+                      <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider mb-2">Identification</p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1 mb-1">
+                        Code Stage: <span className="text-sm font-semibold text-foreground">{item.internship.internship_code}</span>
+                      </p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        Type: 
+                        <span className="text-sm font-semibold text-foreground">{item.internship.internship_type_code}</span>
+                      </p>
+                    </div>
+                    
+                    <div className="bg-background rounded-md p-3 border border-border">
+                      <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider mb-2">Structure</p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1 mb-1">
+                        Curriculum: <span className="text-sm font-semibold text-foreground">{item.curriculum.curriculum_name}</span>
+                      </p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        Niveau: <span className="text-sm font-semibold text-foreground">{item.curriculum.study_level}</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Right Column */}
+                  <div className="space-y-3">
+                    <div className="bg-background rounded-md p-3 border border-border">
+                      <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider mb-2">Contexte Académique</p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1 mb-1">
+                        Année: <span className="text-sm font-semibold text-foreground">{item.academic_year.label}</span>
+                      </p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        UE: <span className="text-sm font-semibold text-foreground truncate">{item.ue?.course_unit_name || 'N/A'}</span>
+                      </p>
+                    </div>
+
+                    <div className="bg-background rounded-md p-3 border border-border">
+                      <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider mb-2">Statistiques de Charge</p>
+                      <div className="flex gap-4">
+                        <p className="text-xs text-muted-foreground flex items-center gap-1">
+                          Lieux: <span className="text-sm font-semibold">{item.stats.locations_count}</span>
+                        </p>
+                        <p className="text-xs text-muted-foreground flex items-center gap-1">
+                          Placements: <span className="text-sm font-semibold">{item.stats.placements_count}</span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Specific sections for objectives and skills */}
+                <div className="space-y-3">
+                  {item.internship.objectives && item.internship.objectives !== "RAS!" && (
+                    <InfoCard
+                      compact
+                      variant="info"
+                      title="Objectifs"
+                      value={item.internship.objectives}
+                      quote
+                      className="text-xs"
+                    />
+                  )}
+
+                  {item.internship.skills_to_acquire && item.internship.skills_to_acquire !== "RAS!" && (
+                    <InfoCard
+                      compact
+                      variant="success"
+                      title="Compétences à acquérir"
+                      value={item.internship.skills_to_acquire}
+                      className="text-xs"
+                    />
+                  )}
+                </div>
+
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+  </CompactContentLayout>
+</div>
         </div>
       </div>
 
@@ -340,7 +487,7 @@ const UserDetailPage = () => {
         onConfirm={() => {handleDeactivate(userDetail.user_code)}}
         title={userDetail.status_code === 'ACTIVE' ? "Désactiver l'utilisateur" : "Activer l'utilisateur"}
         description={`"Êtes-vous sûr de vouloir ${userDetail.status_code === 'ACTIVE' ? 'désactiver' : 'activer'}  cet utilisateur ? Cette action peut être annulée ultérieurement."`}
-        confirmLabel="Désactiver"
+        confirmLabel={userDetail.status_code === 'ACTIVE' ? "Désactiver" : "Activer"}
         cancelLabel="Annuler"
         variant={userDetail.status_code === 'ACTIVE' ? 'danger' : 'success'}
         loading={processing}

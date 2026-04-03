@@ -58,7 +58,6 @@ export async function getCurriculumListSite(){
             "X-API-Key": process.env.PUBLIC_API_KEY,
           },
       });
-      console.log('-->result', response.data);
       
       return {
           code: 'success',

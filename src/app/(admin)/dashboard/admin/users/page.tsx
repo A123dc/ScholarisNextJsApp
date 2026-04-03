@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { UserPlus, Upload, Download } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import RoleAndPermission from "@/components/features/users/RoleAndPermission";
 import { useRoleData } from "@/hooks/feature/users/usePermissionData";
 import { useUserData } from "@/hooks/feature/users/useUserData";
 import PageHeader from "@/layout/PageHeader";
-import { DialogCreateUser } from "@/components/features/users/Modal/DialogCreateUser";
+import { DialogCreateMinimalistUser } from "@/components/features/users/Modal/DialogCreateMinimalistUser";
 import { showToast } from "@/components/ui/showToast";
 import { IHireExistingStaff } from "@/types/userType";
 
@@ -20,13 +20,35 @@ export default function UsersPage() {
   const { loadingRole, roles } = useRoleData()
   const userData = useUserData()
   const { handleCreateUser } = userData
+  const { fetchUserList } = userData
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
+
+  // Pagination (pattern "students")
+  const [usersPage, setUsersPage] = useState(1)
+  const [usersPageSize, setUsersPageSize] = useState(10)
+  const [usersKeyword, setUsersKeyword] = useState("")
+  const usersTotalItems = userData.totalItems
+
+  const loadUsers = useCallback(async () => {
+    const offset = (usersPage - 1) * usersPageSize
+    await fetchUserList({
+      limit: usersPageSize,
+      offset,
+      keyword: usersKeyword || undefined,
+    })
+  }, [fetchUserList, usersPage, usersPageSize, usersKeyword])
+
+  useEffect(() => {
+    loadUsers()
+  }, [loadUsers])
+
   const pageTitle = "Gestion des utilisateurs";
   const pageDescription = "Gérez les utilisateurs, rôles et permissions du système";
 
   const handleSaveUser = async (userData: IHireExistingStaff): Promise<boolean> => {
     console.log('Saving user data:', userData);
     const result = await handleCreateUser(userData);
+    console.log('Result:', result);
 
     if (result.success) {
       showToast({
@@ -75,7 +97,7 @@ export default function UsersPage() {
       </PageHeader>
 
       {/* Tabs */}
-      <Tabs defaultValue="users" className="px-2 md:px-6 pb-6">
+      <Tabs defaultValue="users" className="px-2 md:px-4 pb-4 -mt-2">
         <TabsList className="bg-white rounded-xl border border-slate-200 p-1 inline-flex space-x-1 shadow-sm h-auto w-full mt-6 mb-2">
           <TabsTrigger value="users"
             className="px-6 py-1.5 rounded-lg font-medium transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30"
@@ -86,7 +108,23 @@ export default function UsersPage() {
         </TabsList>
         <TabsContents>
           <TabsContent value="users" className="space-y-4">
-            <UserSection roles={roles} userData={userData} />
+            <UserSection
+              roles={roles}
+              userData={userData}
+              totalItems={usersTotalItems}
+              currentPage={usersPage}
+              pageSize={usersPageSize}
+              onPageChange={setUsersPage}
+              onPageSizeChange={(size) => {
+                setUsersPageSize(size)
+                setUsersPage(1)
+              }}
+              onSearchChange={(kw) => {
+                setUsersKeyword(kw)
+                setUsersPage(1)
+              }}
+              refresh={loadUsers}
+            />
           </TabsContent>
 
           <TabsContent value="roles" className="space-y-4">
@@ -96,7 +134,7 @@ export default function UsersPage() {
       </Tabs>
 
       {/* Create User Dialog */}
-      <DialogCreateUser
+      <DialogCreateMinimalistUser
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
         onSave={handleSaveUser}

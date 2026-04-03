@@ -52,8 +52,7 @@ const SaisirNoteModal: React.FC<SaisirNoteModalProps> = ({
     comment: ''
   });
 
-  const handleSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
+  const handleSubmit = () => {
     if (onSave) {
       onSave(formData);
     }

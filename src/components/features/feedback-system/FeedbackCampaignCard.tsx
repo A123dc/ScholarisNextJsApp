@@ -12,35 +12,35 @@ interface FeedbackCampaignCardProps {
 }
 
 export function FeedbackCampaignCard({ campaign, onViewDetails }: FeedbackCampaignCardProps) {
-  const getStatusBadge = (status: string) => {
-    const colors = {
-      active: 'bg-green-100 text-green-700 border-green-200',
-      scheduled: 'bg-blue-100 text-blue-700 border-blue-200',
-      completed: 'bg-gray-100 text-gray-700 border-gray-200'
-    };
-    return colors[status as keyof typeof colors] || colors.scheduled;
-  };
+  // const getStatusBadge = (status: string) => {
+  //   const colors = {
+  //     active: 'bg-green-100 text-green-700 border-green-200',
+  //     scheduled: 'bg-blue-100 text-blue-700 border-blue-200',
+  //     completed: 'bg-gray-100 text-gray-700 border-gray-200'
+  //   };
+  //   return colors[status as keyof typeof colors] || colors.scheduled;
+  // };
 
-  const getStatusLabel = (status: string) => {
-    const labels = {
-      active: 'En cours',
-      scheduled: 'Planifiee',
-      completed: 'Terminee'
-    };
-    return labels[status as keyof typeof labels] || status;
-  };
+  // const getStatusLabel = (status: string) => {
+  //   const labels = {
+  //     active: 'En cours',
+  //     scheduled: 'Planifiee',
+  //     completed: 'Terminee'
+  //   };
+  //   return labels[status as keyof typeof labels] || status;
+  // };
 
   return (
     <Card className="bg-white rounded-xl border border-slate-200 hover:border-blue-300 transition-all duration-200 hover:shadow-xl overflow-hidden">
-      <CardContent className="p-0">
+      <CardContent className="p-0 flex flex-col justify-between">
         <div className=" pb-0">
           <div className="flex items-start justify-between mb-4">
             <div className="flex-1">
               <div className="flex items-center space-x-3 mb-2">
                 <h3 className="text-lg font-bold text-slate-900">{campaign.name}</h3>
-                <Badge className={`px-2.5 py-1 text-xs font-semibold rounded-full border ${getStatusBadge(campaign.status)}`}>
+                {/* <Badge className={`px-2.5 py-1 text-xs font-semibold rounded-full border ${getStatusBadge(campaign.status)}`}>
                   {getStatusLabel(campaign.status)}
-                </Badge>
+                </Badge> */}
                 {campaign.autoTrigger && (
                   <Badge className="px-2.5 py-1 bg-purple-100 text-purple-700 text-xs font-semibold rounded-full border border-purple-200">
                     Auto
@@ -56,14 +56,14 @@ export function FeedbackCampaignCard({ campaign, onViewDetails }: FeedbackCampai
                   </p>
                 </div>
                 {campaign.endDate && (
-                  <div>
+                  <div className='text-center'>
                     <p className="text-xs text-slate-500 mb-1">Fin</p>
                     <p className="text-sm font-semibold text-slate-900">
                       {campaign.endDate.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}
                     </p>
                   </div>
                 )}
-                <div>
+                <div className='text-right'>
                   <p className="text-xs text-slate-500 mb-1">Audience</p>
                   <p className="text-sm font-semibold text-slate-900">{campaign.targetAudience} etudiants</p>
                 </div>

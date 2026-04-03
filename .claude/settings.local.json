@@ -3,7 +3,20 @@
     "allow": [
       "Bash(done)",
       "mcp__ide__getDiagnostics",
-      "Bash(npm run build:*)"
+      "Bash(npm run build:*)",
+      "Bash(mkdir:*)",
+      "WebFetch(domain:cursor.com)",
+      "Bash(ls:*)",
+      "Bash(npx tsc:*)",
+      "Bash(xargs cat:*)",
+      "Bash(find /c/Users/steve/Desktop/CODE/REACT/scholaris -type f -name *calendar*.css -o -name *calendar*.scss)",
+      "Bash(tail:*)",
+      "Bash(find \"C:\\\\Users\\\\steve\\\\Desktop\\\\CODE\\\\REACT\\\\scholaris\\\\src/app/\\(admin\\)/dashboard/admin\" -type d)",
+      "Bash(find:*)",
+      "Bash(grep -r \"useQuery\\\\|useMutation\\\\|useQueryClient\" /c/Users/steve/Desktop/CODE/REACT/scholaris/src --include=*.ts --include=*.tsx)",
+      "Bash(grep -r \"Keys = \\\\|keys = \" /c/Users/steve/Desktop/CODE/REACT/scholaris/src/hooks --include=*.ts --include=*.tsx)",
+      "Bash(npm run:*)",
+      "Bash(xargs grep:*)"
     ],
     "deny": [],
     "ask": []

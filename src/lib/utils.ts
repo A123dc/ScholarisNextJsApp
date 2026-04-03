@@ -1,3 +1,4 @@
+import { InternshipStatusCode, InternshipStatusCodeType, PV_STATUS, STUDENT_ANNUAL_RESULT_STATUS, VERDICT_CODE } from "@/constant";
 import { defaultToastOptions, ToastType } from "@/types/uiTypes";
 import { IArrondissement, IArrondissementMap, ICountryMap, IDepartement, IDepartmentMap, IRegion, IRegionMap } from "@/types/utilitiesTypes";
 import { clsx, type ClassValue } from "clsx"
@@ -58,6 +59,20 @@ export function formatDateToText(dateString: string | null): string {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
+  });
+}
+
+export function formatTimeToText(dateString: string | null): string {
+  if (!dateString) {
+    return "-";
+  }
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) {
+    return "-";
+  }
+  return date.toLocaleTimeString("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
@@ -168,6 +183,7 @@ export const getStatusColor = (status: string): string => {
     case "WITHDRAWN":
     case "SUSPENDED":
     case "REPEATER":
+    case "REPEATING":
     case "DROPPED_OUT":
     case "OVERDUE":
       return "bg-red-100 text-red-600 dark:bg-gray-700/20 dark:text-red-400";
@@ -325,4 +341,99 @@ export const getInitials = (fullName?: string | null): string => {
   const lastInitial = words[words.length - 1][0] || '';
 
   return `${firstInitial}${lastInitial}`.toUpperCase();
+};
+
+
+export function getPeriodDates(period: "THIS_MONTH" | "LAST_THREE_MONTH" | "LAST_SIX_MONTH") {
+  const now = new Date();
+  let startDate = new Date();
+
+  switch (period) {
+    case "THIS_MONTH":
+      // Feb 1st
+      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      break;
+
+    case "LAST_THREE_MONTH":
+      // To get Feb, Jan, and Dec: we go back to Dec 1st
+      // Calculation: Current Month (1) - 2 = -1 (Which JS correctly turns into Dec of previous year)
+      startDate = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+      break;
+
+    case "LAST_SIX_MONTH":
+      // Go back 5 months and set to the 1st
+      startDate = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+      break;
+
+    default:
+      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+  }
+
+  // Formatting YYYY-MM-DD safely
+  const year = startDate.getFullYear();
+  const month = String(startDate.getMonth() + 1).padStart(2, '0');
+  const day = String(startDate.getDate()).padStart(2, '0');
+  
+  return `${year}-${month}-${day}`;
+}
+
+
+/**
+ * Mapping des codes de verdict vers leurs labels en français
+ */
+export const VERDICT_LABELS: Record<VERDICT_CODE, string> = {
+  PROMOTED: 'Promu',
+  REPEATING: 'Redoublant',
+  GRADUATED: 'Diplômé',
+  EXPELLED: 'Exclu',
+  WITHDRAWN: 'Démissionnaire',
+};
+
+
+/**
+ * Mapping des codes de verdict vers leurs labels en français
+ */
+export const PV_STATUS_LABELS: Record<PV_STATUS, string> = {
+  DRAFT: 'Brouillon',
+  SUBMITTED: 'Soumis',
+  ENTRY_COMPLETE: 'Entrée complète',
+};
+
+
+
+export const STUDENT_ANNUAL_RESULT_STATUS_LABELS: Record<STUDENT_ANNUAL_RESULT_STATUS, string> = {
+  CALCULATED: 'Calculé',
+  JURY_VERIFIED: 'Vérifié par le Jury',
+  PUBLISHED: 'Publié',
+  VALIDATED: 'Validé',
+  RETAKE: 'En Rattrapage',
+  FAILED: 'Échoué',
+};
+
+
+/**
+ * Fonction de traduction sécurisée
+ * @param code Le code du verdict à traduire
+ * @returns Le libellé en français ou le code par défaut si non trouvé
+ */
+export const translateVerdict = (code: VERDICT_CODE): string => {
+  return VERDICT_LABELS[code] || code;
+};
+
+export const translatePVStatus = (code: PV_STATUS): string => {
+  return PV_STATUS_LABELS[code] || code;
+};
+
+export const translateStudentAnnualResultStatus = (code: STUDENT_ANNUAL_RESULT_STATUS): string => {
+  return STUDENT_ANNUAL_RESULT_STATUS_LABELS[code] || code;
+};
+
+export const INTERNSHIP_STATUS_LABELS: Record<InternshipStatusCodeType, string> = {
+  [InternshipStatusCode.FEBACK_GENERATED]: "En cours d'évaluation",
+  [InternshipStatusCode.DONE]: "Terminé",
+  [InternshipStatusCode.PLANNED]: "Planifié",
+};
+
+export const translateInternshipStatus = (code: InternshipStatusCodeType): string => {
+  return INTERNSHIP_STATUS_LABELS[code] || code;
 };

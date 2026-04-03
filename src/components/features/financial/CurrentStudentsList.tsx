@@ -13,8 +13,9 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Edit, Eye, Download, Upload } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@bprogress/next/app";
 import { IListStudent } from "@/types/staffType";
+import { ACTUAL_STUDENT_STATUS } from "@/constant";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
 import ApplicationImportWizard, { FieldMapping } from "../students/ApplicationImportWizard";
@@ -22,23 +23,40 @@ import { Avatar } from "@/components/custom-ui/Avatar";
 import DialogRecordSingleDeposit from "./DialogRecordSingleDeposit";
 import { IRecordDeposit } from "@/types/financialTypes";
 import { useFactorizedProgramStore } from "@/store/programStore";
+import DialogExportStudentsByCurriculum from "../admin-students/modals/exports/DialogStudentCurriculumViewerModal";
 
 type CurrentStudentsListProps = {
   studentList: IListStudent[];
   loading: boolean;
   onRecordPayment?: (deposit: IRecordDeposit) => Promise<boolean>;
+
+  // Pagination/recherche en mode serveur (externalPagination) - optionnel
+  totalItems?: number;
+  currentPage?: number;
+  pageSize?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (size: number) => void;
+  onSearchChange?: (term: string) => void;
+  onFilterChange?: (filters: Record<string, string>) => void;
 };
 
 export default function CurrentStudentsList({
   studentList,
   loading,
-  onRecordPayment
+  onRecordPayment,
+  totalItems,
+  currentPage,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  onSearchChange,
+  onFilterChange,
 }: CurrentStudentsListProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [selectedStudentForPayment, setSelectedStudentForPayment] = useState<IListStudent | null>(null);
   const router = useRouter();
-
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const { factorizedPrograms } = useFactorizedProgramStore();
   const curriculumList = factorizedPrograms.flatMap((fp) => fp.curriculums);
 
@@ -113,9 +131,10 @@ export default function CurrentStudentsList({
       key: "status_code",
       label: "Statut",
       priority: 'medium',
-      render: (_, row) => (
-        <Badge size="sm" value={row.status_code} label={row.status_code} />
-      )
+      render: (_, row) => {
+        const status = ACTUAL_STUDENT_STATUS.find((s) => s.code === row.status_code);
+        return <Badge size="sm" value={row.status_code} label={status?.label ?? row.status_code} />;
+      }
     },
     // {
     //   key: "financial_status",
@@ -139,11 +158,11 @@ export default function CurrentStudentsList({
           <DropdownMenuContent align="end" className="min-w-[200px]">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => handleOpenPaymentDialog(row)}>
-              <Edit className="mr-2 h-4 w-4"/>
+              <Edit className="mr-2 h-4 w-4" />
               Enregistrer un paiement
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => handleViewStudentDetails(row.user_code)}>
-              <Eye className="mr-2 h-4 w-4"/>
+              <Eye className="mr-2 h-4 w-4" />
               Voir dossier complet
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -152,6 +171,13 @@ export default function CurrentStudentsList({
     },
   ];
 
+  const isExternalPagination =
+    typeof totalItems === "number" &&
+    typeof currentPage === "number" &&
+    typeof pageSize === "number" &&
+    typeof onPageChange === "function" &&
+    typeof onPageSizeChange === "function";
+
   return (
     <>
       <ContentLayout
@@ -159,7 +185,11 @@ export default function CurrentStudentsList({
         description="Liste des étudiants actuellement inscrits"
         actions={
           <div className="mt-4 md:mt-0 space-x-3 flex flex-row justify-between md:block w-full">
-            <Button variant="outline" className="text-sm w-full sm:w-fit flex-1 sm:flex-none">
+            <Button
+              variant="outline"
+              className="text-sm w-full sm:w-fit flex-1 sm:flex-none"
+              onClick={() => setIsExportModalOpen(true)}
+            >
               <Download className="h-4 w-4 mr-2" />
               Exporter
             </Button>
@@ -177,9 +207,23 @@ export default function CurrentStudentsList({
         <ResponsiveTable<IListStudent>
           columns={columns}
           data={studentList}
-          searchKey={["first_name","last_name","student_number","email","user_code"]}
-          paginate={10}
+          searchKey={["first_name", "last_name", "student_number", "email", "user_code"]}
+          paginate={isExternalPagination ? pageSize : 10}
           isLoading={loading}
+          selfPaginate={!isExternalPagination}
+          externalPagination={
+            isExternalPagination
+              ? {
+                  totalItems,
+                  currentPage,
+                  pageSize,
+                  onPageChange,
+                  onPageSizeChange,
+                  onSearchChange,
+                  onFilterChange,
+                }
+              : undefined
+          }
           filters={[
             {
               key: 'cirriculum.curriculum_code',
@@ -202,6 +246,12 @@ export default function CurrentStudentsList({
         onOpenChange={setPaymentDialogOpen}
         student={selectedStudentForPayment}
         onSave={handleRecordPayment}
+      />
+
+      <DialogExportStudentsByCurriculum
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        curriculumOptions={curriculumFilters}
       />
     </>
   );

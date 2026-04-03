@@ -8,7 +8,10 @@ import {
   updateFeedbackForm as apiUpdateFeedbackForm,
   updateQuestion,
   deleteFeedbackForm,
-  getFeedBackTargetLevel
+  duplicateFeedbackForm,
+  getFeedBackTargetLevel,
+  upsertQuestionsToForm,
+  deleteQuestion
 } from '@/actions/feedbackAction';
 import {
   UIFeedbackForm,
@@ -20,7 +23,8 @@ import {
   transformUIQuestionToAPIUpdate
 } from '@/lib/feedbackTransformers';
 import { showToast } from '@/components/ui/showToast';
-import { IGetFeedbackForm, IGetFeedBackTargetLevel } from '@/types/feedbackTypes';
+import { IDeleteQuestionResponse, IGetFeedbackForm, IGetFeedBackTargetLevel } from '@/types/feedbackTypes';
+import { useAcademicYearStore } from '@/store/useAcademicYearStore';
 
 export function useFeedbackForms() {
   const [forms, setForms] = useState<UIFeedbackForm[]>([]);
@@ -29,48 +33,47 @@ export function useFeedbackForms() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const {selectedAcademicYear} = useAcademicYearStore()
+
   // Load forms list on mount
-  const loadForms = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+ const loadForms = useCallback(async () => {
+  setLoading(true);
+  setError(null);
 
-    try {
-      const result = await getFeedbackFormList();
+  try {
+    const result = await getFeedbackFormList(selectedAcademicYear ?? "");
 
-      if (result.code === 'success' && result.data) {
-        console.log('Loaded forms:', result.data.body);
-        setFormsList(result.data.body);
-      } else {
-        setError(result.error || 'Erreur lors du chargement des formulaires');
-        showToast({
-          variant: 'error-solid',
-          message: 'Erreur',
-          description: 'Impossible de charger les formulaires',
-          position: 'top-center',
-        });
-      }
-    } catch (err) {
-      console.error('Error loading forms:', err);
-      setError('Erreur lors du chargement des formulaires');
-    } finally {
-      setLoading(false);
+    if (result.code === 'success') {
+
+      console.log('Available Forms:', result);
+      const data: IGetFeedbackForm[] = result.data.body.forms;
+
+      setFormsList(data.length > 0 ? Array.from(data).filter(item => item.target_level_code !== "INTERNSHIPS") : []);
+    } else {
+      setError(result.error || 'Erreur lors du chargement');
     }
-  }, []);
+  } catch (err) {
+    console.error('Error loading forms:', err);
+    setError('Erreur lors du chargement des formulaires');
+  } finally {
+    setLoading(false);
+  }
+}, [selectedAcademicYear]);
 
   // Load target levels
   const loadTargetLevels = useCallback(async () => {
     try {
-      const result = await getFeedBackTargetLevel();
+      const result = await getFeedBackTargetLevel(selectedAcademicYear ?? "");
 
       if (result.code === 'success' && result.data) {
+        console.log('--- VALID TARGET LEVELS ---', result.data.body); 
         setTargetLevels(result.data.body);
       }
     } catch (err) {
       console.error('Error loading target levels:', err);
     }
-  }, []);
+  }, [selectedAcademicYear]);
 
-  // Load a single form with all details (including questions)
   const loadSingleForm = useCallback(async (formCode: string): Promise<UIFeedbackForm | null> => {
     try {
       const result = await getSingleFeedbackForms(formCode);
@@ -86,7 +89,6 @@ export function useFeedbackForms() {
     }
   }, []);
 
-  // Create a new feedback form
   const createForm = useCallback(async (
     name: string,
     description: string,
@@ -95,7 +97,6 @@ export function useFeedbackForms() {
     questions: UIQuestion[]
   ): Promise<boolean> => {
     try {
-      // Create the form with questions included
       const formData = transformUIFormToAPICreate(name, description, targetLevelCode, isDefault, questions);
 
       const createResult = await apiCreateFeedbackForm(formData);
@@ -133,7 +134,6 @@ export function useFeedbackForms() {
     }
   }, [loadForms]);
 
-  // Update an existing feedback form
   const updateForm = useCallback(async (
     formCode: string,
     name: string,
@@ -144,9 +144,8 @@ export function useFeedbackForms() {
     existingQuestions: UIQuestion[]
   ): Promise<boolean> => {
     try {
-      // Step 1: Update form metadata
       const formData = transformUIFormToAPIUpdate(name, description, targetLevelCode, isDefault);
-
+      console.log('Form data:', formData);
       const updateResult = await apiUpdateFeedbackForm(formData, formCode);
 
       if (updateResult.code !== 'success') {
@@ -159,26 +158,34 @@ export function useFeedbackForms() {
         return false;
       }
 
-      // Step 2: Update questions
-      // For now, we'll update existing questions and add new ones
-      // Note: The API doesn't seem to have a delete question endpoint yet
+      const questionsToUpsert: UIQuestion[] = [];
 
       for (let i = 0; i < questions.length; i++) {
         const question = questions[i];
-
-        // If question has an ID that matches a question_code, it's an existing question
-        const existingQuestion = existingQuestions.find(eq => eq.id === question.id);
+        const existingQuestion = existingQuestions.find((eq) => eq.id === question.id);
 
         if (existingQuestion) {
-          // Update existing question
-          const questionData = transformUIQuestionToAPIUpdate(question);
-          await updateQuestion(formCode, question.id, questionData);
+          questionsToUpsert.push({...question, displayOrder: i});
         } else {
-          // Add new question
-          const apiQuestions = [transformUIQuestionToAPI(question, i)];
-          await addQuestionsToForm(formCode, apiQuestions);
+          questionsToUpsert.push({...question, id:'', displayOrder: i});
         }
       }
+
+      
+      const apiQuestions = questionsToUpsert.map((question) =>
+        transformUIQuestionToAPIUpdate(question)
+      );
+      
+      const upsertResult = await upsertQuestionsToForm(formCode, apiQuestions);
+      if (upsertResult.code !== 'success') {
+        showToast({
+          variant: 'error-solid',
+          message: 'Erreur',
+          description: upsertResult.error || 'Erreur lors de la mise à jour des questions',
+          position: 'top-center',
+        });
+      }
+ 
 
       showToast({
         variant: 'success-solid',
@@ -187,7 +194,6 @@ export function useFeedbackForms() {
         position: 'top-center',
       });
 
-      // Reload forms list
       await loadForms();
       return true;
 
@@ -209,12 +215,6 @@ export function useFeedbackForms() {
       const result = await deleteFeedbackForm(formCode);
 
       if (result.code === 'success') {
-        showToast({
-          variant: 'success-solid',
-          message: 'Succès',
-          description: 'Formulaire supprimé avec succès',
-          position: 'top-center',
-        });
 
         // Reload forms list
         await loadForms();
@@ -241,41 +241,23 @@ export function useFeedbackForms() {
     }
   }, [loadForms]);
 
-  // Duplicate a form
+  // Duplicate a form (utilise l'action duplicateFeedbackForm du backend)
   const duplicateForm = useCallback(async (formCode: string): Promise<boolean> => {
     try {
-      // Load the full form details
-      const formDetails = await loadSingleForm(formCode);
+      const result = await duplicateFeedbackForm(formCode);
 
-      if (!formDetails) {
-        showToast({
-          variant: 'error-solid',
-          message: 'Erreur',
-          description: 'Impossible de charger les détails du formulaire',
-          position: 'top-center',
-        });
-        return false;
+      if (result.code === 'success') {
+        await loadForms();
+        return true;
       }
 
-      // Create a copy
-      const success = await createForm(
-        `${formDetails.name} (Copie)`,
-        formDetails.description,
-        formDetails.type,
-        false, // Don't make copies default
-        formDetails.questions
-      );
-
-      if (success) {
-        showToast({
-          variant: 'success-solid',
-          message: 'Succès',
-          description: 'Formulaire dupliqué avec succès',
-          position: 'top-center',
-        });
-      }
-
-      return success;
+      showToast({
+        variant: 'error-solid',
+        message: 'Erreur',
+        description: result.error || 'Une erreur est survenue lors de la duplication',
+        position: 'top-center',
+      });
+      return false;
     } catch (err) {
       console.error('Error duplicating form:', err);
       showToast({
@@ -286,13 +268,28 @@ export function useFeedbackForms() {
       });
       return false;
     }
-  }, [loadSingleForm, createForm]);
+  }, [loadForms]);
 
   // Load data on mount
   useEffect(() => {
     loadForms();
     loadTargetLevels();
   }, [loadForms, loadTargetLevels]);
+
+  const deleteQuestionMethod = useCallback(async (formCode: string, questionCode: string): Promise<IDeleteQuestionResponse | string | null> => {
+    const result = await deleteQuestion(formCode, questionCode);
+    if(result.code  == "success"){
+      return result.data as IDeleteQuestionResponse;
+    } else {
+      showToast({
+        variant: 'error-solid',
+        message: 'Erreur',
+        description: result.error || 'Une erreur est survenue lors de la supression de la question',
+        position: 'top-center',
+      });
+      return result.error;
+    }
+  }, []);
 
   return {
     forms,
@@ -305,6 +302,7 @@ export function useFeedbackForms() {
     createForm,
     updateForm,
     deleteForm,
-    duplicateForm
+    duplicateForm,
+    deleteQuestionMethod,
   };
 }

@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import Badge from '@/components/custom-ui/Badge';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger
+  DropdownMenuLabel, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 
 import {
-  FileText, MoreHorizontal, Edit,
-  Trash2, Plus, Eye, Clock
+  MoreHorizontal, Edit, Trash2,
+  Plus,
 } from "lucide-react";
 
 import { ICreateProgram, IFactorizedProgram } from "@/types/programTypes";
@@ -20,15 +20,14 @@ import { createProgram, updateProgram } from "@/actions/programsAction";
 import DialogUpdateProgram from "./Modal/DialogUpdateProgram";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
+import { useFactorizedProgramStore } from "@/store/programStore";
 
 type MyComponentProps = {
   programList: IFactorizedProgram[];
   setIExportModalOpen: (open: boolean) => void;
   setIsImportModalOpen: (open: boolean) => void;
-  setIsCreateProgramOpen: (open: boolean) => void;
   isExportModalOpen: boolean;
   isImportModalOpen: boolean;
-  isCreateProgramOpen: boolean;
   isDataLoading: boolean;
   refresh: () => void;
 };
@@ -39,13 +38,13 @@ type MyComponentProps = {
 
 const FilieresTab = ({
   programList,
-  isCreateProgramOpen,
   refresh,
-  setIsCreateProgramOpen,
   isDataLoading
 }: MyComponentProps) => {
   const [selectedProgram, setSelectedProgram] = useState<ICreateProgram | null>(null);
   const [isEditProgramOpen, setIsEditProgramOpen] = useState(false);
+  const { refreshPrograms } = useFactorizedProgramStore();
+  const [isCreateProgramOpen, setIsCreateProgramOpen] = useState(false);
 
 
   const handleCreateProgram = async (program: ICreateProgram) => {
@@ -60,13 +59,23 @@ const FilieresTab = ({
             position: 'top-center',
         })
         refresh()
+        refreshPrograms()
     } else {
-        showToast({
+        if(response.code === '409') {
+          showToast({
             variant: "error-solid",
             message: "Impossible de créer la filière",
-            description: response.code,
+            description: 'Un Diplome avec ce code existe déjà.',
             position: 'top-center',
-        })
+          })
+        } else {
+          showToast({
+            variant: "error-solid",
+            message: "Impossible de créer la filière",
+            description: 'Une erreur est survenue. Veuillez réessayer plus tard ou contacter le support.',
+            position: 'top-center',
+          })
+        }
     }
   }
   const handleEditProgram = async (program: ICreateProgram) => {
@@ -81,6 +90,7 @@ const FilieresTab = ({
           position: 'top-center',
       })
       refresh()
+      refreshPrograms()
     } else {
       showToast({
           variant: "error-solid",
@@ -101,17 +111,6 @@ const FilieresTab = ({
           <div className="text-sm text-muted-foreground">
             {filiere.program.description}
           </div>
-        </div>
-      ),
-      priority: "medium",
-    },
-    {
-      key: "curriculums",
-      label: "Durée",
-      render: (_, filiere) => (
-        <div className="flex items-center space-x-1">
-          <Clock className="h-4 w-4 text-muted-foreground mb-1" />
-          <span>{filiere.curriculums.length} ans</span>
         </div>
       ),
       priority: "medium",
@@ -146,25 +145,12 @@ const FilieresTab = ({
                   degree_code: filiere.program.degree_code,
                   description: filiere.program.description || '',
                   program_code: filiere.program.program_code,
+                  duration_in_months: filiere.program.duration_in_months ?? 0,
                 });
                 setIsEditProgramOpen(true);
               }}
             >
               <Edit className="mr-2 h-4 w-4" /> Modifier
-            </DropdownMenuItem>
-
-            <DropdownMenuItem>
-              <Plus className="mr-2 h-4 w-4" /> Nouvelle maquette
-            </DropdownMenuItem>
-
-            <DropdownMenuItem>
-              <FileText className="mr-2 h-4 w-4" /> Voir maquettes
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuItem>
-              <Eye className="mr-2 h-4 w-4" /> Archiver
             </DropdownMenuItem>
 
             <DropdownMenuItem>
@@ -183,6 +169,17 @@ const FilieresTab = ({
       <ContentLayout
         title={`Filières d'études`}
         description="Gestion des programmes de formation"
+        actions = {
+          
+          <Button
+            onClick={() => setIsCreateProgramOpen(true)}
+            className="text-sm w-full"
+            variant="info"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Nouvelle filière
+          </Button>
+        }
       >
 
         <ResponsiveTable

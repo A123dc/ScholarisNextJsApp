@@ -1,7 +1,15 @@
+import { ENROLLMENT_STATUS, GENDER, PV_STATUS, VERDICT_CODE } from "@/constant";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface ILoginForm {
   username: string,
   password: string,
+}
+export interface IUpdateEnrollment {
+    status_code: string;
+    curriculum_code: string;
+    note: string;
+    [property: string]: any;
 }
 
 export interface IEnrollmentRequest {
@@ -122,7 +130,8 @@ export interface ICreateStudent {
   "phone_number": string,
   "curriculum_code": string,
   "student_number": string,
-  "education_level_code": string
+  "education_level_code": string,
+  "user_code"?: string
 }
 
 export interface IInitiateStudentApplication {
@@ -148,6 +157,28 @@ export interface IUpdateStudentApplication {
   phone_number?: string;
   student_number?: string;
   gender?: gender;
+}
+
+export interface StudentCertificatePathParam {
+  academicYear: string;
+  studentCode: string;
+  lang: string;
+}
+
+export interface StudentsListbyCurriculumParams {
+  curriculumCode: string;
+  academicYear: string;
+}
+
+export interface IDeliberationDashboardDataParams {
+  curriculum_code: string;
+  academic_year_code: string;
+}
+
+export interface StudentFinancialReportParams {
+  studentCode: string;
+  academicYear: string;
+  lang: string;
 }
 
 
@@ -177,13 +208,93 @@ export interface IListStudent {
   cirriculum: ICurriculum;
 }
 
+/** Ligne renvoyée par l'API de liste des étudiants (filtres search + résultats enrichis). */
+export interface IGetStudentListItem extends IListStudent {
+  academic_year_code: string;
+  other_email: string | null;
+  other_phone: string | null;
+  country: string | null;
+  city: string | null;
+  address_details: string | null;
+  avatar_url: string | null;
+  place_of_birth: string | null;
+  date_of_birth: string | null;
+  ethnicity_code: string | null;
+  marital_status_code: string | null;
+  cni_number: string | null;
+  cni_issue_date: string | null;
+  cni_issue_location: string | null;
+  user_code: string;
+}
+
+/*
+
+{
+    "user_code": "usr_42290409-7685-4c9e-ae8f-6fb3f662cedb",
+    "first_name": "",
+    "last_name": "",
+    "email": "lea@yopmail.com",
+    "created_at": 1759241322,
+    "updated_at": 1775125781,
+    "last_login_at": 1775134373,
+    "status_code": "ENROLLED",
+    "phone_number": "677998845",
+    "other_email": "lea@yopmail.com",
+    "other_phone": null,
+    "country": "Cameroun",
+    "city": "Yaounde",
+    "address_details": "Streat123\nMaison Damas",
+    "avatar_url": "https://pub-4500e27e0e6f4abc88f2d3ba69afcc06.r2.dev/Avatars/usr_42290409-7685-4c9e-ae8f-6fb3f662cedb/1775125775217-image.jpg",
+    "place_of_birth": "",
+    "date_of_birth": "",
+    "ethnicity_code": null,
+    "marital_status_code": null,
+    "cni_number": null,
+    "cni_issue_date": null,
+    "cni_issue_location": null,
+    "student_number": "23IDE-0143",
+    "curriculum_code": "CURR_IDE_Y3",
+    "academic_year_code": "ay-2025-2026",
+    "cirriculum": {
+        "curriculum_code": "CURR_IDE_Y3",
+        "curriculum_name": "Programme de Troisième Année - IDE",
+        "study_level": "Année 3",
+        "program_code": "IDE",
+        "program_name": "Infirmiers Principaux"
+    }
+}
+*/
+
+export interface IGetStudentList {
+  search: {
+    total: number;
+    offset: number;
+    limit: number;
+    page: number;
+  };
+  results: IGetStudentListItem[];
+}
+
+export interface IPaginationParams {
+  limit?: number;
+  keyword?: string;
+  offset?: number;
+  status?: string;
+}
+
+export interface IGetStudentListParams extends IPaginationParams {
+  status?: string;
+  academic_year_code?: string;
+  curriculum_code?: string;
+}
+
 export interface IUserProfile {
   profile_code: string;
   role_code: string;
   role_title: string;
 }
 
-export interface IGetUser {           // added id property for user identifier
+export interface IGetUser {          // added id property for user identifier
   user_code: string;
   first_name: string;
   last_name: string;
@@ -216,49 +327,6 @@ export interface ICreateUser {
 
   profiles?: string[]; 
 }
-
-
-
-// export interface ICreateUser {
-//   user_code?: string;
-//   password_plaintext: string,
-//   email: string,
-//   first_name: string,
-//   last_name: string,
-//   gender: gender,
-//   phone_number: string
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -540,4 +608,112 @@ export interface IPlan {
   CreatedAt: string; // "YYYY-MM-DD HH:mm:ss"
   Description: string;
   IsActive: number;
+}
+
+
+export interface IPublishResultHeader {
+  publish_code: string;
+  academic_year_code: string;
+  curriculum_code: string;
+  status_code: PV_STATUS;
+  published_at: string | null;
+  created_by_user_code: string;
+  updated_by_user_code: string;
+  created_at: string;
+}
+
+export interface IStudentEnrollmentItem {
+  enrollment_code: string;
+  curriculum_code: string;
+  user_code: string;
+  enrollment_status: ENROLLMENT_STATUS;
+  first_name: string;
+  last_name: string;
+  place_of_birth: string | null;
+  date_of_birth: string | null;
+  gender: GENDER;
+  student_number: string;
+  annual_result: IAnnualResult | null; 
+}
+
+export interface IGetAcademicPublishResponse {
+  publishResult: IPublishResultHeader;
+  items: IStudentEnrollmentItem[];
+}
+
+export interface IAnnualResult {
+  result_code: string;
+  enrollment_code: string;
+  verdict_code: VERDICT_CODE;
+  academic_year_code: string;
+  curriculum_code: string;
+  
+  // Peut être null si l'étudiant redouble ou n'a pas de mention spécifique
+  mention: string | null;
+  
+  // Statut du processus de validation
+  status_code: string;
+  
+  // Notes facultatives du jury (souvent vide "" ou null)
+  jury_notes: string;
+  
+  // Dates au format string (ISO ou YYYY-MM-DD HH:mm:ss)
+  published_at: string | null;
+  created_at: string;
+  
+  // Référence à l'administrateur/utilisateur ayant fait la saisie
+  recorded_by_user_code: string;
+}
+
+//  Teacher/Evaluator Internship Item
+export interface ITeacherInternshipItem {
+  internship: ITeacherInternship;
+  curriculum: ICurriculum;
+  academic_year: IAcademicYear;
+  ue: ICourseUnit | null;
+  evaluator: IEvaluator | null; 
+  stats: IInternshipStats;
+}
+export interface ITeacherInternship {
+  internship_code: string;
+  internship_type_code: string;
+  title: string;
+  objectives: string;
+  skills_to_acquire: string;
+  is_mandatory: number; // 1 for Oui, 0 for Non
+  notes: string;
+  evaluator_code: string;
+  course_unit_code: string | null;
+  curriculum_code: string;
+  academic_year_code: string;
+  start_date: string; 
+  end_date: string;
+  created_at: string;
+  updated_at: string;
+}
+export interface ICurriculum {
+  curriculum_code: string;
+  curriculum_name: string;
+  study_level: string;
+  program_code: string;
+}
+export interface IAcademicYear {
+  academic_year_code: string;
+  label: string;
+  start_date: string;
+  end_date: string;
+}
+export interface ICourseUnit {
+  course_unit_code: string;
+  course_unit_name: string;
+}
+export interface IInternshipStats {
+  locations_count: number;
+  placements_count: number;
+}
+export interface IEvaluator {
+  user_code: string;
+  first_name: string;
+  last_name: string;
+  email: string;
 }

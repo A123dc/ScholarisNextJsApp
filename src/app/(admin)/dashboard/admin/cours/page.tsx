@@ -1,6 +1,6 @@
 'use client'
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   Card,
   CardContent,
@@ -8,11 +8,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import TeacherCoursePlanningTab from "@/components/features/cours/TeacherCoursePlanningTab";
+import FullCalendar from '@fullcalendar/react';
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger, TabsContents } from '@/components/animate-ui/components/animate/tabs';
-import { Progress } from "@/components/ui/progress";
 import {
   BookOpen,
   Users,
@@ -27,8 +26,8 @@ import {
   Settings,
 } from "lucide-react";
 import MyCoursesTab from "@/components/features/cours/MyCoursesTab";
-import TeacherCoursePlanningTab from "@/components/features/cours/TeacherCoursePlanningTab";
 import TeacherSessionTab from "@/components/features/cours/TeacherSessionTab";
+import { useUserStore } from '@/store/useAuthStore';
 
 interface Course {
   id: string;
@@ -197,28 +196,47 @@ const mockCourses: Course[] = [
   },
 ];
 
-const statusLabels = {
-  active: { label: "En cours", color: "bg-green-100 text-green-800" },
-  completed: { label: "Terminé", color: "bg-blue-100 text-blue-800" },
-  upcoming: { label: "À venir", color: "bg-yellow-100 text-yellow-800" },
-  paused: { label: "En pause", color: "bg-gray-100 text-gray-800" },
-};
-
-const sessionTypeLabels = {
-  cours: { label: "Cours magistral", color: "bg-blue-100 text-blue-800" },
-  tp: { label: "Travaux pratiques", color: "bg-green-100 text-green-800" },
-  td: { label: "Travaux dirigés", color: "bg-purple-100 text-purple-800" },
-};
 
 export default function TeacherCourses() {
   const [searchTerm, setSearchTerm] = useState("");
 
-  const filteredCourses = mockCourses.filter(
-    (course) =>
-      course.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      course.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      course.filiere.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+  const { user: session } = useUserStore();
+
+  // 1. Add Calendar State and Ref
+  const [calendarView, setCalendarView] = useState<'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek'>('timeGridWeek');
+  const calendarRef = useRef<FullCalendar>(null);
+
+  // 2. Define Handlers
+  
+  const handlePrevious = () => {
+    const calendarApi = calendarRef.current?.getApi();
+    if (calendarApi) {
+      calendarApi.prev();
+    }
+  };
+
+  const handleNext = () => {
+    const calendarApi = calendarRef.current?.getApi();
+    if (calendarApi) {
+      calendarApi.next();
+    }
+  };
+
+  const handleToday = () => {
+    const calendarApi = calendarRef.current?.getApi();
+    if (calendarApi) {
+      calendarApi.today();
+    }
+  };
+
+  const handleViewChange = (view: 'timeGridWeek' | 'timeGridDay' | 'dayGridMonth' | 'listWeek') => {
+    setCalendarView(view);
+    const calendarApi = calendarRef.current?.getApi();
+    if (calendarApi) {
+      calendarApi.changeView(view);
+    }
+  };
+
 
   const activeCourses = mockCourses.filter(
     (course) => course.status === "active",
@@ -246,6 +264,8 @@ export default function TeacherCourses() {
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .slice(0, 5);
 
+
+
   return (
     <div>
       <div className="space-y-6 p-6">
@@ -254,7 +274,7 @@ export default function TeacherCourses() {
           <CardHeader>
             <CardTitle><h2 className="text-3xl font-bold tracking-tight">Mes Cours</h2></CardTitle>
             <CardDescription>
-             <p className="text-muted-foreground">
+              <p className="text-muted-foreground">
                 Gestion et suivi de vos enseignements assignés par l&apos;administration
               </p>
             </CardDescription>
@@ -325,18 +345,18 @@ export default function TeacherCourses() {
 
         <Card>
           <CardHeader>
-              {/* Search */}
-              <div className="flex justify-between items-center">
-                <div className="relative w-64">
-                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Rechercher un cours..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-8"
-                  />
-                </div>
+            {/* Search */}
+            <div className="flex justify-between items-center">
+              <div className="relative w-64">
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Rechercher un cours..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-8"
+                />
               </div>
+            </div>
           </CardHeader>
           <CardContent>
             {/* Main Content */}
@@ -352,11 +372,19 @@ export default function TeacherCourses() {
                 </TabsContent>
 
                 <TabsContent value="sessions" className="space-y-4">
-                  <TeacherSessionTab sessionList={upcomingSessions} courseList={mockCourses}/>
+                  <TeacherSessionTab />
                 </TabsContent>
 
                 <TabsContent value="planning" className="space-y-4">
-                  <TeacherCoursePlanningTab />
+                  <TeacherCoursePlanningTab
+                    calendarRef={calendarRef}
+                    calendarView={calendarView}
+                    handlePrevious={handlePrevious}
+                    handleNext={handleNext}
+                    handleToday={handleToday}
+                    handleViewChange={handleViewChange}
+                    teacherUserCode={session?.user?.user_code || ""}
+                  />
                 </TabsContent>
               </TabsContents>
             </Tabs>
