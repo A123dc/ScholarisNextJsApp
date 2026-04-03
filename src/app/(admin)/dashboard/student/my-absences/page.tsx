@@ -2,17 +2,20 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, Plus, CalendarX } from "lucide-react"; // Added CalendarX for icon consistency
+import { RefreshCw, Plus, CalendarX } from "lucide-react";
 import { Absence } from "@/types/studentmyabsencesTypes";
 import MyAbsencesListSection from "@/components/features/student-my-absences/MyAbsencesListSection";
 import DialogMyAbsencesViewDetail from "@/components/features/student-my-absences/modal/DialogMyAbsencesViewDetail";
 import DialogCreateSubmitJustification from "@/components/features/student-my-absences/modal/DialogCreateSubmitJustification";
-import { useStudentAbsenceDataQuery } from "@/hooks/feature/student-my-absences/useStudentMyAbsenceDataQuery";
+// 1. Updated Import to point to the correct hook
+import { useStudentAbsenceData } from "@/hooks/feature/student-my-absences/useStudentMyAbsenceData"; 
 import { PageSuspense, TableSuspense } from "@/components/common/PageSuspense";
 import PageHeader from "@/layout/PageHeader";
 
 function MyAbsencesContent() {
-  const { data: absences = [], isLoading: loading, error, refetch } = useStudentAbsenceDataQuery();
+  // 2. Updated destructuring: we use 'absences' directly and 'loading'
+  const { absences, loading, error, refetch } = useStudentAbsenceData();
+  
   const [selectedAbsence, setSelectedAbsence] = useState<Absence | null>(null);
   const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
   const [isSubmitJustificationOpen, setIsSubmitJustificationOpen] = useState(false);
@@ -43,7 +46,8 @@ function MyAbsencesContent() {
   if (error) {
     return (
       <div className="p-4 bg-red-50 border border-red-200 rounded-lg m-4">
-        <p className="text-red-800">Erreur: {error.message}</p>
+        {/* Adjusted to handle string or object error */}
+        <p className="text-red-800">Erreur: {typeof error === 'string' ? error : (error as any).message}</p>
       </div>
     );
   }
@@ -58,7 +62,7 @@ function MyAbsencesContent() {
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
           <Button
             variant="outline"
-            onClick={() => window.location.reload()}
+            onClick={() => refetch()} // Improved: Use refetch instead of full window reload
             className="w-full sm:w-auto"
           >
             <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
@@ -75,13 +79,12 @@ function MyAbsencesContent() {
         </div>
       </PageHeader>
 
-        <MyAbsencesListSection
-          filteredAbsences={absences}
-          handleViewDetails={handleViewDetails}
-          handleSubmitJustification={handleSubmitJustification}
-          loading={loading}
-        />
-      
+      <MyAbsencesListSection
+        filteredAbsences={absences || []}
+        handleViewDetails={handleViewDetails}
+        handleSubmitJustification={handleSubmitJustification}
+        loading={loading}
+      />
 
       {/* Modals */}
       <DialogMyAbsencesViewDetail
