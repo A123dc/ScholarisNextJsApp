@@ -227,6 +227,7 @@ export default function CurrentStudentsList({
           filters={[
             {
               key: 'cirriculum.curriculum_code',
+              label: "Curriculum",
               values: curriculumFilters,
             },
           ]}

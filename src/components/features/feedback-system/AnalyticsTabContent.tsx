@@ -29,9 +29,9 @@ export function AnalyticsTabContent({
             <option>3 derniers mois</option>
             <option>Cette année</option>
           </select>
-          <Button className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all duration-200 shadow-lg shadow-blue-500/30 font-medium">
+          {/* <Button className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all duration-200 shadow-lg shadow-blue-500/30 font-medium">
             Exporter PDF
-          </Button>
+          </Button> */}
         </div>
       }
     >

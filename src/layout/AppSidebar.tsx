@@ -241,7 +241,7 @@ const navItems: NavItem[] = [
   },
   {
     icon: <Calendar className="w-5 h-5" />,
-    name: "Planning des évaluation",
+    name: "Plann. des évaluations",
     authorizedRoles: ["ADMIN_SUPER", "ADMIN_ACADEMIC", "GRADES_MANAGER", "GRADES_AGENT"],
     subItems: [
       {
@@ -345,6 +345,8 @@ const AppSidebar: React.FC = () => {
   const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>({});
   const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
+  const [manualOpenIndex, setManualOpenIndex] = useState<number | null>(null);
+
   const allNavPaths = useMemo(() => {
     const paths: string[] = [];
     navItems.forEach((nav) => {
@@ -392,6 +394,8 @@ const AppSidebar: React.FC = () => {
   );
 
   useEffect(() => {
+     if (manualOpenIndex !== null) return; //  prevent auto override
+
     let submenuMatched = false;
     navItems.forEach((nav, index) => {
       if (nav.subItems) {
@@ -403,7 +407,11 @@ const AppSidebar: React.FC = () => {
         });
       }
     });
-    if (!submenuMatched) setOpenSubmenu(null);
+    // if (!submenuMatched) setOpenSubmenu(null);
+    if (!submenuMatched) {
+      // Do NOT close submenu automatically
+      // keep previous state
+    }
   }, [pathname, isActive]);
 
   useEffect(() => {
@@ -418,13 +426,16 @@ const AppSidebar: React.FC = () => {
     }
   }, [openSubmenu]);
 
-  const handleSubmenuToggle = (index: number) => {
-    setOpenSubmenu((prev) => (prev?.index === index ? null : { index }));
-  };
+  // const handleSubmenuToggle = (index: number) => {
+  //   setOpenSubmenu((prev) => (prev?.index === index ? null : { index }));
+  // };
+const handleSubmenuToggle = (index: number) => {
+  setManualOpenIndex(index);
+  setOpenSubmenu((prev) => (prev?.index === index ? null : { index }));
+};
 
-  
 
-   
+
 
   const effectiveRoles = useMemo(() => {
     const selectedRole = user?.selectedRole;
@@ -464,27 +475,24 @@ const AppSidebar: React.FC = () => {
   const renderMenuItems = (items: NavItem[]) => (
     <ul className="flex flex-col gap-4">
       {items.map((nav, index) => (
-        // key={nav.path || nav.name}
-        <li key={uuidv4()}>
+        // key={uuidv4()}
+        <li key={nav.path || nav.name}>
           {nav.subItems ? (
             <button
               onClick={() => handleSubmenuToggle(index)}
-              className={`menu-item group ${
-                openSubmenu?.index === index
+              className={`menu-item group ${openSubmenu?.index === index
                   ? "menu-item-active"
                   : "menu-item-inactive"
-              } cursor-pointer ${
-                !isExpanded && !isHovered
+                } cursor-pointer ${!isExpanded && !isHovered
                   ? "lg:justify-center"
                   : "lg:justify-start"
-              }`}
+                }`}
             >
               <span
-                className={`${
-                  openSubmenu?.index === index
+                className={`${openSubmenu?.index === index
                     ? "menu-item-icon-active"
                     : "menu-item-icon-inactive"
-                }`}
+                  }`}
               >
                 {nav.icon}
               </span>
@@ -493,11 +501,10 @@ const AppSidebar: React.FC = () => {
               )}
               {(isExpanded || isHovered || isMobileOpen) && (
                 <ChevronDownIcon
-                  className={`ml-auto w-5 h-5 transition-transform duration-200 ${
-                    openSubmenu?.index === index
+                  className={`ml-auto w-5 h-5 transition-transform duration-200 ${openSubmenu?.index === index
                       ? "rotate-180 text-brand-500"
                       : ""
-                  }`}
+                    }`}
                 />
               )}
             </button>
@@ -505,16 +512,14 @@ const AppSidebar: React.FC = () => {
             nav.path && (
               <Link
                 href={nav.path}
-                className={`menu-item group ${
-                  isActive(nav.path) ? "menu-item-active" : "menu-item-inactive"
-                }`}
+                className={`menu-item group ${isActive(nav.path) ? "menu-item-active" : "menu-item-inactive"
+                  }`}
               >
                 <span
-                  className={`${
-                    isActive(nav.path)
+                  className={`${isActive(nav.path)
                       ? "menu-item-icon-active"
                       : "menu-item-icon-inactive"
-                  }`}
+                    }`}
                 >
                   {nav.icon}
                 </span>
@@ -543,11 +548,10 @@ const AppSidebar: React.FC = () => {
                   <li key={subItem.name}>
                     <Link
                       href={subItem.path}
-                      className={`menu-dropdown-item ${
-                        isActive(subItem.path)
+                      className={`menu-dropdown-item ${isActive(subItem.path)
                           ? "menu-dropdown-item-active"
                           : "menu-dropdown-item-inactive"
-                      }`}
+                        }`}
                     >
                       {subItem.name}
                     </Link>
@@ -563,13 +567,11 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed pt-[100px] top-0 left-0 flex flex-col px-5 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out border-r border-gray-200 ${
-        isMobileOpen ? "z-[55]" : "z-50"
-      }
-        ${
-          isExpanded || isMobileOpen
-            ? "w-[290px]"
-            : isHovered
+      className={`fixed pt-[100px] top-0 left-0 flex flex-col px-5 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out border-r border-gray-200 ${isMobileOpen ? "z-[55]" : "z-50"
+        }
+        ${isExpanded || isMobileOpen
+          ? "w-[290px]"
+          : isHovered
             ? "w-[290px]"
             : "w-[90px]"
         }
@@ -583,9 +585,8 @@ const AppSidebar: React.FC = () => {
           <div className="flex flex-col gap-4">
             <div>
               <h2
-                className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${
-                  !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
-                }`}
+                className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
+                  }`}
               >
                 {isExpanded || isHovered || isMobileOpen ? "Menu" : <HorizontaLDots />}
               </h2>

@@ -32,8 +32,8 @@ const emptyDefaults: IExpenseTransaction = {
     amount: 0,
     currency: "XAF",
     transaction_date: new Date().toISOString().split('T')[0],
-    payment_method: "CASH", // Defaulting to CASH
-    status_code: "PENDING",
+    payment_method: "", // Defaulting to CASH
+    status_code: "",
     description: "",
 };
 
@@ -42,6 +42,10 @@ interface DialogCreateExpensesModalProps {
     onOpenChange: (open: boolean) => void;
     onSave: (data: IExpenseTransaction) => Promise<boolean>;
 }
+
+const FormError = ({ message }: { message?: string }) => (
+    message ? <p className="text-xs font-medium text-red-500 mt-1">{message}</p> : null
+);
 
 export function DialogCreateExpensesModal({
     open,
@@ -96,6 +100,7 @@ export function DialogCreateExpensesModal({
                                         placeholder="Ex: Achat fournitures"
                                         className={errors.transaction_label ? "border-red-500" : ""}
                                     />
+                                    <FormError message={errors.transaction_label?.message} />
                                 </div>
 
                                 {/* Date */}
@@ -115,30 +120,33 @@ export function DialogCreateExpensesModal({
                                     />
                                 </div>
 
-                                {/* Mode de Paiement - The New Select */}
+                                {/* Mode de Paiement */}
                                 <div className="space-y-1">
                                     <Label>Mode de paiement <span className="text-red-500">*</span></Label>
                                     <Controller
                                         name="payment_method"
                                         control={control}
-                                        rules={{ required: "Requis" }}
+                                        rules={{ required: "Veuillez choisir un mode de paiement" }}
                                         render={({ field }) => (
-                                            <Select 
-                                                onValueChange={field.onChange} 
-                                                defaultValue={field.value}
-                                                disabled={isSubmitting}
-                                            >
-                                                <SelectTrigger className={errors.payment_method ? "border-red-500" : ""}>
-                                                    <SelectValue placeholder="Choisir le mode" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {PAYMENT_METHODS.map((method) => (
-                                                        <SelectItem key={method.value} value={method.value}>
-                                                            {method.label}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
+                                            <div className="flex flex-col">
+                                                <Select
+                                                    onValueChange={field.onChange}
+                                                    value={field.value}
+                                                    disabled={isSubmitting}
+                                                >
+                                                    <SelectTrigger className={errors.payment_method ? "border-red-500" : ""}>
+                                                        <SelectValue placeholder="Choisir le mode" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {PAYMENT_METHODS.map((method) => (
+                                                            <SelectItem key={method.value} value={method.value}>
+                                                                {method.label}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <FormError message={errors.payment_method?.message} />
+                                            </div>
                                         )}
                                     />
                                 </div>
@@ -149,8 +157,14 @@ export function DialogCreateExpensesModal({
                                     <SInput
                                         id="quantity"
                                         type="number"
-                                        {...register("quantity", { valueAsNumber: true, min: 1 })}
+                                        {...register("quantity", {
+                                            valueAsNumber: true,
+                                            required: "Requis",
+                                            min: { value: 1, message: "La quantité doit être au moins 1" }
+                                        })}
+                                        className={errors.quantity ? "border-red-500" : ""}
                                     />
+                                    <FormError message={errors.quantity?.message} />
                                 </div>
 
                                 {/* Prix Unitaire */}
@@ -159,9 +173,15 @@ export function DialogCreateExpensesModal({
                                     <SInput
                                         id="amount"
                                         type="number"
-                                        {...register("amount", { valueAsNumber: true, required: "Montant requis" })}
+                                        {...register("amount", {
+                                            valueAsNumber: true,
+                                            required: "Le montant est requis",
+                                            min: { value: 0.01, message: "Le prix doit être supérieur à 0" }
+                                        })}
                                         placeholder="25000"
+                                        className={errors.amount ? "border-red-500" : ""}
                                     />
+                                    <FormError message={errors.amount?.message} />
                                 </div>
                             </div>
 
