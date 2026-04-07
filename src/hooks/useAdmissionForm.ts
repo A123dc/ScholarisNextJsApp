@@ -177,7 +177,7 @@ export const useAdmissionForm = () => {
       setErrors((prev) => ({ ...prev, [documentType]: "" }));
     }
   },
-  [errors]
+  [errors,MAX_FILE_SIZE]
 );
 
   // Valide l'étape actuelle

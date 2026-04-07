@@ -23,7 +23,7 @@ export const PlacementEvaluationListSection: React.FC<PlacementEvaluationListSec
     placements,
     isLoading,
     feedbackForms, 
-    formLoading = false,
+    // formLoading = false,
     maxGrade,
     onSuccess,
 }) => {
@@ -61,10 +61,10 @@ export const PlacementEvaluationListSection: React.FC<PlacementEvaluationListSec
     };
 
     
-    const handleEvaluationClose = (open: boolean) => {
-        setEvaluationDialogOpen(open);
-        if (!open) setSelectedPlacement(null);
-    };
+    // const handleEvaluationClose = (open: boolean) => {
+    //     setEvaluationDialogOpen(open);
+    //     if (!open) setSelectedPlacement(null);
+    // };
 
     const handleFormSelection = (form: UIStudentFeedbackForm) => {
         setSelectedForm(form);
@@ -172,7 +172,7 @@ export const PlacementEvaluationListSection: React.FC<PlacementEvaluationListSec
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
                     <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-md">
                         <h3 className="text-lg font-semibold mb-4 text-slate-900">
-                            Choisir un formulaire d'évaluation
+                            Choisir un formulaire d&apos;évaluation
                         </h3>
                         <p className="text-sm text-slate-500 mb-4">
                             Plusieurs formulaires sont assignés à ce stage. Veuillez en choisir un :

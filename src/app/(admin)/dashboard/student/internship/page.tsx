@@ -4,7 +4,6 @@ import React, { useMemo } from "react";
 import {
   GraduationCap,
   Users,
-  Briefcase,
   FileText,
   Sparkles, // Added for the new stat card
 } from "lucide-react";

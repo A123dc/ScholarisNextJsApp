@@ -42,10 +42,10 @@ export const InternshipEvaluationDetailContent = ({
     const { placements, isLoading: loadingPlacements, refresh: refreshPlacements } =
         useInternshipPlacementsForEvaluations(internshipCode, evaluatorUserCode);
 
-    const [sharedEvaluationForm, setSharedEvaluationForm] = useState<UIStudentFeedbackForm | null>(null);
+    // const [sharedEvaluationForm, setSharedEvaluationForm] = useState<UIStudentFeedbackForm | null>(null);
     const [evaluationForms, setEvaluationForms] = useState<UIStudentFeedbackForm[]>([]);
     const [formLoading, setFormLoading] = useState(false);
-    const [maxGrade, setMaxGrade] = useState(20);
+    const [maxGrade] = useState(20);
 
     const handleEvaluationSuccess = useCallback(async () => {
         await Promise.all([refreshPlacements(), refreshInternshipDetails()]);
@@ -65,16 +65,20 @@ export const InternshipEvaluationDetailContent = ({
                 // const body = (result.data as { body?: IGetFeedbackFormFromResponse }).body ?? result.data;
                 // setSharedEvaluationForm(transformAPIStudentFormToUI(body as IGetFeedbackFormFromResponse));
                 // On récupère le body
-            const body = (result.data as any).body ?? result.data;
-            
-            // 2. Vérifiez si l'API renvoie un tableau ou un objet unique
-            // Si c'est déjà un tableau, on transforme chaque élément.
-            // Sinon, on le transforme et on le met dans un tableau.
-            const formsArray = Array.isArray(body) 
-                ? body.map(f => transformAPIStudentFormToUI(f))
-                : [transformAPIStudentFormToUI(body as IGetFeedbackFormFromResponse)];
-                
-            setEvaluationForms(formsArray);
+                // const body = (result.data as any).body ?? result.data;
+                const resultData = result.data as { body?: IGetFeedbackFormFromResponse } | IGetFeedbackFormFromResponse;
+
+                // 2. On extrait le body sans utiliser 'any'
+                const body = (resultData as { body?: IGetFeedbackFormFromResponse }).body ?? resultData;
+
+                // 2. Vérifiez si l'API renvoie un tableau ou un objet unique
+                // Si c'est déjà un tableau, on transforme chaque élément.
+                // Sinon, on le transforme et on le met dans un tableau.
+                const formsArray = Array.isArray(body)
+                    ? body.map(f => transformAPIStudentFormToUI(f))
+                    : [transformAPIStudentFormToUI(body as IGetFeedbackFormFromResponse)];
+
+                setEvaluationForms(formsArray);
             } else if (result.code === '404') {
                 showToast({
                     variant: 'info-solid',
@@ -110,15 +114,15 @@ export const InternshipEvaluationDetailContent = ({
     //         setSharedEvaluationForm(null);
     //     }
     // }, [placements.length, sharedEvaluationForm, loadSharedForm]);
-   
-useEffect(() => {
-    // Supprimez la vérification "!sharedEvaluationForm" pour permettre la mise à jour
-    if (placements.length > 0) {
-        loadSharedForm();
-    } else {
-        setEvaluationForms([]);
-    }
-}, [placements, loadSharedForm]);
+
+    useEffect(() => {
+        // Supprimez la vérification "!sharedEvaluationForm" pour permettre la mise à jour
+        if (placements.length > 0) {
+            loadSharedForm();
+        } else {
+            setEvaluationForms([]);
+        }
+    }, [placements, loadSharedForm]);
 
     const getInternshipTypeLabel = (code: string) =>
         InternshipTypeOptions.find((opt) => opt.value === code)?.label ?? code;
@@ -263,7 +267,7 @@ useEffect(() => {
                         icon={<Users className="w-5 h-5 text-blue-600" />}
                         cardClassName="shadow-sm border-slate-200 w-full"
                     >
-                         <PlacementEvaluationListSection
+                        <PlacementEvaluationListSection
                             placements={placements}
                             isLoading={loadingPlacements}
                             // Change this line: Wrap the single form in an array or pass null as empty array

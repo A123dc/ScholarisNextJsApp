@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
 import { ChevronDownIcon, HorizontaLDots } from "../icons/index";
-import { v4 as uuidv4 } from 'uuid';
+// import { v4 as uuidv4 } from 'uuid';
 import {
   LayoutDashboard,
   Users,
@@ -412,7 +412,7 @@ const AppSidebar: React.FC = () => {
       // Do NOT close submenu automatically
       // keep previous state
     }
-  }, [pathname, isActive]);
+  }, [pathname, isActive, manualOpenIndex]);
 
   useEffect(() => {
     if (openSubmenu !== null) {

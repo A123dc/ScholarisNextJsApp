@@ -481,7 +481,7 @@ export const ABSENCE_STATUS_LIST = [
 ] as const;
 
 
-
+export const SESSION_STATUS_TERMINATED = "TERMINATED"; 
 
 
 export const CONTRACT_OPTIONS = [

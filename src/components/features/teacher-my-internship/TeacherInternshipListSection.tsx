@@ -4,7 +4,7 @@ import React from "react";
 import { Eye, MoreHorizontal } from "lucide-react";
 import { useRouter } from "@bprogress/next/app";
 import { Button } from "@/components/ui/button";
-import Badge, { BadgeVariant } from "@/components/custom-ui/Badge";
+import Badge from "@/components/custom-ui/Badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,7 +15,7 @@ import {
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
 import { ITeacherInternshipItem } from "@/types/plannificationInternshipAreasTypes";
-import { InternshipStatusCode, InternshipStatusCodeType, InternshipTypeOptions } from "@/constant";
+import { InternshipStatusCode, InternshipTypeOptions } from "@/constant";
 import { translateInternshipStatus } from "@/lib/utils";
 
 interface TeacherInternshipListSectionProps {

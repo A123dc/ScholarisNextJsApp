@@ -8,14 +8,14 @@ import MyAbsencesListSection from "@/components/features/student-my-absences/MyA
 import DialogMyAbsencesViewDetail from "@/components/features/student-my-absences/modal/DialogMyAbsencesViewDetail";
 import DialogCreateSubmitJustification from "@/components/features/student-my-absences/modal/DialogCreateSubmitJustification";
 // 1. Updated Import to point to the correct hook
-import { useStudentAbsenceData } from "@/hooks/feature/student-my-absences/useStudentMyAbsenceData"; 
+import { useStudentAbsenceData } from "@/hooks/feature/student-my-absences/useStudentMyAbsenceData";
 import { PageSuspense, TableSuspense } from "@/components/common/PageSuspense";
 import PageHeader from "@/layout/PageHeader";
 
 function MyAbsencesContent() {
   // 2. Updated destructuring: we use 'absences' directly and 'loading'
   const { absences, loading, error, refetch } = useStudentAbsenceData();
-  
+
   const [selectedAbsence, setSelectedAbsence] = useState<Absence | null>(null);
   const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
   const [isSubmitJustificationOpen, setIsSubmitJustificationOpen] = useState(false);
@@ -47,7 +47,14 @@ function MyAbsencesContent() {
     return (
       <div className="p-4 bg-red-50 border border-red-200 rounded-lg m-4">
         {/* Adjusted to handle string or object error */}
-        <p className="text-red-800">Erreur: {typeof error === 'string' ? error : (error as any).message}</p>
+        {/* <p className="text-red-800">Erreur: {typeof error === 'string' ? error : (error as any).message}</p> */}
+        <p className="text-red-800">
+          Erreur: {
+            typeof error === 'string'
+              ? error
+              : (error as { message: string }).message
+          }
+        </p>
       </div>
     );
   }
@@ -69,9 +76,9 @@ function MyAbsencesContent() {
             Actualiser
           </Button>
 
-          <Button 
-            onClick={handleSubmitJustification} 
-            variant="info" 
+          <Button
+            onClick={handleSubmitJustification}
+            variant="info"
           >
             <Plus className="h-4 w-4 mr-2" />
             Soumettre un justificatif
@@ -97,7 +104,7 @@ function MyAbsencesContent() {
       <DialogCreateSubmitJustification
         isSubmitJustificationOpen={isSubmitJustificationOpen}
         setIsSubmitJustificationOpen={setIsSubmitJustificationOpen}
-        absencesData={absences} 
+        absencesData={absences}
         selectedAbsences={selectedAbsences}
         handleAbsenceSelection={handleAbsenceSelection}
         onJustificationSubmitted={handleJustificationSuccess}
