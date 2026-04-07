@@ -12,7 +12,7 @@ import {
 } from "@fullcalendar/core";
 import { User, MapPin } from "lucide-react";
 import { ICreateSession, IGetSchedule } from "@/types/planificationType";
-import { CALENDAR_COLORS, getSessionCancellationBlockedToast, SESSION_STATUS_TERMINATED } from "@/constant";
+import { CALENDAR_COLORS, getSessionCancellationBlockedToast, SESSION_STATUS_LIST } from "@/constant";
 import { format } from "date-fns";
 import { cancelSession, createSession, updateSession } from "@/actions/planificationAction";
 import { showToast } from "@/components/ui/showToast";
@@ -41,7 +41,13 @@ interface CalendarPlanificationProps {
 }
 
 export function convertIntoFullCalendarFormat(sessions: IGetSchedule[]): IFullCalendarEvent[] {
-  return sessions.filter(session => (session.status_code != SESSION_STATUS_TERMINATED)).map((session) => ({
+  // return sessions.filter(session => (session.status_code != SESSION_STATUS_LIST)).map((session) => ({
+
+  const allowedStatuses = SESSION_STATUS_LIST.map(s => s.value);
+
+  return sessions
+    .filter(session => allowedStatuses.includes(session.status_code)) // Vérifie si le code est dans la liste
+    .map((session) => ({
     id: session.session_code,
     title: session.session_title,
     start: session.start_time,
