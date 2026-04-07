@@ -79,7 +79,7 @@ const CreateEnrollmentDialog: React.FC<CreateEnrollmentDialogProps> = ({
         reset();
         onSuccess?.();
       } else {
-        if(result?.code == 'application_code_409') {
+        if (result?.code == 'application_code_409') {
           showToast({
             variant: 'error-solid',
             message: 'Erreur',
@@ -93,7 +93,7 @@ const CreateEnrollmentDialog: React.FC<CreateEnrollmentDialogProps> = ({
           });
         }
       }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       showToast({
         variant: 'error-solid',
@@ -157,7 +157,7 @@ const CreateEnrollmentDialog: React.FC<CreateEnrollmentDialogProps> = ({
                 />
                 {errors.place_of_birth && <p className="text-red-500 text-sm">{errors.place_of_birth.message}</p>}
               </div>
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <Label htmlFor="date_of_birth">
                   Date de naissance <span className="text-red-500">*</span>
                 </Label>
@@ -178,12 +178,52 @@ const CreateEnrollmentDialog: React.FC<CreateEnrollmentDialogProps> = ({
                           field.onChange("");
                         }
                       }}
-                      maxDate={new Date()}
                       minDate={new Date(1900, 0, 1)}
+                      maxDate={new Date()}
                     />
                   )}
                 />
                 {errors.date_of_birth && <p className="text-red-500 text-sm">{errors.date_of_birth.message}</p>}
+              </div> */}
+              <div className="space-y-2">
+                <Label htmlFor="date_of_birth">
+                  Date de naissance <span className="text-red-500">*</span>
+                </Label>
+                <Controller
+                  name="date_of_birth"
+                  control={control}
+                  rules={{
+                    required: "La date de naissance est obligatoire",
+                    validate: (value) => {
+                      if (!value) return true; // required already handled
+                      const selectedDate = new Date(value);
+                      const today = new Date();
+                      today.setHours(0, 0, 0, 0); // ignore time
+                      if (selectedDate > today) return "La date de naissance ne peut pas être dans le futur";
+                      return true;
+                    },
+                  }}
+                  render={({ field }) => (
+                    <DatePicker
+                      label=""
+                      selected={field.value ? new Date(field.value) : undefined}
+                      onChange={(date) => {
+                        if (date) {
+                          const isoDate = date.toISOString().split("T")[0];
+                          field.onChange(isoDate);
+                        } else {
+                          field.onChange("");
+                        }
+                      }}
+                      minDate={new Date(1900, 0, 1)}
+                      maxDate={new Date()}
+                      // placeholderText="YYYY-MM-DD"
+                    />
+                  )}
+                />
+                {errors.date_of_birth && (
+                  <p className="text-red-500 text-sm">{errors.date_of_birth.message}</p>
+                )}
               </div>
             </div>
 

@@ -234,10 +234,10 @@ const EnrollmentRequests = ({
               <Plus className="h-4 w-4 mr-2" />
               Nouvelle demande
             </Button>
-            <Button variant="outline" className="w-full md:w-auto">
+            {/* <Button variant="outline" className="w-full md:w-auto">
               <Download className="h-4 w-4 mr-2" />
               Exporter
-            </Button>
+            </Button> */}
             <Button variant="outline" className="w-full md:w-auto" onClick={() => setDialogOpen(true)}>
               <Upload className="h-4 w-4 mr-2" />
               Importer
@@ -253,7 +253,8 @@ const EnrollmentRequests = ({
             router.push(`/dashboard/admin/students/enrollment/${row.application_code}`);
           }}
           isLoading={loading}
-          selfPaginate={false}
+          selfPaginate={true}
+          searchKey={["first_name", "last_name", "email", "application_code"]}
           externalPagination={{
             totalItems,
             currentPage,

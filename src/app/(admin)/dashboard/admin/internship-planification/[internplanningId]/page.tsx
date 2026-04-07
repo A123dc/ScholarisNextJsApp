@@ -36,8 +36,8 @@ import { DialogAssociateLocationModal } from '@/components/features/internship-p
 // import { DialogCreateAffectationModal } from '@/components/features/internship-plannification/modal/DialogCreateAffectationModal';
 import { DialogInitializeEvaluationModal } from '@/components/features/internship-plannification/modal/DialogInitializeEvaluationModal';
 import DialogUpdateStudentPlacementModal from '@/components/features/internship-plannification/modal/DialogUpdateStudentPlacementModal';
-import { IUpdateInternshipPlanning, IAssociateLocationToInternship, ICreateAffectation, IUpdateAffectation, InternshipCandidate, ICreateMultipleAffectation } from '@/types/plannificationInternshipAreasTypes';
-import { InternshipStatusCode, InternshipTypeOptions } from '@/constant';
+import { IUpdateInternshipPlanning, IAssociateLocationToInternship, IUpdateAffectation, InternshipCandidate, ICreateMultipleAffectation } from '@/types/plannificationInternshipAreasTypes';
+import { InternshipTypeOptions } from '@/constant';
 import { DialogCreateMultipleAffectationModal } from '@/components/features/internship-plannification/modal/DialogCreateMultipleAffectationModal';
 import { translateInternshipStatus } from '@/lib/utils';
 

@@ -350,11 +350,12 @@ const StudentProfilePage: React.FC = () => {
       //   position: 'top-center',
       // });
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
+    console.log("error", error)
     showToast({
       variant: 'error-solid',
       message: 'Erreur',
-      description: error.message || "Une erreur est survenue",
+      description:  "Une erreur est survenue",
       position: 'top-center',
     });
     setPhotoPreview(null);

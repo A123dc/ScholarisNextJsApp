@@ -10,6 +10,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input as SInput } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Save } from "lucide-react";
 import { IUpdateExpense } from "@/types/expensesTrackingType";
 import { DatePicker } from "@/components/DatePicker";
+import { PAYMENT_METHODS } from "@/constant";
 
 interface DialogUpdateExpensesModalProps {
   open: boolean;
@@ -74,10 +82,10 @@ export function DialogUpdateExpensesModal({
               className="space-y-4 transition-opacity duration-200 data-[disabled=true]:opacity-60"
               data-disabled={isSubmitting}
             >
-              <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                 {/* Transaction Label */}
-                <div className="space-y-1">
+                <div className="space-y-1 md:col-span-2">
                   <Label htmlFor="transaction_label">Libellé <span className="text-red-500">*</span></Label>
                   <SInput
                     id="transaction_label"
@@ -89,7 +97,7 @@ export function DialogUpdateExpensesModal({
                 </div>
 
                 {/* Transaction Date */}
-                <div className="space-y-1 -mt-2">
+                <div className="space-y-1">
                   <Controller
                     name="transaction_date"
                     control={control}
@@ -104,6 +112,44 @@ export function DialogUpdateExpensesModal({
                     )}
                   />
                   {errors.transaction_date && <p className="text-red-500 text-sm px-1">{errors.transaction_date.message}</p>}
+                </div>
+
+                     {/* Payment Method */}
+                <div className="space-y-1">
+                  <Label htmlFor="payment_method">Mode de paiement <span className="text-red-500">*</span></Label>
+                  {/* <SInput
+                    id="payment_method"
+                    {...register("payment_method", { required: "Le mode de paiement est requis" })}
+                    placeholder="Ex: Orange Money"
+                    className={errors.payment_method ? "border-red-500" : ""}
+                  /> */}
+                  <Controller
+                    name="payment_method"
+                    control={control}
+                    rules={{ required: "Veuillez choisir un mode de paiement" }}
+                    render={({ field }) => (
+                      <div className="flex flex-col">
+                        <Select
+                          onValueChange={field.onChange}
+                          value={field.value}
+                          disabled={isSubmitting}
+                        >
+                          <SelectTrigger className={errors.payment_method ? "border-red-500" : ""}>
+                            <SelectValue placeholder="Choisir le mode" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {PAYMENT_METHODS.map((method) => (
+                              <SelectItem key={method.value} value={method.value}>
+                                {method.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {/* <FormError message={errors.payment_method?.message} /> */}
+                      </div>
+                    )}
+                  />
+                  {errors.payment_method && <p className="text-red-500 text-sm">{errors.payment_method.message}</p>}
                 </div>
 
                 {/* Quantity */}
@@ -128,18 +174,6 @@ export function DialogUpdateExpensesModal({
                     className={errors.amount ? "border-red-500" : ""}
                   />
                   {errors.amount && <p className="text-red-500 text-sm">{errors.amount.message}</p>}
-                </div>
-
-                {/* Payment Method */}
-                <div className="space-y-1">
-                  <Label htmlFor="payment_method">Mode de paiement <span className="text-red-500">*</span></Label>
-                  <SInput
-                    id="payment_method"
-                    {...register("payment_method", { required: "Le mode de paiement est requis" })}
-                    placeholder="Ex: Orange Money"
-                    className={errors.payment_method ? "border-red-500" : ""}
-                  />
-                  {errors.payment_method && <p className="text-red-500 text-sm">{errors.payment_method.message}</p>}
                 </div>
               </div>
 

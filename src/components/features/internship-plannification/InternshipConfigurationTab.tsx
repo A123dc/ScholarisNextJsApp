@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import Badge, { BadgeVariant } from '@/components/custom-ui/Badge';
+import Badge from '@/components/custom-ui/Badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +16,7 @@ import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTabl
 import ContentLayout from "@/layout/ContentLayout";
 import { IAssociateLocationToInternship, IUpdateInternshipPlanning, PlannificationItem } from "@/types/plannificationInternshipAreasTypes";
 import { Separator } from "@/components/ui/separator";
-import { InternshipStatusCode, InternshipStatusCodeType, InternshipTypeOptions } from "@/constant";
+import { InternshipStatusCode, InternshipTypeOptions } from "@/constant";
 import { DialogAssociateLocationModal } from "./modal/DialogAssociateLocationModal";
 import { associateLocationToInternship, updateInternshipPlanning, deleteInternshipPlanning, generateInternshipFeedback } from "@/actions/plannificationInternshipAreaAction";
 import { showToast } from "@/components/ui/showToast";

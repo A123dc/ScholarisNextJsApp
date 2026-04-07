@@ -65,7 +65,19 @@ const validateStep = (
       if (!formData.lieuNaissance.trim()) errors.lieuNaissance = "Le lieu de naissance est requis";
       if (!formData.nomPere.trim()) errors.nomPere = "Le nom du père est requis";
       if (!formData.nomMere.trim()) errors.nomMere = "Le nom de la mère est requis";
-      if (!formData.cni_issue_date.trim()) errors.cni_issue_date = "La date de délivrance du CNI est requise";
+      if (!formData.cni_issue_date.trim()) {
+        errors.cni_issue_date = "La date de délivrance du CNI est requise";
+      } else {
+        const cniDate = new Date(formData.cni_issue_date);
+        const today = new Date();
+        // Reset time to avoid false positives
+        cniDate.setHours(0, 0, 0, 0);
+        today.setHours(0, 0, 0, 0);
+
+        if (cniDate > today) {
+          errors.cni_issue_date = "La date de délivrance du CNI ne peut pas être dans le futur";
+        }
+      }
       break;
     case 2:
       if (!formData.region.trim()) errors.region = "La region est requise";
@@ -124,20 +136,49 @@ export const useAdmissionForm = () => {
     }
   }, [errors]);
 
+  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB in bytes
   // Gère les changements sur les champs de type fichier
+  // const handleFileChange = useCallback(
+    
+  //   (documentType: keyof FormData["documents"], file: File | null) => {
+  //     setFormData((prev) => ({
+  //       ...prev,
+  //       documents: { ...prev.documents, [documentType]: file },
+  //     }));
+  //     // Nettoyer l'erreur associée au document quand il est sélectionné
+  //     if (file && errors[documentType]) {
+  //       setErrors((prev) => ({ ...prev, [documentType]: "" }));
+  //     }
+  //   },
+  //   [errors],
+  // );
   const handleFileChange = useCallback(
-    (documentType: keyof FormData["documents"], file: File | null) => {
-      setFormData((prev) => ({
-        ...prev,
-        documents: { ...prev.documents, [documentType]: file },
-      }));
-      // Nettoyer l'erreur associée au document quand il est sélectionné
-      if (file && errors[documentType]) {
-        setErrors((prev) => ({ ...prev, [documentType]: "" }));
+  (documentType: keyof FormData["documents"], file: File | null) => {
+    if (file) {
+      if (file.size > MAX_FILE_SIZE) {
+        // Set error for this document type
+        setErrors((prev) => ({
+          ...prev,
+          [documentType]: `La taille du fichier ne doit pas dépasser 5 Mo`
+        }));
+        // Do not update the formData with the oversized file
+        return;
       }
-    },
-    [errors],
-  );
+    }
+
+    // If file is valid or null, update formData
+    setFormData((prev) => ({
+      ...prev,
+      documents: { ...prev.documents, [documentType]: file },
+    }));
+
+    // Clear error if any
+    if (file && errors[documentType]) {
+      setErrors((prev) => ({ ...prev, [documentType]: "" }));
+    }
+  },
+  [errors,MAX_FILE_SIZE]
+);
 
   // Valide l'étape actuelle
   const validateCurrentStep = useCallback((step: number) => {
@@ -146,7 +187,7 @@ export const useAdmissionForm = () => {
     return Object.keys(newErrors).length === 0;
   }, [formData]);
 
-  
+
   const handleSubmit = useCallback(async (applicationCode: string) => {
     if (!validateCurrentStep(6)) {
       return false;
@@ -156,9 +197,9 @@ export const useAdmissionForm = () => {
     try {
       // Vérifier que tous les documents sont présents
       if (!formData.documents.cniRecto || !formData.documents.cniVerso ||
-          !formData.documents.photo4x4 || !formData.documents.releveNotes ||
-          !formData.documents.diplome || !formData.documents.acteNaissance ||
-          !formData.documents.pageResultatConcours || !formData.documents.pageNomConcours) {
+        !formData.documents.photo4x4 || !formData.documents.releveNotes ||
+        !formData.documents.diplome || !formData.documents.acteNaissance ||
+        !formData.documents.pageResultatConcours || !formData.documents.pageNomConcours) {
         showToast({
           variant: 'error-solid',
           message: 'Erreur',

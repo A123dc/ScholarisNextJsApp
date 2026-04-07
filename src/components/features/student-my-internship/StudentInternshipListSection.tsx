@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Download, Eye, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Badge, { BadgeVariant } from "@/components/custom-ui/Badge";
+import Badge from "@/components/custom-ui/Badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,7 @@ import {
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import ContentLayout from "@/layout/ContentLayout";
 import { useRouter } from "next/navigation";
-import { InternshipStatusCode, InternshipStatusCodeType, InternshipTypeOptions } from "@/constant";
+import { InternshipStatusCode, InternshipTypeOptions } from "@/constant";
 import { StudentInternshipItem } from "@/types/plannificationInternshipAreasTypes";
 import DialogAllStudentInternshipModalViewer from "./modal/DialogAllStudentInternshipModalViewer";
 import { IGetStudentDetail } from "@/types/userType";

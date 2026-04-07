@@ -650,9 +650,18 @@ export const ResponsiveTable = <T extends Record<string, any>>({
             {/* Informations sur les résultats - Au centre */}
             <div className="flex items-center justify-center flex-1 text-xs text-gray-600 dark:text-gray-400">
               <span className="font-medium text-gray-700 dark:text-gray-300">
-                {locale === "fr"
+                {/* {locale === "fr"
                   ? `Affichage de ${resolvedStartIndex + 1} à ${Math.min(resolvedEndIndex, resolvedTotal)} sur ${resolvedTotal}`
                   : `Showing ${resolvedStartIndex + 1} to ${Math.min(resolvedEndIndex, resolvedTotal)} of ${resolvedTotal}`
+                } */}
+                {resolvedTotal === 0
+                  ? (locale === "fr"
+                    ? "Aucun résultat"
+                    : "No results")
+                  : (locale === "fr"
+                    ? `Affichage de ${resolvedStartIndex + 1} à ${Math.min(resolvedEndIndex, resolvedTotal)} sur ${resolvedTotal}`
+                    : `Showing ${resolvedStartIndex + 1} to ${Math.min(resolvedEndIndex, resolvedTotal)} of ${resolvedTotal}`
+                  )
                 }
               </span>
             </div>

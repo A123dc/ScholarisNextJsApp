@@ -24,8 +24,8 @@ import { useTeacherStore } from "@/store/useTeacherStore";
 import { showToast } from "@/components/ui/showToast";
 import { getInternshipTypeList } from "@/actions/internshipAction";
 import type { IGetInternshipType } from "@/types/internshipAreaType";
-import { INTERNSHIP_STATUS_LABELS } from "@/lib/utils";
-import { InternshipStatusCode } from "@/constant";
+// import { INTERNSHIP_STATUS_LABELS } from "@/lib/utils";
+// import { InternshipStatusCode } from "@/constant";
 
 interface DialogUpdateInternshipPlanningModalProps {
   isOpen: boolean;
@@ -64,7 +64,6 @@ export function DialogUpdateInternshipPlanningModal({
     control,
     reset,
     setValue,
-    getValues,
     trigger,
     clearErrors,
     formState: { errors, isSubmitting, touchedFields, submitCount },

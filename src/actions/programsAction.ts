@@ -362,8 +362,8 @@ export async function updateUser (student: ICreateStudent) {
         data: response.data
         }
     } catch (error: unknown) {
-       const err= error as any;
-        console.log("error", err.response?.data.message )
+    //    const err= error as any;
+        // console.log("error", err.response?.data.message )
         const errResult = actionErrorHandler(error);
         return errResult;
     }

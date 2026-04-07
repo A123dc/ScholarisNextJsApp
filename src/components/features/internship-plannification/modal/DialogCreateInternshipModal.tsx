@@ -26,8 +26,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { showToast } from "@/components/ui/showToast";
 import { getInternshipTypeList } from "@/actions/internshipAction";
 import type { IGetInternshipType } from "@/types/internshipAreaType";
-import { translateInternshipStatus } from "@/lib/utils";
-import { InternshipStatusCode } from "@/constant";
 
 interface DialogCreateInternshipModalProps {
   isOpen: boolean;

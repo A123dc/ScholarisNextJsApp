@@ -160,6 +160,7 @@ export const PersonalInfoForm: React.FC<StepFormProps> = ({
         <DatePicker
           label=""
           minDate={new Date(1900, 0, 1)}
+          maxDate={new Date()}
           onChange={(e) => {
             if(e){
               handleInputChange("cni_issue_date", e?.toJSON().split('T')[0])
