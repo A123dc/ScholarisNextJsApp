@@ -819,6 +819,14 @@ export const PAYMENT_METHODS = [
   // { value: "CHECK", label: "Chèque" },
 ] as const;
 
+export const TEACHER_CONTRAT_CODE = [
+  {value: "PERMANENT", label: "permanent(e)"}
+]
+
+export const TEACHER_STATUT = [
+  {value: "ACTIVE", label: "Actif"}
+]
+
 export type PaymentMethodValue = typeof PAYMENT_METHODS[number]["value"];
 
 export enum UserRole {

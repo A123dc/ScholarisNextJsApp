@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { showToast } from "@/components/ui/showToast";
 import { ResponsiveTable, TableColumn } from "@/components/tables/ResponsiveTable";
 import { useUserData } from "@/hooks/feature/users/useUserData";
+import { TEACHER_CONTRAT_CODE, TEACHER_STATUT } from "@/constant";
 
 
 interface ComponentProps {
@@ -174,7 +175,21 @@ const TeacherTab = ({
         {
             key: "type_code",
             label: "Contrat",
-            render: (_, t) => t.type_code ? <Badge size="xs" value={t.type_code} label={t.type_code} /> : "-",
+            render: (_, t) => {
+                const typeCode = TEACHER_CONTRAT_CODE.find(
+                    (item) => item.value === t.type_code
+                );
+                return t.type_code ? (
+                    <Badge
+                        size="xs"
+                        value={typeCode?.value}
+                        label={typeCode?.label || t.type_code}
+                        variant="info"
+                    />
+                ) : (
+                    "-"
+                );
+            },
             priority: "medium"
         },
         {
@@ -186,7 +201,18 @@ const TeacherTab = ({
         {
             key: "status_code",
             label: "Statut",
-            render: (_, t) => <Badge size="xs" value={t.status_code} label={t.status_code} />,
+            render: (_, t) => {
+                const status = TEACHER_STATUT.find(
+                    (item) => item.value === t.status_code
+                );
+                return (
+                    <Badge 
+                        size="xs" 
+                        value={status?.value} 
+                        label={status?.label} 
+                    />
+                );
+            },
             priority: "low"
         },
         {
@@ -232,23 +258,23 @@ const TeacherTab = ({
     ];
 
     return (
-     <>
+        <>
 
-                <ResponsiveTable
-                    data={teachers}
-                    columns={teacherColumns}
-                    searchKey={["first_name", "last_name", "email"]}
-                    isLoading={isDataLoading}
-                    selfPaginate={false}
-                    externalPagination={{
-                        totalItems,
-                        currentPage,
-                        pageSize,
-                        onPageChange,
-                        onPageSizeChange,
-                        onSearchChange,
-                    }}
-                />
+            <ResponsiveTable
+                data={teachers}
+                columns={teacherColumns}
+                searchKey={["first_name", "last_name", "email"]}
+                isLoading={isDataLoading}
+                selfPaginate={false}
+                externalPagination={{
+                    totalItems,
+                    currentPage,
+                    pageSize,
+                    onPageChange,
+                    onPageSizeChange,
+                    onSearchChange,
+                }}
+            />
             {/* Create Teacher Dialog */}
             <DialogCreateTeacher
                 open={isCreateTeacherOpen}

@@ -134,7 +134,7 @@ export default function CoursePlanningTab() {
       />
       <div className="p-4 md:p-6 xl:p-6">
         <ContentLayout
-          title="Calendrier de plannification"
+          title="Calendrier de planification"
           actions={
             <div className="flex items-center gap-2">
               {/* Refresh Button */}

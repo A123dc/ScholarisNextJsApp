@@ -124,14 +124,14 @@ export default function TeachersPage() {
         Icon={UserCheck}
       >
         <div className="flex flex-col md:flex-row md:space-x-2 space-y-2 md:space-y-0 w-full md:w-auto">
-          <Button className="w-full md:w-auto" variant="outline">
+          {/* <Button className="w-full md:w-auto" variant="outline">
             <Download className="h-4 w-4 mr-2" />
             Exporter
           </Button>
           <Button className="w-full md:w-auto" variant="outline">
             <Upload className="h-4 w-4 mr-2" />
             Importer
-          </Button>
+          </Button> */}
           <Button className="w-full md:w-auto" onClick={() => setIsCreateTeacherOpen(true)} variant={"info"}>
             <Plus className="h-4 w-4 mr-2" />
             Nouvel enseignant
